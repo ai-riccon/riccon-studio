@@ -289,6 +289,11 @@
 - 处置：新增 T049（001 E2E 壳兼容：.ric-topbar/.ric-empty-state；重启计数断言改引擎就绪+PID 变化，非削弱）；B12 派发；001 覆盖不得删除
 - 下一步：B12 → 001 全套 E2E 绿 → auditor converge（新会话）
 
+## 2026-12-02 05:01 b12-dispatch — B12 派发（T049）
+- 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B12
+- 范围：001 E2E 选择器适配（us1-shell-engine 为主；必要时 us2/us3），非削弱声明；跑 001 三套
+- 下一步：等待回调 → lead 核验 001 三套 → tasks 49/49 → auditor converge
+
 ## 2026-12-02 04:06 b10-dispatch — B10 派发（T042–T044 + T048）
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B10
 - 范围：mock provider 场景、1000 条长会话种子/E2E、002 E2E 全套整合、B9 UX 修复（右栏展开/长 system 折叠/横幅文案/滚动条）

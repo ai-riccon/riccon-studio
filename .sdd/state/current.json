@@ -8,12 +8,12 @@
     "branch": "002-workspace-chat-core",
     "phase": "implement",
     "gate": "B11 完成 @c46675b：48/48 勾选；L0/L1 420/69/L2 20+1/L4+启动探针 PASS；002 E2E 两轮 8/8（builder）；但 001 E2E 旧壳选择器实测失败（4 未跑）→ 新增 T049/B12 兼容修复",
-    "next": "接续 builder 031d16fd 派发 B12（T049：更新 001 E2E 壳选择器并跑 001 全套；保留断言强度）→ 核验 001+002 E2E → tasks 49/49 → auditor converge"
+    "next": "等待 B12 回调 → 核验 001 三套 E2E + tasks 49/49 → 新开 auditor 会话派发 converge：行为审计 + E2E 验收（全部 FR/SC/三档截图/UX）+ 终局 L3/L5（最终 HEAD 一次）"
   },
   "head": "c46675b",
   "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
-    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B12", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 11, "status": "idle", "last_batch": "002-B11 (T045-T047) 完成；001 E2E 兼容待 B12" },
+    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B12", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 12, "status": "running", "last_batch": "002-B12 (T049) 001 E2E 兼容" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
