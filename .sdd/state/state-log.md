@@ -169,3 +169,7 @@
 - lead 独立重跑：L0 PASS；L1 desktop 180/180（19 files）+ shared/fixtures 59/59（5 files）；L2 IPC 契约 4/4；L4 build PASS（1,998.44 kB renderer）
 - 发现项处置：data-model 附件常量统一为 20,000,000；tool 事件 name 可空→占位+message.updated 补齐（doc/plan/tasks T023）；T007 增 RErrorCode 扩展；L4 探针/打包 smoke 记 converge 必查
 - 下一步：G3 Round2 analyze → 接续 031d16fd 派发 B2（T006–T010）
+
+## 2026-12-02 01:59 g3-r2 — Round2 0C/0H，准备 B2
+- 证据：analyze-report Round 2 段；R2-1 ToolEvent.name 表述修正；R2-2 RErrorCode 登记 T007；R2-3 L4 探针/打包 smoke 记 converge 必查
+- 下一步：接续 builder 031d16fd 派发 B2（T006–T010）
