@@ -18,6 +18,7 @@
 | `update:install` | `{target: 'app'\|'engine'; version: string}` | `{accepted: boolean}` | 异步执行，进度经事件推送 |
 | `update:rollback` | — | `{ok: boolean; state: EngineRuntimeState}` | 引擎回滚到 N-1 |
 | `app:getInfo` | — | `{appVersion: string; platform: string; arch: string; engine?: {version: string; url: string}}` | 关于页信息 |
+| `app:openLogs` | — | `{ok: boolean}` | 打开日志目录（T032/B8 新增，shared 与契约测试同步） |
 | `workspaces:list` | — | `WorkspaceRef[]` | 002 特性预留（本特性返回空/既有数据） |
 
 ## 事件通道（main → renderer，webContents.send）

@@ -78,3 +78,9 @@
 - 偏差认可：新增 electron-updater@6.8.11（T027 必需）
 - 风险转投产：真实自动更新需签名 NSIS + CI；official 源需构建期 app-update.yml；renderer 崩溃采集留后续
 - 下一步：B8 派发（T032–T035 Polish）
+
+## 2026-12-01 23:56 batch-verify — B8（T032–T035）独立核验通过；001 实现阶段全部完成
+- 证据：会话空闲；报告 001-B8.md 完整；commit 5660612；spec-lead 于 HEAD 7ae6612 重跑 L0/L1 155/155/L2 12+1 skipped/E2E 12/12（31.7s）/打包 smoke PASS（672.1MB，引擎 2.4.3 就绪，无残留）；35/35 任务勾选、0 未勾选
+- 契约同步：app:openLogs 通道已由 lead 补入 contracts/ipc-contract.md
+- 偏差认可：main/index.ts 与 preload/bridge.ts 边界外修改（openLogs 必需）
+- 下一步：converge 派发（spec-auditor 新会话）；审计窗口内 lead 停止提交

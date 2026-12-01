@@ -8,13 +8,13 @@
     "branch": "001-desktop-shell",
     "phase": "implement",
     "gate": "门②已通过；G3 PASS（0 CRITICAL/0 HIGH，两轮）",
-    "next": "B8 派发中（T032–T035 Polish：关于页/诊断、三平台构建配置、README、打包 smoke）；完成后全部 tasks 勾选 → converge 派发 auditor 新会话"
+    "next": "converge 派发中年（spec-auditor 新会话：审计→验收→终局 L3）；审计窗口内 lead 不提交"
   },
-  "head": "c18c38d",
-  "baseline": { "tier": "L0+L1+L2+L4+L5", "passed": 164, "total": 165, "at": "2026-12-01T23:42:00+08:00", "head": "c18c38d", "note": "B7 后基线：L0 通过；L1 152/152（16 files）；L2 12 passed+1 skipped（4 files）；L4 build OK（out/main 仅 index.js）；L5 E2E 12/12（30.8s，含 US1/US2 回归+US3 场景9/10，进程基线 6→6）；spec-lead 于 HEAD c18c38d 独立重跑确认" },
+  "head": "PENDING-CONVERGE",
+  "baseline": { "tier": "L0+L1+L2+L4+L5+pack", "passed": 180, "total": 181, "at": "2026-12-01T23:55:00+08:00", "head": "7ae6612", "note": "B8 后基线：L0 通过；L1 155/155（17 files）；L2 12 passed+1 skipped（4 files）；L4 build OK + 打包 smoke PASS（win-unpacked 672.1MB，引擎 2.4.3 就绪，无残留）；L5 E2E 12/12（31.7s）；35/35 任务勾选；spec-lead 独立重跑确认" },
   "sessions": [
-    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 8, "status": "running", "last_batch": "B8 (T032–T035 Polish)" },
-    { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 8, "status": "idle", "last_batch": "B8 (T032–T035 Polish) 完成，待 converge 结果" },
+    { "role": "auditor", "sessionId": null, "ref": null, "feature": "001-desktop-shell", "phase": "converge", "batches": 0, "status": "dispatching", "last_batch": null }
   ],
   "decisions": [
     { "date": "2026-12-01", "gate": "启动", "type": "standing", "text": "项目为全新起点：仅 SDD 工作流包在位，无代码、无 git；constitution 为空模板待起草；testing-standards 待建立" },
