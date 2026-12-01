@@ -38,6 +38,8 @@
 | `chat:listSavedPermissions` | `{directory: string}` | `SavedPermissionView[]` | 已保存 always 规则（main 解析 projectID 作用域） |
 | `chat:removeSavedPermission` | `{id: string}` | `{ok: boolean}` | 撤销已保存规则 |
 
+跨工作空间角标：renderer 启动/重连时对最近工作空间分别调用 `chat:listPendingPermissions` 取初始计数；`chat:events` 的 `permission` 事件携带 `directory`，用于增量维护非当前空间角标。
+
 ### 附件与连接
 
 | 通道 | 请求 | 响应 | 说明 |
@@ -56,7 +58,7 @@
 - renderer 收到 `seq` 不连续时立即调用 `chat:refresh` 补齐（防御性，不依赖正常路径丢事件）。
 - `reconnected=true` 的 connected 必须触发 `chat:refresh`（G1 决议：当前会话消息 + 列表 + 待处理权限 + 运行状态）。
 - 生成终态以 `session.execution.succeeded/failed/interrupted` 为准（2.4.3 实测 `session.idle` 不触发）；终态必须触发消息/会话快照收敛。
-- 已知但不消费的事件静默忽略；未知引擎事件类型不进入 `chat:events`；main 写诊断日志（FR-032）。
+- 已知但不消费的事件静默忽略；未知引擎事件类型或非法载荷不进入 `chat:events`；main 写诊断日志（FR-032）。
 
 ## 类型（`packages/shared/src/chat.ts`）
 
@@ -92,8 +94,8 @@ type ChatEvent =
   | { type: 'step'; sessionID: string; messageID: string; phase: 'started' | 'streamed' | 'ended' | 'failed' }
   | { type: 'session'; sessionID: string; kind: 'created' | 'renamed' | 'archived' | 'unarchived' | 'deleted' | 'status' | 'execution' | 'idle';
       title?: string; status?: SessionView['status']; outcome?: 'succeeded' | 'failed' | 'interrupted'; error?: string }
-  | { type: 'permission'; sessionID: string; kind: 'asked' | 'replied'; request?: PermissionRequestView; requestID?: string;
-      decision?: 'once' | 'always' | 'reject' }
+  | { type: 'permission'; sessionID: string; directory?: string; kind: 'asked' | 'replied'; request?: PermissionRequestView;
+      requestID?: string; decision?: 'once' | 'always' | 'reject' }
   | { type: 'message.updated'; sessionID: string; messageID: string }
 ```
 

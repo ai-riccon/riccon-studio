@@ -96,7 +96,7 @@ busy --用户 interrupt--> 等待 execution.interrupted --> idle
 | source | `{type:'tool'; messageID; id}`? | 来源工具调用 |
 | createdAt | number | 事件时间 |
 
-聚合规则：待处理请求按 `location={directory}` 经 `permission.request.list` 获取；列表角标按 sessionID 计数；选中会话后按到达顺序展示卡片；`permission.replied` 或本地回复成功后移除。
+聚合规则：待处理请求按 `location={directory}` 经 `permission.request.list` 获取；列表角标按 sessionID 计数；选中会话后按到达顺序展示卡片；`permission.replied` 或本地回复成功后移除。跨工作空间：事件载荷携带 `location.directory`，renderer 按工作空间累计角标；启动/重连时对最近工作空间（≤10）分别查询一次待处理数（`chat:listPendingPermissions`），事件增量更新。
 
 ### SavedPermissionView（已保存的 always 规则）
 
@@ -118,7 +118,7 @@ busy --用户 interrupt--> 等待 execution.interrupted --> idle
 | name | string | 文件名 |
 | size | number | 字节数（main 校验） |
 
-校验规则（G1 决议 + 引擎事实）：单条消息 ≤10 个；单文件 ≤20MB（引擎上限 20MiB/项）；必须是工作空间目录内的普通文件（realpath 前缀校验）；发送时转 `file://` URI。超限/越界/不存在 → `ATTACHMENT_INVALID`。
+校验规则（G1 决议 + 引擎事实）：单条消息 ≤10 个；单文件 ≤20MB（十进制 20,000,000 B，小于引擎 20MiB=20,971,520 B/项上限）；必须是工作空间目录内的普通文件（realpath 前缀校验）；发送时转 `file://` URI。超限/越界/不存在 → `ATTACHMENT_INVALID`。
 
 ### ChatConnectionState（主进程内存态，IPC 推送）
 
@@ -133,8 +133,10 @@ busy --用户 interrupt--> 等待 execution.interrupted --> idle
 ```text
 引擎未就绪 → disconnected
 引擎 ready → connecting → (首事件/onActivity) connected
-connected --流断/引擎重启--> reconnecting(attempt+1) --成功--> connected(reconnected=true)
-reconnecting --连续失败且引擎 failed--> failed（UI 显示可操作错误）
+connected --SSE 流断（引擎仍 ready）--> reconnecting（退避 1/2/5/10s 封顶，持续重试）
+connected --引擎 restart/failed--> 停订阅；引擎 ready 后 connecting
+reconnecting --成功--> connected(reconnected=true)
+reconnecting --引擎 failed--> failed（UI 显示可操作错误，等待引擎恢复/用户重试）
 failed --引擎恢复/手动重试--> connecting
 ```
 
@@ -147,10 +149,10 @@ failed --引擎恢复/手动重试--> connecting
 | `tool` | `{sessionID, messageID, toolID, name, phase:'called'\|'progress'\|'success'\|'failed', input?, output?, error?}` |
 | `step` | `{sessionID, messageID, phase:'started'\|'streamed'\|'ended'\|'failed', ...}` |
 | `session` | `{sessionID, kind:'created'\|'renamed'\|'archived'\|'unarchived'\|'deleted'\|'status'\|'execution'\|'idle', title?, status?, outcome?, error?}`（`execution` 为生成终态判据；`idle` 仅兼容兜底） |
-| `permission` | `{sessionID, kind:'asked'\|'replied', request?, requestID?, decision?}` |
+| `permission` | `{sessionID, directory?:string, kind:'asked'\|'replied', request?, requestID?, decision?}`（directory 来自事件 location，用于跨工作空间角标） |
 | `message.updated` | `{sessionID, messageID}`（触发按 id 刷新单条快照） |
 
-事件映射规则：已知但不消费的事件（如 `server.connected`、`models-dev.refreshed`）静默忽略；**未知类型**才写 `userData/logs/chat-events.log`（含类型、时间、sessionID；限频），不进入 IPC、不影响渲染（FR-032）。
+事件映射规则：已知但不消费的事件（如 `server.connected`、`models-dev.refreshed`）静默忽略；**未知类型或字段缺失/类型不符的非法载荷**写 `userData/logs/chat-events.log`（含类型、时间、sessionID；同类型每分钟最多 1 条、文件 ≤1MB 滚动），不进入 IPC、不影响渲染（FR-032）。映射函数必须对原始事件做防御性校验，任何异常不得抛出到订阅循环。
 
 ### 常量（`packages/shared/src/chat.ts`）
 

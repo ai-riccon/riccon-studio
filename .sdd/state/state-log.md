@@ -128,3 +128,8 @@
 - 关键修正：2.4.3 实测 session.idle 不触发 → 生成终态改用 session.execution.succeeded/failed/interrupted（plan/data-model/contracts/quickstart 已同步）
 - 事实源同步：.sdd/architecture.md 新增 main/chat 与 UIState；testing-standards.md v1.1.0（L2 映射）
 - 下一步：G2 /speckit-checklist（002）→ 门②
+
+## 2026-12-02 01:27 g2-pass — 002 G2 checklist 完成（40/40）
+- 证据：checklists/chat-core.md CHK001–CHK040 全部勾选、0 未勾选；checklists/requirements.md 17/17；hooks no-op
+- 回源修复：FR-012 生成中默认 queue；FR-013 跨工作空间权限角标；FR-032 覆盖非法载荷；spec Assumptions/Key Entities 声明模型/Agent 属 003；plan/data-model/contracts 补测量点、重连策略、日志限频、附件 20MB<20MiB
+- 下一步：提交门②评审 → 用户「通过」后 /speckit-tasks → G3 /speckit-analyze
