@@ -1,7 +1,9 @@
 node_modules/
 dist/
 out/
+coverage/
 *.log
+.env*
 .DS_Store
 Thumbs.db
 .playwright-mcp/

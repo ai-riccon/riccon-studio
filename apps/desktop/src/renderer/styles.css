@@ -1,0 +1,63 @@
+:root {
+  color-scheme: light dark;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app-shell__header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgb(0 0 0 / 8%);
+}
+
+.app-shell__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.app-shell__subtitle {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.app-shell__empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.app-shell__empty h1 {
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.app-shell__empty p {
+  font-size: 14px;
+  margin: 0;
+  opacity: 0.65;
+}

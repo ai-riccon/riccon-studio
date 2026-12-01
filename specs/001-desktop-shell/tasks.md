@@ -23,11 +23,11 @@ description: "Task list for 001-desktop-shell"
 
 **Purpose**: monorepo 与工具链初始化
 
-- [ ] T001 初始化 monorepo 根配置：`package.json`（workspaces: apps/*、packages/*）、`tsconfig.base.json`、`eslint.config.mjs`、`.editorconfig`、根 npm scripts（typecheck/lint/test 聚合）
-- [ ] T002 [P] 初始化 `packages/shared`：`package.json`、`tsconfig.json`、`src/index.ts` 占位导出
-- [ ] T003 [P] 初始化 `apps/desktop` 骨架：`electron-vite.config.ts`、`package.json`、`tsconfig.json`、`src/main/index.ts`、`src/preload/index.ts`、`src/renderer/main.tsx` 与 `index.html` 占位、`electron-builder.yml`（win nsis；mac/linux 目标占位）
-- [ ] T004 [P] 配置 L0/L1 测试基建：`apps/desktop/vitest.config.ts`、`vitest.integration.config.ts`、`tsconfig.tests.json`（typecheck 覆盖测试）、一个冒烟单测 `src/main/engine/__tests__/smoke.test.ts`
-- [ ] T005 [P] 配置 E2E 基建：`apps/desktop/e2e/playwright.config.ts`、`e2e/fixtures/app.ts`（临时 userData + 独立 `XDG_STATE_HOME` + 随机端口 + 进程/目录清理）
+- [x] T001 初始化 monorepo 根配置：`package.json`（workspaces: apps/*、packages/*）、`tsconfig.base.json`、`eslint.config.mjs`、`.editorconfig`、根 npm scripts（typecheck/lint/test 聚合）
+- [x] T002 [P] 初始化 `packages/shared`：`package.json`、`tsconfig.json`、`src/index.ts` 占位导出
+- [x] T003 [P] 初始化 `apps/desktop` 骨架：`electron-vite.config.ts`、`package.json`、`tsconfig.json`、`src/main/index.ts`、`src/preload/index.ts`、`src/renderer/main.tsx` 与 `index.html` 占位、`electron-builder.yml`（win nsis；mac/linux 目标占位）
+- [x] T004 [P] 配置 L0/L1 测试基建：`apps/desktop/vitest.config.ts`、`vitest.integration.config.ts`、`tsconfig.tests.json`（typecheck 覆盖测试）、一个冒烟单测 `src/main/engine/__tests__/smoke.test.ts`
+- [x] T005 [P] 配置 E2E 基建：`apps/desktop/e2e/playwright.config.ts`、`e2e/fixtures/app.ts`（临时 userData + 独立 `XDG_STATE_HOME` + 随机端口 + 进程/目录清理）
 
 ---
 
