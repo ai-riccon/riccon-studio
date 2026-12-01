@@ -8,12 +8,12 @@
     "branch": "001-desktop-shell",
     "phase": "implement",
     "gate": "门②已通过；G3 PASS（0 CRITICAL/0 HIGH，两轮）",
-    "next": "派发 builder B1（T001–T005 Setup 批，≤5 任务）；核验后 B2（T006–T010 Foundational）"
+    "next": "B2 已派发（T006–T010 Foundational，接续会话 2001b4cb）；等待回调后核验"
   },
-  "head": null,
-  "baseline": { "tier": "none", "passed": 0, "total": 0, "at": "2026-12-01T23:20:00+08:00", "head": null, "note": "空项目基线：仓库无任何代码/测试，无可运行套件。B1（Setup）完成后立即执行 typecheck/lint/L1 冒烟建立首个真实基线（R-LEAD-06 例外已记录）" },
+  "head": "6f97d77",
+  "baseline": { "tier": "L0+L1+L4", "passed": 3, "total": 3, "at": "2026-12-01T22:38:00+08:00", "head": "6f97d77", "note": "B1 后首个真实基线：L0（typecheck+lint）通过；L1 3/3（1 file）；L4 build OK（1456 modules）。spec-lead 于 HEAD 6f97d77 独立重跑确认" },
   "sessions": [
-    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 1, "status": "running", "last_batch": "B1 (T001–T005 Setup)" },
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 2, "status": "running", "last_batch": "B2 (T006–T010 Foundational)" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
@@ -23,8 +23,9 @@
     { "date": "2026-12-01", "gate": "clarify-R3/R4", "type": "tradeoff", "text": "工作空间=类IDE多空间模型；客户端更新可控源+遥测默认关闭；RAGFlow HTTP API集成在企业服务端(适配层)，检索经MCP暴露给opencode，客户端提供知识库入口；限流=用户×模型RPM/TPM/额度+80%告警；非目标六条确认；P1功能=包A(12项)+包B(9项含skill管理)，M1/M2两里程碑；主窗口=单窗口侧边栏；模型配置=动态全量provider" }
   ],
   "risk_watch": [
-    "用户所述 demo 路径 D:/Development/riccon-studio 实为工作流包目录，未发现 demo 代码（D:/Development/opencode-demo 为空）——需用户澄清 demo 位置或放弃参考",
-    "opencode 集成方式（@opencode/client SDK vs 直接 HTTP API）与桌面壳技术栈（Electron/Tauri）未定",
-    "企业服务端技术栈未定；Token 生命周期与限流为安全敏感面（R-SEC-02）"
+    "converge 必查：Electron 二进制惰性下载（首次 dev/E2E 需网络或 ELECTRON_MIRROR）——L4 启动探针延至 B3/B4 补跑",
+    "converge 必查：npm 11 allowScripts（electron-winstaller/esbuild）未执行，B8 打包前需环境处理",
+    "converge 必查：本特性横切命中——IPC 契约变更、safeStorage 安全面、packages/shared 共享类型",
+    "SDK 兼容窗口：@opencode/client 2.4.3 与内置二进制版本配对需在 B3/T013 时锁定并校验 /api/info"
   ]
 }

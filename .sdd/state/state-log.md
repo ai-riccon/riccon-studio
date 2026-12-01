@@ -32,3 +32,9 @@
 - 证据：Round1 发现 2 HIGH（UpdateManifest.app 矛盾、字段引用缺失）+1 MEDIUM（WorkspaceRef 无任务）→ 回源修复 data-model.md/tasks.md → Round2 0 CRITICAL/0 HIGH；报告 .sdd/features/001-desktop-shell/analyze-report.md
 - 基线：空项目（tier=none，0/0）；B1 后建首个真实基线
 - 下一步：派发 builder B1（T001–T005）
+
+## 2026-12-01 22:40 batch-verify — B1（T001–T005）独立核验通过
+- 证据：会话 2001b4cb 空闲（ready/无活动 Turn/无后台）；报告 .sdd/state/batches/001-desktop-shell/001-B1.md 完整；commit c28694b 27 文件与报告一致；spec-lead 于 HEAD 6f97d77 重跑 L0（typecheck+lint）/L1（3/3）/L4（build 1456 modules）全绿，数字与报告一致；tasks T001–T005 勾选
+- 偏差：L4 启动探针因 Electron 二进制惰性下载延至 B3/B4（已记 risk_watch）
+- 基线：L0+L1(3/3)+L4 @6f97d77（首个真实基线）
+- 下一步：B2 派发（T006–T010 Foundational，接续会话）
