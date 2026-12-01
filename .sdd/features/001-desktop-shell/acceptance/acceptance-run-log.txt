@@ -1,0 +1,617 @@
+[accept] S1 start
+[accept] shot FR-001-1-shell-ready.png
+[accept] shot SC-001-1-cold-start.png
+[accept] shot FR-002-1-engine-ready.png
+[accept] shot FR-022-1-ready-state.png
+[accept] SC-001 {"coldStartMs":763,"pass":true}
+[accept] shot FR-001-2-menu-about.png
+[accept] shot FR-001-3-about-details.png
+[accept] FR-001 {"menu":{"labels":["文件","编辑","视图","窗口","关于"],"menuBarVisible":true},"aboutTabSelected":"true"}
+[accept] shot FR-003-1-engine-section.png
+[accept] shot FR-003-2-update-check.png
+[accept] shot SC-003-1-update-check.png
+[accept] shot FR-003-3-update-installed.png
+[accept] shot SC-003-2-update-installed.png
+[accept] shot FR-003-4-rollback.png
+[accept] shot SC-003-3-rollback.png
+[accept] shot FR-003-5-incompatible.png
+[accept] shot FR-003-6-hash-mismatch.png
+[accept] shot SC-002-1-before-kill.png
+[accept] shot FR-002-2-kill-recovery.png
+[accept] shot SC-002-2-after-recovery.png
+[accept] SC-004 {"attempts":[{"attempt":1,"exitCode":0,"focused":true},{"attempt":2,"exitCode":0,"focused":true},{"attempt":3,"exitCode":0,"focused":true},{"attempt":4,"exitCode":0,"focused":true},{"attempt":5,"exitCode":0,"focused":true},{"attempt":6,"exitCode":0,"focused":true},{"attempt":7,"exitCode":0,"focused":true},{"attempt":8,"exitCode":0,"focused":true},{"attempt":9,"exitCode":0,"focused":true},{"attempt":10,"exitCode":0,"focused":true}],"windowCount":1,"pass":true}
+[accept] FR-003 {"afterInstall":{"settings":{"schemaVersion":1,"update":{"channel":"mirror","sourceUrl":"http://127.0.0.1:13938","autoCheck":false},"privacy":{"telemetryOptIn":false,"crashReportingOptIn":false},"engine":{"mode":"bundled","activeVersion":"2.4.8","previousVersion":"2.4.3"},"externalServer":{"enabled":false,"url":null,"authType":"basic","username":"opencode","headerName":null,"hasSecret":false}},"state":{"status":"ready","mode":"bundled","url":"http://127.0.0.1:56322","version":"2.4.8","restarts":1}},"afterRollback":{"settings":{"schemaVersion":1,"update":{"channel":"mirror","sourceUrl":"http://127.0.0.1:13938","autoCheck":false},"privacy":{"telemetryOptIn":false,"crashReportingOptIn":false},"engine":{"mode":"bundled","activeVersion":"2.4.3","previousVersion":"2.4.8"},"externalServer":{"enabled":false,"url":null,"authType":"basic","username":"opencode","headerName":null,"hasSecret":false}},"state":{"status":"ready","mode":"bundled","url":"http://127.0.0.1:56322","version":"2.4.3","restarts":2}},"hashMismatch":{"activeBefore":"2.4.3","activeAfter":"2.4.3"}}
+[accept] SC-003 {"afterInstall":{"settings":{"schemaVersion":1,"update":{"channel":"mirror","sourceUrl":"http://127.0.0.1:13938","autoCheck":false},"privacy":{"telemetryOptIn":false,"crashReportingOptIn":false},"engine":{"mode":"bundled","activeVersion":"2.4.8","previousVersion":"2.4.3"},"externalServer":{"enabled":false,"url":null,"authType":"basic","username":"opencode","headerName":null,"hasSecret":false}},"state":{"status":"ready","mode":"bundled","url":"http://127.0.0.1:56322","version":"2.4.8","restarts":1}},"afterRollback":{"settings":{"schemaVersion":1,"update":{"channel":"mirror","sourceUrl":"http://127.0.0.1:13938","autoCheck":false},"privacy":{"telemetryOptIn":false,"crashReportingOptIn":false},"engine":{"mode":"bundled","activeVersion":"2.4.3","previousVersion":"2.4.8"},"externalServer":{"enabled":false,"url":null,"authType":"basic","username":"opencode","headerName":null,"hasSecret":false}},"state":{"status":"ready","mode":"bundled","url":"http://127.0.0.1:56322","version":"2.4.3","restarts":2}}}
+[accept] S1 finished
+[accept] S2 start
+[accept] shot FR-002-3-missing-engine.png
+[accept] shot FR-021-1-error-card.png
+[accept] shot FR-022-2-failure-state.png
+[accept] FR-002-missing {"message":"未找到可用的本地引擎，请检查安装完整性后重试\n请确认安装完整性或调整引擎设置后重试；若问题持续，可查看诊断日志。\n重 试","retryStillError":true}
+[accept] S2 finished
+[accept] S3 start
+[accept] S3 external engine ready http://127.0.0.1:12593
+[accept] shot FR-004-1-external-form.png
+[accept] shot FR-004-2-connection-success.png
+[accept] shot SC-006-1-external-connect.png
+[accept] shot FR-004-3-external-mode.png
+[accept] shot FR-004-4-update-disabled.png
+[accept] shot FR-004-5-identity-error.png
+[accept] shot SC-006-2-invalid-reason.png
+[accept] shot FR-004-6-incompatible-error.png
+[accept] shot FR-004-7-back-bundled.png
+[accept] FR-004 {"externalState":{"status":"ready","mode":"external","url":"http://127.0.0.1:12593","version":"2.4.3","restarts":0},"settings":{"schemaVersion":1,"update":{"channel":"official","sourceUrl":null,"autoCheck":true},"privacy":{"telemetryOptIn":false,"crashReportingOptIn":false},"engine":{"mode":"external","activeVersion":null,"previousVersion":null},"externalServer":{"enabled":true,"url":"http://127.0.0.1:12593","authType":"basic","username":"opencode","headerName":null,"hasSecret":true}},"externalGating":{"checkBtnDisabled":true,"installBtnDisabled":true,"rollbackBtnDisabled":true,"reasonVisible":true},"externalCheck":{"target":"engine","available":false,"currentVersion":"2.4.3","latestVersion":null,"notes":"外部 server 模式下已禁用引擎更新与回滚"},"backBundledState":{"status":"ready","mode":"bundled","url":"http://127.0.0.1:12607","version":"2.4.3","restarts":0}}
+[accept] SC-006 {"externalState":{"status":"ready","mode":"external","url":"http://127.0.0.1:12593","version":"2.4.3","restarts":0},"externalGating":{"checkBtnDisabled":true,"installBtnDisabled":true,"rollbackBtnDisabled":true,"reasonVisible":true},"externalCheck":{"target":"engine","available":false,"currentVersion":"2.4.3","latestVersion":null,"notes":"外部 server 模式下已禁用引擎更新与回滚"},"backBundled":{"status":"ready","mode":"bundled","url":"http://127.0.0.1:12607","version":"2.4.3","restarts":0}}
+[accept] S3 finished
+[accept] S4 start
+[accept] shot FR-019-1-update-settings.png
+[accept] shot FR-019-2-update-disabled.png
+[accept] shot FR-019-3-app-check-dev.png
+[accept] shot FR-022-3-progress-state.png
+[accept] shot FR-019-4-apply-button.png
+[accept] shot FR-019-5-apply-dev-error.png
+[accept] shot FR-020-1-privacy-defaults.png
+[accept] shot SC-005-1-privacy-defaults.png
+[accept] shot FR-020-2-privacy-toggled.png
+[accept] shot FR-001-4-about-tab.png
+[accept] FR-019 {"applyDevError":true}
+[accept] FR-020 {"defaults":{"telemetryOptIn":false,"crashReportingOptIn":false}}
+[accept] SC-005 {"defaults":{"telemetryOptIn":false,"crashReportingOptIn":false}}
+[accept] S4 finished
+ACCEPTANCE_RESULT_JSON={
+  "head": "c14720fe4459f9a3a41b65fa9a38c7d88b92c015",
+  "startedAt": "2026-12-01T16:56:46.839Z",
+  "checks": {
+    "SC-001": {
+      "coldStartMs": 763,
+      "pass": true
+    },
+    "FR-001": {
+      "menu": {
+        "labels": [
+          "文件",
+          "编辑",
+          "视图",
+          "窗口",
+          "关于"
+        ],
+        "menuBarVisible": true
+      },
+      "aboutTabSelected": "true"
+    },
+    "SC-004": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "exitCode": 0,
+          "focused": true
+        },
+        {
+          "attempt": 2,
+          "exitCode": 0,
+          "focused": true
+        },
+        {
+          "attempt": 3,
+          "exitCode": 0,
+          "focused": true
+        },
+        {
+          "attempt": 4,
+          "exitCode": 0,
+          "focused": true
+        },
+        {
+          "attempt": 5,
+          "exitCode": 0,
+          "focused": true
+        },
+        {
+          "attempt": 6,
+          "exitCode": 0,
+          "focused": true
+        },
+        {
+          "attempt": 7,
+          "exitCode": 0,
+          "focused": true
+        },
+        {
+          "attempt": 8,
+          "exitCode": 0,
+          "focused": true
+        },
+        {
+          "attempt": 9,
+          "exitCode": 0,
+          "focused": true
+        },
+        {
+          "attempt": 10,
+          "exitCode": 0,
+          "focused": true
+        }
+      ],
+      "windowCount": 1,
+      "pass": true
+    },
+    "FR-003": {
+      "afterInstall": {
+        "settings": {
+          "schemaVersion": 1,
+          "update": {
+            "channel": "mirror",
+            "sourceUrl": "http://127.0.0.1:13938",
+            "autoCheck": false
+          },
+          "privacy": {
+            "telemetryOptIn": false,
+            "crashReportingOptIn": false
+          },
+          "engine": {
+            "mode": "bundled",
+            "activeVersion": "2.4.8",
+            "previousVersion": "2.4.3"
+          },
+          "externalServer": {
+            "enabled": false,
+            "url": null,
+            "authType": "basic",
+            "username": "opencode",
+            "headerName": null,
+            "hasSecret": false
+          }
+        },
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:56322",
+          "version": "2.4.8",
+          "restarts": 1
+        }
+      },
+      "afterRollback": {
+        "settings": {
+          "schemaVersion": 1,
+          "update": {
+            "channel": "mirror",
+            "sourceUrl": "http://127.0.0.1:13938",
+            "autoCheck": false
+          },
+          "privacy": {
+            "telemetryOptIn": false,
+            "crashReportingOptIn": false
+          },
+          "engine": {
+            "mode": "bundled",
+            "activeVersion": "2.4.3",
+            "previousVersion": "2.4.8"
+          },
+          "externalServer": {
+            "enabled": false,
+            "url": null,
+            "authType": "basic",
+            "username": "opencode",
+            "headerName": null,
+            "hasSecret": false
+          }
+        },
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:56322",
+          "version": "2.4.3",
+          "restarts": 2
+        }
+      },
+      "hashMismatch": {
+        "activeBefore": "2.4.3",
+        "activeAfter": "2.4.3"
+      }
+    },
+    "SC-003": {
+      "afterInstall": {
+        "settings": {
+          "schemaVersion": 1,
+          "update": {
+            "channel": "mirror",
+            "sourceUrl": "http://127.0.0.1:13938",
+            "autoCheck": false
+          },
+          "privacy": {
+            "telemetryOptIn": false,
+            "crashReportingOptIn": false
+          },
+          "engine": {
+            "mode": "bundled",
+            "activeVersion": "2.4.8",
+            "previousVersion": "2.4.3"
+          },
+          "externalServer": {
+            "enabled": false,
+            "url": null,
+            "authType": "basic",
+            "username": "opencode",
+            "headerName": null,
+            "hasSecret": false
+          }
+        },
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:56322",
+          "version": "2.4.8",
+          "restarts": 1
+        }
+      },
+      "afterRollback": {
+        "settings": {
+          "schemaVersion": 1,
+          "update": {
+            "channel": "mirror",
+            "sourceUrl": "http://127.0.0.1:13938",
+            "autoCheck": false
+          },
+          "privacy": {
+            "telemetryOptIn": false,
+            "crashReportingOptIn": false
+          },
+          "engine": {
+            "mode": "bundled",
+            "activeVersion": "2.4.3",
+            "previousVersion": "2.4.8"
+          },
+          "externalServer": {
+            "enabled": false,
+            "url": null,
+            "authType": "basic",
+            "username": "opencode",
+            "headerName": null,
+            "hasSecret": false
+          }
+        },
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:56322",
+          "version": "2.4.3",
+          "restarts": 2
+        }
+      }
+    },
+    "S1": {
+      "coldStartMs": 763,
+      "menu": {
+        "labels": [
+          "文件",
+          "编辑",
+          "视图",
+          "窗口",
+          "关于"
+        ],
+        "menuBarVisible": true
+      },
+      "afterInstall": {
+        "settings": {
+          "schemaVersion": 1,
+          "update": {
+            "channel": "mirror",
+            "sourceUrl": "http://127.0.0.1:13938",
+            "autoCheck": false
+          },
+          "privacy": {
+            "telemetryOptIn": false,
+            "crashReportingOptIn": false
+          },
+          "engine": {
+            "mode": "bundled",
+            "activeVersion": "2.4.8",
+            "previousVersion": "2.4.3"
+          },
+          "externalServer": {
+            "enabled": false,
+            "url": null,
+            "authType": "basic",
+            "username": "opencode",
+            "headerName": null,
+            "hasSecret": false
+          }
+        },
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:56322",
+          "version": "2.4.8",
+          "restarts": 1
+        }
+      },
+      "afterRollback": {
+        "settings": {
+          "schemaVersion": 1,
+          "update": {
+            "channel": "mirror",
+            "sourceUrl": "http://127.0.0.1:13938",
+            "autoCheck": false
+          },
+          "privacy": {
+            "telemetryOptIn": false,
+            "crashReportingOptIn": false
+          },
+          "engine": {
+            "mode": "bundled",
+            "activeVersion": "2.4.3",
+            "previousVersion": "2.4.8"
+          },
+          "externalServer": {
+            "enabled": false,
+            "url": null,
+            "authType": "basic",
+            "username": "opencode",
+            "headerName": null,
+            "hasSecret": false
+          }
+        },
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:56322",
+          "version": "2.4.3",
+          "restarts": 2
+        }
+      },
+      "hashMismatch": {
+        "activeBefore": "2.4.3",
+        "activeAfter": "2.4.3"
+      },
+      "crashRecovery": {
+        "beforePid": 39148,
+        "afterPid": 19536,
+        "recovered": true
+      },
+      "singleInstance": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "exitCode": 0,
+            "focused": true
+          },
+          {
+            "attempt": 2,
+            "exitCode": 0,
+            "focused": true
+          },
+          {
+            "attempt": 3,
+            "exitCode": 0,
+            "focused": true
+          },
+          {
+            "attempt": 4,
+            "exitCode": 0,
+            "focused": true
+          },
+          {
+            "attempt": 5,
+            "exitCode": 0,
+            "focused": true
+          },
+          {
+            "attempt": 6,
+            "exitCode": 0,
+            "focused": true
+          },
+          {
+            "attempt": 7,
+            "exitCode": 0,
+            "focused": true
+          },
+          {
+            "attempt": 8,
+            "exitCode": 0,
+            "focused": true
+          },
+          {
+            "attempt": 9,
+            "exitCode": 0,
+            "focused": true
+          },
+          {
+            "attempt": 10,
+            "exitCode": 0,
+            "focused": true
+          }
+        ],
+        "windowCount": 1,
+        "pass": true
+      }
+    },
+    "FR-002-missing": {
+      "message": "未找到可用的本地引擎，请检查安装完整性后重试\n请确认安装完整性或调整引擎设置后重试；若问题持续，可查看诊断日志。\n重 试",
+      "retryStillError": true
+    },
+    "S2": {
+      "message": "未找到可用的本地引擎，请检查安装完整性后重试\n请确认安装完整性或调整引擎设置后重试；若问题持续，可查看诊断日志。\n重 试",
+      "retryStillError": true
+    },
+    "FR-004": {
+      "externalState": {
+        "status": "ready",
+        "mode": "external",
+        "url": "http://127.0.0.1:12593",
+        "version": "2.4.3",
+        "restarts": 0
+      },
+      "settings": {
+        "schemaVersion": 1,
+        "update": {
+          "channel": "official",
+          "sourceUrl": null,
+          "autoCheck": true
+        },
+        "privacy": {
+          "telemetryOptIn": false,
+          "crashReportingOptIn": false
+        },
+        "engine": {
+          "mode": "external",
+          "activeVersion": null,
+          "previousVersion": null
+        },
+        "externalServer": {
+          "enabled": true,
+          "url": "http://127.0.0.1:12593",
+          "authType": "basic",
+          "username": "opencode",
+          "headerName": null,
+          "hasSecret": true
+        }
+      },
+      "externalGating": {
+        "checkBtnDisabled": true,
+        "installBtnDisabled": true,
+        "rollbackBtnDisabled": true,
+        "reasonVisible": true
+      },
+      "externalCheck": {
+        "target": "engine",
+        "available": false,
+        "currentVersion": "2.4.3",
+        "latestVersion": null,
+        "notes": "外部 server 模式下已禁用引擎更新与回滚"
+      },
+      "backBundledState": {
+        "status": "ready",
+        "mode": "bundled",
+        "url": "http://127.0.0.1:12607",
+        "version": "2.4.3",
+        "restarts": 0
+      }
+    },
+    "SC-006": {
+      "externalState": {
+        "status": "ready",
+        "mode": "external",
+        "url": "http://127.0.0.1:12593",
+        "version": "2.4.3",
+        "restarts": 0
+      },
+      "externalGating": {
+        "checkBtnDisabled": true,
+        "installBtnDisabled": true,
+        "rollbackBtnDisabled": true,
+        "reasonVisible": true
+      },
+      "externalCheck": {
+        "target": "engine",
+        "available": false,
+        "currentVersion": "2.4.3",
+        "latestVersion": null,
+        "notes": "外部 server 模式下已禁用引擎更新与回滚"
+      },
+      "backBundled": {
+        "status": "ready",
+        "mode": "bundled",
+        "url": "http://127.0.0.1:12607",
+        "version": "2.4.3",
+        "restarts": 0
+      }
+    },
+    "S3": {
+      "externalState": {
+        "status": "ready",
+        "mode": "external",
+        "url": "http://127.0.0.1:12593",
+        "version": "2.4.3",
+        "restarts": 0
+      },
+      "settings": {
+        "schemaVersion": 1,
+        "update": {
+          "channel": "official",
+          "sourceUrl": null,
+          "autoCheck": true
+        },
+        "privacy": {
+          "telemetryOptIn": false,
+          "crashReportingOptIn": false
+        },
+        "engine": {
+          "mode": "external",
+          "activeVersion": null,
+          "previousVersion": null
+        },
+        "externalServer": {
+          "enabled": true,
+          "url": "http://127.0.0.1:12593",
+          "authType": "basic",
+          "username": "opencode",
+          "headerName": null,
+          "hasSecret": true
+        }
+      },
+      "externalGating": {
+        "checkBtnDisabled": true,
+        "installBtnDisabled": true,
+        "rollbackBtnDisabled": true,
+        "reasonVisible": true
+      },
+      "externalCheck": {
+        "target": "engine",
+        "available": false,
+        "currentVersion": "2.4.3",
+        "latestVersion": null,
+        "notes": "外部 server 模式下已禁用引擎更新与回滚"
+      },
+      "backBundledState": {
+        "status": "ready",
+        "mode": "bundled",
+        "url": "http://127.0.0.1:12607",
+        "version": "2.4.3",
+        "restarts": 0
+      }
+    },
+    "FR-019": {
+      "applyDevError": true
+    },
+    "FR-020": {
+      "defaults": {
+        "telemetryOptIn": false,
+        "crashReportingOptIn": false
+      }
+    },
+    "SC-005": {
+      "defaults": {
+        "telemetryOptIn": false,
+        "crashReportingOptIn": false
+      }
+    },
+    "S4": {
+      "applyDevError": true,
+      "privacyDefaults": {
+        "telemetryOptIn": false,
+        "crashReportingOptIn": false
+      },
+      "aboutInfo": {
+        "appVersion": "0.1.0",
+        "platform": "win32",
+        "arch": "x64",
+        "engine": {
+          "version": "2.4.3",
+          "url": "http://127.0.0.1:38901"
+        }
+      }
+    }
+  },
+  "tempDirs": [
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s1-ud-gDsmyN",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s1-st-hLCIs2",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s1-work-poXrLd",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s2-ud-iBez0f",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s2-st-TL8PaI",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s3-ext-state-UWwWUt",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s3-ud-bE8W3Z",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s3-st-fHp63o",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s4-ud-rL4FNV",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\acc-s4-st-hBM1pw"
+  ]
+}

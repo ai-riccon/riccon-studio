@@ -1,0 +1,146 @@
+[audit-r2] A: start
+[audit-r2] A finished
+[audit-r2] B: start
+[audit-r2] B finished
+[audit-r2] C: start
+[audit-r2] C finished
+AUDIT_RESULT_JSON={
+  "scenarios": {
+    "A": {
+      "coldStartMs": 771,
+      "menu": {
+        "labels": [
+          "文件",
+          "编辑",
+          "视图",
+          "窗口",
+          "关于"
+        ],
+        "aboutIdFound": true,
+        "menuBarVisible": true
+      },
+      "about": {
+        "drawerVisible": true,
+        "aboutTabSelected": "true",
+        "appVersionVisible": true
+      },
+      "connNonOpencode": {
+        "ok": false,
+        "error": {
+          "code": "EXTERNAL_UNREACHABLE",
+          "message": "目标不是可用的 opencode 服务",
+          "detail": "/api/info 响应缺少 opencode 服务特征（version/pid）",
+          "action": "openSettings"
+        }
+      },
+      "connIncompatible": {
+        "ok": false,
+        "error": {
+          "code": "ENGINE_INCOMPATIBLE",
+          "message": "外部 server 版本与当前客户端不兼容",
+          "detail": "需 2.4.x，实际 9.9.9，请升级客户端或更换 server 版本",
+          "action": "openSettings"
+        }
+      },
+      "connValid": {
+        "ok": true,
+        "version": "2.4.3"
+      },
+      "defaults": {
+        "channel": "official",
+        "sourceUrl": null,
+        "autoCheck": true
+      },
+      "officialUnconfigured": {
+        "target": "engine",
+        "available": false,
+        "currentVersion": "2.4.3",
+        "latestVersion": null,
+        "notes": "官方更新源未配置（管理员可配置 RICCON_UPDATE_URL）"
+      },
+      "applyInDev": {
+        "code": "UPDATE_INSTALL_FAILED",
+        "message": "仅安装包版本支持自动更新"
+      },
+      "engineState": {
+        "status": "ready",
+        "mode": "bundled",
+        "url": "http://127.0.0.1:60854",
+        "version": "2.4.3",
+        "restarts": 0
+      }
+    },
+    "B": {
+      "check": {
+        "target": "engine",
+        "available": true,
+        "currentVersion": "2.4.3",
+        "latestVersion": "2.4.8",
+        "compatible": true,
+        "min": "2.4.0",
+        "max": "2.4.9"
+      },
+      "install": {
+        "accepted": true
+      },
+      "switchDuringUpdate": {
+        "ok": false,
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:60878",
+          "version": "2.4.3",
+          "restarts": 0
+        },
+        "error": {
+          "code": "UPDATE_INSTALL_FAILED",
+          "message": "引擎更新进行中，暂不能切换到外部 server 模式，请等待完成",
+          "action": "retry"
+        }
+      },
+      "modeAfterReject": "bundled",
+      "progress": [
+        {
+          "target": "engine",
+          "phase": "verifying"
+        },
+        {
+          "target": "engine",
+          "phase": "installing"
+        },
+        {
+          "target": "engine",
+          "phase": "failed",
+          "error": {
+            "code": "ENGINE_START_FAILED",
+            "message": "更新已安装，但引擎重启失败，请手动重试",
+            "detail": "引擎启动失败",
+            "action": "retry"
+          }
+        }
+      ],
+      "finalMode": "bundled"
+    },
+    "C": {
+      "channel": "official",
+      "officialCheck": {
+        "target": "engine",
+        "available": true,
+        "currentVersion": "2.4.3",
+        "latestVersion": "2.4.5",
+        "compatible": true,
+        "min": "2.4.0",
+        "max": "2.4.9"
+      }
+    }
+  },
+  "tempDirs": [
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit2-a-ud-yVX55a",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit2-a-st-OcR3bE",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit2-b-ud-lgeSMm",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit2-b-st-J2Mdw2",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit2-b-zip-EZbeaR",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit2-c-ud-7EhFYB",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit2-c-st-PFVcNK"
+  ]
+}

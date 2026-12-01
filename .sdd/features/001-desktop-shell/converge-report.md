@@ -89,3 +89,68 @@
 - 结论区分实测/推断：是（推断项已标注）
 - 未夸大：是（partial/blocked/未执行均明示）
 - 残留清理：本仓库引擎进程=0；本仓库 Electron 进程=0；系统 opencode 进程总计 6（=用户既有桌面应用基线 6，未误杀）；审计临时目录已清理。
+
+---
+
+# R2 重新收敛（2026-12-02）
+
+- 审计会话：spec-auditor 委派会话（接续 R1；源会话 c11359a9-338e-4e8e-b858-5a3a60ed20d7），轮次 R2
+- 执行 HEAD：`c14720fe4459f9a3a41b65fa9a38c7d88b92c015`（代码 HEAD `011b5ca` + 状态；开工/结束复核一致：是）
+- 分支：`001-desktop-shell`
+- skill 真实执行：**是**（Skill 工具 `speckit-converge`；check-prerequisites 钉住 `SPECIFY_FEATURE_DIRECTORY=specs/001-desktop-shell` + `NO_PERSIST=1` → ok；`.specify/extensions.yml` `hooks: {}` → no-op；skill-runs 第 22 行）
+- 终态：**Converged** — `tasks.md` 逐字节未变（sha256 `7f4a60c477b3cbc808207656d19a6ca0cd0a88e46f4044b77c7e1a5bb3648660`，审计前后一致；未追加 Phase 8）
+
+## R2.1 F1–F9 闭环复核（全部实测）
+
+| 发现 | 复核结论 | 证据 |
+|---|---|---|
+| F1 菜单缺关于 | **已闭环**：菜单 [文件,编辑,视图,窗口,关于]；点击「关于」→ 设置抽屉「关于」页签选中（应用版本可见） | converge-evidence/r2-audit-all.txt 场景 A；r2-e2e-us3.txt（T036 用例）；screenshots/FR-001-2-menu-about.png、FR-001-3-about-details.png |
+| F2 安装/回滚不重启引擎 | **已闭环**：L2 update-restart 实测 2.4.3→2.4.8→2.4.3（真实生命周期+可运行假引擎）；E2E 场景 6 断言运行版本与 PID 变化；lifecycle.restart ready 态缺陷修复后 US1 启动/杀进程恢复回归通过 | r2-l2.txt（update-restart 1 用例）；r2-e2e-us2.txt（场景 6，3.1s）；r2-e2e-us1.txt（场景 1/3）；acceptance-run-log.txt（安装后 running 2.4.8、回滚后 2.4.3） |
+| F3 external 更新未灰置 | **已闭环**：三按钮 disabled + 原因 Alert；后端 `update:check` external 返回 available=false + note（不联网） | r2-e2e-us2.txt（场景 8 断言）；acceptance-run-log.txt（externalGating 全部 true）；screenshots/FR-004-4-update-disabled.png |
+| F4 客户端更新缺安装步骤 | **已闭环（实现/单测/UI 状态）**：`update:apply` 通道 + `quitAndInstall(false,true)` + 下载完成按钮；dev 下可读提示；单测覆盖下载前拒绝/参数/守卫 | r2-unit-targeted.txt（app-update 18 用例）；acceptance-run-log.txt（applyDevError=true）；screenshots/FR-019-4-apply-button.png、FR-019-5-apply-dev-error.png；packaged 端到端安装属投产 CI（风险） |
+| F5 连通测试不校验身份/版本 | **已闭环**：非 opencode 200 → EXTERNAL_UNREACHABLE「目标不是可用的 opencode 服务」；9.9.9 → ENGINE_INCOMPATIBLE；真实 2.4.3 → ok | converge-evidence/r2-audit-all.txt 场景 A；r2-l2.txt（external-server 4 用例）；screenshots/FR-004-5-identity-error.png、FR-004-6-incompatible-error.png |
+| F6 official 占位源 | **已闭环**：移除占位常量；`RICCON_UPDATE_URL` 配置时 official 引擎检查 available=true（2.4.5），未配置时返回可读提示且不联网；README 记录 | converge-evidence/r2-audit-all.txt 场景 A/C；r2-unit-targeted.txt（update 19 用例） |
+| F7 NSIS 未验证 | **已闭环**：`node scripts/pack-smoke.mjs --nsis` PASS（installer 225.4 MB；静默安装→引擎 2.4.3 就绪→静默卸载→无残留） | converge-evidence/r2-nsis.txt |
+| F8 external 切换无更新守卫 | **已闭环**：慢下载安装进行中切换 external → 拒绝（可读原因），模式保持 bundled；安装结束锁释放 | converge-evidence/r2-audit-all.txt 场景 B |
+| F9 无磁盘空间预检 | **已闭环**：下载前 statfs 预检（阈值 2GB，可注入）；不足拒绝且旧版本不受影响；探测失败不阻塞 | r2-unit-targeted.txt（engine-update 12 用例含 disk space precheck）；`src/main/updater/engine-update.ts` T044 实现 |
+
+## R2.2 回归抽样（原满足项）
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| SC-001 冷启动 ≤3s | PASS（750 / 781ms） | r2-e2e-us1.txt；acceptance-run-log.txt |
+| SC-002 杀引擎一次恢复 | PASS（自动重启 1 次、PID 变化） | r2-e2e-us1.txt 场景 3；acceptance-run-log.txt（recovered=true） |
+| SC-004 单实例 10/10 | PASS（10/10 exit 0 + focused，窗口数 1） | r2-e2e-us1.txt 场景 2；acceptance-run-log.txt |
+| 隐私默认关闭 | PASS（false/false，开关持久化） | r2-e2e-us3.txt 场景 10；acceptance-run-log.txt |
+| SHA256/HTTPS、N-1 回滚 | PASS | r2-l2.txt；r2-unit-targeted.txt |
+| 引擎复用 | PASS（R1 实测 PID 不变；R2 未改动相关路径） | converge-evidence/audit-r1-all.txt 场景 C |
+
+## R2.3 E2E 验收
+
+- acceptance-matrix：**FR 8/8、SC 6/6，PASS 22 / FAIL 0 / BLOCKED 0**（`acceptance/acceptance-matrix.md`）
+- 截图：40 张（`acceptance/screenshots/`，1280×745，3.4MB，预算内）；运行日志 `acceptance/acceptance-run-log.txt`
+- UX 评审：CRITICAL 0 / HIGH 0 / MEDIUM 1 / LOW 6（`acceptance/ux-review.md`）；**不阻断门③**
+- 验收环境：真实 Electron + 真实 opencode 2.4.3；引擎更新用 localhost mock 清单 + 可运行假引擎 2.4.8（E2E 口径）
+
+## R2.4 终局全量回归
+
+- 见 `.sdd/features/001-desktop-shell/l3-evidence.md`（L3+L5+pack smoke；在验收证据提交 HEAD 上执行一次；数字在下方补记）
+
+## R2.5 观察项 / 风险（不追加任务）
+
+1. **contracts/ipc-contract.md 文档滞后**：未列 `update:apply` 通道与 `app:navigateSettings` 事件（shared 类型与契约测试均已同步，契约文档为 spec-kit 产物、属 lead 写入边界）→ 建议 lead 在门③前同步该文档（不阻塞 Converged）。
+2. **quitAndInstall 立即退出**：`update:apply` 响应可能来不及回传；UI 以「应用将退出并安装」明示；dev 下验证按钮与可读错误，打包端到端安装属投产 CI（B10 风险 4）。
+3. **official 源仅环境变量**（`RICCON_UPDATE_URL`，无 UI 入口）：经审计确认可用且有未配置提示；企业部署需注入环境变量（README 记录）。
+4. **NSIS 未签名**：electron-builder 日志「no code signing certificate configured」；投产需签名（SmartScreen）。
+5. **假引擎 fixture 仅 Windows**（PowerShell Add-Type）；L2/E2E 目标平台为 Windows，mac/linux CI 需等价 fixture。
+6. **external 身份校验对代理改写敏感**：`/api/info` 需含 version+pid 且 2.4.x；企业代理若改写响应会被判非 opencode（预期安全收紧，建议文档说明）。
+7. **external 启动态不重测连通**（沿用 R1 结论）：启动时按持久化设置置 ready，无持续健康监控；属 002/FR-018 范畴。
+8. **多用户/错架构/端口占用/锁损坏**：设计路径存在，本机单用户环境未实测（推断项）。
+
+## R2.6 自检
+
+- 未修改产品/测试/事实源/spec/plan：是（仅本报告、acceptance 证据、skill-runs；tasks.md 未变）
+- 未执行修复：是
+- 结论区分实测/推断：是
+- 未夸大：是（dev/打包限制、未实测边界均标注）
+- 残留清理：本仓库引擎进程=0；本仓库 Electron 进程=0；系统 opencode 进程总计 6（=用户既有基线，未误杀）；临时目录已清理；NSIS 安装目录已卸载删除

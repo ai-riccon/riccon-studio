@@ -1,0 +1,21 @@
+# L2 integration (audit R2) 2026-12-02T00:44:40+08:00 HEAD=c14720fe4459f9a3a41b65fa9a38c7d88b92c015
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Development/riccon-studio/apps/desktop[39m
+
+ [32m✓[39m tests/integration/engine-update.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 9559[2mms[22m[39m
+   [32m✓[39m engine update integration (mock manifest server) [2m(3)[22m
+     [33m[2m✓[22m[39m downloads, verifies, installs versioned dirs, switches activeVersion and rolls back N-1[33m 1491[2mms[22m[39m
+ [32m✓[39m tests/integration/engine-lifecycle.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 6908[2mms[22m[39m
+   [32m✓[39m engine lifecycle integration (real opencode) [2m(1)[22m
+     [33m[2m✓[22m[39m starts, becomes ready, recovers after engine kill, and leaves no residual process[33m 6889[2mms[22m[39m
+ [32m✓[39m tests/integration/update-restart.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2550[2mms[22m[39m
+   [32m✓[39m engine update auto-restart integration (T037) [2m(1)[22m
+     [33m[2m✓[22m[39m installs a new engine version, restarts into it, rolls back and restarts again[33m 919[2mms[22m[39m
+ [32m✓[39m tests/integration/external-server.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1597[2mms[22m[39m
+ [32m✓[39m tests/integration/ipc-contract.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m13 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (14)[39m
+[2m   Start at [22m 00:44:41
+[2m   Duration [22m 21.48s[2m (tests 99%)[22m
+
