@@ -84,3 +84,8 @@
 - 契约同步：app:openLogs 通道已由 lead 补入 contracts/ipc-contract.md
 - 偏差认可：main/index.ts 与 preload/bridge.ts 边界外修改（openLogs 必需）
 - 下一步：converge 派发（spec-auditor 新会话）；审计窗口内 lead 停止提交
+
+## 2026-12-02 00:16 converge-R1 — 审计 Diverged，修复批路由
+- 证据：converge-report.md（91 行）+ converge-evidence（audit-r1-all.txt 274 行原始输出）；fa2f4c1 仅 tasks 追加/报告/证据/台账（append-only 12 行）；判定 0C/5H/2M/2L，追加 T036–T044
+- risk_watch 结论：F2 更新后不重启=差距成立（T037）；official 占位=差距（T041）；patch 作用域=安全语义未受损（观察项）；external 无监控=002 范围；mac/linux/图标=投产项
+- 下一步：B9 派发（T036/T037/T038/T040/T043）→ B10（T039/T041/T042/T044）→ auditor re-converge
