@@ -6,7 +6,7 @@
 
 ## Summary
 
-交付 P1 M1 核心闭环：工作空间（打开/最近/切换/会话分组）+ 会话生命周期（新建/搜索/重命名/归档/删除）+ 消息历史与流式渲染（text/reasoning/tool/step、工具卡片、中断）+ Composer（文本/附件/steer/queue）+ 权限审批（卡片/三种决策/已保存规则）+ SSE 断线重连与快照刷新兜底。
+交付 P1 M1 核心闭环：工作空间（打开/最近/切换/会话分组）+ 会话生命周期（新建/搜索/重命名/归档/删除）+ 消息历史与流式渲染（text/reasoning/tool/step、工具卡片、中断）+ Composer（文本/附件/steer/queue）+ 权限审批（卡片/三种决策/已保存规则）+ SSE 断线重连与快照刷新兜底。同步交付**Qoder Desktop 参照的全局视觉基线**：暖纸浅色、三栏工作台、扁平消息、浮动 Composer 与可折叠上下文面板（riccon 品牌，不使用 Qoder 素材）。
 
 技术路径：**main 进程持有 `@opencode/client`（SDK 2.4.3）与 SSE 订阅**，renderer 只经类型化 IPC 收发命令与批处理事件（引擎 URL/口令不出 main，CSP 保持 `connect-src 'self'`）。事件在 main 经 `packages/shared` 纯函数规范化并 16ms 批处理；renderer 以单一 Zustand store 收敛事件 → UI，生成结束/断线恢复/切回会话均以引擎快照兜底。消息历史用「SDK cursor 分页 + 虚拟滚动」；权限规则直接使用引擎 `permission.request.list` / `permission.saved.*`。E2E 用真实引擎 + 本地 mock OpenAI 兼容 provider（opencode.json 自定义 provider）驱动流式与工具/权限场景。
 
@@ -14,7 +14,7 @@
 
 **Language/Version**: TypeScript 5.9（strict）/ Node 22+（Electron 45 内置）/ React 19.3
 
-**Primary Dependencies**: Electron 45、@opencode/client 2.4.3（ESM-only，main 动态 import）、React 19 + Ant Design 5（zh_CN）+ Zustand、Vite 6；新增 `@tanstack/react-virtual@3.14.31`、`react-markdown@10.1.0` + `remark-gfm@4.0.1`（不启用 raw HTML / 语法高亮器，research R4/R5）；测试 Vitest + Testing Library + Playwright 1.65
+**Primary Dependencies**: Electron 45、@opencode/client 2.4.3（ESM-only，main 动态 import）、React 19 + Ant Design 5（zh_CN）+ Zustand、Vite 6；`@ant-design/icons@5.6.1`（既有依赖，UI 图标）；新增 `@tanstack/react-virtual@3.14.31`、`react-markdown@10.1.0` + `remark-gfm@4.0.1`（不启用 raw HTML / 语法高亮器，research R4/R5）；系统字体栈（无外部字体）；测试 Vitest + Testing Library + Playwright 1.65
 
 **Storage**: `userData/workspaces.json`（最近工作空间，001 已有）；`userData/ui-state.json`（活动空间/各空间选中会话，002 新增）；`userData/logs/chat-events.log`（未知事件诊断，限频滚动）；会话/消息/权限由 opencode 引擎托管，客户端不建库
 
@@ -42,7 +42,7 @@
 | IV. 分层测试与闭包 | PASS | 批次 L1 + L2 闭包；终局 L3 + E2E 一次；新增 IPC/事件映射命中横切清单 → 闭包加宽 + converge 必查 |
 | V. 真实环境验收 | PASS | E2E 真实 Electron + 真实 2.4.3 引擎；模型经本地 mock provider（被测对象仍为真实引擎） |
 | VI. 代码质量与反脆弱 | PASS | TS strict、eslint；事件/分页断言行为不锁内部；1000 条性能用动态测量 |
-| VII. UX 与性能基线 | PASS | 三态（loading/empty/error）+ 操作反馈；SC-005/009/013/014 纳入 E2E 测量与截图 |
+| VII. UX 与性能基线 | PASS | Qoder 参照暖纸三栏视觉基线（SC-017/018）+ 三态/键盘/对比度；SC-005/009/013/014 纳入 E2E 测量与截图 |
 | VIII. 简单性（YAGNI） | PASS | 单窗口；不建本地会话库；非当前会话不主动补齐增量；归档用列表筛选而非新页面 |
 | IX. 上游绑定与薄业务层 | PASS | 不 fork opencode；会话/消息/权限全部经 SDK；客户端仅做传输、状态归并与 UI |
 | 项目特有条款（安全/边界） | PASS | 引擎凭证留 main；IPC 白名单；附件工作空间边界校验；P1 无服务端 |
@@ -75,11 +75,20 @@
 - `ipc-contract.ts`：新增调用/事件通道与类型断言（沿用 001 编译期完整性断言）。
 - `engine.ts`：扩展 `RErrorCode`；`WorkspaceRef` 保持兼容。
 
+### UI/UX 视觉系统（Qoder Desktop 参照）
+
+- 设计事实源：`.sdd/architecture.md §UI/UX 设计基线`（tokens/尺寸/组件/断点）；本特性交付浅色基线，深色 tokens 预留。
+- `renderer/theme/tokens.css` + `theme.ts`：CSS variables + AntD 5 `ConfigProvider` token 映射（colorPrimary=accent、colorBgLayout=canvas、colorBgContainer=surface、colorBorder、colorText、borderRadius）；系统字体栈；统一 spacing/radius/shadow/动效。
+- `renderer/app-shell/AppShell.tsx`：三栏骨架（侧栏 288 / 对话 / 上下文 340）；顶栏；响应式（1024–1279 右栏折叠、<1024 侧栏可收起）；设置抽屉沿用容器但统一 tokens。
+- 组件规范：侧栏工作空间切换器+分组会话列表（选中 pill/角标）；对话头部面包屑+状态 pill+操作图标；assistant 扁平消息（头像/名称/可折叠「已处理」/工具活动）与 user 右对齐浅灰绿气泡；运行中计时；白色工具/文件卡；浮动 Composer（底部工具条/附件 chips/queue·steer/深色圆形发送/停止）；权限卡；右侧上下文面板分区（会话概览/待处理权限/工具活动/附件/来源，分区标题+紧凑行）；空态/骨架/错误态。
+- 品牌边界：暖纸色系参照 Qoder 实窗采样（topbar `#EBEBC7`、sidebar `#E1E4D2`、user bubble `#F2F4F2`）；accent 用 riccon 绿 `#0E9F6E`；不使用 Qoder logo/图标/素材。
+- 验收：1280×800 / 1024×768 / 960×640 截图；UX checklist 0 CRITICAL/0 HIGH；键盘/焦点/对比度检查。
+
 ### 测试与证据
 
-- L1：shared 映射（已知/未知事件、幂等 ordinal、tool 状态机）、store reducer、组件（列表/卡片/Composer/权限）、workspace/attachment 校验、gateway fake SDK。
+- L1：shared 映射（已知/未知事件、幂等 ordinal、tool 状态机）、store reducer、组件（列表/卡片/Composer/权限/主题 tokens）、workspace/attachment 校验、gateway fake SDK。
 - L2：IPC 契约全集（含新通道）、ChatGateway 对 fake HTTP/SSE、真实引擎桥接冒烟（隔离 XDG/端口）、重连状态机。
-- L5：US1–US5 + 边界（无效目录/归档当前会话/1000 条/断线/未知事件/附件超限）；mock provider 脚本化 text/tool/permission（provider 启动预热约 1s 后再建会话；终态以 `session.execution.*` 断言）；截图入 `.sdd/features/002-workspace-chat-core/acceptance/`。
+- L5：US1–US6 + 边界（无效目录/归档当前会话/1000 条/断线/未知事件/附件超限/三档窗口与键盘）；mock provider 脚本化 text/tool/permission（provider 启动预热约 1s 后再建会话；终态以 `session.execution.*` 断言）；1280/1024/960 截图 + 关键状态（empty/loading/error/permission/tool running）与 UX checklist 入 `.sdd/features/002-workspace-chat-core/acceptance/`。
 - L4：新增 UI 依赖（虚拟列表/Markdown）与 E2E fixture 变更命中「依赖清单/构建配置」横切项 → 批次内执行 build + 启动探针，converge 必查打包 smoke。
 - `.sdd/testing-standards.md` 更新 L2 映射：`main/chat/**`、`renderer/events/**`、`preload`、`packages/shared/chat*`、E2E fixture 变更的闭包规则。
 
@@ -123,6 +132,11 @@ apps/desktop/src/
 │   ├── bridge.ts               # + chat/workspaces 类型化 API
 │   └── __tests__/
 └── renderer/
+    ├── theme/
+    │   ├── tokens.css          # Qoder 参照暖纸 tokens（CSS variables）
+    │   └── theme.ts            # AntD ConfigProvider token 映射 + 字体/动效
+    ├── app-shell/
+    │   └── AppShell.tsx        # 顶栏 + 三栏骨架 + 响应式折叠 + 设置容器
     ├── events/
     │   ├── store.ts            # Zustand 单一收敛 store
     │   ├── apply.ts            # 事件归并（幂等）
@@ -130,16 +144,19 @@ apps/desktop/src/
     ├── sessions/
     │   ├── WorkspaceSwitcher.tsx
     │   ├── SessionSidebar.tsx / SessionItem.tsx / SessionSearch.tsx
-    │   ├── ChatPane.tsx / MessageList.tsx / MessageItem.tsx
+    │   ├── ChatPane.tsx / ChatHeader.tsx / MessageList.tsx / MessageItem.tsx
     │   ├── parts/ (TextPart / ReasoningPart / ToolCard / FilePart)
     │   ├── Composer.tsx / ConnectionBanner.tsx / EmptyState.tsx
+    │   └── __tests__/
+    ├── context-panel/
+    │   ├── ContextPanel.tsx    # 待处理权限/连接状态/工具活动/附件
     │   └── __tests__/
     ├── permissions/
     │   ├── PermissionCard.tsx / PermissionBadge.tsx / SavedPermissionsPanel.tsx
     │   └── __tests__/
-    ├── settings/SettingsDrawer.tsx   # + 权限规则页签
+    ├── settings/SettingsDrawer.tsx   # + 权限规则页签（统一 tokens）
     ├── i18n/zh-CN.ts
-    └── styles.css                    # 两栏布局/消息流/卡片样式
+    └── styles.css                    # 三栏布局/消息流/卡片/响应式
 packages/shared/src/
 ├── chat.ts               # 实体/事件/常量/映射纯函数
 ├── ipc-contract.ts       # 增量通道 + 编译期断言
@@ -155,7 +172,8 @@ apps/desktop/e2e/
 ├── us3-composer.spec.ts
 ├── us4-permissions.spec.ts
 ├── us5-connection.spec.ts
-└── us6-long-session.spec.ts
+├── us6-long-session.spec.ts
+└── us7-ui-ux.spec.ts        # 三档截图/响应式/键盘焦点/状态覆盖
 ```
 
 **Structure Decision**: 沿用 001 monorepo 三段式（main/preload/renderer）与 `packages/shared`。本特性新增 `main/chat` 传输层与 `renderer/events` 收敛 store；renderer 不新增对 `@opencode/client` 的依赖，也不直接访问引擎。

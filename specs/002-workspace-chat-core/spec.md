@@ -8,7 +8,7 @@
 
 **Input**: 用户描述: "P1 M1 核心——工作空间管理（打开/最近列表/切换/会话分组）+ 会话生命周期（新建/搜索/重命名/归档/删除）+ 消息历史与流式渲染（text/reasoning/tool/step 事件族、工具卡片、中断）+ Composer（文本/附件/steer/queue）+ 权限审批（asked 卡片/once-always-reject/已保存规则）+ SSE 断线重连与快照刷新兜底"
 
-**事实源引用**: `.sdd/requirements.md` FR-005~013、FR-018、FR-030~032、NFR-001/005/007/008、SC-004/005/006/009、SC-013~016；`.sdd/architecture.md` §模块划分（renderer/sessions、renderer/events、renderer/permissions、main/workspace、packages/shared 事件映射）；ADR-002/003。参考 demo：`D:/Development/opencode-demo`（仅交互参考，全新实现）。
+**事实源引用**: `.sdd/requirements.md` FR-005~013、FR-018、FR-030~035、NFR-001/005/007/008/011/012、SC-004/005/006/009、SC-013~018；`.sdd/architecture.md` §模块划分（renderer/sessions、renderer/events、renderer/permissions、main/workspace、packages/shared 事件映射）、§UI/UX 设计基线（Qoder Desktop 参照）；ADR-002/003。参考 demo：`D:/Development/opencode-demo`（仅交互参考，全新实现）。
 
 ## Clarifications
 
@@ -104,6 +104,24 @@ Agent 请求执行敏感操作时，界面弹出审批卡片（操作/资源/说
 2. **Given** 断线后网络/引擎恢复，**When** 重连成功，**Then** 自动拉取当前会话消息、列表快照、待处理权限与会话运行状态，展示与引擎一致
 3. **Given** 引擎不可用，**When** 用户操作会话，**Then** 给出可操作错误（重试/打开设置），不出现白屏或静默失败
 
+---
+
+### User Story 6 - Qoder 式工作台视觉与交互 (Priority: P1)
+
+用户期望产品呈现与 Qoder Desktop 一致的现代工作台体验：暖纸浅色、三栏布局、紧凑侧栏、扁平 assistant 消息、浮动 Composer 与可折叠右侧上下文面板，而不是默认组件库风格。
+
+**Why this priority**: 当前 UI 缺乏产品辨识度与信息层次，直接影响日常使用效率、演示与客户信任；视觉基线必须与核心闭环同步交付。
+
+**Independent Test**: 1280/1024/960 三档窗口截图 + 键盘主流程 + UX checklist 评审。
+
+**Acceptance Scenarios**:
+
+1. **Given** 应用启动进入工作台，**When** 查看主界面，**Then** 呈现三栏：左侧工作空间/会话、中间对话、右侧可折叠上下文面板（会话概览/待处理权限/工具活动/附件/来源）
+2. **Given** 工作台任意页面，**When** 查看视觉，**Then** 暖纸画布、鼠尾草侧栏、白色内容卡、浅灰绿用户气泡、扁平 assistant 消息；保留 riccon 品牌，不使用 Qoder logo/素材
+3. **Given** 窗口缩放到 1024/960 宽，**When** 继续使用，**Then** 右侧面板折叠、侧栏可收起，消息与 Composer 无横向破版
+4. **Given** 键盘用户，**When** 完成打开工作空间→新建会话→发送→审批→中断主流程，**Then** 焦点可见、Tab 顺序正确、Enter 发送 / Shift+Enter 换行、Esc 关闭浮层，文本对比度满足 AA
+5. **Given** 设置/空态/加载/错误等界面，**When** 查看，**Then** 与工作台同一视觉 tokens 与组件规范，状态表达齐全且不只依赖颜色
+
 ### Edge Cases
 
 - 打开不存在的目录/无权限目录 → 明确提示，不加入最近列表
@@ -116,6 +134,9 @@ Agent 请求执行敏感操作时，界面弹出审批卡片（操作/资源/说
 - 权限请求到达时会话未选中 → 在列表角标提示待处理数量；请求属于其他工作空间时 → 在该工作空间切换器条目显示待处理角标
 - 中断在工具执行中触发 → 界面状态收敛，无悬挂 loading
 - 事件类型未知（上游新增）→ 忽略并记录诊断日志，不影响渲染
+- 窗口缩放到 960/1024 宽或系统缩放 125%/150% → 三栏折叠规则生效，无横向滚动/文字重叠
+- 超长会话标题/文件名 → 单行截断 + tooltip，不撑破侧栏/右栏
+- 用户启用 reduced-motion → 关闭非必要动效，保留状态反馈
 
 ## Requirements *(mandatory)*
 
@@ -134,6 +155,9 @@ Agent 请求执行敏感操作时，界面弹出审批卡片（操作/资源/说
 - **FR-030**（引用 .sdd FR-030）: 消息历史 MUST 支持长会话（≥1000 条消息）分页或虚拟滚动，加载不阻塞输入交互
 - **FR-031**（引用 .sdd FR-031）: 附件 MUST 在发送前校验数量与大小（默认单条 ≤10 个、单文件 ≤20MB；plan 可依实测调整并登记），超限给出可读提示
 - **FR-032**（引用 .sdd FR-032）: 未知事件类型或非法载荷 MUST 安全忽略并记录诊断日志，不得导致渲染中断
+- **FR-033**（引用 .sdd FR-033）: UI MUST 采用暖纸浅色设计 tokens（米白画布/鼠尾草侧栏/白色内容卡/浅灰绿用户气泡/扁平 assistant 消息/绿色系 accent）与统一样式；Qoder Desktop 为视觉参照，保留 riccon 品牌，不使用其 logo/素材
+- **FR-034**（引用 .sdd FR-034）: 工作区 MUST 为三栏布局（左侧工作空间/会话、中间对话、右侧可折叠上下文面板：会话概览/待处理权限/工具活动/附件/来源；文件/终端不在本特性）；1024–1279px 右栏折叠、<1024px 侧栏可收起
+- **FR-035**（引用 .sdd FR-035）: 交互与可访问性 MUST 满足：主流程键盘可达、焦点可见、Enter 发送/Shift+Enter 换行、Esc 关闭浮层、Tab 顺序正确、文本对比度 WCAG AA、loading/empty/error/disabled 状态齐全、动效 ≤200ms（尊重 reduced-motion）
 
 ### Key Entities
 
@@ -144,6 +168,13 @@ Agent 请求执行敏感操作时，界面弹出审批卡片（操作/资源/说
 - **PermissionRequest**: 权限请求（id、会话、操作、资源清单、说明、决策状态）
 - **EventEnvelope**: 事件流规范化信封（类型、会话、载荷）——渲染状态机的唯一输入
 - **Attachment**: 待发送文件引用（路径、大小、类型；发送前按数量/大小上限校验）
+
+### UI/UX Baseline（Qoder Desktop 参照）
+
+- 设计 tokens、布局尺寸、组件规范与响应式规则以 `.sdd/architecture.md §UI/UX 设计基线` 为准；本特性交付浅色基线，深色 tokens 预留不实现。
+- 三栏：左侧工作空间/会话 + 中间对话 + 右侧 002 上下文面板（会话概览/权限/工具活动/附件/来源）；文件/终端留 004/M2。
+- 视觉：暖纸浅色、扁平 assistant 消息、右对齐浅灰绿用户气泡、白色卡片、绿色 accent、系统字体；不使用 Qoder logo/素材。
+- 交互/可访问性：见 FR-035 与 SC-018；三档窗口截图作为验收证据。
 
 ## Success Criteria *(mandatory)*
 
@@ -156,6 +187,8 @@ Agent 请求执行敏感操作时，界面弹出审批卡片（操作/资源/说
 - **SC-014**（引用 .sdd SC-014）: 权限请求到达至卡片可见 ≤1s；三种决策送达成功率 100%（E2E 实测）
 - **SC-015**（引用 .sdd SC-015）: 附件发送成功率 100%（合法文件）；超限文件 100% 被拦截并提示
 - **SC-016**（引用 .sdd SC-016）: 注入未知事件类型后会话渲染不中断，诊断日志可查该事件类型
+- **SC-017**（引用 .sdd SC-017）: Qoder 参照视觉基线经 UX 评审 0 CRITICAL/0 HIGH、MEDIUM ≤5；1280/1024/960 三档窗口布局无破版
+- **SC-018**（引用 .sdd SC-018）: 主流程键盘可完成、焦点可见、文本对比度 AA；loading/empty/error/disabled 状态齐全
 
 ## Assumptions
 
@@ -163,5 +196,9 @@ Agent 请求执行敏感操作时，界面弹出审批卡片（操作/资源/说
 - 权限审批对应引擎 permission 资源（once/always/reject 语义）；「始终允许」规则的持久化归引擎侧，客户端提供查看与撤销入口
 - 附件通过引擎 prompt files 机制传递（SDK 仅接受 uri，无客户端限制）；默认上限为单条 ≤10 个、单文件 ≤20MB，不设类型白名单，plan 可依实测调整并登记
 - 界面语言简体中文；单窗口内会话切换（多窗口非本特性范围）
+- 视觉参照 Qoder Desktop 当前版本（暖纸浅色/三栏/扁平消息）；仅交付浅色基线，深色 tokens 预留；不使用 Qoder logo/图标/素材，品牌与 accent 使用 riccon 自有
+- 视觉参照只用于布局/色系/密度/交互模式；Qoder 的 Quest、子智能体、后台任务、技能与 MCP、知识库、Repo Wiki、站点、自动化等条目不在 002 范围；侧栏底部仅设置/帮助/关于/用户信息
+- 右侧上下文面板仅承载 002 数据（会话概览/权限/工具活动/附件/来源）；文件浏览与终端分别留 004/M2
+- Composer 不提供模型切换与「自动审批」模式选择（模型/Agent 属 003，审批按请求逐次进行）；不展示未实现能力的入口
 - Session 数据可包含引擎的模型/Agent 字段，但 002 不展示、不切换（FR-015 属 003 范围）
 - 本特性不包含：文件面板（004）、模型配置与切换（003）、终端/fork/git 等 M2 能力（005）

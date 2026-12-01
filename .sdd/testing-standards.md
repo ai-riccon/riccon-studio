@@ -52,6 +52,7 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | `apps/desktop/src/renderer/**` | `vitest related <files>` | 事件流全局 store/Provider 变更时 → 冒烟 E2E |
 | `apps/desktop/src/renderer/events/**` | 事件映射/归并 reducer 单测全部 | 所有消费该事件族的组件/store 测试 + chat E2E 冒烟 |
 | `apps/desktop/src/renderer/permissions/**` | 权限卡片/角标组件测试 | 事件 store 测试 + 权限 E2E（真实引擎） |
+| `apps/desktop/src/renderer/theme/**` / `app-shell/**` | theme/布局组件测试 | 1280/1024/960 三档视觉 E2E + UX checklist |
 | `packages/shared/**` | shared 单测 | **全部引用该包的测试**（desktop main/renderer 全量相关） |
 | 引擎管理（engine/updater/service 探测） | 引擎集成测试 | 含 spawn/探活的全部集成测试（隔离 XDG 状态目录） |
 | `electron-builder.*` / 打包脚本 / 原生依赖 | 打包 smoke | L4 启动探针 + 目标平台矩阵 smoke |

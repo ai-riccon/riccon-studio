@@ -133,3 +133,10 @@
 - 证据：checklists/chat-core.md CHK001–CHK040 全部勾选、0 未勾选；checklists/requirements.md 17/17；hooks no-op
 - 回源修复：FR-012 生成中默认 queue；FR-013 跨工作空间权限角标；FR-032 覆盖非法载荷；spec Assumptions/Key Entities 声明模型/Agent 属 003；plan/data-model/contracts 补测量点、重连策略、日志限频、附件 20MB<20MiB
 - 下一步：提交门②评审 → 用户「通过」后 /speckit-tasks → G3 /speckit-analyze
+
+## 2026-12-02 01:38 gate2-revision — 门②修改意见处置：Qoder 参照 UI/UX
+- 用户意见：参照 Qoder 桌面版优化 UI/UX（现 UI 太丑）；确认=全局视觉基线/暖纸浅色/三栏/Qoder 风格+riccon 品牌
+- 证据：Qoder Desktop 实窗截图（更正版：左导航+中对话+右分区上下文面板/Composer 工具条/运行计时）+ 官方文档（overview/task-management/conversation-input/settings）
+- 事实源：.sdd/requirements.md 新增 FR-033~035/NFR-011/012/SC-017/018；architecture 新增 §UI/UX 设计基线（tokens/三栏/组件/响应式/可访问性）；testing-standards 增 visual 映射
+- 产物：spec US6/FR-033~035/SC-017~018；plan §UI/UX 视觉系统；checklists/ux.md 30/30；chat-core 40/40；requirements 17/17
+- 下一步：重新提交门② → 用户通过后 /speckit-tasks → G3
