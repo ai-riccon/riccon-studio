@@ -146,7 +146,7 @@
 - [ ] T042 扩展 mock provider 场景脚本：`e2e/fixtures/mock-model-server.ts`（失败/中断/工具错误/长文本流）与 `e2e/fixtures/workspace.ts`（预热硬化/多场景 workspace）；验证：US2/US4/US5 E2E 复用同一基座（research R6）
 - [ ] T043 实现 1000 条消息种子与长会话 E2E：`e2e/fixtures/seed-session.ts`（优先 `experimental.session.import`，回退 synthetic 批量）+ `e2e/us6-long-session.spec.ts`（打开 ≤2s、滚动、输入不阻塞）；验证：`npm run test:e2e -w @riccon/desktop -- us6`；引用 `data-model.md §SessionMessagesWindow`
 - [ ] T044 E2E 全套整合与清理：`e2e/fixtures/app.ts`（附件路径注入/临时目录/进程清理）、全部 chat E2E 串行；验证：无残留引擎进程、用户既有进程基线不变
-- [ ] T045 Polish 全量收口：`apps/desktop` 全量 typecheck/lint/unit/integration + build + 启动探针；删除未被引用的 `renderer/app-shell/App.tsx`（001 空态壳）；更新 batch 报告；验证：命令与数字入报告（L3/L5 由 auditor 终局执行）
+- [ ] T045 Polish 全量收口：`apps/desktop` 全量 typecheck/lint/unit/integration + build + 启动探针；删除未被引用的 `renderer/app-shell/App.tsx`（001 空态壳）；评估引擎注入的长 system/synthetic 文本消息折叠/过滤策略；更新 batch 报告；验证：命令与数字入报告（L3/L5 由 auditor 终局执行）
 - [ ] T046 文档与契约同步：`specs/002-workspace-chat-core/quickstart.md`、`contracts/ipc-contract.md`、`.sdd/testing-standards.md` 如有漂移；验证：derived 文档与 .sdd 一致
 - [ ] T047 quickstart 场景实跑与证据准备：按 `quickstart.md` 跑 US1–US6 手工场景；记录截图/命令输出到 `.sdd/features/002-workspace-chat-core/acceptance/` 预备目录（最终由 auditor 复核）
 
