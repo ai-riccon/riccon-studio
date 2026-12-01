@@ -8,12 +8,12 @@
     "branch": "002-workspace-chat-core",
     "phase": "implement",
     "gate": "B8 核验通过 @bfacdfb：L0 PASS；L1 desktop 396/396 + shared 50/50；L2 6+1 skipped（真实引擎 lifecycle + IPC）；L5 定向 us5 1/1；L4 build PASS；tasks T033–T036 [X]",
-    "next": "接续 builder 031d16fd 派发 B9（T037–T041，US6：视觉细化/右侧上下文面板/响应式与可访问性/设置换肤/1280-1024-960 UX 验收）；批后 lead 独立核验（L5 us7 + UX 截图/L4）"
+    "next": "等待 B9 回调 → 核验 batch-report + 逐张审阅 1280/1024/960 截图与 UX 自检 + HEAD 重跑 L0/L1/L2/L5 us7/L4 → 勾选范围一致 → B10（T042–T045 Polish：mock provider 场景/1000 条/E2E 整合/全量收口）"
   },
   "head": "bfacdfb",
   "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
-    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B9", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 8, "status": "idle", "last_batch": "002-B8 (T033-T036) 核验通过" },
+    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B9", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 9, "status": "running", "last_batch": "002-B9 (T037-T041) US6" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [

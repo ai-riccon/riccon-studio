@@ -253,3 +253,8 @@
 - lead 独立重跑：L0 PASS；L1 desktop 396/396（45 files）+ shared 50/50；L2 真实引擎 lifecycle 1/1 + IPC 5/5（1 skipped）；L5 定向 us5 1/1（17.7s）；L4 build PASS
 - 实现说明：连接恢复双路径 + activeSession 非首屏水合；无 activeSession 时 banner 占位；主题 light token 收口；1 个空临时目录被 OS 占用
 - 下一步：B9（T037–T041，US6 视觉/右栏/响应式/设置/UX 验收）
+
+## 2026-12-02 03:48 b9-dispatch — B9 派发（T037–T041，US6 视觉终局）
+- 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B9
+- 范围：Qoder 参照视觉细化、右侧上下文面板、响应式/可访问性、设置换肤、三档 UX 截图；L4 build
+- 下一步：等待回调 → lead 逐张审阅截图 + 独立核验 → B10（Polish）
