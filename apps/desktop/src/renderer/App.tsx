@@ -181,6 +181,23 @@ export default function App(): JSX.Element {
     }
   }, [api, store, handleChatError])
 
+  // 初始化连接状态（T048③）：renderer 重载后主进程事件桥可能已 connected 且无新推送，
+  // 主动读取一次，避免横幅长期停留在“正在连接引擎…”。
+  useEffect(() => {
+    let alive = true
+    void window.riccon.chat
+      .getConnection()
+      .then((connection) => {
+        if (alive && !isRError(connection)) {
+          store.applyConnection(connection)
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [store])
+
   // 事件/连接订阅（main 批处理事件 → 单一 store）
   useEffect(() => {
     const offEvents = window.riccon.onChatEvents((batch: ChatEventBatch) => {
@@ -572,6 +589,7 @@ export default function App(): JSX.Element {
             <div className="ric-chat-stack">
               <ConnectionBanner
                 connection={chatState.connection}
+                engineReady={engineReady}
                 onRetry={() => {
                   void restart()
                 }}
@@ -591,6 +609,7 @@ export default function App(): JSX.Element {
             <div className="ric-chat-stack">
               <ConnectionBanner
                 connection={chatState.connection}
+                engineReady={engineReady}
                 onRetry={() => {
                   void restart()
                 }}

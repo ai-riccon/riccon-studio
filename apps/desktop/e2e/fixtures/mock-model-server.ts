@@ -33,7 +33,64 @@ export interface MockToolCallStep {
   id?: string
 }
 
-export type MockScriptStep = MockTextStep | MockToolCallStep
+/** 失败场景（T042）：HTTP 错误响应（流式请求同样返回 JSON 错误，引擎标记生成失败）。 */
+export interface MockErrorStep {
+  kind: 'error'
+  /** 默认 500 */
+  status?: number
+  /** 默认 mock provider error */
+  message?: string
+  /** 默认 mock_error */
+  code?: string
+}
+
+/** 中断场景（T042）：先流出少量文本后断开连接（无 finish/usage/[DONE]）。 */
+export interface MockAbortStep {
+  kind: 'abort'
+  text?: string
+  chunkSize?: number
+  chunkDelayMs?: number
+  /** 断开前写出的文本块数（默认 2） */
+  afterChunks?: number
+}
+
+/** 长文本流（T042）：生成指定字符数并带首尾标记，验证大 payload 流式渲染。 */
+export interface MockLongTextStep {
+  kind: 'long-text'
+  /** 总字符数（默认 20000） */
+  chars?: number
+  /** 默认 512（大块降低测试耗时） */
+  chunkSize?: number
+  chunkDelayMs?: number
+  /** 前缀标记（默认 long-stream） */
+  marker?: string
+}
+
+/** 工具错误场景（T042）：发出一个确定性失败的本机 shell 命令。 */
+export interface MockToolErrorStep {
+  kind: 'tool-error'
+  /** 覆盖默认失败命令 */
+  command?: string
+  id?: string
+}
+
+/** 保持流打开一段时间（T042 中断用例：UI 点击停止/中断）。 */
+export interface MockHangStep {
+  kind: 'hang'
+  /** 默认 20000ms */
+  durationMs?: number
+  /** 可选先输出的文本 */
+  text?: string
+}
+
+export type MockScriptStep =
+  | MockTextStep
+  | MockToolCallStep
+  | MockErrorStep
+  | MockAbortStep
+  | MockLongTextStep
+  | MockToolErrorStep
+  | MockHangStep
 
 export interface MockModelRequest {
   model: string | null
@@ -235,13 +292,143 @@ export async function createMockModelServer(
     res.end()
   }
 
+  /** 失败场景：非 SSE 错误响应（流式请求也以 HTTP 错误结束，便于引擎走失败分支）。 */
+  function respondError(res: ServerResponse, step: MockErrorStep): void {
+    const status = step.status ?? 500
+    res.writeHead(status, { 'content-type': 'application/json' })
+    res.end(
+      JSON.stringify({
+        error: {
+          message: step.message ?? 'mock provider error',
+          type: 'mock_error',
+          code: step.code ?? 'mock_error'
+        }
+      })
+    )
+  }
+
+  /** 中断场景：写出少量增量后断开连接（无 [DONE]）。 */
+  async function streamAbort(
+    res: ServerResponse,
+    request: CompletionRequest,
+    step: MockAbortStep
+  ): Promise<void> {
+    const id = nextCompletionId()
+    const created = Math.floor(Date.now() / 1000)
+    const text = step.text ?? 'partial response before abort'
+    const pieces = splitText(text, step.chunkSize ?? DEFAULT_CHUNK_SIZE)
+    const limit = Math.max(0, Math.min(step.afterChunks ?? 2, pieces.length))
+    res.flushHeaders()
+    writeSse(res, {
+      ...baseChunk(id, created, request.model),
+      choices: [{ index: 0, delta: { role: 'assistant' }, finish_reason: null }]
+    })
+    for (let index = 0; index < limit; index += 1) {
+      if (step.chunkDelayMs !== undefined && step.chunkDelayMs > 0) {
+        await delay(step.chunkDelayMs)
+      }
+      writeSse(res, {
+        ...baseChunk(id, created, request.model),
+        choices: [{ index: 0, delta: { content: pieces[index] }, finish_reason: null }]
+      })
+    }
+    // 给客户端留出读取已写增量的时间，再在 finish/usage/[DONE] 之前结束（不完整流）
+    await delay(step.chunkDelayMs ?? 20)
+    res.end()
+  }
+
+  function longTextContent(marker: string, chars: number): string {
+    const head = `[${marker}:start]`
+    const tail = `[${marker}:end]`
+    const bodyLength = Math.max(0, chars - head.length - tail.length)
+    return `${head}${'abcdefghij'.repeat(Math.ceil(bodyLength / 10)).slice(0, bodyLength)}${tail}`
+  }
+
+  async function streamLongText(
+    res: ServerResponse,
+    request: CompletionRequest,
+    step: MockLongTextStep
+  ): Promise<void> {
+    await streamText(res, request, {
+      kind: 'text',
+      text: longTextContent(step.marker ?? 'long-stream', step.chars ?? 20_000),
+      chunkSize: step.chunkSize ?? 512,
+      ...(step.chunkDelayMs !== undefined ? { chunkDelayMs: step.chunkDelayMs } : {})
+    })
+  }
+
+  /** 保持 SSE 打开直到客户端中断或到时正常收尾（用于 UI 停止/中断场景）。 */
+  async function streamHang(
+    res: ServerResponse,
+    request: CompletionRequest,
+    step: MockHangStep
+  ): Promise<void> {
+    const id = nextCompletionId()
+    const created = Math.floor(Date.now() / 1000)
+    writeSse(res, {
+      ...baseChunk(id, created, request.model),
+      choices: [{ index: 0, delta: { role: 'assistant' }, finish_reason: null }]
+    })
+    if (step.text !== undefined && step.text.length > 0) {
+      writeSse(res, {
+        ...baseChunk(id, created, request.model),
+        choices: [{ index: 0, delta: { content: step.text }, finish_reason: null }]
+      })
+    }
+    const closed = new Promise<void>((resolve) => {
+      res.once('close', () => resolve())
+    })
+    await Promise.race([closed, delay(step.durationMs ?? 20_000)])
+    if (res.writableEnded || res.destroyed) {
+      return
+    }
+    writeSse(res, {
+      ...baseChunk(id, created, request.model),
+      choices: [{ index: 0, delta: {}, finish_reason: 'stop' }]
+    })
+    writeSse(res, {
+      ...baseChunk(id, created, request.model),
+      choices: [],
+      usage: { prompt_tokens: 16, completion_tokens: 8, total_tokens: 24 }
+    })
+    res.write('data: [DONE]\n\n')
+    res.end()
+  }
+
+  function toolErrorStep(step: MockToolErrorStep): MockToolCallStep {
+    return {
+      kind: 'tool-call',
+      tool: 'shell',
+      input: {
+        command:
+          step.command ??
+          (process.platform === 'win32'
+            ? 'powershell -NoProfile -Command "exit 1"'
+            : 'exit 1')
+      },
+      ...(step.id !== undefined ? { id: step.id } : {})
+    }
+  }
+
   async function handleCompletion(res: ServerResponse, request: CompletionRequest): Promise<void> {
     requests.push({ model: request.model, stream: request.stream, messages: request.messages })
     const step = script.shift()
 
+    if (step?.kind === 'error') {
+      respondError(res, step)
+      return
+    }
+
+    const toolStep: MockToolCallStep | null =
+      step?.kind === 'tool-call'
+        ? step
+        : step?.kind === 'tool-error'
+          ? toolErrorStep(step)
+          : null
+
     if (!request.stream) {
       const id = nextCompletionId()
-      if (step?.kind === 'tool-call') {
+      if (toolStep !== null) {
         res.writeHead(200, { 'content-type': 'application/json' })
         res.end(
           JSON.stringify({
@@ -257,9 +444,9 @@ export async function createMockModelServer(
                   content: null,
                   tool_calls: [
                     {
-                      id: step.id ?? 'call_mock_1',
+                      id: toolStep.id ?? 'call_mock_1',
                       type: 'function',
-                      function: { name: step.tool, arguments: JSON.stringify(step.input) }
+                      function: { name: toolStep.tool, arguments: JSON.stringify(toolStep.input) }
                     }
                   ]
                 },
@@ -271,10 +458,18 @@ export async function createMockModelServer(
         )
         return
       }
-      const text =
-        step?.kind === 'text'
-          ? step.text
-          : `echo: ${request.lastUserText ?? 'mock response'}`
+      if (step?.kind === 'abort') {
+        respondError(res, { kind: 'error', status: 500, message: 'mock stream aborted' })
+        return
+      }
+      let text: string
+      if (step?.kind === 'text') {
+        text = step.text
+      } else if (step?.kind === 'long-text') {
+        text = longTextContent(step.marker ?? 'long-stream', step.chars ?? 20_000)
+      } else {
+        text = `echo: ${request.lastUserText ?? 'mock response'}`
+      }
       res.writeHead(200, { 'content-type': 'application/json' })
       res.end(
         JSON.stringify({
@@ -300,8 +495,14 @@ export async function createMockModelServer(
       'cache-control': 'no-cache, no-transform',
       connection: 'keep-alive'
     })
-    if (step?.kind === 'tool-call') {
-      await streamToolCall(res, request, step, completionCounter)
+    if (toolStep !== null) {
+      await streamToolCall(res, request, toolStep, completionCounter)
+    } else if (step?.kind === 'abort') {
+      await streamAbort(res, request, step)
+    } else if (step?.kind === 'long-text') {
+      await streamLongText(res, request, step)
+    } else if (step?.kind === 'hang') {
+      await streamHang(res, request, step)
     } else {
       const textStep: MockTextStep =
         step?.kind === 'text'

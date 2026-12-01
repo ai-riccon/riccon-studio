@@ -1,5 +1,6 @@
 import {
   AppstoreOutlined,
+  LeftOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   RightOutlined,
@@ -267,22 +268,48 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
           data-open={contextOpen ? 'true' : 'false'}
           aria-label="上下文面板"
         >
-          <div className="ric-context__header">
-            <span className="ric-context__title">上下文</span>
-            <button
-              type="button"
-              className="ric-icon-button"
-              aria-label={contextOpen ? '收起上下文面板' : '展开上下文面板'}
-              aria-expanded={contextOpen}
-              onClick={() => {
-                contextManualRef.current = true
-                setContextOpen((open) => !open)
-              }}
-            >
-              <RightOutlined rotate={contextOpen ? 0 : 180} />
-            </button>
-          </div>
-          {contextOpen ? <div className="ric-context__body">{props.context ?? <ContextPlaceholder />}</div> : null}
+          {contextOpen ? (
+            <>
+              <div className="ric-context__header">
+                <span className="ric-context__title">上下文</span>
+                <button
+                  type="button"
+                  className="ric-icon-button"
+                  aria-label="收起上下文面板"
+                  aria-expanded={true}
+                  onClick={() => {
+                    contextManualRef.current = true
+                    setContextOpen(false)
+                  }}
+                >
+                  <RightOutlined />
+                </button>
+              </div>
+              <div className="ric-context__body">
+                {props.context ?? <ContextPlaceholder />}
+              </div>
+            </>
+          ) : (
+            <div className="ric-context__rail">
+              <button
+                type="button"
+                className="ric-context__rail-toggle"
+                data-testid="context-rail-toggle"
+                aria-label="展开上下文面板"
+                aria-expanded={false}
+                title="展开上下文面板"
+                onClick={() => {
+                  contextManualRef.current = true
+                  setContextOpen(true)
+                }}
+              >
+                <LeftOutlined />
+              </button>
+              <span className="ric-context__rail-label" aria-hidden="true">
+                上下文
+              </span>
+            </div>
+          )}
         </aside>
       </div>
     </main>

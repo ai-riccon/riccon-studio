@@ -24,6 +24,7 @@
   --ric-section-title: #6b7280;
   --ric-danger: #d14343;
   --ric-warning: #b7791f;
+  --ric-scrollbar-thumb: #c3d8cd;
 
   /* 字体（系统 UI 栈；无外部字体） */
   --ric-font-family:
@@ -62,6 +63,7 @@
   --ric-context-width-min: 300px;
   --ric-chat-min-width: 640px;
   --ric-sidebar-rail-width: 48px;
+  --ric-context-rail-width: 36px;
 }
 
 @media (prefers-reduced-motion: reduce) {

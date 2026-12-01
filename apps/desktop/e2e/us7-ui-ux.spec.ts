@@ -100,6 +100,32 @@ async function createSessionViaUi(window: Page, title: string): Promise<void> {
   await window.getByLabel('会话标题').fill(title)
   await window.getByRole('button', { name: /确\s*定/ }).click()
   await expect(window.getByTestId('session-item').filter({ hasText: title })).toBeVisible()
+  // 证据质量（T048）：Modal 关闭动画结束后再截图，避免 1280-empty 含新建弹窗
+  await expect(window.locator('.ant-modal')).toBeHidden({ timeout: 10_000 })
+}
+
+/** 连接横幅消失（connected）后再截图，避免与顶栏“引擎就绪”矛盾。 */
+async function waitConnectionSettled(window: Page): Promise<void> {
+  await expect(window.getByTestId('connection-banner')).toBeHidden({ timeout: 15_000 })
+}
+
+async function toggleContextRail(window: Page, expectOpen: boolean): Promise<void> {
+  const context = window.locator('.ric-context')
+  if (expectOpen) {
+    await window.getByTestId('context-rail-toggle').click()
+    await expect(context).toHaveAttribute('data-open', 'true')
+    await expect(window.getByRole('button', { name: '收起上下文面板' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
+  } else {
+    await window.getByRole('button', { name: '收起上下文面板' }).click()
+    await expect(context).toHaveAttribute('data-open', 'false')
+    await expect(window.getByTestId('context-rail-toggle')).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    )
+  }
 }
 
 async function sendMessage(window: Page, text: string): Promise<void> {
@@ -195,6 +221,7 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
     await expect(window.getByText('尚无消息')).toBeVisible()
     await expect(workspaceItem(window, workspaceName)).toHaveAttribute('aria-pressed', 'true')
     await expect(window.locator('.ric-context')).toBeVisible()
+    await waitConnectionSettled(window)
     await screenshot(window, '1280-empty.png')
 
     // 基础内容：一轮对话
@@ -231,18 +258,38 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
       window.getByTestId('message-item').filter({ hasText: '工具执行完毕' })
     ).toBeVisible({ timeout: 30_000 })
 
-    // 响应式：1024（右栏折叠）/ 960（侧栏收起）
+    // 响应式：1024（右栏折叠为窄轨，可手动展开）/ 960（侧栏收起）
     await resizeWindow(app, window, 1024, 768)
-    await expect(window.locator('.ric-context')).toBeHidden({ timeout: 10_000 })
+    await expect(window.locator('.ric-context')).toHaveAttribute('data-open', 'false', {
+      timeout: 10_000
+    })
+    await expect(window.getByTestId('context-rail-toggle')).toBeVisible()
+    await expect(window.getByTestId('context-rail-toggle')).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    )
     await expect(window.locator('.ric-sidebar')).toHaveAttribute('data-open', 'true')
     await screenshot(window, '1024-main.png')
 
+    // T048①：1024 手动展开（窄轨入口 → aria-expanded=true），再收起
+    await toggleContextRail(window, true)
+    await screenshot(window, '1024-context-open.png')
+    await toggleContextRail(window, false)
+
     await resizeWindow(app, window, 960, 640)
-    await expect(window.locator('.ric-context')).toBeHidden({ timeout: 10_000 })
+    await expect(window.locator('.ric-context')).toHaveAttribute('data-open', 'false', {
+      timeout: 10_000
+    })
+    await expect(window.getByTestId('context-rail-toggle')).toBeVisible()
     await expect(window.locator('.ric-sidebar')).toHaveAttribute('data-open', 'false', {
       timeout: 10_000
     })
     await screenshot(window, '960-main.png')
+
+    // T048①：960 手动展开上下文（窄轨仍可用），再收起
+    await toggleContextRail(window, true)
+    await screenshot(window, '960-context-open.png')
+    await toggleContextRail(window, false)
 
     await resizeWindow(app, window, 1280, 800)
 

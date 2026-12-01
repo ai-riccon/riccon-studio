@@ -114,6 +114,39 @@ describe('MessageItem — assistant flat layout', () => {
   })
 })
 
+describe('MessageItem — system/synthetic notes (T048②)', () => {
+  const longText = [
+    'The Code Mode tool catalog has changed.',
+    '',
+    'New tools are available:',
+    '- godot-ai (47 tools, 12 shown)',
+    '  tools["godot-ai"].animation_create(/* Scane path ... */ player_path: string, ...)'
+  ].join('\n')
+
+  it('collapses long multi-line system text into a one-line summary', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(MessageItem, {
+        message: { id: 'sys1', role: 'system', createdAt: 1, parts: [{ type: 'text', text: longText }] }
+      })
+    )
+    expect(html).toContain('data-testid="system-note"')
+    expect(html).toContain('data-testid="system-note-summary"')
+    expect(html).toContain('The Code Mode tool catalog has changed.')
+    expect(html).not.toMatch(/<details[^>]*\sopen/)
+    expect(html).toContain('godot-ai')
+  })
+
+  it('renders short system text inline without a collapsible wrapper', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(MessageItem, {
+        message: { id: 'sys2', role: 'system', createdAt: 1, parts: [{ type: 'text', text: '已切换模型' }] }
+      })
+    )
+    expect(html).not.toContain('data-testid="system-note"')
+    expect(html).toContain('已切换模型')
+  })
+})
+
 describe('Sidebar visual hooks & Composer send button', () => {
   it('marks selected session pill and running group', () => {
     const html = renderToStaticMarkup(

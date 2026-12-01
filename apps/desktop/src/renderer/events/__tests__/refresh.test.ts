@@ -151,4 +151,17 @@ describe('ConnectionBanner', () => {
 
     expect(render({ status: 'disconnected' })).toContain('引擎未连接')
   })
+
+  it('does not claim the engine is offline while it is ready (T048③)', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(ConnectionBanner, {
+        connection: { status: 'disconnected' },
+        engineReady: true,
+        onRetry: vi.fn()
+      })
+    )
+    expect(html).toContain('正在连接引擎')
+    expect(html).not.toContain('引擎未连接')
+    expect(html).toContain('data-status="disconnected"')
+  })
 })

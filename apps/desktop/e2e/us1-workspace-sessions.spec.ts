@@ -2,7 +2,13 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { Page } from '@playwright/test'
-import { test, expect, launchElectronApp, stopElectronApp } from './fixtures/app'
+import {
+  test,
+  expect,
+  launchElectronApp,
+  retryCleanup,
+  stopElectronApp
+} from './fixtures/app'
 import { allocateFreePort } from './fixtures/engine'
 
 /**
@@ -53,7 +59,11 @@ async function openSessionMenu(window: Page, title: string): Promise<void> {
   await window.getByLabel(`会话操作 ${title}`).click()
 }
 
-test('US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目录', async ({ window }) => {
+test('US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目录', async ({
+  app,
+  window,
+  stateDir
+}) => {
   const root = await mkdtemp(path.join(tmpdir(), 'riccon-e2e-us1-'))
   const workspaceA = path.join(root, 'ws-a')
   const workspaceB = path.join(root, 'ws-b')
@@ -129,7 +139,11 @@ test('US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目
     expect(invalid.code).toBe('WORKSPACE_INVALID')
     await expect(window.getByTestId('workspace-item')).toHaveCount(2)
   } finally {
-    await rm(root, { recursive: true, force: true })
+    // 先关闭应用/本测试引擎释放目录句柄，再清理临时工作空间（Windows EBUSY 重试）
+    await stopElectronApp(app, stateDir)
+    await retryCleanup(async () => {
+      await rm(root, { recursive: true, force: true })
+    })
   }
 })
 
@@ -194,6 +208,9 @@ test('US1：重启恢复活动工作空间与选中会话、归档状态持久',
       await stopElectronApp(relaunched, stateDir)
     }
   } finally {
-    await rm(root, { recursive: true, force: true })
+    await stopElectronApp(app, stateDir)
+    await retryCleanup(async () => {
+      await rm(root, { recursive: true, force: true })
+    })
   }
 })

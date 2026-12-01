@@ -9,7 +9,10 @@ import type { ChatConnectionState } from '@riccon/shared'
  * - 文案与颜色均来自主题 tokens；不遮挡对话操作（置于对话区顶部）
  */
 
-export function connectionBannerText(connection: ChatConnectionState): string | null {
+export function connectionBannerText(
+  connection: ChatConnectionState,
+  engineReady = false
+): string | null {
   switch (connection.status) {
     case 'connected':
       return null
@@ -22,19 +25,22 @@ export function connectionBannerText(connection: ChatConnectionState): string | 
     case 'failed':
       return connection.error?.message ?? '事件流连接失败，请重试'
     default:
-      return '引擎未连接'
+      // T048③：引擎已就绪而事件流尚未连上时，不显示「引擎未连接」（避免与顶栏矛盾）
+      return engineReady ? '正在连接引擎…' : '引擎未连接'
   }
 }
 
 export interface ConnectionBannerProps {
   connection: ChatConnectionState
+  /** 引擎运行时是否 ready（ready + disconnected → “正在连接引擎…”）。 */
+  engineReady?: boolean
   onRetry?: () => void
 }
 
 export default function ConnectionBanner(
   props: ConnectionBannerProps
 ): React.JSX.Element | null {
-  const text = connectionBannerText(props.connection)
+  const text = connectionBannerText(props.connection, props.engineReady === true)
   if (text === null) {
     return null
   }

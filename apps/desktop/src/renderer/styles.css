@@ -244,7 +244,44 @@ body {
 }
 
 .ric-context[data-open='false'] {
-  display: none;
+  width: var(--ric-context-rail-width);
+  min-width: var(--ric-context-rail-width);
+}
+
+/* 折叠态窄轨：保留可见展开入口（T048①，1024/960 可手动展开） */
+.ric-context__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ric-space-2);
+  padding: var(--ric-space-3) 0;
+}
+
+.ric-context__rail-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--ric-border);
+  border-radius: var(--ric-radius-control);
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  cursor: pointer;
+  transition: background var(--ric-motion), color var(--ric-motion);
+}
+
+.ric-context__rail-toggle:hover {
+  background: var(--ric-accent-soft);
+  color: var(--ric-action-strong);
+}
+
+.ric-context__rail-label {
+  writing-mode: vertical-rl;
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-tertiary);
+  letter-spacing: 0.08em;
 }
 
 .ric-context__header {
@@ -308,17 +345,7 @@ body {
   color: var(--ric-text-tertiary);
 }
 
-/* 响应式（骨架级；T039 完善交互记忆/焦点细节） */
-@media (max-width: 1279px) {
-  .ric-context {
-    display: none;
-  }
-
-  .ric-context[data-open='true'] {
-    display: flex;
-  }
-}
-
+/* 响应式（T039/T048：折叠态保留窄轨入口，是否展开由 data-open 控制） */
 @media (max-width: 1023px) {
   /* <1024：侧栏默认收起（窄轨）；用户手动展开仍可显示完整侧栏（当前会话记忆） */
   .ric-sidebar[data-open='false'] {
@@ -623,7 +650,41 @@ body {
   min-height: 0;
   overflow-y: auto;
   padding: var(--ric-space-4) var(--ric-space-6) 0;
-  scrollbar-color: var(--ric-accent) transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ric-scrollbar-thumb) transparent;
+}
+
+/* 细滚动条（T048④）：accent 软色 6px，thumb 圆角，不抢视觉 */
+.ric-messages::-webkit-scrollbar,
+.ric-sidebar__body::-webkit-scrollbar,
+.ric-context__body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ric-messages::-webkit-scrollbar-track,
+.ric-sidebar__body::-webkit-scrollbar-track,
+.ric-context__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ric-messages::-webkit-scrollbar-thumb,
+.ric-sidebar__body::-webkit-scrollbar-thumb,
+.ric-context__body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--ric-scrollbar-thumb);
+}
+
+.ric-messages::-webkit-scrollbar-thumb:hover,
+.ric-sidebar__body::-webkit-scrollbar-thumb:hover,
+.ric-context__body::-webkit-scrollbar-thumb:hover {
+  background: var(--ric-accent);
+}
+
+.ric-sidebar__body,
+.ric-context__body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ric-scrollbar-thumb) transparent;
 }
 
 .ric-messages__plain,
@@ -1418,6 +1479,64 @@ body {
   font-size: 11px;
 }
 
+/* 长 system/synthetic 注入（工具目录变更等，T048②）：默认一行摘要，可展开原文 */
+.ric-system-note {
+  border: 1px dashed var(--ric-border);
+  border-radius: var(--ric-radius-control);
+  background: var(--ric-surface-subtle);
+  padding: 4px 10px;
+}
+
+.ric-system-note__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+}
+
+.ric-system-note__summary::-webkit-details-marker {
+  display: none;
+}
+
+.ric-system-note__label {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ric-surface);
+  color: var(--ric-text-tertiary);
+  font-size: 11px;
+}
+
+.ric-system-note__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ric-system-note__chevron {
+  flex: none;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-system-note__body {
+  padding: 4px 0 6px;
+  border-top: 1px solid var(--ric-divider);
+  margin-top: 4px;
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+}
+
+.ric-system-note__body .ric-markdown {
+  font-size: var(--ric-font-size-sidebar);
+  color: var(--ric-text-secondary);
+}
+
 .ric-tool-activity {
   border: 1px solid var(--ric-border);
   border-radius: var(--ric-radius-card);
@@ -1637,6 +1756,7 @@ body {
 }
 
 .ric-icon-button:focus-visible,
+.ric-context__rail-toggle:focus-visible,
 .ric-attach__add:focus-visible,
 .ric-composer__segment:focus-visible {
   outline: 2px solid var(--ric-accent);
@@ -1647,5 +1767,9 @@ body {
   .ric-chat-header__dot,
   .ric-empty-state__icon {
     animation: none;
+  }
+
+  .ric-context__rail-toggle {
+    transition: none;
   }
 }

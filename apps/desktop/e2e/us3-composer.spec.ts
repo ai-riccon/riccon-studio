@@ -1,10 +1,11 @@
-import { rm, writeFile } from 'node:fs/promises'
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
 import type { Page } from '@playwright/test'
 import { MAX_ATTACHMENT_BYTES } from '@riccon/shared'
-import { test, expect } from './fixtures/app'
+import {
+  createAttachmentManifest,
+  test,
+  expect,
+  type AttachmentManifestFixture
+} from './fixtures/app'
 import {
   createMockModelServer,
   type MockModelServer
@@ -26,8 +27,7 @@ interface BridgeWindow {
   }
 }
 
-const manifestDir = mkdtempSync(path.join(tmpdir(), 'riccon-e2e-us3-manifest-'))
-const manifestPath = path.join(manifestDir, 'attachments.json')
+let manifest: AttachmentManifestFixture | null = null
 const pendingCleanups: Array<() => Promise<void>> = []
 
 async function retryCleanup(task: () => Promise<void>, attempts = 20): Promise<void> {
@@ -42,23 +42,23 @@ async function retryCleanup(task: () => Promise<void>, attempts = 20): Promise<v
 }
 
 test.beforeAll(async () => {
-  process.env['RICCON_E2E_ATTACHMENT_MANIFEST'] = manifestPath
-  await writeFile(manifestPath, '[]', 'utf8')
+  manifest = await createAttachmentManifest()
 })
 
 test.afterAll(async () => {
-  delete process.env['RICCON_E2E_ATTACHMENT_MANIFEST']
   // 应用 fixture 已关闭引擎后再清理工作空间（Windows 目录占用需重试）
   for (const cleanup of pendingCleanups.splice(0)) {
     await retryCleanup(cleanup)
   }
-  await retryCleanup(async () => {
-    await rm(manifestDir, { recursive: true, force: true })
-  })
+  await manifest?.cleanup()
+  manifest = null
 })
 
 async function writeManifest(paths: string[]): Promise<void> {
-  await writeFile(manifestPath, JSON.stringify(paths), 'utf8')
+  if (manifest === null) {
+    throw new Error('attachment manifest not initialized')
+  }
+  await manifest.set(paths)
 }
 
 async function addWorkspaceViaBridge(window: Page, workspacePath: string): Promise<unknown> {

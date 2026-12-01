@@ -94,7 +94,9 @@ describe('styles.css — layout contract', () => {
     expect(stylesCss).toContain('var(--ric-canvas)')
     expect(stylesCss).toContain('var(--ric-sidebar-width)')
     expect(stylesCss).toContain('var(--ric-context-width)')
-    expect(stylesCss).toContain('@media (max-width: 1279px)')
+    // T048①：1024–1279 折叠由 data-open + 窄轨入口实现（不再依赖 1279 媒体查询）
+    expect(stylesCss).toMatch(/\.ric-context\[data-open='false'\]/)
+    expect(stylesCss).toContain('var(--ric-context-rail-width)')
     expect(stylesCss).toContain('@media (max-width: 1023px)')
     expect(stylesCss).toContain('prefers-reduced-motion')
     expect(stylesCss).toContain(':focus-visible')

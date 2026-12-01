@@ -32,6 +32,22 @@ function render(): string {
   )
 }
 
+/** SSR 无 useEffect：通过 innerWidth 控制初始布局（T048 折叠窄轨）。 */
+function renderAtWidth(width: number): string {
+  const g = globalThis as { innerWidth?: number }
+  const previous = g.innerWidth
+  g.innerWidth = width
+  try {
+    return render()
+  } finally {
+    if (previous === undefined) {
+      delete g.innerWidth
+    } else {
+      g.innerWidth = previous
+    }
+  }
+}
+
 describe('computeResponsiveLayout', () => {
   it('maps the three breakpoint bands', () => {
     expect(computeResponsiveLayout(1280)).toEqual({ sidebarOpen: true, contextOpen: true })
@@ -57,12 +73,21 @@ describe('AppShell accessibility hooks', () => {
     expect(html).toContain('CHAT')
     expect(html).toContain('CONTEXT')
   })
+
+  it('keeps a visible context rail entry when collapsed (T048①)', () => {
+    const html = renderAtWidth(1024)
+    expect(html).toContain('data-open="false"')
+    expect(html).toContain('ric-context__rail')
+    expect(html).toContain('data-testid="context-rail-toggle"')
+    expect(html).toMatch(/aria-label="展开上下文面板"[^>]*aria-expanded="false"/)
+    expect(html).not.toContain('CONTEXT')
+  })
 })
 
 describe('styles.css accessibility/responsive contract', () => {
   it('declares breakpoints, focus ring, reduced motion and overflow guards', async () => {
     const css = await readFile(STYLES_CSS, 'utf8')
-    expect(css).toContain('@media (max-width: 1279px)')
+    // 1024–1279 的右栏折叠由 computeResponsiveLayout + data-open 驱动（无需 1279 媒体查询）
     expect(css).toContain('@media (max-width: 1023px)')
     expect(css).toContain(':focus-visible')
     expect(css).toContain('outline: 2px solid var(--ric-accent)')
@@ -71,6 +96,12 @@ describe('styles.css accessibility/responsive contract', () => {
     expect(css).toContain('min-width: 0;')
     // 断点折叠基于 data-open 状态（JS 自动折叠 + 手动记忆）
     expect(css).toMatch(/\.ric-sidebar\[data-open='false'\]/)
-    expect(css).toMatch(/\.ric-context\[data-open='true'\]/)
+    // T048①：折叠态不再 display:none，保留窄轨入口
+    expect(css).toMatch(/\.ric-context\[data-open='false'\]\s*{[^}]*--ric-context-rail-width/s)
+    expect(css).not.toMatch(/\.ric-context\s*{[^}]*display:\s*none/s)
+    expect(css).toContain('.ric-context__rail-toggle')
+    // T048④：细滚动条（accent 软色 thumb）
+    expect(css).toContain('scrollbar-color: var(--ric-scrollbar-thumb) transparent')
+    expect(css).toContain('::-webkit-scrollbar-thumb')
   })
 })

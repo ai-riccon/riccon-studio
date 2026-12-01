@@ -1,6 +1,7 @@
 import { stat } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import {
+  createScenarioWorkspace,
   createTempWorkspace,
   probeProviderIds,
   waitForProviderReady
@@ -62,6 +63,28 @@ describe('temp workspace fixture', () => {
       expect(config.model).toBeUndefined()
     } finally {
       await workspace.cleanup()
+    }
+  })
+
+  it('supports scenario presets and config rewrites (T042)', async () => {
+    const ask = await createScenarioWorkspace('permissions-ask')
+    const allow = await createScenarioWorkspace('permissions-allow')
+    const plain = await createScenarioWorkspace('plain')
+    try {
+      const askConfig = JSON.parse(await ask.readFile('opencode.json')) as {
+        permissions: Array<{ effect: string }>
+      }
+      const allowConfig = JSON.parse(await allow.readFile('opencode.json')) as {
+        permissions: Array<{ effect: string }>
+      }
+      expect(askConfig.permissions[0]?.effect).toBe('ask')
+      expect(allowConfig.permissions[0]?.effect).toBe('allow')
+
+      await plain.writeConfig({ $schema: 'https://opencode.ai/config.json', model: 'x/y' })
+      const rewritten = JSON.parse(await plain.readFile('opencode.json')) as { model: string }
+      expect(rewritten.model).toBe('x/y')
+    } finally {
+      await Promise.all([ask.cleanup(), allow.cleanup(), plain.cleanup()])
     }
   })
 

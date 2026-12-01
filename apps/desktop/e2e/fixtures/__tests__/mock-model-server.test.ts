@@ -188,6 +188,106 @@ describe('mock-model-server (OpenAI-compatible SSE)', () => {
     expect(body.choices[0]?.message?.content).toBe('plain response')
   })
 
+  it('serves scripted HTTP errors (T042 failure scenario)', async () => {
+    const server = await startServer()
+    server.enqueue({ kind: 'error', status: 503, message: 'provider exploded' })
+
+    const response = await postChat(server, {
+      model: 'echo',
+      stream: true,
+      messages: [{ role: 'user', content: 'fail' }]
+    })
+    expect(response.status).toBe(503)
+    const body = (await response.json()) as { error?: { message?: string; code?: string } }
+    expect(body.error?.message).toBe('provider exploded')
+    expect(body.error?.code).toBe('mock_error')
+  })
+
+  it('aborts a stream mid-flight without finish/usage/[DONE] (T042 interrupt)', async () => {
+    const server = await startServer()
+    server.enqueue({
+      kind: 'abort',
+      text: 'abcdefghij',
+      chunkSize: 2,
+      afterChunks: 2
+    })
+
+    const response = await postChat(server, {
+      model: 'echo',
+      stream: true,
+      messages: [{ role: 'user', content: 'abort' }]
+    })
+    expect(response.headers.get('content-type')).toContain('text/event-stream')
+    let raw = ''
+    try {
+      raw = await readBody(response)
+    } catch {
+      // socket destroyed mid-stream 属预期
+    }
+    expect(raw).not.toContain('[DONE]')
+    expect(raw).toContain('"content":"ab"')
+  })
+
+  it('streams long text with start/end markers and usage (T042 long text)', async () => {
+    const server = await startServer()
+    server.enqueue({ kind: 'long-text', chars: 5000, chunkSize: 1024 })
+
+    const response = await postChat(server, {
+      model: 'echo',
+      stream: true,
+      messages: [{ role: 'user', content: 'long' }]
+    })
+    const { chunks, done } = parseSse(await readBody(response))
+    expect(done).toBe(true)
+    const content = chunks
+      .flatMap((chunk) => chunk.choices ?? [])
+      .map((choice) => choice.delta?.content ?? '')
+      .join('')
+    expect(content.startsWith('[long-stream:start]')).toBe(true)
+    expect(content.endsWith('[long-stream:end]')).toBe(true)
+    expect(content.length).toBe(5000)
+    expect(chunks.some((chunk) => chunk.usage !== undefined)).toBe(true)
+  })
+
+  it('emits a deterministic failing shell tool call (T042 tool error)', async () => {
+    const server = await startServer()
+    server.enqueue({ kind: 'tool-error', id: 'call_fail' })
+
+    const response = await postChat(server, {
+      model: 'echo',
+      stream: true,
+      messages: [{ role: 'user', content: 'tool fail' }]
+    })
+    const { chunks } = parseSse(await readBody(response))
+    const call = chunks
+      .flatMap((chunk) => chunk.choices ?? [])
+      .flatMap((choice) => choice.delta?.tool_calls ?? [])[0] as {
+      id: string
+      function: { name: string; arguments: string }
+    }
+    expect(call.id).toBe('call_fail')
+    expect(call.function.name).toBe('shell')
+    expect(call.function.arguments).toMatch(/exit 1/)
+  })
+
+  it('keeps a hang stream open then closes cleanly after the duration (T042)', async () => {
+    const server = await startServer()
+    server.enqueue({ kind: 'hang', durationMs: 50, text: 'hold' })
+
+    const response = await postChat(server, {
+      model: 'echo',
+      stream: true,
+      messages: [{ role: 'user', content: 'hang' }]
+    })
+    const { chunks, done } = parseSse(await readBody(response))
+    expect(done).toBe(true)
+    const content = chunks
+      .flatMap((chunk) => chunk.choices ?? [])
+      .map((choice) => choice.delta?.content ?? '')
+      .join('')
+    expect(content).toBe('hold')
+  })
+
   it('rejects after close', async () => {
     const server = await createMockModelServer()
     await server.close()

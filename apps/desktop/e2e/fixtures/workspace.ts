@@ -43,6 +43,8 @@ export interface TempWorkspace {
   writeFile(relativePath: string, content: string | Uint8Array): Promise<string>
   /** 读取工作空间内文件（utf8） */
   readFile(relativePath: string): Promise<string>
+  /** 覆盖 opencode.json（多场景复用；调用方负责完整内容） */
+  writeConfig(config: Record<string, unknown>): Promise<void>
   /** 删除临时目录（幂等） */
   cleanup(): Promise<void>
 }
@@ -106,19 +108,54 @@ export async function createTempWorkspace(
       return absolute
     },
     readFile: async (relativePath) => await readFile(resolveInside(workspacePath, relativePath), 'utf8'),
+    writeConfig: async (nextConfig) => {
+      await writeFile(configPath, `${JSON.stringify(nextConfig, null, 2)}\n`, 'utf8')
+    },
     cleanup: async () => {
       await rm(workspacePath, { recursive: true, force: true })
     }
   }
 }
 
+/**
+ * 多场景 workspace（T042，US2/US4/US5 共用）：
+ * - `permissions-ask`：shell=ask（权限/US5 场景）
+ * - `permissions-allow`：shell=allow（无审批工具场景）
+ * - `plain`：无 mock provider（仅目录/会话场景）
+ */
+export type WorkspaceScenario = 'permissions-ask' | 'permissions-allow' | 'plain'
+
+export async function createScenarioWorkspace(
+  scenario: WorkspaceScenario,
+  options: Omit<CreateWorkspaceOptions, 'permissions'> = {}
+): Promise<TempWorkspace> {
+  switch (scenario) {
+    case 'permissions-ask':
+      return await createTempWorkspace({
+        ...options,
+        permissions: [{ action: 'shell', resource: '*', effect: 'ask' }]
+      })
+    case 'permissions-allow':
+      return await createTempWorkspace({
+        ...options,
+        permissions: [{ action: 'shell', resource: '*', effect: 'allow' }]
+      })
+    case 'plain':
+      return await createTempWorkspace(options)
+  }
+}
+
 export interface WaitForProviderOptions {
   /** 返回当前已注册 provider id；空数组视为未就绪 */
   probe: () => Promise<readonly string[]>
-  /** 默认 15s（引擎注册异步，spike 实测约 1s） */
+  /** 默认 20s（引擎注册异步，spike 实测约 1s；冷启动/CI 留余量） */
   timeoutMs?: number
-  /** 默认 250ms */
+  /** 初始探测间隔（默认 250ms，逐次翻倍） */
   intervalMs?: number
+  /** 退避上限（默认 1000ms） */
+  maxIntervalMs?: number
+  /** 每次探测后回调（诊断预热耗时） */
+  onAttempt?: (attempt: number, ids: readonly string[]) => void
 }
 
 function delay(ms: number): Promise<void> {
@@ -131,17 +168,23 @@ function delay(ms: number): Promise<void> {
 export async function waitForProviderReady(
   options: WaitForProviderOptions
 ): Promise<string[]> {
-  const timeoutMs = options.timeoutMs ?? 15_000
-  const intervalMs = options.intervalMs ?? 250
+  const timeoutMs = options.timeoutMs ?? 20_000
+  const initialIntervalMs = Math.max(1, options.intervalMs ?? 250)
+  const maxIntervalMs = Math.max(initialIntervalMs, options.maxIntervalMs ?? 1000)
   const deadline = Date.now() + timeoutMs
+  let intervalMs = initialIntervalMs
+  let attempt = 0
   let lastError: unknown = null
 
   for (;;) {
+    attempt += 1
     try {
       const ids = await options.probe()
+      options.onAttempt?.(attempt, ids)
       if (ids.length > 0) {
         return [...ids]
       }
+      lastError = null
     } catch (error) {
       lastError = error
     }
@@ -152,6 +195,7 @@ export async function waitForProviderReady(
       )
     }
     await delay(intervalMs)
+    intervalMs = Math.min(maxIntervalMs, intervalMs * 2)
   }
 }
 

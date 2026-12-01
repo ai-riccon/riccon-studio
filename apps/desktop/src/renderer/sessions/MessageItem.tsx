@@ -50,6 +50,59 @@ function ToolActivity(props: { tools: ToolPart[]; pending: boolean }): React.JSX
   )
 }
 
+/** 长 system/synthetic 注入（工具目录变更等）折叠阈值（T048②）：超长或多行默认一行摘要。 */
+const SYSTEM_COLLAPSE_THRESHOLD = 160
+
+function systemText(message: MessageView): string {
+  return message.parts
+    .filter((part): part is { type: 'text'; text: string } => part.type === 'text')
+    .map((part) => part.text)
+    .join('\n\n')
+}
+
+function systemSummary(text: string): string {
+  const firstLine = text.split(/\r?\n/).find((line) => line.trim().length > 0)
+  return firstLine?.trim() ?? text.trim()
+}
+
+function SystemNote(props: { message: MessageView }): React.JSX.Element {
+  const text = systemText(props.message)
+  const collapsible = text.length > SYSTEM_COLLAPSE_THRESHOLD || /[\r\n]/.test(text)
+  const parts = (
+    <div className="ric-message__parts">
+      {props.message.parts.map((part, index) => renderPart(part, index))}
+    </div>
+  )
+
+  if (!collapsible) {
+    return (
+      <article className="ric-message ric-message--system" data-testid="message-item" data-message-id={props.message.id} data-role="system">
+        {parts}
+      </article>
+    )
+  }
+
+  return (
+    <article
+      className="ric-message ric-message--system"
+      data-testid="message-item"
+      data-message-id={props.message.id}
+      data-role="system"
+    >
+      <details className="ric-system-note" data-testid="system-note">
+        <summary className="ric-system-note__summary" data-testid="system-note-summary">
+          <span className="ric-system-note__label">系统</span>
+          <span className="ric-system-note__text">{systemSummary(text)}</span>
+          <span className="ric-system-note__chevron" aria-hidden="true">
+            …
+          </span>
+        </summary>
+        <div className="ric-system-note__body">{parts}</div>
+      </details>
+    </article>
+  )
+}
+
 export interface MessageItemProps {
   message: MessageView
 }
@@ -75,6 +128,10 @@ export default function MessageItem(props: MessageItemProps): React.JSX.Element 
     return null
   }
 
+  if (message.role === 'system') {
+    return <SystemNote message={message} />
+  }
+
   const isUser = message.role === 'user'
   const toolParts = message.parts.filter((part): part is ToolPart => part.type === 'tool')
   const inlineParts = message.parts.filter((part) => part.type !== 'tool')
@@ -82,14 +139,12 @@ export default function MessageItem(props: MessageItemProps): React.JSX.Element 
 
   return (
     <article
-      className={`ric-message ${isUser ? 'ric-message--user' : 'ric-message--assistant'} ${
-        message.role === 'system' ? 'ric-message--system' : ''
-      }`}
+      className={`ric-message ${isUser ? 'ric-message--user' : 'ric-message--assistant'}`}
       data-testid="message-item"
       data-message-id={message.id}
       data-role={message.role}
     >
-      {!isUser && message.role !== 'system' ? (
+      {!isUser ? (
         <header className="ric-message__meta">
           <span className="ric-message__avatar" aria-hidden="true">
             <RobotOutlined />
