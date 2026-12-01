@@ -37,7 +37,8 @@ async function addWorkspaceViaBridge(window: Page, workspacePath: string): Promi
 }
 
 async function waitEngineReady(window: Page): Promise<void> {
-  await expect(window.getByRole('status')).toContainText('引擎就绪', { timeout: 45_000 })
+  // T045：收窄到顶栏引擎状态，避免与 ConnectionBanner 的 role=status 冲突（strict mode）
+  await expect(window.locator('.ric-status')).toContainText('引擎就绪', { timeout: 45_000 })
 }
 
 function workspaceItem(window: Page, name: string) {
@@ -141,9 +142,10 @@ test('US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目
   } finally {
     // 先关闭应用/本测试引擎释放目录句柄，再清理临时工作空间（Windows EBUSY 重试）
     await stopElectronApp(app, stateDir)
+    // Windows 文件句柄释放可能滞后：最多重试 18s（T045 EBUSY hardening）
     await retryCleanup(async () => {
       await rm(root, { recursive: true, force: true })
-    })
+    }, 60)
   }
 })
 
@@ -209,8 +211,9 @@ test('US1：重启恢复活动工作空间与选中会话、归档状态持久',
     }
   } finally {
     await stopElectronApp(app, stateDir)
+    // Windows 文件句柄释放可能滞后：最多重试 18s（T045 EBUSY hardening）
     await retryCleanup(async () => {
       await rm(root, { recursive: true, force: true })
-    })
+    }, 60)
   }
 })

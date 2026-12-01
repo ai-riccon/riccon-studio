@@ -46,11 +46,26 @@ E2E fixture 在临时工作空间写入 `opencode.json`，把模型指向本地 
 }
 ```
 
-mock server 需实现 `POST /v1/chat/completions`（`stream:true`，SSE `data:` 增量 + 末块 `usage` + `[DONE]`），按用例脚本返回纯文本或 tool_calls。引擎启动后 provider 注册约 1s 预热，E2E 需等待 `provider.list` 非空后再建会话；生成终态断言用 `session.execution.succeeded/failed/interrupted`（2.4.3 实测 `session.idle` 不触发）。E2E 命令：
+mock server 需实现 `POST /v1/chat/completions`（`stream:true`，SSE `data:` 增量 + 末块 `usage` + `[DONE]`），按用例脚本返回纯文本或 tool_calls。引擎启动后 provider 注册约 1s 预热；002 E2E 以引擎就绪（`.ric-status` 含“引擎就绪”）为门槛，首个 prompt 直接由 mock provider 响应（fixture 另提供 `waitForProviderReady` 供需要显式探测 `provider.list` 的场景）。生成终态断言用 `session.execution.succeeded/failed/interrupted`（2.4.3 实测 `session.idle` 不触发）。E2E 命令：
 
 ```bash
+# 全量（含 001/002；auditor 终局）
 npm run test:e2e -w @riccon/desktop
+
+# 002 chat 子集（us1–us7 + us6-long；串行）
+cd apps/desktop && npx playwright test --config e2e/playwright.config.ts \
+  "us1-workspace-sessions|us2-chat-streaming|us3-composer|us4-permissions|us5-connection|us6-long-session|us7-ui-ux"
 ```
+
+> 状态 locator 约定：E2E 等待引擎状态统一用顶栏 `.ric-status`（勿用 `getByRole('status')`，ConnectionBanner 也是 `role=status`）。
+
+### L4 构建与 Electron 启动探针
+
+```bash
+npm run build -w @riccon/desktop
+```
+
+构建后以隔离环境启动构建产物（临时 `--user-data-dir` + `XDG_STATE_HOME` + 随机 `RICCON_ENGINE_PORT`），用 Playwright `_electron.launch` 断言首窗加载且顶栏 `.ric-status` 含“引擎就绪”，随后关闭应用并终止临时 XDG 注册的引擎（禁止触碰用户既有 opencode）。该探针为批次临时执行（002 B11 命令/输出见批次报告与 `acceptance/quickstart-evidence.md`）。
 
 ## 手工验收场景（对应 spec 用户故事）
 
@@ -66,7 +81,7 @@ npm run test:e2e -w @riccon/desktop
 1. 发送消息 → 用户消息立即上屏，assistant 文本流式增量；生成结束收敛为完整消息。
 2. mock 返回 tool_call → 工具卡片 input→running→success/failed 流转，可折叠；失败含错误摘要。
 3. 生成中点击「中断」→ 3s 内收敛为中断态，会话可继续。
-4. 打开 1000 条消息的会话（fixture 预置/导入）→ 2s 内可滚动浏览，输入框不阻塞；向上滚动加载更早消息。
+4. 打开 1000 条消息的会话（`e2e/fixtures/seed-session.ts` 经 `experimental.session.import` 预置；失败回退 synthetic 并记录）→ 2s 内可滚动浏览，输入框不阻塞；向上滚动加载更早消息（E2E：`us6-long-session`）。
 5. 生成中切走会话再切回 → 以快照补齐，无重复/丢失。
 
 ### US3 Composer
@@ -89,7 +104,7 @@ npm run test:e2e -w @riccon/desktop
 
 ### 边界与容错
 
-- 注入未知事件类型（测试钩子）→ 会话渲染不中断，`userData/logs/chat-events.log` 含该类型。
+- 未知事件类型/非法载荷：shared 映射返回 null、不进入 `chat:events`；main 写 `userData/logs/chat-events.log`（限频滚动）。由 L1 `packages/shared` 映射测试与 `event-bridge` 日志测试覆盖，E2E 不注入。
 - 附件超数量/大小/越界路径 → 发送前拦截并提示。
 - 删除引擎端已不存在的会话 → 刷新列表并提示已不存在。
 

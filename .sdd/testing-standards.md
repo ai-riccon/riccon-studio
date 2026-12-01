@@ -1,4 +1,4 @@
-# riccon-studio 分层测试标准（v1.1.0）
+# riccon-studio 分层测试标准（v1.1.1）
 
 > 由 spec-lead 依模板建立，经用户确认后生效。硬性不变式（不可豁免）：**批次 = L1 全量 + L2 闭包定向；终局 = L3 全量一次 + E2E**。任何档位豁免须用户书面批准并记录。
 
@@ -10,7 +10,7 @@
 | L1 | 全部单元测试（renderer stores/组件、preload、main 服务、shared 映射） | `npm run test:unit`（Vitest） | ~1 分钟 |
 | L2 | 集成测试（定向选择集）：IPC 契约、引擎进程管理、SSE 事件映射、真实 server 桥接 | `npx vitest run --config vitest.integration.config.ts <选择集>` | 每类数十秒 |
 | L3 | 全量回归（L1 + L2 全部，免 clean 优先） | `npm run test:all` | 分钟级 |
-| L4 | 构建与运行时加载：`vite build` + Electron 无头启动探针 + electron-builder 打包 smoke（构建/分包/依赖变更时） | `npm run build && npm run probe` | 分钟级 |
+| L4 | 构建与运行时加载：`vite build` + Electron 启动探针（隔离 userData/XDG，Playwright `_electron` 断言首窗与引擎就绪） + electron-builder 打包 smoke（构建/分包/依赖变更时） | `npm run build -w @riccon/desktop` + 启动探针（批次临时脚本，见 002 quickstart §L4） | 分钟级 |
 | L5 | E2E：Playwright 驱动真实 Electron + **真实 opencode 引擎**（禁 mock 被测对象）+ 临时工作空间目录 | `npm run test:e2e` | 分钟级 |
 
 P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模块 `*Test`；L2 = `*IT`（Testcontainers MySQL/Redis）定向；L3 = `mvn verify` 全量；L4 = `docker compose build` + 健康探针；L5 = Playwright（管理后台 + 客户端对真实服务端）。P2 启动时本节细化并升版本。
@@ -76,7 +76,13 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 ## 5. 失败、flake 与复跑
 
 - 一次性失败禁止「重跑变绿」放行；至少复跑 2 次判定 flake/缺陷，结论写入报告。
-- flake 登记表（附录）：现象 / 首次出现 / 判定（flake/缺陷）/ 处置（修复/隔离）/ 责任人。当前为空。
+- flake 登记表（附录）：
+
+| 现象 | 首次出现 | 判定 | 处置 | 责任人 |
+|---|---|---|---|---|
+| US1 临时工作空间 `rmdir` EBUSY | 002 B10 lead 独立 E2E | 环境 flake（Windows 文件句柄滞后） | 清理前关闭应用/引擎；`retryCleanup` 重试至 18s | builder |
+| US5 杀引擎后 5s 内未见 ConnectionBanner | 002 B10 lead 独立首轮 | 环境/时序 flake（单跑 16.8s + 后续两轮全套均通过） | converge 观察；无产品改动 | builder |
+
 - 测试结束清理进程、临时目录；报告确认无残留（无遗留 opencode 进程/端口）。
 
 ## 6. 报告格式（所有测试结论）
@@ -93,3 +99,4 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 |---|---|---|---|
 | 2026-12-01 | v1.0.0 草案 | 建立桌面端档位/映射/反脆弱规则；P2 服务端档位预留 | 门①（待批） |
 | 2026-12-02 | v1.1.0 | 002 增补：main/chat、main/workspace、renderer/events、renderer/permissions、chat E2E fixture 的 L2 闭包映射 | 门②（待批） |
+| 2026-12-02 | v1.1.1 | L4 命令与 002 B11 实跑对齐（build + Electron 启动探针）；登记 US1 EBUSY / US5 banner flake | 002 B11（待 lead 核验） |

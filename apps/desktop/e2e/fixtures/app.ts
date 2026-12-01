@@ -28,7 +28,7 @@ const desktopRoot = path.resolve(__dirname, '../..')
 /** Windows 临时目录/文件句柄释放存在延迟：清理失败时重试（T044）。 */
 export async function retryCleanup(
   task: () => Promise<void>,
-  attempts = 20,
+  attempts = 40,
   delayMs = 300
 ): Promise<void> {
   let lastError: unknown = null

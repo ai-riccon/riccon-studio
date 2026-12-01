@@ -70,7 +70,8 @@ async function addWorkspaceViaBridge(window: Page, workspacePath: string): Promi
 }
 
 async function waitEngineReady(window: Page): Promise<void> {
-  await expect(window.getByRole('status')).toContainText('引擎就绪', { timeout: 45_000 })
+  // T045：收窄到顶栏引擎状态，避免与 ConnectionBanner 的 role=status 冲突（strict mode）
+  await expect(window.locator('.ric-status')).toContainText('引擎就绪', { timeout: 45_000 })
 }
 
 function sessionItem(window: Page, title: string) {
