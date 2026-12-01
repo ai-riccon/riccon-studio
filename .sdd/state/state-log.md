@@ -107,3 +107,8 @@
 - lead 核验：L3 后提交仅证据类（6e4b0e5/379e6c8）；截图预算合规；UX 不阻断
 - lead 收尾：contracts 同步 update:apply 与 app:navigateSettings；.sdd/lessons.md 建立（8 条）
 - 门③材料齐备 → 等待用户裁决
+
+## 2026-12-02 01:18 gate3-pass — 001 门③通过并交付
+- 证据：用户「通过」；合并 master（--no-ff，a0d1529）；分支 001-desktop-shell 已删除；batches 归档 .sdd/state/archive/001-desktop-shell/
+- decision-archive：001-desktop-shell 4 条裁决（clarify-R1/R2/R3-R4/门③standing）入本日志；current.json 仅留 standing 指针
+- 下一步：002-workspace-chat-core specify（P1 M1 核心）
