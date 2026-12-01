@@ -258,3 +258,13 @@
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B9
 - 范围：Qoder 参照视觉细化、右侧上下文面板、响应式/可访问性、设置换肤、三档 UX 截图；L4 build
 - 下一步：等待回调 → lead 逐张审阅截图 + 独立核验 → B10（Polish）
+
+## 2026-12-02 04:05 b9-verify — B9 测试核验通过 + 截图审阅发现 4 项 UX 缺陷（@a90dff2）
+- 测试：L0 PASS；L1 desktop 416/416（49 files）+ shared 50/50；L2 IPC 5/5；L5 us7 1/1（28.3s）；L4 build PASS；tasks T037–T041 [X]
+- 截图审阅（7 张）：暖纸三栏/权限卡/错误卡/响应式整体良好；缺陷：
+  1) 1024/960 右栏折叠后 `.ric-context[data-open=false]{display:none}` 隐藏 toggle → 无法展开（HIGH）
+  2) 引擎注入长 system/synthetic 文本（tool catalog）铺满消息区（HIGH 视觉）
+  3) 1280-empty“引擎未连接”与顶栏“引擎就绪”矛盾（banner 未结合 engine 状态）
+  4) 绿色滚动条过重；空态截图含新建 Modal（证据质量，auditor 重拍）
+- 处置：新增 T048（B10 = T042–T044 + T048；B11 = T045–T047）；任务总数 48；analyze-report 已加 Addendum
+- 下一步：B10 派发（含 UX 修复）

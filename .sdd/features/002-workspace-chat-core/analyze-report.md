@@ -110,3 +110,10 @@
 | R2-3 | Risk | LOW | B1 报告；plan §L4 | L4 仅 build，未做 Electron 启动探针/打包 smoke | converge 必查打包 smoke；已入 `current.json.risk_watch` | ⏳ converge 必查 |
 
 **Round 2 结论**：无 CRITICAL / HIGH；B1 落地与契约/数据模型一致（除已修正的 `ToolEvent.name` 表述）。B2 可继续接续实现（T006–T010）。
+
+---
+
+## Addendum（2026-12-02 04:05，B9 视觉审阅后）
+
+- 新增 T048（B9 截图审阅 UX 修复：右栏折叠展开入口/长 system 文本折叠/连接横幅文案/滚动条细化），任务总数 47 → 48；B10 = T042–T044 + T048，B11 = T045–T047。
+- 覆盖关系不变（T048 映射 FR-034/035/SC-017）；无 CRITICAL/HIGH 未决，仍可继续实现。

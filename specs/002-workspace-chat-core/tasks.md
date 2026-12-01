@@ -149,6 +149,7 @@
 - [ ] T045 Polish 全量收口：`apps/desktop` 全量 typecheck/lint/unit/integration + build + 启动探针；删除未被引用的 `renderer/app-shell/App.tsx`（001 空态壳）；评估引擎注入的长 system/synthetic 文本消息折叠/过滤策略；更新 batch 报告；验证：命令与数字入报告（L3/L5 由 auditor 终局执行）
 - [ ] T046 文档与契约同步：`specs/002-workspace-chat-core/quickstart.md`、`contracts/ipc-contract.md`、`.sdd/testing-standards.md` 如有漂移；验证：derived 文档与 .sdd 一致
 - [ ] T047 quickstart 场景实跑与证据准备：按 `quickstart.md` 跑 US1–US6 手工场景；记录截图/命令输出到 `.sdd/features/002-workspace-chat-core/acceptance/` 预备目录（最终由 auditor 复核）
+- [ ] T048 [US6] B9 截图审阅 UX 修复：① 上下文面板折叠态保留可见展开入口（右侧窄轨/浮动按钮或 ChatHeader 面板切换），1024/960 可手动展开并验证 aria-expanded；② 引擎注入的长 system/synthetic 文本（工具目录变更等）默认折叠为一行摘要、可展开，不铺满消息区；③ ConnectionBanner 与引擎状态一致（engine ready + connection disconnected → “正在连接引擎…”；仅 engine 非 ready 才显示“引擎未连接”）；④ 滚动条细化（accent 细条，不抢视觉）。文件：`renderer/app-shell/AppShell.tsx`、`renderer/sessions/{ChatHeader,MessageItem,ConnectionBanner}.tsx`、`renderer/App.tsx`、`renderer/styles.css`；测试 `visual/context-panel/responsive/refresh` + `e2e/us7-ui-ux.spec.ts`（更新三档截图）；引用 spec §FR-034/035、SC-017（不改事实源）
 
 ---
 
@@ -192,8 +193,8 @@
 | B7 | T029–T032 | US4 权限 |
 | B8 | T033–T036 | US5 连接 + US6 主题 tokens |
 | B9 | T037–T041 | US6 视觉/右栏/响应式/设置/UX 验收 |
-| B10 | T042–T045 | Polish：mock provider/长会话/E2E 整合/回归 |
-| B11 | T046–T047 | 文档/quickstart 实跑 |
+| B10 | T042–T044 + T048 | Polish：mock provider/1000 条/E2E 整合 + B9 截图审阅 UX 修复 |
+| B11 | T045–T047 | 全量收口（含 T048 后）/文档/quickstart 实跑 |
 
 ---
 
