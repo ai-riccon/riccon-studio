@@ -288,3 +288,40 @@ describe('EngineLifecycle recovery', () => {
     expect(events).toEqual([])
   })
 })
+
+describe('EngineLifecycle getEndpoint (T006)', () => {
+  it('returns null before the engine is ready', async () => {
+    const harness = createHarness()
+    expect(harness.lifecycle.getEndpoint()).toBeNull()
+
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const failing = createHarness({
+      ensure: async () => {
+        throw new Error('startup broken')
+      }
+    })
+    const failed = await failing.lifecycle.start()
+    expect(failed.status).toBe('failed')
+    expect(failing.lifecycle.getEndpoint()).toBeNull()
+    warnSpy.mockRestore()
+  })
+
+  it('exposes url + auth while ready as a defensive copy', async () => {
+    const endpoint: ServiceEndpoint = {
+      url: 'http://127.0.0.1:4096',
+      auth: { type: 'basic', username: 'opencode', password: 'secret-token' }
+    }
+    const harness = createHarness({ ensure: async () => endpoint })
+    await harness.lifecycle.start()
+
+    const current = harness.lifecycle.getEndpoint()
+    expect(current).toEqual(endpoint)
+    expect(current).not.toBe(endpoint)
+
+    current!.auth!.password = 'tampered'
+    expect(harness.lifecycle.getEndpoint()).toEqual(endpoint)
+
+    await harness.lifecycle.stop()
+    expect(harness.lifecycle.getEndpoint()).toBeNull()
+  })
+})

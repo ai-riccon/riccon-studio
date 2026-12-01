@@ -24,6 +24,14 @@ export type RErrorCode =
   | 'UPDATE_INSTALL_FAILED'
   | 'SETTINGS_INVALID'
   | 'INTERNAL'
+  // 002 增量（contracts/ipc-contract.md §错误契约）
+  | 'WORKSPACE_INVALID'
+  | 'WORKSPACE_NOT_FOUND'
+  | 'CHAT_ENGINE_UNAVAILABLE'
+  | 'CHAT_SESSION_NOT_FOUND'
+  | 'CHAT_PERMISSION_NOT_FOUND'
+  | 'ATTACHMENT_INVALID'
+  | 'CHAT_INVALID_INPUT'
 
 export type RErrorAction = 'retry' | 'rollback' | 'openSettings' | 'openLogs'
 

@@ -136,6 +136,18 @@ export class EngineLifecycle {
     }
   }
 
+  /**
+   * 只读端点（T006）：仅 ready 时返回 Service.ensure 的 url + auth 副本；
+   * 供 main/chat 连接解析构建 headers（秘密不出主进程）。
+   */
+  getEndpoint(): ServiceEndpoint | null {
+    if (this.state.status !== 'ready' || this.endpoint === null) {
+      return null
+    }
+    const { url, auth } = this.endpoint
+    return auth === undefined ? { url } : { url, auth: { ...auth } }
+  }
+
   subscribe(listener: (state: EngineRuntimeState) => void): () => void {
     this.listeners.add(listener)
     return () => {
