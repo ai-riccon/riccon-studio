@@ -173,3 +173,8 @@
 ## 2026-12-02 01:59 g3-r2 — Round2 0C/0H，准备 B2
 - 证据：analyze-report Round 2 段；R2-1 ToolEvent.name 表述修正；R2-2 RErrorCode 登记 T007；R2-3 L4 探针/打包 smoke 记 converge 必查
 - 下一步：接续 builder 031d16fd 派发 B2（T006–T010）
+
+## 2026-12-02 02:00 b2-dispatch — B2 派发（T006–T010）
+- 会话：builder 031d16fd 接续（同特性/同阶段，R-SES-03）；批次幂等号 002-B2
+- 范围：lifecycle.getEndpoint / gateway+RErrorCode / connection / workspace service / attachments；L4 build
+- 下一步：等待回调 → lead 独立核验 → B3（T011–T015）
