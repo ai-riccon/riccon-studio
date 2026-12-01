@@ -17,11 +17,17 @@ import {
  * 002 renderer 收敛 store（T014）：
  * - 单一状态源（无框架依赖；React 组件经 useSyncExternalStore 订阅，见 useChatStore）
  * - seq 单调：断档 → onRefresh('seq-gap')（装配层调用 chat:refresh）
- * - execution.* 终态 → onRefresh('execution-terminal')；connection.reconnected → onRefresh('reconnected')
+ * - execution.* 终态 → onRefresh('execution-terminal')
+ * - 连接恢复双路径：reconnected=true → 'reconnected'；非 connected → connected 迁移
+ *   （引擎重启路径）→ 'connection-restored'
  * - hydrate(snapshot) 收敛窗口/权限/连接并清除 refreshRequested
  */
 
-export type RefreshReason = 'seq-gap' | 'execution-terminal' | 'reconnected'
+export type RefreshReason =
+  | 'seq-gap'
+  | 'execution-terminal'
+  | 'reconnected'
+  | 'connection-restored'
 
 export interface ChatStoreOptions {
   onRefresh?: (reason: RefreshReason) => void
@@ -90,14 +96,20 @@ export function createChatStore(options: ChatStoreOptions = {}): ChatStore {
     },
 
     applyConnection: (connection) => {
+      const previousStatus = state.connection.status
+      const restored = previousStatus !== 'connected' && connection.status === 'connected'
+      const needsRefresh = connection.reconnected === true || restored
       const next: ChatState = {
         ...state,
         connection,
-        ...(connection.reconnected === true ? { refreshRequested: true } : {})
+        ...(needsRefresh ? { refreshRequested: true } : {})
       }
       setState(next)
       if (connection.reconnected === true) {
         options.onRefresh?.('reconnected')
+      } else if (restored) {
+        // 引擎 restart/failed → ready（新事件流）路径：连接迁移本身触发快照刷新
+        options.onRefresh?.('connection-restored')
       }
     },
 

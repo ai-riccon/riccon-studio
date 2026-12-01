@@ -1267,3 +1267,59 @@ body {
     transition: none;
   }
 }
+
+/* US5 连接状态横幅 */
+.ric-chat-stack {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.ric-connection-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--ric-space-2);
+  margin: var(--ric-space-2) var(--ric-space-6) 0;
+  padding: 6px var(--ric-space-3);
+  border: 1px solid var(--ric-warning);
+  border-radius: var(--ric-radius-control);
+  background: var(--ric-surface);
+  color: var(--ric-text);
+  font-size: var(--ric-font-size-meta);
+}
+
+.ric-connection-banner__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ric-warning);
+  animation: ric-pulse 1s ease-in-out infinite alternate;
+}
+
+.ric-connection-banner--failed {
+  border-color: var(--ric-danger);
+}
+
+.ric-connection-banner--failed .ric-connection-banner__dot,
+.ric-connection-banner--disconnected .ric-connection-banner__dot {
+  background: var(--ric-danger);
+}
+
+.ric-connection-banner--connected {
+  display: none;
+}
+
+.ric-connection-banner__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ric-connection-banner__dot {
+    animation: none;
+  }
+}

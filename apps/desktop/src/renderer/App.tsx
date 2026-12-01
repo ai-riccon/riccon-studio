@@ -28,6 +28,7 @@ import {
 } from './events/selectors'
 import SettingsDrawer from './settings/SettingsDrawer'
 import ChatPane from './sessions/ChatPane'
+import ConnectionBanner from './sessions/ConnectionBanner'
 import SessionSidebar from './sessions/SessionSidebar'
 import WorkspaceSwitcher from './sessions/WorkspaceSwitcher'
 import * as actions from './sessions/session-actions'
@@ -83,7 +84,7 @@ export default function App(): JSX.Element {
   const selectionRestoredRef = useRef(false)
   const workspacePathsRef = useRef<string[]>([])
   workspacePathsRef.current = workspacePaths
-  const reconnectedRef = useRef(false)
+  const previousConnectionStatusRef = useRef<string | null>(null)
 
   const handleChatError = useCallback((caught: unknown) => {
     if (isRError(caught)) {
@@ -213,14 +214,14 @@ export default function App(): JSX.Element {
     void refreshWorkspacePermissions(workspacePathsKey.split('|'))
   }, [engineReady, workspacePathsKey, refreshWorkspacePermissions])
 
-  // 重连恢复：补齐全部最近工作空间的待处理权限（快速路径：事件增量仍生效）
+  // 连接恢复（双路径）：reconnected=true 或 非 connected→connected（引擎重启）都补齐权限
   useEffect(() => {
-    const reconnected =
-      chatState.connection.status === 'connected' && chatState.connection.reconnected === true
-    if (reconnected && !reconnectedRef.current) {
+    const status = chatState.connection.status
+    const previous = previousConnectionStatusRef.current
+    if (previous !== null && previous !== 'connected' && status === 'connected') {
       void refreshWorkspacePermissions(workspacePathsRef.current)
     }
-    reconnectedRef.current = reconnected
+    previousConnectionStatusRef.current = status
   }, [chatState.connection, refreshWorkspacePermissions])
 
   // 搜索（引擎 search，防抖）/ 已归档筛选变化 → 重新查询（引擎就绪后才可查询）
@@ -550,19 +551,36 @@ export default function App(): JSX.Element {
         sidebar={sidebar}
         chat={
           activeSession !== null ? (
-            <ChatPane
-              session={activeSession}
-              busy={busy}
-              liveOverlays={liveOverlays}
-              pendingPermissions={
-                activeSessionID === null
-                  ? []
-                  : selectPendingPermissions(chatState, activeSessionID)
-              }
-              onDecidePermission={handleDecidePermission}
-              refreshToken={chatRefreshToken}
-              onAfterSend={() => refreshRef.current()}
-            />
+            <div className="ric-chat-stack">
+              <ConnectionBanner
+                connection={chatState.connection}
+                onRetry={() => {
+                  void restart()
+                }}
+              />
+              <ChatPane
+                session={activeSession}
+                busy={busy}
+                liveOverlays={liveOverlays}
+                pendingPermissions={
+                  activeSessionID === null
+                    ? []
+                    : selectPendingPermissions(chatState, activeSessionID)
+                }
+                onDecidePermission={handleDecidePermission}
+                refreshToken={chatRefreshToken}
+                onAfterSend={() => refreshRef.current()}
+              />
+            </div>
+          ) : chatState.connection.status !== 'connected' ? (
+            <div className="ric-chat-stack">
+              <ConnectionBanner
+                connection={chatState.connection}
+                onRetry={() => {
+                  void restart()
+                }}
+              />
+            </div>
           ) : undefined
         }
       />

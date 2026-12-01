@@ -410,6 +410,12 @@ export function hydrateSnapshot(state: ChatState, snapshot: ChatSnapshotView): C
       }
     }
     activeSessionByWorkspace[workspacePath] = sessionID
+    // 非首屏/归档的 activeSession 按 id 回退获取（server 侧 getSession）：补入列表，
+    // 避免快照刷新后 UI 找不到当前会话（切走/重连场景）。
+    const listed = sessionsByWorkspace[workspacePath] as typeof snapshot.sessions.items
+    if (!listed.some((session) => session.id === sessionID)) {
+      sessionsByWorkspace[workspacePath] = [...listed, snapshot.activeSession.session]
+    }
     const preserved = state.pendingPermissions.filter(
       (entry) => entry.request.sessionID !== sessionID
     )

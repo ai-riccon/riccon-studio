@@ -114,9 +114,9 @@
 
 **Independent Test**: 杀引擎/断流 → 状态提示 → 恢复后消息/列表/权限/状态补齐。
 
-- [ ] T033 [US5] 完成连接状态机与重连：`main/chat/event-bridge.ts` + `main/chat/connection.ts`（SSE 断线仅重建流、引擎 restart/failed 停订阅、reconnected 标记）；测试 `main/chat/__tests__/reconnect.test.ts`；引用 `data-model.md §ChatConnectionState.status`、`§ChatConnectionState.error`
-- [ ] T034 [US5] 实现连接 UI 与快照刷新：`renderer/sessions/ConnectionBanner.tsx` + `renderer/events/store.ts`（`chat:refresh`：列表+当前消息+待处理权限+运行状态；**disconnected→connected 迁移与 reconnected=true 双路径均触发刷新；activeSession 非首屏时按 id 回退**）；测试 `renderer/events/__tests__/refresh.test.ts`；引用 `data-model.md §ChatConnectionState.reconnected`、`§ChatEvent`
-- [ ] T035 [US5] US5 测试与 E2E：`apps/desktop/e2e/us5-connection.spec.ts`（杀本测试引擎→状态≤1s→重启→10s 补齐→无重复）；验证：`npm run test:e2e -w @riccon/desktop -- us5`
+- [X] T033 [US5] 完成连接状态机与重连：`main/chat/event-bridge.ts` + `main/chat/connection.ts`（SSE 断线仅重建流、引擎 restart/failed 停订阅、reconnected 标记）；测试 `main/chat/__tests__/reconnect.test.ts`；引用 `data-model.md §ChatConnectionState.status`、`§ChatConnectionState.error`
+- [X] T034 [US5] 实现连接 UI 与快照刷新：`renderer/sessions/ConnectionBanner.tsx` + `renderer/events/store.ts`（`chat:refresh`：列表+当前消息+待处理权限+运行状态；**disconnected→connected 迁移与 reconnected=true 双路径均触发刷新；activeSession 非首屏时按 id 回退**）；测试 `renderer/events/__tests__/refresh.test.ts`；引用 `data-model.md §ChatConnectionState.reconnected`、`§ChatEvent`
+- [X] T035 [US5] US5 测试与 E2E：`apps/desktop/e2e/us5-connection.spec.ts`（杀本测试引擎→状态≤1s→重启→10s 补齐→无重复）；验证：`npm run test:e2e -w @riccon/desktop -- us5`
 
 **Checkpoint**: 韧性闭环可用。
 
@@ -128,7 +128,7 @@
 
 **Independent Test**: 1280/1024/960 截图 + 键盘主流程 + UX checklist 0C/0H。
 
-- [ ] T036 [US6] 完成主题 tokens 与 AntD 映射：`renderer/theme/tokens.css`、`theme.ts`、`renderer/styles.css`（颜色/字体/间距/圆角/阴影/动效；替换默认蓝）；测试 `renderer/theme/__tests__/tokens.test.ts`；引用 `.sdd/architecture.md §UI/UX 设计基线`
+- [X] T036 [US6] 完成主题 tokens 与 AntD 映射：`renderer/theme/tokens.css`、`theme.ts`、`renderer/styles.css`（颜色/字体/间距/圆角/阴影/动效；替换默认蓝）；测试 `renderer/theme/__tests__/tokens.test.ts`；引用 `.sdd/architecture.md §UI/UX 设计基线`
 - [ ] T037 [US6] 视觉细化侧栏/对话头部/消息/Composer：`renderer/sessions/WorkspaceSwitcher.tsx`、`ChatHeader.tsx`、`MessageItem.tsx`、`Composer.tsx`、`styles.css`（选中 pill/分区标题/运行计时/深色圆形发送/工具活动行）；测试 `renderer/sessions/__tests__/visual.test.tsx`
 - [ ] T038 [US6] 实现右侧上下文面板：`renderer/context-panel/ContextPanel.tsx`（会话概览/待处理权限/工具活动/附件/来源；分区标题+紧凑行；折叠）；测试 `renderer/context-panel/__tests__/context-panel.test.tsx`；引用 `data-model.md §PermissionRequestView.id`、`§PermissionRequestView.action`、`§AttachmentRef.name`、`§AttachmentRef.size`
 - [ ] T039 [US6] 实现响应式与可访问性：`renderer/app-shell/AppShell.tsx`、`styles.css`（1024–1279 右栏折叠、<1024 侧栏收起、焦点环、Tab 顺序、Esc、reduced-motion、对比度）；测试 `renderer/app-shell/__tests__/responsive.test.tsx`；引用 `spec §FR-035`

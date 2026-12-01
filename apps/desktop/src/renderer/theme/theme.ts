@@ -52,8 +52,14 @@ export function createRicconTheme(): ThemeConfig {
       colorTextTertiary: RICCON_TOKENS.textTertiary,
       fontFamily: RICCON_FONT_FAMILY,
       fontSize: 14,
+      fontSizeSM: 12,
+      fontSizeLG: 16,
+      fontSizeXL: 20,
+      lineHeight: 1.6,
       borderRadius: 8,
       borderRadiusLG: 12,
+      colorSplit: RICCON_TOKENS.divider,
+      boxShadow: '0 1px 2px rgba(20, 24, 18, 0.04)',
       motionDurationMid: RICCON_MOTION_DURATION
     },
     components: {
