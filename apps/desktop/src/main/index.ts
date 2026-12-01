@@ -15,6 +15,7 @@ import {
 } from './ipc/engine'
 import { IpcRegistry, type IpcTransport } from './ipc/registry'
 import { registerUpdateIpc } from './ipc/update'
+import { writeCrashLog } from './settings/privacy'
 import { createSecureStorage } from './settings/secure'
 import { SettingsStore } from './settings/store'
 import { AppUpdateManager } from './updater/app-update'
@@ -108,6 +109,35 @@ function createMainWindow(): BrowserWindow {
   return window
 }
 
+let crashHandlersInstalled = false
+
+/** 崩溃/未处理异常 → 本地日志（userData/logs；100MB/7 天滚动；默认不上传，NFR-009/T028）。 */
+function installCrashLogHandlers(userDataDir: string): void {
+  if (crashHandlersInstalled) {
+    return
+  }
+  crashHandlersInstalled = true
+  process.on('uncaughtException', (error) => {
+    void writeCrashLog(
+      userDataDir,
+      `${new Date().toISOString()} uncaughtException
+${error.stack ?? error.message}
+`,
+      { name: 'main-uncaught' }
+    ).catch(() => undefined)
+  })
+  process.on('unhandledRejection', (reason) => {
+    const detail = reason instanceof Error ? (reason.stack ?? reason.message) : String(reason)
+    void writeCrashLog(
+      userDataDir,
+      `${new Date().toISOString()} unhandledRejection
+${detail}
+`,
+      { name: 'main-unhandled' }
+    ).catch(() => undefined)
+  })
+}
+
 function broadcast(channel: IpcEventChannel, payload: unknown): void {
   for (const window of BrowserWindow.getAllWindows()) {
     if (!window.isDestroyed()) {
@@ -150,6 +180,7 @@ async function bootstrap(): Promise<void> {
     userDataDir,
     secureStorage: createSecureStorage(safeStorage)
   })
+  installCrashLogHandlers(userDataDir)
   const appUpdate = new AppUpdateManager({
     readSettings: () => settingsStore.getView(),
     getAppVersion: () => app.getVersion(),
