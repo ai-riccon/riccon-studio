@@ -8,13 +8,13 @@
     "branch": "002-workspace-chat-core",
     "phase": "implement",
     "gate": "实现完成 @703882d：tasks 49/49；预收敛 L0 PASS/L1 420+69/L2 20+1/L4 build/001 E2E 13/13/002 E2E 8/8（1000 条 import 880ms）",
-    "next": "新开 auditor 会话派发 converge R1：行为审计 → Converged → E2E 验收（全部 FR/SC + 三档截图/UX）→ 终局 L3+L4 pack smoke+L5（001+002，最终 HEAD 一次）；审计窗口 lead 不提交"
+    "next": "auditor 57ec7257 执行 converge R1（行为审计→E2E 验收→终局 L3/L4/L5 @最终 HEAD）；审计窗口 lead 不提交，等待报告落盘后核验"
   },
   "head": "703882d",
   "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
     { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B12", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 12, "status": "idle", "last_batch": "002-B12 (T049) 核验通过" },
-    { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
+    { "role": "auditor", "sessionId": "57ec7257-da5a-5e8c-ab0e-a11e2e20a2ef", "ref": "spec-auditor: 002/converge #R1", "feature": "002-workspace-chat-core", "phase": "converge", "batches": 1, "status": "running", "last_batch": "converge R1 (audit+acceptance+L3/L5)" }
   ],
   "decisions": [
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）；002 实现阶段需新开 builder 会话（R-SES-02 不同特性）" },
