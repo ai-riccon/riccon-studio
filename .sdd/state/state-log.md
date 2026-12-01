@@ -140,3 +140,7 @@
 - 事实源：.sdd/requirements.md 新增 FR-033~035/NFR-011/012/SC-017/018；architecture 新增 §UI/UX 设计基线（tokens/三栏/组件/响应式/可访问性）；testing-standards 增 visual 映射
 - 产物：spec US6/FR-033~035/SC-017~018；plan §UI/UX 视觉系统；checklists/ux.md 30/30；chat-core 40/40；requirements 17/17
 - 下一步：重新提交门② → 用户通过后 /speckit-tasks → G3
+
+## 2026-12-02 01:40 gate2-pass — 002 门②通过（含 UI/UX 修订）
+- 证据：用户明确「通过」；spec/plan/research/data-model/contracts/quickstart + 三份 checklist（17/17、40/40、30/30）全部落盘并提交（bcec5e1）
+- 下一步：/speckit-tasks（002）→ G3 /speckit-analyze → 基线 → 分批委派 builder
