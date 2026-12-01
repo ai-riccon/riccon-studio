@@ -8,12 +8,12 @@
     "branch": "001-desktop-shell",
     "phase": "implement",
     "gate": "门②已通过；G3 PASS（0 CRITICAL/0 HIGH，两轮）",
-    "next": "B9 派发中（converge R1 追加修复：T036 菜单关于/T037 更新后重启引擎/T038 external 灰置/T040 连通身份校验/T043 切换守卫）；B10 随后（T039/T041/T042/T044）"
+    "next": "B10 派发中（converge R1 修复批 2：T039 quitAndInstall/T041 official 源可配置/T042 NSIS 打包 smoke/T044 磁盘空间预检）；完成后 auditor re-converge（接续 9cfd7de9）"
   },
-  "head": "fa2f4c1",
+  "head": "871d3bf",
   "baseline": { "tier": "L0+L1+L2+L4+L5+pack", "passed": 180, "total": 181, "at": "2026-12-01T23:55:00+08:00", "head": "7ae6612", "note": "B8 后基线：L0 通过；L1 155/155（17 files）；L2 12 passed+1 skipped（4 files）；L4 build OK + 打包 smoke PASS（win-unpacked 672.1MB，引擎 2.4.3 就绪，无残留）；L5 E2E 12/12（31.7s）；35/35 任务勾选；spec-lead 独立重跑确认" },
   "sessions": [
-    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement-fix", "batches": 9, "status": "running", "last_batch": "B9 (T036/T037/T038/T040/T043 converge 修复)" },
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement-fix", "batches": 10, "status": "running", "last_batch": "B10 (T039/T041/T042/T044 converge 修复)" },
     { "role": "auditor", "sessionId": "9cfd7de9-4a6d-5689-a412-0b3837973cc7", "ref": null, "feature": "001-desktop-shell", "phase": "converge", "batches": 1, "status": "idle", "last_batch": "R1 Diverged（9 任务追加，报告 fa2f4c1）；待 re-converge" }
   ],
   "decisions": [

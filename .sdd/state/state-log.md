@@ -89,3 +89,9 @@
 - 证据：converge-report.md（91 行）+ converge-evidence（audit-r1-all.txt 274 行原始输出）；fa2f4c1 仅 tasks 追加/报告/证据/台账（append-only 12 行）；判定 0C/5H/2M/2L，追加 T036–T044
 - risk_watch 结论：F2 更新后不重启=差距成立（T037）；official 占位=差距（T041）；patch 作用域=安全语义未受损（观察项）；external 无监控=002 范围；mac/linux/图标=投产项
 - 下一步：B9 派发（T036/T037/T038/T040/T043）→ B10（T039/T041/T042/T044）→ auditor re-converge
+
+## 2026-12-02 00:28 batch-verify — B9（T036/T037/T038/T040/T043）独立核验通过
+- 证据：会话空闲；报告 001-B9.md 完整（发现→修复映射）；commit f1b1078 25 文件；spec-lead 于 HEAD 871d3bf 重跑 L0/L1 168/168/L2 13+1 skipped/L4（out/main 仅 index.js）/E2E 13/13（32.9s）全绿；进程基线 6→6
+- 重要：F2 修复中发现真实产品缺陷 lifecycle.restart 在 ready 态返回旧快照（已修复+单测锁定）；L2 update-restart 实测真实版本切换 2.4.3→2.4.8→2.4.3
+- 偏差认可：新增 menu/fake-engine/update-restart/shared 事件通道/lifecycle 修复（任务必需）
+- 下一步：B10 派发（T039/T041/T042/T044）
