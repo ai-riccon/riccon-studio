@@ -8,12 +8,12 @@
     "branch": "002-workspace-chat-core",
     "phase": "implement",
     "gate": "B6 核验通过 @a61fed3：L0 PASS；L1 desktop 365/365 + shared 50/50；L2 9/9（messages-prompt 真实引擎 + IPC）；L5 定向 us3 1/1；L4 build PASS；tasks T025–T028 [X]",
-    "next": "接续 builder 031d16fd 派发 B7（T029–T032，US4 权限：审批卡/三决策/已保存规则/跨空间角标/E2E）；批后 lead 独立核验（permissions/L5 us4/L4）"
+    "next": "等待 B7 回调 → 核验 batch-report + HEAD 重跑 L0/L1/L2（permissions/IPC）+ L5 定向 us4 + L4 → 勾选范围一致 → B8（T033–T036，US5 连接 + US6 主题）"
   },
   "head": "a61fed3",
   "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
-    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B7", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 6, "status": "idle", "last_batch": "002-B6 (T025-T028) 核验通过" },
+    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B7", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 7, "status": "running", "last_batch": "002-B7 (T029-T032) US4" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [

@@ -231,3 +231,8 @@
 - 安全：E2E 附件注入仅 process.defaultApp=true + env，打包环境关闭；路径不写日志；产品路径仍走原生对话框
 - R-MCP-03 权限拒绝：builder 尾部清理系统临时目录被沙箱拒绝（“操作未获得授权”），非产品代码路径；遗留空目录 %TEMP%/riccon-e2e-workspace-QtYPI1，内容已清空，不影响仓库/用户数据；已登记 risk_watch
 - 下一步：B7（T029–T032，US4 权限）
+
+## 2026-12-02 03:17 b7-dispatch — B7 派发（T029–T032，US4）
+- 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B7
+- 范围：权限命令/作用域、审批卡三决策、已保存规则查看撤销、跨空间角标、US4 E2E；L4 build
+- 下一步：等待回调 → lead 独立核验 → B8（US5 连接 + US6 主题）
