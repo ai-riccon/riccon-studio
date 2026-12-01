@@ -197,3 +197,8 @@
 - 新增：event-bridge 10 用例、ipc chat 8、workspace 5、theme 5、apply 12、store 8、app-shell 5、IPC 装配冒烟 +1
 - 注意项：chat:refresh activeSession 首屏 50 → T016 getSession 回退；disconnected→connected 与 reconnected 双路径刷新 → T034；未引用 renderer/app-shell/App.tsx → T045 清理；L4 运行时/打包 smoke converge 必查
 - 下一步：B4（T016–T019，US1 工作空间与会话）
+
+## 2026-12-02 02:28 b4-dispatch — B4 派发（T016–T019，US1）
+- 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B4
+- 范围：workspace/session handlers/getSession、侧栏与工作空间切换、会话生命周期、US1 E2E；L4 build
+- 下一步：等待回调 → lead 独立核验（workspace-session/IPC + L5 定向 us1）→ B5（US2）
