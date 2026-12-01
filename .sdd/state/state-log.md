@@ -278,6 +278,11 @@
 - R-MCP-03：builder 再次出现“操作未获得授权”（系统临时目录/进程清理，非产品路径），已登记
 - 下一步：B11（T045–T047：E2E locator 修复+全 002 E2E 两轮/全量收口/文档/quickstart）
 
+## 2026-12-02 04:46 b11-dispatch — B11 派发（T045–T047）
+- 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B11
+- 范围：E2E status locator 修复+全 002 E2E 两轮、死文件清理、全量收口；文档/契约同步；quickstart 实跑与证据
+- 下一步：等待回调 → lead 核验 48/48 → 派发 auditor converge
+
 ## 2026-12-02 04:06 b10-dispatch — B10 派发（T042–T044 + T048）
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B10
 - 范围：mock provider 场景、1000 条长会话种子/E2E、002 E2E 全套整合、B9 UX 修复（右栏展开/长 system 折叠/横幅文案/滚动条）
