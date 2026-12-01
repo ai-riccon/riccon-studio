@@ -13,7 +13,7 @@
   "head": null,
   "baseline": { "tier": "none", "passed": 0, "total": 0, "at": "2026-12-01T23:20:00+08:00", "head": null, "note": "空项目基线：仓库无任何代码/测试，无可运行套件。B1（Setup）完成后立即执行 typecheck/lint/L1 冒烟建立首个真实基线（R-LEAD-06 例外已记录）" },
   "sessions": [
-    { "role": "builder", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null },
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 1, "status": "running", "last_batch": "B1 (T001–T005 Setup)" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
