@@ -314,6 +314,13 @@
 - 截图确认：1280-us2-history（你/助手/系统 + HH:mm）；1280-us2-streaming-step（步骤开始/生成中/正在思考）
 - 下一步：auditor 57ec7257 接续 re-converge R2（复核 T050–T052 → 验收+L3/L4/L5）
 
+## 2026-12-02 06:20 gate3-ready — R2 Converged，门③材料就绪
+- 证据：converge-report R2（Converged，tasks.md 逐字节未变 52/52）；l3-evidence（L3 516/517 1 skipped；L4 build+probe 813ms+pack --dir 674MB+产物运行 1952ms；L5 001+002 21/21）；acceptance-matrix 25/25 PASS（FR 16/16、SC 9/9）；ux-review 0C/0H/1M/3L；截图 36 张/2.62MB
+- HEAD 洁净：审计 HEAD bcee4bb 后仅 95255b0（.sdd 证据/skill-runs），无产品/测试/构建变更；lead diff 复核通过
+- 教训沉淀：.sdd/lessons.md L009–L014（UI 实窗审阅/多 role=status/opencode 事实/EBUSY/001 E2E 壳兼容/FR-008·009 细节验收）
+- 门③材料：spec/plan/tasks/analyze/converge R2/l3-evidence/acceptance（矩阵/UX/截图）/quickstart-evidence/lessons；README 不存在（N/A）
+- 下一步：等待用户门③裁决
+
 ## 2026-12-02 04:06 b10-dispatch — B10 派发（T042–T044 + T048）
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B10
 - 范围：mock provider 场景、1000 条长会话种子/E2E、002 E2E 全套整合、B9 UX 修复（右栏展开/长 system 折叠/横幅文案/滚动条）
