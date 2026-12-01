@@ -5,9 +5,10 @@ import {
   RightOutlined,
   SettingOutlined
 } from '@ant-design/icons'
-import { Alert, Button, Empty, Spin, Tooltip, Typography } from 'antd'
-import React, { useState, type ReactNode } from 'react'
+import { Alert, Button, Spin, Tooltip, Typography } from 'antd'
+import React, { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { EngineRuntimeState, RError } from '@riccon/shared'
+import EmptyState from '../sessions/EmptyState'
 
 /**
  * 002 三栏工作台骨架（T015，FR-034；.sdd/architecture.md §UI/UX 设计基线）：
@@ -56,40 +57,46 @@ function describeEngine(
   }
 }
 
-function matchesMedia(query: string): boolean {
-  const matcher = (globalThis as { matchMedia?: (value: string) => { matches: boolean } })
-    .matchMedia
-  if (typeof matcher !== 'function') {
-    return false
-  }
-  try {
-    return matcher(query).matches
-  } catch {
-    return false
-  }
+export interface ResponsiveLayout {
+  sidebarOpen: boolean
+  contextOpen: boolean
 }
 
-function isNarrowViewport(): boolean {
-  return matchesMedia('(max-width: 1023px)')
+/** 断点口径（FR-034/FR-035）：≥1280 三栏常显；1024–1279 右栏折叠；<1024 侧栏可收起（默认收起）。 */
+export function computeResponsiveLayout(width: number): ResponsiveLayout {
+  if (width >= 1280) {
+    return { sidebarOpen: true, contextOpen: true }
+  }
+  if (width >= 1024) {
+    return { sidebarOpen: true, contextOpen: false }
+  }
+  return { sidebarOpen: false, contextOpen: false }
 }
 
-function isCompactViewport(): boolean {
-  return matchesMedia('(max-width: 1279px)')
+function viewportWidth(): number | null {
+  const width = (globalThis as { innerWidth?: number }).innerWidth
+  return typeof width === 'number' ? width : null
+}
+
+function initialPanelOpen(panel: keyof ResponsiveLayout): boolean {
+  const width = viewportWidth()
+  return width === null ? true : computeResponsiveLayout(width)[panel]
 }
 
 function SidebarPlaceholder(): React.JSX.Element {
   return (
     <div className="ric-sidebar__placeholder">
-      <Empty
-        image={Empty.PRESENTED_IMAGE_SIMPLE}
-        description={<span className="ric-sidebar__empty-title">尚无工作空间</span>}
-      >
-        <Tooltip title="工作空间能力将在后续批次开放">
-          <Button type="primary" disabled>
-            打开工作空间
-          </Button>
-        </Tooltip>
-      </Empty>
+      <EmptyState
+        title="尚无工作空间"
+        description="打开本地目录开始使用"
+        action={
+          <Tooltip title="工作空间能力将在后续批次开放">
+            <Button type="primary" size="small" disabled>
+              打开工作空间
+            </Button>
+          </Tooltip>
+        }
+      />
     </div>
   )
 }
@@ -113,23 +120,46 @@ function ContextPlaceholder(): React.JSX.Element {
   )
 }
 
-function ChatEmpty(): React.JSX.Element {
-  return (
-    <div className="ric-chat__empty">
-      <Empty
-        image={Empty.PRESENTED_IMAGE_SIMPLE}
-        description={<span className="ric-chat__empty-title">选择或新建会话开始对话</span>}
-      />
-      <Typography.Paragraph type="secondary" className="ric-chat__empty-hint">
-        工作空间与会话能力将在后续批次接入。
-      </Typography.Paragraph>
-    </div>
-  )
-}
-
 export default function AppShell(props: AppShellProps): React.JSX.Element {
-  const [sidebarOpen, setSidebarOpen] = useState(() => !isNarrowViewport())
-  const [contextOpen, setContextOpen] = useState(() => !isCompactViewport())
+  const [sidebarOpen, setSidebarOpen] = useState(() => initialPanelOpen('sidebarOpen'))
+  const [contextOpen, setContextOpen] = useState(() => initialPanelOpen('contextOpen'))
+  const sidebarManualRef = useRef(false)
+  const contextManualRef = useRef(false)
+
+  // 响应式（FR-035）：跨断点自动折叠/展开；用户手动切换后在当前会话内记忆（不跨重启）
+  useEffect(() => {
+    const g = globalThis as {
+      matchMedia?: (query: string) => {
+        matches: boolean
+        addEventListener?: (type: 'change', listener: () => void) => void
+        removeEventListener?: (type: 'change', listener: () => void) => void
+      }
+      innerWidth?: number
+    }
+    if (typeof g.matchMedia !== 'function') {
+      return
+    }
+    const queries = [g.matchMedia('(max-width: 1279px)'), g.matchMedia('(max-width: 1023px)')]
+    const update = (): void => {
+      const width = g.innerWidth ?? 1280
+      const layout = computeResponsiveLayout(width)
+      if (!sidebarManualRef.current) {
+        setSidebarOpen(layout.sidebarOpen)
+      }
+      if (!contextManualRef.current) {
+        setContextOpen(layout.contextOpen)
+      }
+    }
+    for (const query of queries) {
+      query.addEventListener?.('change', update)
+    }
+    update()
+    return () => {
+      for (const query of queries) {
+        query.removeEventListener?.('change', update)
+      }
+    }
+  }, [])
 
   const engine = describeEngine(props.engineState, props.engineLoading === true)
 
@@ -172,7 +202,13 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
       </div>
     )
   } else if (props.engineState?.status === 'ready') {
-    chatBody = props.chat ?? <ChatEmpty />
+    chatBody =
+      props.chat ?? (
+        <EmptyState
+          title="选择或新建会话开始对话"
+          description="工作空间与会话能力已就绪"
+        />
+      )
   } else {
     chatBody = (
       <div className="ric-chat__center">
@@ -192,7 +228,11 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
             type="button"
             className="ric-icon-button"
             aria-label={sidebarOpen ? '收起侧栏' : '展开侧栏'}
-            onClick={() => setSidebarOpen((open) => !open)}
+            aria-expanded={sidebarOpen}
+            onClick={() => {
+              sidebarManualRef.current = true
+              setSidebarOpen((open) => !open)
+            }}
           >
             {sidebarOpen ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
           </button>
@@ -233,7 +273,11 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
               type="button"
               className="ric-icon-button"
               aria-label={contextOpen ? '收起上下文面板' : '展开上下文面板'}
-              onClick={() => setContextOpen((open) => !open)}
+              aria-expanded={contextOpen}
+              onClick={() => {
+                contextManualRef.current = true
+                setContextOpen((open) => !open)
+              }}
             >
               <RightOutlined rotate={contextOpen ? 0 : 180} />
             </button>

@@ -10,6 +10,7 @@ import {
 } from 'react'
 import {
   isRError,
+  type AttachmentRef,
   type ChatEventBatch,
   type PermissionDecision,
   type PermissionRequestView,
@@ -19,10 +20,12 @@ import {
 } from '@riccon/shared'
 import AppShell from './app-shell/AppShell'
 import { useEngine } from './app-shell/useEngine'
+import ContextPanel from './context-panel/ContextPanel'
 import { overlayToMessage } from './events/apply'
 import { createChatStore } from './events/store'
 import {
   selectPendingPermissions,
+  selectSessionMessages,
   selectSessionPermissionCount,
   selectSessions
 } from './events/selectors'
@@ -73,6 +76,7 @@ export default function App(): JSX.Element {
   )
   /** 消息落盘/生成终态触发 chat:refresh 后 +1 → ChatPane 合并最新一页（工具名/终态补齐）。 */
   const [chatRefreshToken, setChatRefreshToken] = useState(0)
+  const [composerAttachments, setComposerAttachments] = useState<AttachmentRef[]>([])
   const refreshDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const workspacePath = workspaceState?.activeWorkspacePath ?? null
@@ -488,6 +492,10 @@ export default function App(): JSX.Element {
       : Object.values(chatState.streaming)
           .filter((overlay) => overlay.sessionID === activeSessionID)
           .map(overlayToMessage)
+  const activePendingPermissions =
+    activeSessionID === null ? [] : selectPendingPermissions(chatState, activeSessionID)
+  const contextMessages =
+    activeSessionID === null ? [] : selectSessionMessages(chatState, activeSessionID)
   const permissionCountBySession: Record<string, number> = {}
   for (const session of sessions) {
     permissionCountBySession[session.id] = selectSessionPermissionCount(chatState, session.id)
@@ -549,6 +557,16 @@ export default function App(): JSX.Element {
         }}
         onOpenSettings={() => setSettingsOpen(true)}
         sidebar={sidebar}
+        context={
+          <ContextPanel
+            session={activeSession}
+            messages={contextMessages}
+            pendingPermissions={activePendingPermissions}
+            attachments={composerAttachments}
+            workspacePath={workspacePath}
+            sessionCount={sessions.length}
+          />
+        }
         chat={
           activeSession !== null ? (
             <div className="ric-chat-stack">
@@ -562,14 +580,11 @@ export default function App(): JSX.Element {
                 session={activeSession}
                 busy={busy}
                 liveOverlays={liveOverlays}
-                pendingPermissions={
-                  activeSessionID === null
-                    ? []
-                    : selectPendingPermissions(chatState, activeSessionID)
-                }
+                pendingPermissions={activePendingPermissions}
                 onDecidePermission={handleDecidePermission}
                 refreshToken={chatRefreshToken}
                 onAfterSend={() => refreshRef.current()}
+                onAttachmentsChange={setComposerAttachments}
               />
             </div>
           ) : chatState.connection.status !== 'connected' ? (

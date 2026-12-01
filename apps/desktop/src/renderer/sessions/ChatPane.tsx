@@ -1,5 +1,5 @@
-import { Spin, message } from 'antd'
-import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { message } from 'antd'
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
   MAX_ATTACHMENTS,
   isRError,
@@ -12,6 +12,7 @@ import {
   type SessionView
 } from '@riccon/shared'
 import PermissionCard from '../permissions/PermissionCard'
+import ChatHeader from './ChatHeader'
 import Composer from './Composer'
 import { createComposerController, pendingToMessageView } from './composer-state'
 import MessageList from './MessageList'
@@ -36,6 +37,8 @@ export interface ChatPaneProps {
   ): Promise<boolean>
   refreshToken?: number
   onAfterSend?: () => void
+  /** 供右侧上下文面板展示当前 Composer 待发送附件（T038）。 */
+  onAttachmentsChange?: (attachments: AttachmentRef[]) => void
 }
 
 export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
@@ -45,6 +48,13 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
   const [attachmentError, setAttachmentError] = useState<RError | null>(null)
   const [error, setError] = useState<RError | null>(null)
   const [decidingID, setDecidingID] = useState<string | null>(null)
+  const busyStartedAtRef = useRef<number | null>(null)
+  if (props.busy && busyStartedAtRef.current === null) {
+    busyStartedAtRef.current = Date.now()
+  }
+  if (!props.busy) {
+    busyStartedAtRef.current = null
+  }
 
   const composer = useMemo(
     () =>
@@ -81,6 +91,10 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
     setAttachmentError(null)
     setError(null)
   }, [composer, session?.id])
+
+  useEffect(() => {
+    props.onAttachmentsChange?.(attachments)
+  }, [attachments, props.onAttachmentsChange])
 
   useEffect(() => {
     composer.reconcile(windowState.items)
@@ -183,16 +197,12 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
 
   return (
     <div className="ric-chat-pane" data-testid="chat-pane" data-session-id={session.id}>
-      <header className="ric-chat-pane__header">
-        <span className="ric-chat-pane__title">{title}</span>
-        {props.busy ? (
-          <span className="ric-chat-pane__running" data-testid="generation-running">
-            <Spin size="small" /> 正在执行中
-          </span>
-        ) : (
-          <span className="ric-chat-pane__idle">空闲</span>
-        )}
-      </header>
+      <ChatHeader
+        title={title}
+        directory={session.directory}
+        busy={props.busy}
+        startedAt={busyStartedAtRef.current}
+      />
 
       {props.pendingPermissions.length > 0 ? (
         <div className="ric-permissions" aria-label="待处理权限">

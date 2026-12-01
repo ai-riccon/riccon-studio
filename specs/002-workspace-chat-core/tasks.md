@@ -129,11 +129,11 @@
 **Independent Test**: 1280/1024/960 截图 + 键盘主流程 + UX checklist 0C/0H。
 
 - [X] T036 [US6] 完成主题 tokens 与 AntD 映射：`renderer/theme/tokens.css`、`theme.ts`、`renderer/styles.css`（颜色/字体/间距/圆角/阴影/动效；替换默认蓝）；测试 `renderer/theme/__tests__/tokens.test.ts`；引用 `.sdd/architecture.md §UI/UX 设计基线`
-- [ ] T037 [US6] 视觉细化侧栏/对话头部/消息/Composer：`renderer/sessions/WorkspaceSwitcher.tsx`、`ChatHeader.tsx`、`MessageItem.tsx`、`Composer.tsx`、`styles.css`（选中 pill/分区标题/运行计时/深色圆形发送/工具活动行）；测试 `renderer/sessions/__tests__/visual.test.tsx`
-- [ ] T038 [US6] 实现右侧上下文面板：`renderer/context-panel/ContextPanel.tsx`（会话概览/待处理权限/工具活动/附件/来源；分区标题+紧凑行；折叠）；测试 `renderer/context-panel/__tests__/context-panel.test.tsx`；引用 `data-model.md §PermissionRequestView.id`、`§PermissionRequestView.action`、`§AttachmentRef.name`、`§AttachmentRef.size`
-- [ ] T039 [US6] 实现响应式与可访问性：`renderer/app-shell/AppShell.tsx`、`styles.css`（1024–1279 右栏折叠、<1024 侧栏收起、焦点环、Tab 顺序、Esc、reduced-motion、对比度）；测试 `renderer/app-shell/__tests__/responsive.test.tsx`；引用 `spec §FR-035`
-- [ ] T040 [US6] 设置与状态页换肤：`renderer/settings/SettingsDrawer.tsx`、`renderer/sessions/EmptyState.tsx`、`renderer/sessions/ConnectionBanner.tsx`（同一 tokens；loading/empty/error/disabled）；测试 `renderer/settings/__tests__/settings-visual.test.tsx`
-- [ ] T041 [US6] US6 视觉与键盘验收：`apps/desktop/e2e/us7-ui-ux.spec.ts`（1280/1024/960 截图、关键状态、焦点/键盘、对比度检查）；验证：`npm run test:e2e -w @riccon/desktop -- us7`；引用 `spec §SC-017/§SC-018`
+- [X] T037 [US6] 视觉细化侧栏/对话头部/消息/Composer：`renderer/sessions/WorkspaceSwitcher.tsx`、`ChatHeader.tsx`、`MessageItem.tsx`、`Composer.tsx`、`styles.css`（选中 pill/分区标题/运行计时/深色圆形发送/工具活动行）；测试 `renderer/sessions/__tests__/visual.test.tsx`
+- [X] T038 [US6] 实现右侧上下文面板：`renderer/context-panel/ContextPanel.tsx`（会话概览/待处理权限/工具活动/附件/来源；分区标题+紧凑行；折叠）；测试 `renderer/context-panel/__tests__/context-panel.test.tsx`；引用 `data-model.md §PermissionRequestView.id`、`§PermissionRequestView.action`、`§AttachmentRef.name`、`§AttachmentRef.size`
+- [X] T039 [US6] 实现响应式与可访问性：`renderer/app-shell/AppShell.tsx`、`styles.css`（1024–1279 右栏折叠、<1024 侧栏收起、焦点环、Tab 顺序、Esc、reduced-motion、对比度）；测试 `renderer/app-shell/__tests__/responsive.test.tsx`；引用 `spec §FR-035`
+- [X] T040 [US6] 设置与状态页换肤：`renderer/settings/SettingsDrawer.tsx`、`renderer/sessions/EmptyState.tsx`、`renderer/sessions/ConnectionBanner.tsx`（同一 tokens；loading/empty/error/disabled）；测试 `renderer/settings/__tests__/settings-visual.test.tsx`
+- [X] T041 [US6] US6 视觉与键盘验收：`apps/desktop/e2e/us7-ui-ux.spec.ts`（1280/1024/960 截图、关键状态、焦点/键盘、对比度检查）；验证：`npm run test:e2e -w @riccon/desktop -- us7`；引用 `spec §SC-017/§SC-018`
 
 **Checkpoint**: 视觉基线与核心闭环同批可用。
 

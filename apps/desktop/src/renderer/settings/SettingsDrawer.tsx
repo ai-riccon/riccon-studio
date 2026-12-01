@@ -103,7 +103,7 @@ export default function SettingsDrawer({
   }
 
   return (
-    <Drawer title="设置" width={640} open={open} onClose={onClose}>
+    <Drawer title="设置" width={640} open={open} onClose={onClose} className="ric-settings" rootClassName="ric-settings-root">
       <Tabs
         activeKey={panelTab}
         onChange={(key) => {
