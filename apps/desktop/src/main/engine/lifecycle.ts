@@ -1,5 +1,6 @@
 import { isRError, type EngineRuntimeState, type RError } from '@riccon/shared'
 import type { EngineLocation } from './locate'
+import { isEngineVersionCompatible } from './version'
 
 /**
  * 引擎生命周期（data-model.md EngineRuntimeState / research R2/R6）：
@@ -55,11 +56,7 @@ export interface EngineLifecycleOptions {
   versionPredicate?: (version: string) => boolean
 }
 
-/** SDK 兼容窗口（research R6/ADR-003）：T019/T020 将以清单 compatMin/compatMax 与 ensure 谓词细化。 */
-export function isCompatibleEngineVersion(version: string): boolean {
-  return /^2\./.test(version)
-}
-
+/** ensure 谓词默认取 version.ts 的 SDK 兼容窗口判定（T019；主判据）。 */
 export async function defaultLoadServiceModule(): Promise<ServiceModuleLike> {
   const mod = (await import('@opencode/client/service')) as { Service: ServiceModuleLike['Service'] }
   return { Service: mod.Service }
@@ -299,7 +296,7 @@ export class EngineLifecycle {
         module.Service.ensure({
           command: location.command,
           env: location.spawnEnv,
-          version: this.options.versionPredicate ?? isCompatibleEngineVersion,
+          version: this.options.versionPredicate ?? isEngineVersionCompatible,
           onStart: () => {
             this.setState({
               ...this.state,
