@@ -15,3 +15,7 @@
 ## 2026-12-01 21:30 clarify-R1-R2 — 根决策与下一层决策全部确认
 - 证据：R1=形态/阶段/服务端栈/monorepo/分发/云拓扑；R2=独立管理后台/RBAC/单企业私有化/升级通道/JWT双令牌/跨平台出包要求；decisions 已入 current.json
 - 下一步：R3 P1功能矩阵（待 API 能力核查）+ 工作空间/更新遥测/RAGFlow方向/限流口径/非目标
+
+## 2026-12-01 21:55 gate1-submit — 澄清收敛，事实源与宪法草案提交门①
+- 证据：.sdd/requirements.md（37 FR + 10 NFR + 17 SC）、.sdd/architecture.md、.sdd/adr/ADR-001..008、.sdd/testing-standards.md v1.0.0 草案、.specify/memory/constitution.md v1.0.0 草案；git 初始提交完成（工作流包+状态基线）
+- 下一步：等待用户门①裁决

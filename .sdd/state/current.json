@@ -7,8 +7,8 @@
     "feature_dir": null,
     "branch": null,
     "phase": "inception",
-    "gate": "入口A-澄清中",
-    "next": "spec-lead grilling 澄清需求（demo 路径/技术栈/范围待用户确认），随后起草 .sdd 事实源 + constitution 草案并提交门①"
+    "gate": "门①待评审",
+    "next": "等待用户门①裁决（事实源三件套+constitution+testing-standards+特性拆分提案）；通过后提交文档并启动 001-desktop-shell 的 speckit-specify"
   },
   "head": null,
   "baseline": null,

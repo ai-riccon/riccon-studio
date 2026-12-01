@@ -1,50 +1,79 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Version change: 0.0.0（空模板） → 1.0.0
+Bump 类型: MAJOR 初始批准（自 1.0.0 起）
+Modified principles（按项目事实具体化，MUST 语义保留）:
+  - I. 证据驱动验收（NON-NEGOTIABLE）
+  - II. 单一事实源与派生快照
+  - III. 人工评审门与独立审计
+  - IV. 分层测试与选择集闭包（质量不可豁免）
+  - V. 真实环境行为验收
+  - VI. 代码质量与测试反脆弱
+  - VII. UX 一致性与性能基线
+  - VIII. 简单性与边界诚实（YAGNI）
+Added sections:
+  - IX. 上游绑定与薄业务层（NON-NEGOTIABLE）
+  - 项目特有条款（技术栈与版本基线 / 安全与秘密管理 / 数据与审计保留 / 部署形态与边界）
+  - 治理（修订流程、合规核对、版本策略）
+Removed sections: 无
+Deferred TODOs: 无（批准日期以门①通过日为准；当前 2026-12-01 为草案日期）
+Source: .sdd/templates/constitution-template.md + 四轮 grilling 决策 + .sdd/requirements.md + .sdd/architecture.md
+-->
 
-## Core Principles
+# riccon-studio 项目宪法
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+## 核心原则
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### I. 证据驱动验收（NON-NEGOTIABLE）
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+「完成」必须由独立于执行者的证据支撑：落盘的产物、真实执行的命令输出、通过数与分母、可追溯的文件路径。**执行者摘要不是证据；勾选不是证据；对话中的声明不是证据。** 任何「无问题 / 已收敛 / 已通过」的结论必须附原始输出或产物链接。违反即视为交付造假，直接阻断。
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. 单一事实源与派生快照
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+`.sdd/requirements.md` 与 `.sdd/architecture.md` 是项目唯一事实源；`specs/NNN/` 为单特性派生快照，必须引用 .sdd 章节、不得与 .sdd 矛盾；架构决策写入 `.sdd/adr/`。冲突标记「⚠️ 待确认冲突」提交用户裁决，绝不悄悄改写。.sdd 回写永远由指挥角色执行，不委派。
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### III. 人工评审门与独立审计
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+AI 提案、人决定：需求基线（门①）、实现前（门②）、交付前（门③）、bug 评估后（门①'）与验证后（门②'）为用户评审门；门不超时自动放行。质量门禁（clarify/checklist/analyze）为机检门：真实执行、证据落盘、未通过自动阻断。审计与实现必须角色隔离：实现者不审计自己的产出，审计结论落盘为唯一凭据。
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### IV. 分层测试与选择集闭包（质量不可豁免）
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+测试按档位分层（L0 静态与架构约束 / L1 单元 / L2 集成 / L3 全量回归 / L4 构建与运行时加载 / L5 E2E，定义见 `.sdd/testing-standards.md`）。不变式：**批次 = L1 全量 + L2 闭包定向；终局 = L3 全量一次 + E2E**。L2 选择集必须为「变更文件 → 映射测试 ∪ 受影响共享基座/夹具依赖闭包」；横切变更（IPC 契约/事件映射/安全配置/打包依赖/引擎版本逻辑/共享类型等）强制闭包加宽并在终局必查。任何档位豁免须经用户书面批准并记录。
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+### V. 真实环境行为验收
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+每个特性的验收必须包含对**全部功能需求（FR）与验收标准（SC）**的检查点：UI 类以真实浏览器/真实 Electron 操作验证（模拟真实用户：点击/输入/导航/刷新），非 UI 类以命令证据验证；每个检查点截图，验收矩阵与截图入库（`.sdd/features/NNN/acceptance/`），禁止 gitignore 验收证据。真实环境测试禁止用 mock 替代被测对象（opencode 引擎必须真实运行）。
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+### VI. 代码质量与测试反脆弱
+
+新增代码必须通过项目静态检查与架构约束（TypeScript strict、ESLint；服务端 ArchUnit 模块边界）；**禁止反测试作弊**：不得削弱断言、删除或跳过既有用例、以占位测试充数；测试不得硬编码易腐化事实（事件类型计数、迁移版本号等），应以行为断言与动态事实替代；修改既有测试必须声明理由与非削弱性质并经指挥角色裁决；一次性失败至少复跑两次判定 flake/缺陷。
+
+### VII. UX 一致性与性能基线
+
+用户界面遵循项目统一的组件、布局与交互反馈规范：状态覆盖齐全（loading/empty/error/success/disabled）、操作有反馈、导航一致、可访问性基础可用（焦点/标签/对比度/键盘）。有 UI 的特性在验收中记录关键页面加载时间与关键交互时延基线（如冷启动、流式呈现延迟）；较前基线明显退化必须在 plan 中说明理由并获批准。
+
+### VIII. 简单性与边界诚实（YAGNI）
+
+选择满足当前需求的最简单方案；不预建多租户/高可用/复杂抽象等无需求支撑的能力；新增复杂度必须在 plan 的 Complexity Tracking 中论证并获得批准。系统的部署与使用边界（单企业、内网、私有化）必须如实声明，不得暗示未实现的能力。
+
+### IX. 上游绑定与薄业务层（NON-NEGOTIABLE）
+
+Agent 引擎强绑定 opencode：**不 fork、不魔改** opencode 源码；业务能力优先通过官方 SDK/HTTP API 薄封装实现，不重复实现引擎已有能力（会话、工具、权限、MCP、终端等）。上游协议演进（事件类型、API 变更、版本升级）由适配层跟随，不得以「自研替代」绕过；客户端内置引擎版本必须通过 SDK 兼容谓词校验。
+
+## 治理
+
+- 本宪法优先于其他实践与产物；plan 的 Constitution Check 必须逐条核对，冲突为 CRITICAL，必须用户裁决（特性级豁免记录在 plan 与编排状态中，或修订宪法）。
+- 修订流程：提案 → Sync Impact Report（受影响模板/产物清单）→ 用户批准 → 版本递增（MAJOR 原则增删/语义变更；MINOR 条款补充；PATCH 措辞修正）→ 依赖模板同步更新。
+- 每个评审门与终局审计均核对宪法合规；合规结论须有证据（引用检查输出或报告章节）。
+
+## 项目特有条款
+
+- **技术栈与版本基线**：桌面端 Electron + React 19 + TypeScript 5（strict）+ Vite + Ant Design 5（zh_CN）；企业服务端 Java 21 + Spring Boot 4.1 模块化单体 + MySQL 8.4（Flyway）+ Redis；管理后台 React + AntD 5；opencode 集成 `@opencode/client` 2.4.x + 官方二进制（按平台内置分发，兼容谓词校验）。
+- **安全与秘密管理**：Electron 安全基线强制（contextIsolation、sandbox、nodeIntegration 关闭、IPC 白名单、CSP）；模型凭证加密存储（客户端经 opencode credential/safeStorage；服务端 AES-GCM + 主密钥环境注入）；日志、界面、审计中禁止出现明文密钥；遥测默认关闭，未经用户同意不上报使用数据；P2 身份令牌（JWT access/refresh 可吊销）与模型网关凭证独立签发与吊销。
+- **数据与审计保留**：服务端审计日志 append-only，默认保留 180 天（可配置）；会话与消息数据由 opencode 引擎托管，客户端不建立本地数据库；验收证据与流程产物随仓库入库。
+- **部署形态与边界**：单企业私有化（Docker Compose 交付），单租户（无 tenant 维度）；P1 桌面端本地闭环（无服务端参与），P2 起引入企业服务端与管理后台；产品文档不得暗示 SaaS/多租户/高可用等未实现能力。
+
+---
+
+**版本**：v1.0.0 ｜ **批准日期**：2026-12-01（门①待批准） ｜ **修订记录**：v1.0.0 — 2026-12-01 — 初始宪法（模板八原则具体化 + 新增 IX 上游绑定 + 项目特有条款）
