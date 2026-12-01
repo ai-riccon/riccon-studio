@@ -1,0 +1,71 @@
+/*
+ * riccon Studio 主题 tokens（浅色暖纸基线，唯一来源 .sdd/architecture.md §UI/UX 设计基线）。
+ * 仅使用系统字体；不使用 Qoder logo/图标/素材；深色 tokens 预留（002 不实现）。
+ */
+:root {
+  color-scheme: light;
+
+  /* 色彩 */
+  --ric-canvas: #fbfaf5;
+  --ric-topbar: #ebebc7;
+  --ric-sidebar: #e1e4d2;
+  --ric-sidebar-active: #e4e6cf;
+  --ric-surface: #ffffff;
+  --ric-surface-subtle: #f5f6f2;
+  --ric-bubble-user: #f2f4f2;
+  --ric-text: #1f2328;
+  --ric-text-secondary: #6b7280;
+  --ric-text-tertiary: #9ca3af;
+  --ric-border: #e7e5da;
+  --ric-divider: #f0efe8;
+  --ric-accent: #0e9f6e;
+  --ric-accent-soft: #ddf3e9;
+  --ric-action-strong: #1f2328;
+  --ric-section-title: #6b7280;
+  --ric-danger: #d14343;
+  --ric-warning: #b7791f;
+
+  /* 字体（系统 UI 栈；无外部字体） */
+  --ric-font-family:
+    -apple-system,
+    blinkmacsystemfont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  --ric-font-size-meta: 12px;
+  --ric-font-size-sidebar: 13px;
+  --ric-font-size-body: 14px;
+  --ric-font-size-title: 16px;
+  --ric-line-height-body: 1.6;
+  --ric-font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* 间距 / 圆角 / 阴影 / 动效 */
+  --ric-space-1: 4px;
+  --ric-space-2: 8px;
+  --ric-space-3: 12px;
+  --ric-space-4: 16px;
+  --ric-space-5: 20px;
+  --ric-space-6: 24px;
+  --ric-space-8: 32px;
+  --ric-radius-control: 8px;
+  --ric-radius-card: 12px;
+  --ric-radius-bubble: 16px;
+  --ric-shadow-card: 0 1px 2px rgb(20 24 18 / 4%);
+  --ric-motion: 160ms ease-out;
+
+  /* 布局尺寸（FR-034） */
+  --ric-topbar-height: 40px;
+  --ric-sidebar-width: 288px;
+  --ric-sidebar-width-min: 240px;
+  --ric-context-width: 340px;
+  --ric-context-width-min: 300px;
+  --ric-chat-min-width: 640px;
+  --ric-sidebar-rail-width: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ric-motion: 0ms;
+  }
+}

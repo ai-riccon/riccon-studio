@@ -10,6 +10,8 @@ import {
   type RError
 } from '@riccon/shared'
 import { IpcRegistry, type IpcTransport } from '../../src/main/ipc/registry'
+import { registerChatIpc } from '../../src/main/ipc/chat'
+import { registerWorkspaceIpc } from '../../src/main/ipc/workspace'
 import { SettingsStore } from '../../src/main/settings/store'
 import type { SecureStorage } from '../../src/main/settings/secure'
 import { createRicconBridge, type IpcInvoke, type IpcSubscribe } from '../../src/preload/bridge'
@@ -176,5 +178,72 @@ describe('IPC contract integration', () => {
     const raw = await readFile(join(userDataDir, 'settings.json'), 'utf8')
     expect(raw).not.toContain('sk-integration-secret')
     expect(raw).toContain('secretRef')
+  })
+})
+
+describe('002 chat/workspace IPC registration (T012 assembly smoke)', () => {
+  it('mounts every 002 channel and composes chat:refresh through the registry', async () => {
+    const mounted: string[] = []
+    const registry = new IpcRegistry({ handle: (channel) => mounted.push(channel) })
+    const emptyState = {
+      workspaces: [],
+      activeWorkspacePath: null,
+      activeSessionByWorkspace: {}
+    }
+    const workspaceService = {
+      getState: async () => emptyState,
+      addWorkspace: async () => emptyState,
+      removeWorkspace: async () => emptyState,
+      setActiveWorkspace: async () => emptyState,
+      setActiveSession: async () => ({ ok: true })
+    }
+    const gateway = {
+      listSessions: async () => ({ items: [], cursor: null }),
+      createSession: async () => {
+        throw new Error('not used')
+      },
+      updateSession: async () => {
+        throw new Error('not used')
+      },
+      deleteSession: async () => ({ ok: true }),
+      listMessages: async () => ({ items: [], cursor: null, hasMore: false }),
+      sendPrompt: async () => ({ accepted: true }),
+      interrupt: async () => ({ ok: true }),
+      listPendingPermissions: async () => [],
+      replyPermission: async () => ({ ok: true }),
+      listSavedPermissions: async () => [],
+      removeSavedPermission: async () => ({ ok: true }),
+      listProjects: async () => []
+    }
+    registerWorkspaceIpc(registry, {
+      service: workspaceService,
+      dialog: { showOpenDialog: async () => ({ canceled: true, filePaths: [] }) }
+    })
+    registerChatIpc(registry, {
+      gateway,
+      attachments: { pick: async () => [], validatePaths: async () => [] },
+      eventBridge: { getState: () => ({ status: 'disconnected' as const }) }
+    })
+    registry.install()
+
+    const expected = IPC_INVOKE_CHANNELS.filter(
+      (channel) => channel.startsWith('chat:') || (channel.startsWith('workspaces:') && channel !== 'workspaces:list')
+    )
+    // install 挂载全白名单；注册面仅覆盖本装配的 002 通道
+    expect([...mounted].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
+    const registered = new Set(registry.registeredChannels())
+    for (const channel of expected) {
+      expect(registered.has(channel)).toBe(true)
+    }
+
+    await expect(registry.dispatch('chat:getConnection', undefined)).resolves.toEqual({
+      status: 'disconnected'
+    })
+    const snapshot = (await registry.dispatch('chat:refresh', {
+      directory: 'D:/ws/a'
+    })) as { workspacePath: string; activeSession: unknown; connection: { status: string } }
+    expect(snapshot.workspacePath).toBe('D:/ws/a')
+    expect(snapshot.activeSession).toBeNull()
+    expect(snapshot.connection.status).toBe('disconnected')
   })
 })

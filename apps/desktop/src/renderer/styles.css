@@ -1,13 +1,8 @@
-:root {
-  color-scheme: light dark;
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    'PingFang SC',
-    'Microsoft YaHei',
-    sans-serif;
-}
+/*
+ * 002 三栏工作台样式（FR-034；tokens 来自 theme/tokens.css，暖纸浅色基线）。
+ * 顶栏 40px + 三栏（侧栏 288 / 对话 flex / 上下文 340）；1024–1279 右栏折叠、<1024 侧栏收起。
+ * 不使用 Qoder 素材；动效 160ms（prefers-reduced-motion 由 tokens.css 置 0ms）。
+ */
 
 html,
 body,
@@ -16,97 +11,334 @@ body,
   margin: 0;
 }
 
-.app-shell {
+body {
+  font-family: var(--ric-font-family);
+  color: var(--ric-text);
+  background: var(--ric-canvas);
+  font-size: var(--ric-font-size-body);
+  line-height: var(--ric-line-height-body);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--ric-accent);
+  outline-offset: 2px;
+}
+
+.ric-app {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
+  background: var(--ric-canvas);
 }
 
-.app-shell__header {
+/* 顶栏 */
+.ric-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 20px;
-  border-bottom: 1px solid rgb(0 0 0 / 8%);
+  gap: var(--ric-space-3);
+  height: var(--ric-topbar-height);
+  padding: 0 var(--ric-space-4);
+  background: var(--ric-topbar);
+  border-bottom: 1px solid var(--ric-border);
 }
 
-.app-shell__brand {
+.ric-topbar__brand {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: var(--ric-space-2);
+  min-width: 0;
 }
 
-.app-shell__title {
-  font-size: 16px;
+.ric-brand {
+  font-size: var(--ric-font-size-title);
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.app-shell__subtitle {
-  font-size: 12px;
-  opacity: 0.6;
+.ric-brand__subtitle {
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+  white-space: nowrap;
 }
 
-.app-shell__body {
+.ric-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ric-space-3);
+}
+
+.ric-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ric-surface-subtle);
+  white-space: nowrap;
+}
+
+.ric-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ric-text-tertiary);
+}
+
+.ric-status--ready::before {
+  background: var(--ric-accent);
+}
+
+.ric-status--processing::before {
+  background: var(--ric-warning);
+}
+
+.ric-status--error {
+  color: var(--ric-danger);
+}
+
+.ric-status--error::before {
+  background: var(--ric-danger);
+}
+
+.ric-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--ric-radius-control);
+  background: transparent;
+  color: var(--ric-text-secondary);
+  cursor: pointer;
+  transition: background var(--ric-motion), color var(--ric-motion);
+}
+
+.ric-icon-button:hover {
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text);
+}
+
+/* 三栏 */
+.ric-workspace {
   display: flex;
   flex: 1;
   min-height: 0;
-  flex-direction: column;
-  padding: 24px;
 }
 
-.app-shell__center {
+.ric-sidebar {
   display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
   flex-direction: column;
-  gap: 12px;
+  width: var(--ric-sidebar-width);
+  min-width: var(--ric-sidebar-width-min);
+  background: var(--ric-sidebar);
+  border-right: 1px solid var(--ric-border);
+  transition: width var(--ric-motion), min-width var(--ric-motion);
 }
 
-.app-shell__home {
+.ric-sidebar[data-open='false'] {
+  width: var(--ric-sidebar-rail-width);
+  min-width: var(--ric-sidebar-rail-width);
+}
+
+.ric-sidebar[data-open='false'] .ric-sidebar__title,
+.ric-sidebar[data-open='false'] .ric-sidebar__body {
+  display: none;
+}
+
+.ric-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ric-space-2);
+  padding: var(--ric-space-3);
+}
+
+.ric-sidebar__title {
+  font-size: var(--ric-font-size-sidebar);
+  font-weight: 600;
+  color: var(--ric-text);
+}
+
+.ric-sidebar__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--ric-space-2) var(--ric-space-3);
+}
+
+.ric-sidebar__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 200px;
+}
+
+.ric-sidebar__empty-title {
+  font-size: var(--ric-font-size-sidebar);
+  color: var(--ric-text-secondary);
+}
+
+.ric-chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background: var(--ric-surface);
+}
+
+.ric-chat__center {
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--ric-space-3);
+  padding: var(--ric-space-6);
+}
+
+.ric-chat__empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ric-space-2);
+  padding: var(--ric-space-6);
   text-align: center;
 }
 
-.app-shell__empty-title {
-  font-size: 16px;
+.ric-chat__empty-title {
+  font-size: var(--ric-font-size-title);
   font-weight: 500;
 }
 
-.app-shell__hint {
+.ric-chat__empty-hint {
   margin: 0;
+  color: var(--ric-text-secondary);
 }
 
-.app-shell__card {
+.ric-chat__alert {
   max-width: 640px;
 }
 
-.app-shell__spin-anchor {
+.ric-chat__spin-anchor {
   width: 200px;
   height: 60px;
 }
 
-.app-shell__footer {
+.ric-context {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 4px 20px;
-  border-top: 1px solid rgb(0 0 0 / 6%);
+  flex-direction: column;
+  width: var(--ric-context-width);
+  min-width: var(--ric-context-width-min);
+  background: var(--ric-surface);
+  border-left: 1px solid var(--ric-border);
 }
 
-.app-shell__actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.ric-context[data-open='false'] {
+  display: none;
 }
 
+.ric-context__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ric-space-2);
+  padding: var(--ric-space-3) var(--ric-space-4);
+  border-bottom: 1px solid var(--ric-divider);
+}
+
+.ric-context__title {
+  font-size: var(--ric-font-size-meta);
+  font-weight: 600;
+  color: var(--ric-section-title);
+  letter-spacing: 0.02em;
+}
+
+.ric-context__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--ric-space-2) var(--ric-space-4) var(--ric-space-4);
+}
+
+.ric-context__section {
+  padding: var(--ric-space-2) 0;
+  border-bottom: 1px solid var(--ric-divider);
+}
+
+.ric-context__section:last-child {
+  border-bottom: none;
+}
+
+.ric-context__section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--ric-space-2);
+  min-height: 28px;
+}
+
+.ric-context__section-icon {
+  color: var(--ric-text-tertiary);
+  font-size: 12px;
+}
+
+.ric-context__section-title {
+  flex: 1;
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-section-title);
+}
+
+.ric-context__section-count {
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-tertiary);
+}
+
+.ric-context__section-empty {
+  padding: 2px 0 2px 20px;
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-tertiary);
+}
+
+/* 响应式（骨架级；T039 完善交互记忆/焦点细节） */
+@media (max-width: 1279px) {
+  .ric-context {
+    display: none;
+  }
+
+  .ric-context[data-open='true'] {
+    display: flex;
+  }
+}
+
+@media (max-width: 1023px) {
+  .ric-sidebar {
+    width: var(--ric-sidebar-rail-width);
+    min-width: var(--ric-sidebar-rail-width);
+  }
+
+  .ric-sidebar .ric-sidebar__title,
+  .ric-sidebar .ric-sidebar__body {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ric-sidebar,
+  .ric-icon-button {
+    transition: none;
+  }
+}
+
+/* 设置抽屉（001 容器，002 统一 tokens） */
 .settings-section {
   width: 100%;
 }

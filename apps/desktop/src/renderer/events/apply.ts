@@ -1,0 +1,458 @@
+import type {
+  ChatConnectionState,
+  ChatEvent,
+  ChatSnapshotView,
+  MessagePart,
+  MessageView,
+  PermissionRequestView,
+  SessionView,
+  ToolPart,
+  WorkspaceRef
+} from '@riccon/shared'
+
+/**
+ * 002 renderer 事件归并（data-model.md §SessionMessagesWindow / §ChatEvent，T014）：
+ * - 纯函数（不依赖 React）；store.ts 负责通知与 seq/刷新编排
+ * - text/reasoning 按 per-message ordinal 幂等（重复/乱序丢弃）
+ * - tool 状态机：called→streaming、progress→running、success→completed、failed→error
+ * - session 生命周期/运行态；execution.* 终态 → idle + 清 overlays + 标记待刷新
+ * - permission 事件维护待处理列表与会话/工作空间计数（跨空间角标）
+ */
+
+export interface SessionMessagesWindow {
+  items: MessageView[]
+  oldestCursor: string | null
+  hasMore: boolean
+  lastStreamOrdinal: Record<string, number>
+}
+
+export interface StreamingOverlay {
+  sessionID: string
+  messageID: string
+  text: string
+  reasoning: string
+  toolParts: ToolPart[]
+  lastTextOrdinal: number
+  lastReasoningOrdinal: number
+}
+
+export interface PermissionEntry {
+  request: PermissionRequestView
+  /** 来自 permission 事件 location.directory（用于跨工作空间角标）。 */
+  directory?: string
+}
+
+export interface ChatState {
+  workspaces: WorkspaceRef[]
+  activeWorkspacePath: string | null
+  sessionsByWorkspace: Record<string, SessionView[]>
+  activeSessionByWorkspace: Record<string, string | null>
+  windows: Record<string, SessionMessagesWindow>
+  streaming: Record<string, StreamingOverlay>
+  pendingPermissions: PermissionEntry[]
+  permissionCountBySession: Record<string, number>
+  permissionCountByWorkspace: Record<string, number>
+  connection: ChatConnectionState
+  lastSeq: number | null
+  refreshRequested: boolean
+}
+
+export function createInitialChatState(): ChatState {
+  return {
+    workspaces: [],
+    activeWorkspacePath: null,
+    sessionsByWorkspace: {},
+    activeSessionByWorkspace: {},
+    windows: {},
+    streaming: {},
+    pendingPermissions: [],
+    permissionCountBySession: {},
+    permissionCountByWorkspace: {},
+    connection: { status: 'disconnected' },
+    lastSeq: null,
+    refreshRequested: false
+  }
+}
+
+function emptyWindow(): SessionMessagesWindow {
+  return { items: [], oldestCursor: null, hasMore: false, lastStreamOrdinal: {} }
+}
+
+function createOverlay(sessionID: string, messageID: string): StreamingOverlay {
+  return {
+    sessionID,
+    messageID,
+    text: '',
+    reasoning: '',
+    toolParts: [],
+    lastTextOrdinal: 0,
+    lastReasoningOrdinal: 0
+  }
+}
+
+function upsertOverlay(
+  state: ChatState,
+  sessionID: string,
+  messageID: string,
+  update: (overlay: StreamingOverlay) => StreamingOverlay
+): ChatState {
+  const current = state.streaming[messageID] ?? createOverlay(sessionID, messageID)
+  return {
+    ...state,
+    streaming: { ...state.streaming, [messageID]: update(current) }
+  }
+}
+
+function updateSession(
+  state: ChatState,
+  sessionID: string,
+  update: (session: SessionView) => SessionView
+): ChatState {
+  let found = false
+  const sessionsByWorkspace: Record<string, SessionView[]> = {}
+  for (const [workspacePath, sessions] of Object.entries(state.sessionsByWorkspace)) {
+    sessionsByWorkspace[workspacePath] = sessions.map((session) => {
+      if (session.id !== sessionID) {
+        return session
+      }
+      found = true
+      return update(session)
+    })
+  }
+  return found ? { ...state, sessionsByWorkspace } : state
+}
+
+function removeSession(state: ChatState, sessionID: string): ChatState {
+  const sessionsByWorkspace: Record<string, SessionView[]> = {}
+  for (const [workspacePath, sessions] of Object.entries(state.sessionsByWorkspace)) {
+    sessionsByWorkspace[workspacePath] = sessions.filter((session) => session.id !== sessionID)
+  }
+  const activeSessionByWorkspace = { ...state.activeSessionByWorkspace }
+  for (const [workspacePath, activeSessionID] of Object.entries(activeSessionByWorkspace)) {
+    if (activeSessionID === sessionID) {
+      activeSessionByWorkspace[workspacePath] = null
+    }
+  }
+  const windows = { ...state.windows }
+  delete windows[sessionID]
+  const streamingEntries = Object.entries(state.streaming).filter(
+    ([, overlay]) => overlay.sessionID !== sessionID
+  )
+  return {
+    ...state,
+    sessionsByWorkspace,
+    activeSessionByWorkspace,
+    windows,
+    streaming: Object.fromEntries(streamingEntries)
+  }
+}
+
+function clearSessionOverlays(state: ChatState, sessionID: string): ChatState {
+  const streamingEntries = Object.entries(state.streaming).filter(
+    ([, overlay]) => overlay.sessionID !== sessionID
+  )
+  return streamingEntries.length === Object.keys(state.streaming).length
+    ? state
+    : { ...state, streaming: Object.fromEntries(streamingEntries) }
+}
+
+function recomputePermissionCounts(entries: PermissionEntry[]): {
+  bySession: Record<string, number>
+  byWorkspace: Record<string, number>
+} {
+  const bySession: Record<string, number> = {}
+  const byWorkspace: Record<string, number> = {}
+  for (const entry of entries) {
+    const sessionID = entry.request.sessionID
+    bySession[sessionID] = (bySession[sessionID] ?? 0) + 1
+    if (entry.directory !== undefined) {
+      byWorkspace[entry.directory] = (byWorkspace[entry.directory] ?? 0) + 1
+    }
+  }
+  return { bySession, byWorkspace }
+}
+
+function applyTextDelta(
+  state: ChatState,
+  event: Extract<ChatEvent, { type: 'text.delta' | 'reasoning.delta' }>
+): ChatState {
+  const window = state.windows[event.sessionID] ?? emptyWindow()
+  const overlay = state.streaming[event.messageID] ?? createOverlay(event.sessionID, event.messageID)
+  const isText = event.type === 'text.delta'
+  const lastOrdinal = isText ? overlay.lastTextOrdinal : overlay.lastReasoningOrdinal
+  if (event.ordinal <= lastOrdinal) {
+    return state
+  }
+  const nextOverlay: StreamingOverlay = {
+    ...overlay,
+    sessionID: event.sessionID,
+    ...(isText
+      ? { text: overlay.text + event.delta, lastTextOrdinal: event.ordinal }
+      : { reasoning: overlay.reasoning + event.delta, lastReasoningOrdinal: event.ordinal })
+  }
+  const nextWindow: SessionMessagesWindow = {
+    ...window,
+    lastStreamOrdinal: {
+      ...window.lastStreamOrdinal,
+      [event.messageID]: Math.max(window.lastStreamOrdinal[event.messageID] ?? 0, event.ordinal)
+    }
+  }
+  return {
+    ...state,
+    windows: { ...state.windows, [event.sessionID]: nextWindow },
+    streaming: { ...state.streaming, [event.messageID]: nextOverlay }
+  }
+}
+
+function applyToolEvent(
+  state: ChatState,
+  event: Extract<ChatEvent, { type: 'tool' }>
+): ChatState {
+  return upsertOverlay(state, event.sessionID, event.messageID, (overlay) => {
+    const index = overlay.toolParts.findIndex((part) => part.id === event.toolID)
+    const previous = index >= 0 ? overlay.toolParts[index] : undefined
+    const status: ToolPart['status'] =
+      event.phase === 'called'
+        ? 'streaming'
+        : event.phase === 'progress'
+          ? 'running'
+          : event.phase === 'success'
+            ? 'completed'
+            : 'error'
+    const next: ToolPart = {
+      type: 'tool',
+      id: event.toolID,
+      name: event.name.length > 0 ? event.name : (previous?.name ?? ''),
+      status,
+      ...(event.input !== undefined
+        ? { input: event.input }
+        : previous?.input !== undefined
+          ? { input: previous.input }
+          : {}),
+      ...(event.output !== undefined
+        ? { output: event.output }
+        : event.phase === 'failed'
+          ? {}
+          : previous?.output !== undefined
+            ? { output: previous.output }
+            : {}),
+      ...(event.error !== undefined
+        ? { error: event.error }
+        : event.phase === 'success'
+          ? {}
+          : previous?.error !== undefined
+            ? { error: previous.error }
+            : {})
+    }
+    const toolParts = [...overlay.toolParts]
+    if (index >= 0) {
+      toolParts[index] = next
+    } else {
+      toolParts.push(next)
+    }
+    return { ...overlay, toolParts }
+  })
+}
+
+export function applyChatEvent(state: ChatState, event: ChatEvent): ChatState {
+  switch (event.type) {
+    case 'text.delta':
+    case 'reasoning.delta':
+      return applyTextDelta(state, event)
+
+    case 'tool':
+      return applyToolEvent(state, event)
+
+    case 'step':
+      // 步骤事件不改变展示状态（TLS：由 message.updated/快照补齐）
+      return state
+
+    case 'message.updated': {
+      if (state.streaming[event.messageID] === undefined) {
+        return state
+      }
+      const streaming = { ...state.streaming }
+      delete streaming[event.messageID]
+      return { ...state, streaming }
+    }
+
+    case 'session': {
+      switch (event.kind) {
+        case 'created':
+          // 无法从事件重建完整 SessionView；标记刷新由列表快照补齐
+          return state.refreshRequested ? state : { ...state, refreshRequested: true }
+        case 'renamed':
+          return event.title === undefined
+            ? state
+            : updateSession(state, event.sessionID, (session) => ({
+                ...session,
+                title: event.title as string
+              }))
+        case 'archived':
+          return updateSession(state, event.sessionID, (session) =>
+            session.archived ? session : { ...session, archived: true }
+          )
+        case 'unarchived':
+          return updateSession(state, event.sessionID, (session) =>
+            session.archived ? { ...session, archived: false } : session
+          )
+        case 'deleted':
+          return removeSession(state, event.sessionID)
+        case 'status':
+          return event.status === undefined
+            ? state
+            : updateSession(state, event.sessionID, (session) => ({
+                ...session,
+                status: event.status as SessionView['status']
+              }))
+        case 'idle':
+          return updateSession(state, event.sessionID, (session) =>
+            session.status === 'idle' ? session : { ...session, status: 'idle' }
+          )
+        case 'execution': {
+          if (event.outcome === undefined) {
+            return updateSession(state, event.sessionID, (session) =>
+              session.status === 'busy' ? session : { ...session, status: 'busy' }
+            )
+          }
+          const busyOrIdle = updateSession(state, event.sessionID, (session) =>
+            session.status === 'idle' ? session : { ...session, status: 'idle' }
+          )
+          return {
+            ...clearSessionOverlays(busyOrIdle, event.sessionID),
+            refreshRequested: true
+          }
+        }
+        default:
+          return state
+      }
+    }
+
+    case 'permission': {
+      if (event.kind === 'asked') {
+        if (event.request === undefined) {
+          return state
+        }
+        const entry: PermissionEntry = {
+          request: event.request,
+          ...(event.directory !== undefined ? { directory: event.directory } : {})
+        }
+        const pendingPermissions = [
+          ...state.pendingPermissions.filter(
+            (existing) => existing.request.id !== event.request?.id
+          ),
+          entry
+        ]
+        const counts = recomputePermissionCounts(pendingPermissions)
+        return {
+          ...state,
+          pendingPermissions,
+          permissionCountBySession: counts.bySession,
+          permissionCountByWorkspace: counts.byWorkspace
+        }
+      }
+      if (event.requestID === undefined) {
+        return state
+      }
+      const pendingPermissions = state.pendingPermissions.filter(
+        (entry) => entry.request.id !== event.requestID
+      )
+      if (pendingPermissions.length === state.pendingPermissions.length) {
+        return state
+      }
+      const counts = recomputePermissionCounts(pendingPermissions)
+      return {
+        ...state,
+        pendingPermissions,
+        permissionCountBySession: counts.bySession,
+        permissionCountByWorkspace: counts.byWorkspace
+      }
+    }
+
+    default:
+      return state
+  }
+}
+
+export function applyChatEvents(state: ChatState, events: readonly ChatEvent[]): ChatState {
+  let next = state
+  for (const event of events) {
+    next = applyChatEvent(next, event)
+  }
+  return next
+}
+
+/** chat:refresh 快照水合（切回/重连/生成收敛兜底；清空该会话流式覆盖）。 */
+export function hydrateSnapshot(state: ChatState, snapshot: ChatSnapshotView): ChatState {
+  const workspacePath = snapshot.workspacePath
+  const sessionsByWorkspace = {
+    ...state.sessionsByWorkspace,
+    [workspacePath]: snapshot.sessions.items
+  }
+  const windows = { ...state.windows }
+  const streaming = { ...state.streaming }
+  const activeSessionByWorkspace = { ...state.activeSessionByWorkspace }
+
+  let pendingPermissions: PermissionEntry[] = []
+  if (snapshot.activeSession !== null) {
+    const sessionID = snapshot.activeSession.session.id
+    const previous = windows[sessionID]
+    windows[sessionID] = {
+      items: snapshot.activeSession.messages.items,
+      oldestCursor: snapshot.activeSession.messages.cursor,
+      hasMore: snapshot.activeSession.messages.hasMore,
+      lastStreamOrdinal: previous?.lastStreamOrdinal ?? {}
+    }
+    for (const [messageID, overlay] of Object.entries(streaming)) {
+      if (overlay.sessionID === sessionID) {
+        delete streaming[messageID]
+      }
+    }
+    activeSessionByWorkspace[workspacePath] = sessionID
+    pendingPermissions = snapshot.activeSession.pendingPermissions.map((request) => ({
+      request,
+      directory: workspacePath
+    }))
+  }
+
+  const sessionIDs = new Set(snapshot.sessions.items.map((session) => session.id))
+  const workspacePermissionCount = Object.entries(snapshot.pendingPermissionCounts)
+    .filter(([sessionID]) => sessionIDs.has(sessionID))
+    .reduce((total, [, count]) => total + count, 0)
+
+  return {
+    ...state,
+    activeWorkspacePath: workspacePath,
+    sessionsByWorkspace,
+    activeSessionByWorkspace,
+    windows,
+    streaming,
+    pendingPermissions,
+    permissionCountBySession: { ...snapshot.pendingPermissionCounts },
+    permissionCountByWorkspace: {
+      ...state.permissionCountByWorkspace,
+      [workspacePath]: workspacePermissionCount
+    },
+    connection: snapshot.connection,
+    refreshRequested: false
+  }
+}
+
+/** 流式覆盖 → 待定 assistant 消息（供 selectors 合并展示）。 */
+export function overlayToMessage(overlay: StreamingOverlay): MessageView {
+  const parts: MessagePart[] = []
+  if (overlay.reasoning.length > 0) {
+    parts.push({ type: 'reasoning', text: overlay.reasoning })
+  }
+  if (overlay.text.length > 0) {
+    parts.push({ type: 'text', text: overlay.text })
+  }
+  parts.push(...overlay.toolParts)
+  return {
+    id: overlay.messageID,
+    role: 'assistant',
+    createdAt: 0,
+    parts,
+    pending: true
+  }
+}
