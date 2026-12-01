@@ -20,8 +20,8 @@
 
 **Purpose**: 依赖、共享契约与 E2E 基座骨架
 
-- [ ] T001 在 `apps/desktop/package.json` 增加 `@tanstack/react-virtual@3.14.31`、`react-markdown@10.1.0`、`remark-gfm@4.0.1`（保留 `@ant-design/icons@5.6.1`），更新 lockfile；验证：`npm install` 后 `npm run typecheck -w @riccon/desktop`
-- [ ] T002 创建 E2E 基座骨架 `apps/desktop/e2e/fixtures/mock-model-server.ts`（OpenAI 兼容 SSE，末块 usage + [DONE]）与 `apps/desktop/e2e/fixtures/workspace.ts`（临时 workspace + `opencode.json` 的 providers/model/permissions）；验证：TypeScript 编译通过（research R6）
+- [ ] T001 在 `apps/desktop/package.json` 显式声明 `@ant-design/icons@5.6.1`、`@tanstack/react-virtual@3.14.31`、`react-markdown@10.1.0`、`remark-gfm@4.0.1`，更新 lockfile；验证：`npm install` + typecheck/lint + **L4 构建探针**（依赖变更命中横切清单，B1 收口执行 `npm run build -w @riccon/desktop`）
+- [ ] T002 实现 E2E mock provider 基座 `apps/desktop/e2e/fixtures/mock-model-server.ts`（OpenAI 兼容 SSE：text/tool_calls/usage/[DONE]；permission 脚本）与 `apps/desktop/e2e/fixtures/workspace.ts`（临时 workspace + `opencode.json` 的 providers/model/permissions + provider 预热等待）；验证：fixture 自检通过，可供 US2/US4 E2E 直接使用（research R6）
 - [ ] T003 实现共享领域类型与常量 `packages/shared/src/chat.ts`（WorkspaceStateView/SessionView/MessageView/PermissionRequestView/SavedPermissionView/AttachmentRef/ChatConnectionState/ChatEvent 与 MAX_* 常量）；测试 `packages/shared/src/__tests__/chat-types.test.ts`；引用 `data-model.md §AttachmentRef.size`、`§SessionMessagesWindow.items`、`§ChatConnectionState.status`
 - [ ] T004 扩展 IPC 契约与 preload：`packages/shared/src/ipc-contract.ts`（workspaces:*、chat:*、chat:events/chat:connection）、`apps/desktop/src/preload/bridge.ts`、`apps/desktop/src/preload/global.d.ts`；测试 `packages/shared/src/__tests__/ipc-contract.test.ts`、`apps/desktop/src/preload/__tests__/bridge.test.ts`；引用 `contracts/ipc-contract.md`
 - [ ] T005 实现共享事件映射纯函数 `packages/shared/src/chat-events.ts`（`toChatEvent`、已知未消费静默、未知/非法载荷返回 null、`session.execution.*` 终态映射）；测试 `packages/shared/src/__tests__/chat-events.test.ts`；引用 `data-model.md §ChatEvent`、`§MessageView`
@@ -35,11 +35,11 @@
 **⚠️ CRITICAL**: 本阶段完成前不得开始用户故事实现。
 
 - [ ] T006 为 `apps/desktop/src/main/engine/lifecycle.ts` 增加只读 `getEndpoint()`（返回 url + auth），不改变生命周期语义；测试 `apps/desktop/src/main/engine/__tests__/lifecycle.test.ts`；验证：现有引擎测试全绿
-- [ ] T007 实现 `apps/desktop/src/main/chat/gateway.ts`：`OpenCode.make({baseUrl,headers})` 封装（session list/create/update/remove、message list、prompt files/delivery、interrupt、permission request/reply/saved、project list）；测试 `apps/desktop/src/main/chat/__tests__/gateway.test.ts`；引用 `data-model.md §SessionView.id`、`§SessionView.directory`、`§SessionView.archived`、`§MessageView.parts`、`§PermissionRequestView.resources`、`§SavedPermissionView.projectID`
+- [ ] T007 实现 `apps/desktop/src/main/chat/gateway.ts`：`OpenCode.make({baseUrl,headers})` 封装（session list/create/update/remove、message list、prompt files/delivery、interrupt、permission request/reply/saved、project list）；测试 `apps/desktop/src/main/chat/__tests__/gateway.test.ts`；引用 `data-model.md §SessionView.id`、`§SessionView.projectID`、`§SessionView.directory`、`§SessionView.createdAt`、`§SessionView.updatedAt`、`§SessionView.archived`、`§SessionView.retry`、`§MessageView.id`、`§MessageView.createdAt`、`§MessageView.parts`、`§PermissionRequestView.resources`、`§SavedPermissionView.projectID`
 - [ ] T008 实现 `apps/desktop/src/main/chat/connection.ts`：bundled 用 lifecycle endpoint + Service.headers、external 用持久化凭证构建 headers；测试 `.../__tests__/connection.test.ts`；引用 `data-model.md §ChatConnectionState.status`
-- [ ] T009 实现 `apps/desktop/src/main/workspace/service.ts`：workspaces.json ≤10 去重/移除、ui-state.json（activeWorkspacePath/activeSessionByWorkspace）、目录校验；测试 `.../__tests__/workspace-service.test.ts`；引用 `data-model.md §WorkspaceRef.path`、`§WorkspaceRef.name`、`§WorkspaceRef.lastOpenedAt`、`§UIState.activeWorkspacePath`、`§UIState.activeSessionByWorkspace`
+- [ ] T009 实现 `apps/desktop/src/main/workspace/service.ts`：workspaces.json ≤10 去重/移除、ui-state.json（activeWorkspacePath/activeSessionByWorkspace）、目录校验；测试 `.../__tests__/workspace-service.test.ts`；引用 `data-model.md §WorkspaceRef.path`、`§WorkspaceRef.name`、`§WorkspaceRef.lastOpenedAt`、`§UIState.activeWorkspacePath`、`§UIState.activeSessionByWorkspace`、`§常量.MAX_WORKSPACES`
 - [ ] T010 实现 `apps/desktop/src/main/chat/attachments.ts`：原生多选、realpath 工作空间前缀、普通文件、数量/大小校验、`file://` URI 转换；测试 `.../__tests__/attachments.test.ts`；引用 `data-model.md §AttachmentRef.path`、`§AttachmentRef.name`、`§AttachmentRef.size`、`§常量.MAX_ATTACHMENTS`、`§常量.MAX_ATTACHMENT_BYTES`
-- [ ] T011 实现 `apps/desktop/src/main/chat/event-bridge.ts`：`event.subscribe()` 订阅、连接状态机、1/2/5/10s 退避、16ms/200 条批处理、未知/非法载荷日志（同类型 1 条/分钟、≤1MB 滚动）；测试 `.../__tests__/event-bridge.test.ts`；引用 `data-model.md §ChatEvent`、`§ChatConnectionState.attempt`、`§ChatConnectionState.reconnected`
+- [ ] T011 实现 `apps/desktop/src/main/chat/event-bridge.ts`：`event.subscribe()` 订阅、连接状态机、1/2/5/10s 退避、16ms/200 条批处理、未知/非法载荷日志（同类型 1 条/分钟、≤1MB 滚动）；测试 `.../__tests__/event-bridge.test.ts`；引用 `data-model.md §ChatEvent`、`§ChatConnectionState.attempt`、`§ChatConnectionState.reconnected`、`§常量.EVENT_BATCH_INTERVAL_MS`、`§常量.EVENT_BATCH_MAX`
 - [ ] T012 实现 IPC 注册与装配：`apps/desktop/src/main/ipc/chat.ts`、`apps/desktop/src/main/ipc/workspace.ts`、`apps/desktop/src/main/index.ts`（gateway/event-bridge/workspace service 生命周期）；测试 `apps/desktop/tests/integration/ipc-contract.test.ts`；引用 `contracts/ipc-contract.md §WorkspaceStateView`、`§ChatSnapshotView`
 - [ ] T013 实现主题基座：`apps/desktop/src/renderer/theme/tokens.css`（暖纸 tokens）、`theme.ts`（AntD ConfigProvider 映射、系统字体、动效）、`renderer/main.tsx` 注入；测试 `renderer/theme/__tests__/theme.test.ts`；引用 `.sdd/architecture.md §UI/UX 设计基线`
 - [ ] T014 实现 renderer 收敛 store：`renderer/events/store.ts`、`apply.ts`、`selectors.ts`（事件幂等、seq 断档刷新、窗口/流式/权限/连接状态）；测试 `renderer/events/__tests__/*.test.ts`；引用 `data-model.md §SessionMessagesWindow.oldestCursor`、`§SessionMessagesWindow.hasMore`、`§SessionMessagesWindow.lastStreamOrdinal`、`§ChatEvent`
@@ -68,8 +68,8 @@
 
 **Independent Test**: 发送消息观察流式/工具卡片；中断；重开会话验证历史完整；1000 条会话可浏览。
 
-- [ ] T020 [US2] 实现 message/prompt/interrupt 命令处理：`main/ipc/chat.ts` + `main/chat/gateway.ts`（listMessages/sendPrompt/interrupt，分页与错误映射）；测试 `tests/integration/messages-prompt.test.ts`；引用 `data-model.md §MessageView.role`、`§MessageView.outcome`、`§SessionMessagesWindow.items`
-- [ ] T021 [US2] 实现消息列表与虚拟滚动：`renderer/sessions/MessageList.tsx`、`MessageItem.tsx`、`useMessageWindow`（首屏 desc→反转、向上 cursor 加载、TanStack Virtual 锚点）；测试 `renderer/sessions/__tests__/message-list.test.tsx`；引用 `data-model.md §SessionMessagesWindow.oldestCursor`、`§SessionMessagesWindow.hasMore`
+- [ ] T020 [US2] 实现 message/prompt/interrupt 命令处理：`main/ipc/chat.ts` + `main/chat/gateway.ts`（listMessages/sendPrompt/interrupt，分页与错误映射）；测试 `tests/integration/messages-prompt.test.ts`；引用 `data-model.md §MessageView.role`、`§MessageView.outcome`、`§SessionMessagesWindow.items`、`§常量.SESSION_PAGE_SIZE`、`§常量.MESSAGE_PAGE_SIZE`
+- [ ] T021 [US2] 实现消息列表与虚拟滚动：`renderer/sessions/MessageList.tsx`、`MessageItem.tsx`、`useMessageWindow`（首屏 desc→反转、向上 cursor 加载、TanStack Virtual 锚点）；测试 `renderer/sessions/__tests__/message-list.test.tsx`；引用 `data-model.md §SessionMessagesWindow.oldestCursor`、`§SessionMessagesWindow.hasMore`、`§MessageView.id`、`§MessageView.createdAt`
 - [ ] T022 [US2] 实现消息分部分渲染：`renderer/sessions/parts/TextPart.tsx`（Markdown/GFM、禁 raw HTML）、`ReasoningPart.tsx`、`ToolCard.tsx`（折叠/状态/错误摘要）、`FilePart.tsx`；测试 `renderer/sessions/__tests__/parts.test.tsx`；引用 `data-model.md §MessageView.parts`
 - [ ] T023 [US2] 实现流式归并与中断收敛：`renderer/events/apply.ts` + `renderer/sessions/ChatPane.tsx`（ordinal 幂等、tool 状态机、execution.* 终态刷新、interrupt 按钮/中断态）；测试 `renderer/events/__tests__/streaming.test.ts`；引用 `data-model.md §ChatEvent`、`§SessionMessagesWindow.lastStreamOrdinal`
 - [ ] T024 [US2] US2 测试与 E2E：`apps/desktop/e2e/us2-chat-streaming.spec.ts`（文本流式/工具卡/中断/历史回显/切走切回快照/长会话分页）；验证：`npm run test:e2e -w @riccon/desktop -- us2`
@@ -99,8 +99,8 @@
 
 **Independent Test**: 触发 shell 工具 → 三种决策 → 撤销 always 后重新询问。
 
-- [ ] T029 [US4] 实现权限命令与作用域：`main/chat/permissions.ts` + `main/ipc/chat.ts`（request.list/reply/saved.list/remove、projectID 解析）；测试 `main/chat/__tests__/permissions.test.ts`；引用 `data-model.md §PermissionRequestView.action`、`§PermissionRequestView.resources`、`§SavedPermissionView.projectID`、`§SavedPermissionView.resource`
-- [ ] T030 [US4] 实现权限 UI：`renderer/permissions/PermissionCard.tsx`（操作/资源/说明/三决策）、`PermissionBadge.tsx`、`SavedPermissionsPanel.tsx`；测试 `renderer/permissions/__tests__/*.test.tsx`；引用 `data-model.md §PermissionRequestView.sessionID`、`§PermissionRequestView.message`
+- [ ] T029 [US4] 实现权限命令与作用域：`main/chat/permissions.ts` + `main/ipc/chat.ts`（request.list/reply/saved.list/remove、projectID 解析）；测试 `main/chat/__tests__/permissions.test.ts`；引用 `data-model.md §PermissionRequestView.action`、`§PermissionRequestView.resources`、`§SavedPermissionView.id`、`§SavedPermissionView.projectID`、`§SavedPermissionView.action`、`§SavedPermissionView.resource`
+- [ ] T030 [US4] 实现权限 UI：`renderer/permissions/PermissionCard.tsx`（操作/资源/说明/三决策）、`PermissionBadge.tsx`、`SavedPermissionsPanel.tsx`；测试 `renderer/permissions/__tests__/*.test.tsx`；引用 `data-model.md §PermissionRequestView.id`、`§PermissionRequestView.sessionID`、`§PermissionRequestView.message`、`§PermissionRequestView.source`、`§PermissionRequestView.createdAt`、`§SavedPermissionView.createdAt`、`§SavedPermissionView.updatedAt`
 - [ ] T031 [US4] 实现跨工作空间角标与设置页签：`renderer/sessions/WorkspaceSwitcher.tsx` + `renderer/settings/SettingsDrawer.tsx`（权限规则页签）；测试 `renderer/permissions/__tests__/badges.test.tsx`；引用 `data-model.md §ChatEvent`（permission.directory）
 - [ ] T032 [US4] US4 测试与 E2E：`apps/desktop/e2e/us4-permissions.spec.ts`（卡片 ≤1s/三种决策/其他会话不串台/跨空间角标/撤销重问）；验证：`npm run test:e2e -w @riccon/desktop -- us4`
 
@@ -130,7 +130,7 @@
 
 - [ ] T036 [US6] 完成主题 tokens 与 AntD 映射：`renderer/theme/tokens.css`、`theme.ts`、`renderer/styles.css`（颜色/字体/间距/圆角/阴影/动效；替换默认蓝）；测试 `renderer/theme/__tests__/tokens.test.ts`；引用 `.sdd/architecture.md §UI/UX 设计基线`
 - [ ] T037 [US6] 视觉细化侧栏/对话头部/消息/Composer：`renderer/sessions/WorkspaceSwitcher.tsx`、`ChatHeader.tsx`、`MessageItem.tsx`、`Composer.tsx`、`styles.css`（选中 pill/分区标题/运行计时/深色圆形发送/工具活动行）；测试 `renderer/sessions/__tests__/visual.test.tsx`
-- [ ] T038 [US6] 实现右侧上下文面板：`renderer/context-panel/ContextPanel.tsx`（会话概览/待处理权限/工具活动/附件/来源；分区标题+紧凑行；折叠）；测试 `renderer/context-panel/__tests__/context-panel.test.tsx`；引用 `data-model.md §PermissionRequestView`、`§AttachmentRef`
+- [ ] T038 [US6] 实现右侧上下文面板：`renderer/context-panel/ContextPanel.tsx`（会话概览/待处理权限/工具活动/附件/来源；分区标题+紧凑行；折叠）；测试 `renderer/context-panel/__tests__/context-panel.test.tsx`；引用 `data-model.md §PermissionRequestView.id`、`§PermissionRequestView.action`、`§AttachmentRef.name`、`§AttachmentRef.size`
 - [ ] T039 [US6] 实现响应式与可访问性：`renderer/app-shell/AppShell.tsx`、`styles.css`（1024–1279 右栏折叠、<1024 侧栏收起、焦点环、Tab 顺序、Esc、reduced-motion、对比度）；测试 `renderer/app-shell/__tests__/responsive.test.tsx`；引用 `spec §FR-035`
 - [ ] T040 [US6] 设置与状态页换肤：`renderer/settings/SettingsDrawer.tsx`、`renderer/sessions/EmptyState.tsx`、`renderer/sessions/ConnectionBanner.tsx`（同一 tokens；loading/empty/error/disabled）；测试 `renderer/settings/__tests__/settings-visual.test.tsx`
 - [ ] T041 [US6] US6 视觉与键盘验收：`apps/desktop/e2e/us7-ui-ux.spec.ts`（1280/1024/960 截图、关键状态、焦点/键盘、对比度检查）；验证：`npm run test:e2e -w @riccon/desktop -- us7`；引用 `spec §SC-017/§SC-018`
@@ -143,10 +143,10 @@
 
 **Purpose**: E2E 基座、长会话、全量回归与文档
 
-- [ ] T042 完成 mock provider 与 E2E 基座：`e2e/fixtures/mock-model-server.ts`（text/tool_calls/usage）、`e2e/fixtures/workspace.ts`（opencode.json + provider 预热等待）；测试 fixture 自检；验证：US2/US4 E2E 使用同一基座（research R6）
+- [ ] T042 扩展 mock provider 场景脚本：`e2e/fixtures/mock-model-server.ts`（失败/中断/工具错误/长文本流）与 `e2e/fixtures/workspace.ts`（预热硬化/多场景 workspace）；验证：US2/US4/US5 E2E 复用同一基座（research R6）
 - [ ] T043 实现 1000 条消息种子与长会话 E2E：`e2e/fixtures/seed-session.ts`（优先 `experimental.session.import`，回退 synthetic 批量）+ `e2e/us6-long-session.spec.ts`（打开 ≤2s、滚动、输入不阻塞）；验证：`npm run test:e2e -w @riccon/desktop -- us6`；引用 `data-model.md §SessionMessagesWindow`
 - [ ] T044 E2E 全套整合与清理：`e2e/fixtures/app.ts`（附件路径注入/临时目录/进程清理）、全部 chat E2E 串行；验证：无残留引擎进程、用户既有进程基线不变
-- [ ] T045 L0/L1/L2/L4 批次收口：`apps/desktop` 全量 typecheck/lint/unit/integration + build + 启动探针；更新 batch 报告；验证：命令与数字入报告
+- [ ] T045 Polish 全量收口：`apps/desktop` 全量 typecheck/lint/unit/integration + build + 启动探针；更新 batch 报告；验证：命令与数字入报告（L3/L5 由 auditor 终局执行）
 - [ ] T046 文档与契约同步：`specs/002-workspace-chat-core/quickstart.md`、`contracts/ipc-contract.md`、`.sdd/testing-standards.md` 如有漂移；验证：derived 文档与 .sdd 一致
 - [ ] T047 quickstart 场景实跑与证据准备：按 `quickstart.md` 跑 US1–US6 手工场景；记录截图/命令输出到 `.sdd/features/002-workspace-chat-core/acceptance/` 预备目录（最终由 auditor 复核）
 
@@ -183,7 +183,7 @@
 
 | 批次 | 任务 | 主题 |
 |---|---|---|
-| B1 | T001–T005 | Setup：依赖/共享契约/事件映射/E2E 骨架 |
+| B1 | T001–T005 | Setup：依赖（含 L4 构建探针）/共享契约/事件映射/E2E 基座 |
 | B2 | T006–T010 | Foundational：引擎端点/连接/gateway/workspace/attachments |
 | B3 | T011–T015 | Foundational：事件桥/IPC/主题/store/三栏骨架 |
 | B4 | T016–T019 | US1 工作空间与会话 |
@@ -223,7 +223,7 @@
 | AttachmentRef.path/name/size | T010、T026、T038 |
 | ChatConnectionState.status/attempt/reconnected/error | T008、T011、T033、T034 |
 | ChatEvent（全部变体） | T005、T011、T014、T023、T031、T034 |
-| 常量 MAX_WORKSPACES/MAX_ATTACHMENTS/MAX_ATTACHMENT_BYTES/SESSION_PAGE_SIZE/MESSAGE_PAGE_SIZE/EVENT_BATCH_* | T003、T010、T026 |
+| 常量 MAX_WORKSPACES/MAX_ATTACHMENTS/MAX_ATTACHMENT_BYTES/SESSION_PAGE_SIZE/MESSAGE_PAGE_SIZE/EVENT_BATCH_* | T003、T009、T010、T011、T020、T026 |
 
 ---
 

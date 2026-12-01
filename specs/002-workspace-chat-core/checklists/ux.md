@@ -63,7 +63,7 @@
   - CHK007：Composer 不提供模型切换/自动审批模式（003/后续），只保留附件/queue·steer/发送/停止。
   - CHK016：折叠状态仅当前会话记忆，不跨重启持久化。
   - CHK023：L5 证据集补充关键状态截图（empty/loading/error/permission/tool running）。
-  - CHK029：图标使用既有 `@ant-design/icons@5.6.1`，字体使用系统栈，无外部品牌素材。
+  - CHK029：图标显式声明 `@ant-design/icons@5.6.1`，字体使用系统栈，无外部品牌素材。
 - 证据：spec US6/FR-033~035、`.sdd/architecture.md §UI/UX 设计基线`、plan §UI/UX 视觉系统、Qoder 实窗截图（本地参考不入库）+ 官方文档。
 
 ## Notes

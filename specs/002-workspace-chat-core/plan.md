@@ -14,7 +14,7 @@
 
 **Language/Version**: TypeScript 5.9（strict）/ Node 22+（Electron 45 内置）/ React 19.3
 
-**Primary Dependencies**: Electron 45、@opencode/client 2.4.3（ESM-only，main 动态 import）、React 19 + Ant Design 5（zh_CN）+ Zustand、Vite 6；`@ant-design/icons@5.6.1`（既有依赖，UI 图标）；新增 `@tanstack/react-virtual@3.14.31`、`react-markdown@10.1.0` + `remark-gfm@4.0.1`（不启用 raw HTML / 语法高亮器，research R4/R5）；系统字体栈（无外部字体）；测试 Vitest + Testing Library + Playwright 1.65
+**Primary Dependencies**: Electron 45、@opencode/client 2.4.3（ESM-only，main 动态 import）、React 19 + Ant Design 5（zh_CN）+ Zustand、Vite 6；`@ant-design/icons@5.6.1`（显式声明，UI 图标）；新增 `@tanstack/react-virtual@3.14.31`、`react-markdown@10.1.0` + `remark-gfm@4.0.1`（不启用 raw HTML / 语法高亮器，research R4/R5）；系统字体栈（无外部字体）；测试 Vitest + Testing Library + Playwright 1.65
 
 **Storage**: `userData/workspaces.json`（最近工作空间，001 已有）；`userData/ui-state.json`（活动空间/各空间选中会话，002 新增）；`userData/logs/chat-events.log`（未知事件诊断，限频滚动）；会话/消息/权限由 opencode 引擎托管，客户端不建库
 

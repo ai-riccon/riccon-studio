@@ -148,3 +148,8 @@
 ## 2026-12-02 01:42 tasks-done — 002 tasks 生成（47 任务 / 11 批）
 - 证据：specs/002-workspace-chat-core/tasks.md；Setup 5/Foundational 10/US1 4/US2 5/US3 4/US4 4/US5 3/US6 6/Polish 6；Data Model Field Coverage 表覆盖全部约束字段；单批 ≤5 任务
 - 下一步：G3 /speckit-analyze → 0C/0H 后建基线并派发 B1（T001–T005）
+
+## 2026-12-02 01:44 g3-pass — 002 analyze 0 CRITICAL / 0 HIGH
+- 证据：.sdd/features/002-workspace-chat-core/analyze-report.md；Round1 2 HIGH+2 MEDIUM（mock provider 顺序/字段引用/L4 依赖变更/图标传递依赖）→ 回源修正 tasks/plan/ux checklist → 0C/0H；FR+SC 覆盖率 25/25
+- 修正：T002 改为完整 mock provider 基座；补齐 SessionView.retry/projectID、MessageView.id/createdAt、PermissionRequestView.createdAt/source、SavedPermissionView.id/action/createdAt/updatedAt、常量引用；T001 增 L4 构建探针与显式图标依赖
+- 下一步：建基线（L0/L1/L2）→ 派发 B1（T001–T005）

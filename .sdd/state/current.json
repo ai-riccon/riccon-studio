@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T01:42:00+08:00",
+  "updated_at": "2026-12-02T01:44:00+08:00",
   "active": {
     "kind": "feature",
     "id": "002-workspace-chat-core",
     "feature_dir": "specs/002-workspace-chat-core",
     "branch": "002-workspace-chat-core",
-    "phase": "analyze",
-    "gate": "门②通过（2026-12-02）；tasks 完成（47 任务 / 11 批；Data Model Field Coverage 已列）",
-    "next": "G3：执行 /speckit-analyze（feature=specs/002-workspace-chat-core），报告落 .sdd/features/002-workspace-chat-core/analyze-report.md；0 CRITICAL+0 HIGH 才可进 implement；修复按归属回源后重跑"
+    "phase": "baseline",
+    "gate": "门②通过；tasks 47；G3 analyze 0 CRITICAL/0 HIGH（报告落盘）",
+    "next": "建立实现基线：HEAD 上运行 L0（typecheck/lint）、L1（test:unit）、L2（test:integration）并记录分子/分母入 current.json.baseline → 新开 builder 会话派发 B1（T001–T005，含 L4 构建探针）"
   },
   "head": "a0d1529",
   "baseline": { "tier": "L3+L5+L4(L0+L1+L2 全量)", "passed": 192, "total": 193, "at": "2026-12-02T01:04:00+08:00", "head": "0c73deb", "note": "001 终局 L3（auditor @交付 HEAD 0c73deb）：L0 PASS；L1 179/179；L2 13+1 skipped；L5 13/13；pack dir+nsis PASS；R2 Converged；lead 核验通过" },
