@@ -51,3 +51,10 @@
 - 真实引擎冒烟：ensure 336ms、/api/info v2.4.3、无残留、未误杀用户既有 opencode 进程
 - 风险转 B4/T019：Electron 运行时未验证（B4 E2E 覆盖）；默认端口策略（T022/T033）；兼容谓词暂定 2.x（T019 细化）
 - 下一步：B4 派发（T016–T018）
+
+## 2026-12-01 23:10 batch-verify — B4（T016–T018）独立核验通过（US1 里程碑达成）
+- 证据：会话空闲；报告 001-B4.md 完整；commit 59cb1b2 6 文件；spec-lead 于 HEAD 2ca8913 重跑 L1 71/71、L2 5 passed+1 skipped（守护）、US1 E2E 4/4（17.9s）全绿；进程基线 6→6（无残留/无误杀）
+- SC-001 实测：803–997ms（口径 spawn→入口渲染且引擎非 starting），远优于 3000ms
+- flake 判定：E2E 场景4 首跑失败为测试定位器缺陷（antd「重 试」空格），修正后连续全绿，非产品缺陷
+- 风险转 converge：L2/E2E 依赖 fetch-engine 产物（新环境需先执行）；单实例焦点断言依赖 Windows 前台语义（CI 无桌面需决策）
+- 下一步：B5 派发（T019–T022 US2 主体）

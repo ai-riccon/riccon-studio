@@ -8,12 +8,12 @@
     "branch": "001-desktop-shell",
     "phase": "implement",
     "gate": "门②已通过；G3 PASS（0 CRITICAL/0 HIGH，两轮）",
-    "next": "B4 派发中（T016–T018 US1 测试：复核并勾选 T016 单测、T017 真实引擎 L2 集成、T018 E2E 场景 1–4）；需 Electron 二进制（惰性下载）"
+    "next": "B5 派发中（T019–T022 US2 主体：版本谓词/清单/引擎更新回滚/外部 server）；renderer UI 属 B6"
   },
-  "head": "3870c84",
-  "baseline": { "tier": "L0+L1+L2+L4", "passed": 70, "total": 70, "at": "2026-12-01T22:58:00+08:00", "head": "3870c84", "note": "B3 后基线：L0 通过；L1 70/70（9 files）；L2 4/4；L4 build 通过且 out/main 仅 index.js（SDK externalize 生效）；opencode.exe v2.4.3 可执行；spec-lead 于 HEAD 3870c84 独立重跑确认" },
+  "head": "2ca8913",
+  "baseline": { "tier": "L0+L1+L2+L5(US1)", "passed": 80, "total": 81, "at": "2026-12-01T23:10:00+08:00", "head": "2ca8913", "note": "B4 后基线：L0 通过；L1 71/71；L2 5 passed+1 skipped（守护待二进制，本机真实用例已执行）；L5 US1 E2E 4/4（17.9s，SC-001 803–997ms，单实例 10/10，杀引擎恢复，进程基线 6→6）；spec-lead 于 HEAD 2ca8913 独立重跑确认" },
   "sessions": [
-    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 4, "status": "running", "last_batch": "B4 (T016–T018 US1 测试/E2E)" },
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 5, "status": "running", "last_batch": "B5 (T019–T022 US2 主体)" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
