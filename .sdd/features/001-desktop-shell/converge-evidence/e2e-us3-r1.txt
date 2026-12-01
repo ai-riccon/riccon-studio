@@ -1,0 +1,9 @@
+# E2E US3 targeted (audit R1) 2026-12-02T00:12:14+08:00 HEAD=cdd3c4459776e8b7f8173fb044108f2bcb637693
+
+Running 3 tests using 1 worker
+
+  ok 1 e2e\us3-update-privacy.spec.ts:98:1 › 场景9：禁用后检查提示「更新已禁用」且无网络请求（dev 降级同样不联网） (1.9s)
+  ok 2 e2e\us3-update-privacy.spec.ts:125:1 › 场景10：全新 userData 隐私默认 false、开关可见可改且持久化 (1.9s)
+  ok 3 e2e\us3-update-privacy.spec.ts:160:1 › 资源清理：本仓库引擎进程为 0（用户既有 opencode 基线不受影响） (580ms)
+
+  3 passed (4.9s)

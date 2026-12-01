@@ -1,0 +1,274 @@
+[audit] A: start
+[audit] A: launched
+[audit] A: ready
+[audit] A: defaults+menu done
+[audit] A: testConnection done
+[audit] A: install starting {"target":"engine","available":true,"currentVersion":"2.4.3","latestVersion":"2.4.8","compatible":true,"min":"2.4.0","max":"2.4.9","notes":"audit-r1"}
+[audit] A: install done active=2.4.8
+[audit] A finished
+[audit] B: start
+[audit] B: launched
+[audit] B: ready
+[audit] B finished
+[audit] C: start
+[audit] C: external engine running pid=31136
+[audit] C: app ready
+[audit] C finished
+[audit] D: start
+[audit] D: launched
+[audit] D: ready
+[audit] D finished
+AUDIT_RESULT_JSON={
+  "scenarios": {
+    "A": {
+      "coldStartMs": 767,
+      "workspaceEntryVisible": true,
+      "menu": {
+        "exists": true,
+        "labels": [
+          "File",
+          "Edit",
+          "View",
+          "Window"
+        ]
+      },
+      "defaults": {
+        "update": {
+          "channel": "official",
+          "sourceUrl": null,
+          "autoCheck": true
+        },
+        "privacy": {
+          "telemetryOptIn": false,
+          "crashReportingOptIn": false
+        },
+        "engineMode": "bundled"
+      },
+      "testConnectionNonOpencode": {
+        "ok": true
+      },
+      "testConnectionVersion": {
+        "ok": true,
+        "version": "2.4.3"
+      },
+      "testConnectionIncompatible": {
+        "ok": true,
+        "version": "9.9.9"
+      },
+      "updateCheck": {
+        "target": "engine",
+        "available": true,
+        "currentVersion": "2.4.3",
+        "latestVersion": "2.4.8",
+        "compatible": true,
+        "min": "2.4.0",
+        "max": "2.4.9",
+        "notes": "audit-r1"
+      },
+      "beforeInstall": {
+        "settings": {
+          "schemaVersion": 1,
+          "update": {
+            "channel": "mirror",
+            "sourceUrl": "http://127.0.0.1:32311",
+            "autoCheck": false
+          },
+          "privacy": {
+            "telemetryOptIn": false,
+            "crashReportingOptIn": false
+          },
+          "engine": {
+            "mode": "bundled",
+            "activeVersion": null,
+            "previousVersion": null
+          },
+          "externalServer": {
+            "enabled": false,
+            "url": null,
+            "authType": "basic",
+            "username": "opencode",
+            "headerName": null,
+            "hasSecret": false
+          }
+        },
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:50477",
+          "version": "2.4.3",
+          "restarts": 0
+        }
+      },
+      "beforeInstallPid": 36048,
+      "installAccepted": {
+        "accepted": true
+      },
+      "installEvents": [],
+      "installFinalActiveVersion": "2.4.8",
+      "afterInstall": {
+        "settings": {
+          "schemaVersion": 1,
+          "update": {
+            "channel": "mirror",
+            "sourceUrl": "http://127.0.0.1:32311",
+            "autoCheck": false
+          },
+          "privacy": {
+            "telemetryOptIn": false,
+            "crashReportingOptIn": false
+          },
+          "engine": {
+            "mode": "bundled",
+            "activeVersion": "2.4.8",
+            "previousVersion": "2.4.3"
+          },
+          "externalServer": {
+            "enabled": false,
+            "url": null,
+            "authType": "basic",
+            "username": "opencode",
+            "headerName": null,
+            "hasSecret": false
+          }
+        },
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:50477",
+          "version": "2.4.3",
+          "restarts": 0
+        }
+      },
+      "afterInstallPid": 36048,
+      "versionDirExists": true,
+      "uiTextsAfterInstall": {
+        "runningVersionShown": true,
+        "activeVersionShown": true
+      },
+      "rollback": {
+        "ok": true,
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:50477",
+          "version": "2.4.3",
+          "restarts": 0
+        }
+      },
+      "afterRollback": {
+        "settings": {
+          "schemaVersion": 1,
+          "update": {
+            "channel": "mirror",
+            "sourceUrl": "http://127.0.0.1:32311",
+            "autoCheck": false
+          },
+          "privacy": {
+            "telemetryOptIn": false,
+            "crashReportingOptIn": false
+          },
+          "engine": {
+            "mode": "bundled",
+            "activeVersion": "2.4.3",
+            "previousVersion": "2.4.8"
+          },
+          "externalServer": {
+            "enabled": false,
+            "url": null,
+            "authType": "basic",
+            "username": "opencode",
+            "headerName": null,
+            "hasSecret": false
+          }
+        },
+        "state": {
+          "status": "ready",
+          "mode": "bundled",
+          "url": "http://127.0.0.1:50477",
+          "version": "2.4.3",
+          "restarts": 0
+        }
+      },
+      "afterRollbackPid": 36048,
+      "officialCheck": {
+        "code": "UPDATE_CHECK_FAILED",
+        "message": "更新清单校验失败",
+        "detail": "拉取清单失败: fetch failed"
+      }
+    },
+    "B": {
+      "initialState": {
+        "status": "ready",
+        "mode": "external",
+        "url": "http://127.0.0.1:62905",
+        "restarts": 0
+      },
+      "bundledEnginePid": null,
+      "stateAfterExternalKill": {
+        "status": "ready",
+        "mode": "external",
+        "url": "http://127.0.0.1:62905",
+        "restarts": 0
+      },
+      "uiButtons": {
+        "checkEnabled": true,
+        "installEnabled": false,
+        "rollbackEnabled": false
+      },
+      "externalModeReasonVisible": false,
+      "checkInExternalMode": {
+        "target": "engine",
+        "available": true,
+        "currentVersion": "2.4.3",
+        "latestVersion": "2.4.8",
+        "compatible": true,
+        "min": "2.4.0",
+        "max": "2.4.9"
+      },
+      "rollbackInExternalMode": {
+        "code": "UPDATE_INSTALL_FAILED",
+        "message": "外部 server 模式不支持引擎回滚",
+        "detail": "外部 server 模式下已禁用引擎回滚",
+        "action": "retry"
+      },
+      "installInExternalMode": {
+        "accepted": false
+      },
+      "stateAfterExternalKillMode": "external"
+    },
+    "C": {
+      "endpointUrl": "http://127.0.0.1:60072",
+      "beforePid": 31136,
+      "hasAuth": true,
+      "state": {
+        "status": "ready",
+        "mode": "bundled",
+        "url": "http://127.0.0.1:60072",
+        "version": "2.4.3",
+        "restarts": 0
+      },
+      "afterPid": 31136,
+      "reused": true
+    },
+    "D": {
+      "loadedSourceUrl": "http://example.com/",
+      "checkResult": {
+        "code": "UPDATE_CHECK_FAILED",
+        "message": "更新清单校验失败",
+        "detail": "远程 URL 必须为 HTTPS（仅 localhost 允许 http）: http://example.com/manifest.json"
+      }
+    }
+  },
+  "tempDirs": [
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-a-ud-n1Sw5H",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-a-st-YS0FOD",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-a-zip-gzjy72",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-b-ud-eQCPLF",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-b-st-GAVp3c",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-b-zip-QUExkW",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-c-ud-Yl23ov",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-c-st-cIJzoe",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-d-ud-Czjtti",
+    "C:\\Users\\<user>\\AppData\\Local\\Temp\\audit-d-st-rZPOtA"
+  ]
+}
