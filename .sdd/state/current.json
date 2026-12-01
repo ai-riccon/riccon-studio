@@ -8,12 +8,12 @@
     "branch": "001-desktop-shell",
     "phase": "implement",
     "gate": "门②已通过；G3 PASS（0 CRITICAL/0 HIGH，两轮）",
-    "next": "B2 已派发（T006–T010 Foundational，接续会话 2001b4cb）；等待回调后核验"
+    "next": "B3 派发中（T011–T015 US1 核心：单实例/窗口、locate、lifecycle、状态 IPC、app-shell）；需真实引擎二进制与 @opencode/client 安装"
   },
-  "head": "6f97d77",
-  "baseline": { "tier": "L0+L1+L4", "passed": 3, "total": 3, "at": "2026-12-01T22:38:00+08:00", "head": "6f97d77", "note": "B1 后首个真实基线：L0（typecheck+lint）通过；L1 3/3（1 file）；L4 build OK（1456 modules）。spec-lead 于 HEAD 6f97d77 独立重跑确认" },
+  "head": "6994e0a",
+  "baseline": { "tier": "L0+L1+L2", "passed": 43, "total": 43, "at": "2026-12-01T22:45:00+08:00", "head": "6994e0a", "note": "B2 后基线：L0 通过；L1 43/43（6 files）；L2 4/4（ipc-contract）；fetch-engine --self-test 18/18；spec-lead 于 HEAD 6994e0a 独立重跑确认" },
   "sessions": [
-    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 2, "status": "running", "last_batch": "B2 (T006–T010 Foundational)" },
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 3, "status": "running", "last_batch": "B3 (T011–T015 US1 核心)" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [

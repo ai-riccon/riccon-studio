@@ -38,3 +38,9 @@
 - 偏差：L4 启动探针因 Electron 二进制惰性下载延至 B3/B4（已记 risk_watch）
 - 基线：L0+L1(3/3)+L4 @6f97d77（首个真实基线）
 - 下一步：B2 派发（T006–T010 Foundational，接续会话）
+
+## 2026-12-01 22:46 batch-verify — B2（T006–T010）独立核验通过
+- 证据：会话 2001b4cb 空闲；报告 001-B2.md 完整；commit 1b98cac 20 文件与报告一致；spec-lead 于 HEAD 6994e0a 重跑 L0（typecheck+lint）/L1 43/43/L2 4/4/fetch-engine self-test 全绿，数字一致；tasks T006–T010 勾选
+- 决策：契约补充类型字段定义已写入 contracts/ipc-contract.md（与 B2 实现对齐）；引擎二进制 gitignore 策略定为「二进制不入库、NOTICE 入库」（B8 前生效）
+- 偏差/风险：preload contextBridge 运行时行为待 B4 E2E 覆盖（已记）
+- 下一步：B3 派发（T011–T015 US1 核心，需真实引擎二进制 + @opencode/client）

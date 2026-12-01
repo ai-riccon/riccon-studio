@@ -42,6 +42,15 @@ type RError = {
 }
 ```
 
+## 补充类型（B2 落地口径，2026-12-01，以 `packages/shared/src/engine.ts` 为准）
+
+- `UpdateCheckResult`: `{ target: 'app'|'engine'; available: boolean; currentVersion: string|null; latestVersion: string|null; compatible?: boolean; min?: string; max?: string; notes?: string }`
+- `ExternalServerInput`: `{ url: string; authType: 'basic'|'bearer'|'header'; username?: string; headerName?: string; secret: string }` — `secret` 为 renderer→main 单向传输，永不回传（`AppSettingsView` 仅返回 `hasSecret`）
+- `EngineCompatResult`: `{ compatible: boolean; current: string; min?: string; max?: string }`
+- `EngineModeSwitchResult`: `{ ok: boolean; state: EngineRuntimeState; error?: RError }`
+- `ConnectionTestResult`: `{ ok: boolean; version?: string; error?: RError }`
+- 未注册/未知通道统一以 `INTERNAL` + 用户可读中文 message 返回（detail 不含内部栈）
+
 ## 约束
 
 - 通道命名 `<域>:<动作>`；新增通道必须同步 shared 类型 + IPC 契约测试（横切清单命中）。
