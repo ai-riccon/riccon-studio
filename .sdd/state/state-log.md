@@ -283,6 +283,12 @@
 - 范围：E2E status locator 修复+全 002 E2E 两轮、死文件清理、全量收口；文档/契约同步；quickstart 实跑与证据
 - 下一步：等待回调 → lead 核验 48/48 → 派发 auditor converge
 
+## 2026-12-02 05:00 b11-verify — B11 完成（48/48）；001 E2E 兼容阻塞 → T049/B12
+- 证据：batch-report 002-B11.md；commit 493b4a1（20 文件：locator 修复/死文件删除/quickstart/testing-standards v1.1.1/证据）；tasks 48/48；L0/L1 420+69/L2 20+1/L4+启动探针 737ms；002 E2E 两轮 8/8（builder）
+- 001 E2E 实测：`us1-shell-engine` 失败（`.app-shell__header` 不存在，1 failed + 3 did not run）；确认 002 新壳替换导致测试选择器过期
+- 处置：新增 T049（001 E2E 壳兼容：.ric-topbar/.ric-empty-state；重启计数断言改引擎就绪+PID 变化，非削弱）；B12 派发；001 覆盖不得删除
+- 下一步：B12 → 001 全套 E2E 绿 → auditor converge（新会话）
+
 ## 2026-12-02 04:06 b10-dispatch — B10 派发（T042–T044 + T048）
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B10
 - 范围：mock provider 场景、1000 条长会话种子/E2E、002 E2E 全套整合、B9 UX 修复（右栏展开/长 system 折叠/横幅文案/滚动条）
