@@ -7,7 +7,7 @@
 **Decision**: 构建时从官方 npm 平台包获取二进制并注入安装包；更新通道用「自建静态清单 + SHA256」。
 
 - 官方 npm v2：`@opencode/cli`，postinstall 从 optionalDependencies 平台包（`@opencode/cli-windows-x64` 等）取二进制；旧名 `opencode-ai`。
-- GitHub Releases（`github.com/anomalyco/opencode`）资产：`opencode-windows-x64.zip`、`opencode-darwin-arm64.zip`、Linux `.tar.gz`（含 `-baseline`/`-musl` 变体）——作为镜像与备用渠道。
+- GitHub Releases（`github.com/anomalyco/opencode`）资产：`opencode-windows-x64.zip`、`opencode-darwin-arm64.zip`、Linux `.tar.gz`（含 `-baseline`/`-musl` 变体）——作为镜像与备用渠道。变体选择规则：Windows/macOS 用标准版；Linux 在投产出包时按 glibc/musl 运行时判定（本特性不交付 Linux，记为 deferred）。
 - 官方版本查询 API：`https://opencode.ai/update/api/latest/cli/npm` 返回 `{version, package}`。
 - **许可证 MIT**（npm registry 元数据）→ 可再分发，须随包保留版权与许可声明（NOTICE 文件）。
 
@@ -43,6 +43,7 @@
 - electron-updater 6.8.11（MIT）：支持 `provider: 'generic'` + 自定义 `url` 或 `setFeedURL(...)`；未配置 publish/未调用 checkForUpdates 即不更新（等价禁用开关）。
 - Windows NSIS：代码签名非强制但推荐；设置 `publisherName` 会强制 Authenticode 校验，可用 `win.verifyUpdateCodeSignature:false` 关闭（内测期）。
 - **macOS：自动更新要求应用已签名；站外分发需公证**（投产前置条件，见风险）。
+- 企业镜像须同时镜像两类产物：electron-updater 通道文件（latest.yml 等）与自建引擎清单 + 引擎 zip（研究结论落地为镜像目录规范，见 quickstart 备注）。
 
 **Rationale**: 复用 electron-builder 生态的下载/差分/安装能力；引擎二进制不在 NSIS 更新范围，自研清单更可控（N-1 回滚语义明确）。
 

@@ -58,7 +58,13 @@ idle → checking → (no-update → idle) | (available → downloading → veri
 | error | `{code, message, action?}`? | 失败原因与建议动作 |
 | restarts | number | 自动/手动重启计数（诊断） |
 
-状态转换：`stopped → starting → ready`；`starting → failed`（有限重试后）；`ready → stopped`（退出/切换）；`failed → starting`（用户重试）。
+状态转换：`stopped → starting → ready`；`starting → failed`（启动超时 20s 或连续失败 2 次重试后）；`ready → stopped`（退出/切换）；`failed → starting`（用户手动重试）；异常退出（ready/starting 外因）→ 自动重启一次 → 若再失败则 `failed` 等待手动。
+
+### 更新原子性与失败模式
+
+- 下载写入 `userData/updates/tmp/`，SHA256 校验通过后才原子替换目标；应用启动时清理未完成的 tmp 产物并恢复既有可用版本。
+- safeStorage 不可用或加密失败 → **拒绝保存凭证**并返回 `SETTINGS_INVALID` 错误（禁止明文降级）。
+- 崩溃日志：`userData/logs/` 本地留存（默认上限 100MB/保留 7 天，滚动清理），默认不上传。
 
 ### UpdateManifest（远程静态清单，引擎与客户端共用）
 
