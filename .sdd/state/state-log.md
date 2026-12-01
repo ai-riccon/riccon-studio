@@ -269,6 +269,15 @@
 - 处置：新增 T048（B10 = T042–T044 + T048；B11 = T045–T047）；任务总数 48；analyze-report 已加 Addendum
 - 下一步：B10 派发（含 UX 修复）
 
+## 2026-12-02 04:45 b10-verify — B10 核验（@8fccb68）
+- 证据：batch-report 002-B10.md；代码 commit 5b0a5cb（31 文件，未改事实源/规格）；tasks T042–T044/T048 [X]，T045–T047 未触碰；会话 031d16fd ready/idle
+- lead 独立重跑：L0 PASS；L1 desktop 420/420（49 files）+ shared/fixtures 69/69；L2 IPC 5/5；L4 build PASS
+- 截图审阅：T048 四项修复确认（1024/960 右栏窄轨可展开、长 system 一行摘要、横幅与引擎状态一致、细滚动条；1280-empty 真实空态）
+- E2E 独立：全 002 首轮 6/8（US1 EBUSY 一次 + 1 did not run）；US1 复跑 2/2 后 1/2，失败为 status-locator strict-mode（banner role=status 与顶栏重复）→ 测试侧缺陷，T045 修复后两轮复跑
+- 1000 条实测：import 837/874ms（persisted=1000）、打开 38/47ms、输入 26/12ms
+- R-MCP-03：builder 再次出现“操作未获得授权”（系统临时目录/进程清理，非产品路径），已登记
+- 下一步：B11（T045–T047：E2E locator 修复+全 002 E2E 两轮/全量收口/文档/quickstart）
+
 ## 2026-12-02 04:06 b10-dispatch — B10 派发（T042–T044 + T048）
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B10
 - 范围：mock provider 场景、1000 条长会话种子/E2E、002 E2E 全套整合、B9 UX 修复（右栏展开/长 system 折叠/横幅文案/滚动条）

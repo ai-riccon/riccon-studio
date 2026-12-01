@@ -7,13 +7,13 @@
     "feature_dir": "specs/002-workspace-chat-core",
     "branch": "002-workspace-chat-core",
     "phase": "implement",
-    "gate": "B9 测试核验通过 @a90dff2（L0/L1 416/shared 50/L2 5/L5 us7/L4）；截图审阅发现 4 项 UX 缺陷 → 新增 T048，B10 = T042–T044 + T048",
-    "next": "等待 B10 回调 → 核验 batch-report + 重跑 L0/L1/L2/L4 + 全 002 L5（含 us6-long/us7）+ 审阅更新截图 → 勾选范围一致 → B11（T045–T047 全量收口/文档/quickstart）"
+    "gate": "B10 核验 @8fccb68：L0 PASS；L1 desktop 420/420 + shared/fixtures 69/69；L2 5/5；L4 build PASS；T048 截图修复已验证；全 002 E2E 独立首轮 6/8 + US1 EBUSY 1 次 + US1 status-locator strict-mode 缺陷（测试侧）→ B11 T045 修复并两轮复跑",
+    "next": "接续 builder 031d16fd 派发 B11（T045–T047：E2E status locator 修复+全 002 E2E 两轮/全量收口+死文件清理；文档/契约同步；quickstart 实跑与证据）"
   },
-  "head": "a90dff2",
+  "head": "8fccb68",
   "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
-    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B10", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 10, "status": "running", "last_batch": "002-B10 (T042-T044+T048)" },
+    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B11", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 10, "status": "idle", "last_batch": "002-B10 (T042-T044+T048) 核验（E2E locator 缺陷待 B11 修）" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
@@ -39,6 +39,7 @@
     "002 B6 事项：E2E 附件注入仅 process.defaultApp=true + env，打包环境关闭；queue/steer 按文本收敛（同文本并发按到达顺序匹配，YAGNI）；builder 尾部清理系统临时目录被沙箱拒绝（非产品路径），遗留空目录 %TEMP%/riccon-e2e-workspace-QtYPI1 不影响仓库/用户数据",
     "002 B7 事项：权限页签为 renderer 本地 activeKey（SettingsTab IPC 未扩，不影响功能）；SC-014 E2E 预热后 <1s，结构性时延未单独埋点；always 规则 resource 由引擎推导（如 echo *），UI 原样展示；引擎注入长 system/synthetic 文本 → T045 评估折叠；2 个空临时目录被 OS 占用",
     "002 B8 事项：连接刷新双路径（reconnected / disconnected→connected）+ activeSession 非首屏水合补入；无 activeSession 时 ConnectionBanner 仅占位（converge 可复核无会话断线）；主题仅 light token 收口，视觉组件/右栏留 B9；1 个空临时目录被 OS 占用",
-    "002 B9 截图审阅（lead）：暖纸三栏/权限卡/错误卡良好；4 项缺陷 → T048：① 1024/960 右栏折叠后无展开入口（CSS display:none 隐藏 toggle）；② 引擎注入长 system/synthetic 文本铺满消息区；③ 1280-empty 出现“引擎未连接”与顶栏“引擎就绪”矛盾（disconnected 文案未结合 engine 状态）；④ 滚动条过重；另空态截图含新建 Modal（证据质量问题，auditor 重拍）"
+    "002 B9 截图审阅（lead）：暖纸三栏/权限卡/错误卡良好；4 项缺陷 → T048：① 1024/960 右栏折叠后无展开入口（CSS display:none 隐藏 toggle）；② 引擎注入长 system/synthetic 文本铺满消息区；③ 1280-empty 出现“引擎未连接”与顶栏“引擎就绪”矛盾（disconnected 文案未结合 engine 状态）；④ 滚动条过重；另空态截图含新建 Modal（证据质量问题，auditor 重拍）",
+    "002 B10 核验：T048 截图修复已确认（右栏窄轨可展开/长 system 折叠/横幅文案/细滚动条）；1000 条 import 实测 837/874ms、打开 38/47ms；全 002 E2E 独立首轮 6/8：US1 EBUSY 清理 flake 1 次 + US1 status-locator strict-mode（ConnectionBanner role=status 与顶栏重复）→ T045 修复；US5 首轮一次性横幅超时（builder 复跑通过，converge 观察）；builder 再次出现“操作未获得授权”（系统临时目录/进程清理，非产品路径）"
   ]
 }
