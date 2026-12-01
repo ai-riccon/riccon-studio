@@ -1,3 +1,5 @@
+import { mkdir } from 'node:fs/promises'
+import path from 'node:path'
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures/app'
 import {
@@ -14,6 +16,11 @@ import { createTempWorkspace, type TempWorkspace } from './fixtures/workspace'
  */
 
 test.describe.configure({ mode: 'serial' })
+
+const acceptanceDir = path.resolve(
+  __dirname,
+  '../../../.sdd/features/002-workspace-chat-core/acceptance'
+)
 
 interface BridgeWindow {
   riccon: {
@@ -61,6 +68,7 @@ async function sendMessage(window: Page, text: string): Promise<void> {
 
 test('US2：文本流式/工具卡/中断/历史回显/切换快照/分页', async ({ window }) => {
   test.setTimeout(180_000)
+  await mkdir(acceptanceDir, { recursive: true })
   const mock: MockModelServer = await createMockModelServer()
   const workspace: TempWorkspace = await createTempWorkspace({
     modelServer: { baseURL: mock.baseURL },
@@ -107,6 +115,9 @@ test('US2：文本流式/工具卡/中断/历史回显/切换快照/分页', asy
     mock.enqueue({ kind: 'text', text: 'X'.repeat(240), chunkSize: 1, chunkDelayMs: 60 })
     await sendMessage(window, '开始长任务')
     await expect(window.getByLabel('中断生成')).toBeVisible({ timeout: 20_000 })
+    // T051 证据：step 状态在流式期间可见（真实引擎 step 事件 → 消息 meta）
+    await expect(window.getByTestId('step-status')).toBeVisible({ timeout: 20_000 })
+    await window.screenshot({ path: path.join(acceptanceDir, '1280-us2-streaming-step.png') })
     await window.getByLabel('中断生成').click()
     await expect(window.getByTestId('message-status')).toContainText('已中断', {
       timeout: 20_000
@@ -123,6 +134,16 @@ test('US2：文本流式/工具卡/中断/历史回显/切换快照/分页', asy
     await expect(
       window.getByTestId('message-item').filter({ hasText: '工具执行完成' })
     ).toHaveCount(1)
+    // T050 证据：历史消息显示角色标识与本地时间（user「你」/ assistant「助手」+ HH:mm）
+    const historyUser = window.getByTestId('message-item').filter({ hasText: '执行工具' })
+    const historyAssistant = window
+      .getByTestId('message-item')
+      .filter({ hasText: '工具执行完成' })
+    await expect(historyUser).toContainText('你')
+    await expect(historyUser.getByTestId('message-time')).toBeVisible()
+    await expect(historyAssistant).toContainText('助手')
+    await expect(historyAssistant.getByTestId('message-time')).toBeVisible()
+    await window.screenshot({ path: path.join(acceptanceDir, '1280-us2-history.png') })
 
     // 5) 长会话分页：经 bridge 顺序产生 30 轮（每轮 user+assistant ≥2 条 → >50 条），
     //    首屏 50 条 + 上滚加载更早页（避免并发生成时 delivery 合并导致轮次丢失）

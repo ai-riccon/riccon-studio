@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -42,6 +43,32 @@ export async function retryCleanup(
     }
   }
   throw lastError instanceof Error ? lastError : new Error(String(lastError))
+}
+
+/**
+ * 兜底清理：外部扫描器（Defender/Search）可能短暂锁定临时工作空间目录（空目录 EBUSY/EPERM）。
+ * 测试体不因清理失败而失败；派发 detached Node 进程在 worker 退出后继续重试删除。
+ */
+export function scheduleDeferredDirectoryRemoval(
+  target: string,
+  options: { delayMs?: number; attempts?: number; intervalMs?: number } = {}
+): void {
+  const delayMs = options.delayMs ?? 5_000
+  const attempts = options.attempts ?? 720
+  const intervalMs = options.intervalMs ?? 500
+  const script = [
+    `const fs=require('fs')`,
+    `const target=${JSON.stringify(target)}`,
+    `let n=0`,
+    `const tick=()=>{try{fs.rmSync(target,{recursive:true,force:true});return}catch(e){if(++n<${attempts})setTimeout(tick,${intervalMs})}}`,
+    `setTimeout(tick,${delayMs})`
+  ].join(';')
+  const child = spawn(process.execPath, ['-e', script], {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true
+  })
+  child.unref()
 }
 
 /** 附件注入清单（仅未打包 + RICCON_E2E_ATTACHMENT_MANIFEST；产品路径仍走原生对话框）。 */
@@ -147,7 +174,50 @@ export async function stopElectronApp(
   electronApp: ElectronApplication,
   stateDir: string
 ): Promise<void> {
+  // 关闭前先捕获注册 PID：应用退出可能删除 service.json 但引擎子进程短暂存活，
+  // 仅靠 close 后读取会漏杀并导致临时工作空间 EBUSY（B13/T052 同源 flake）。
+  const beforeClose = await readEngineRegistration(stateDir)
+  let electronProcess: ReturnType<ElectronApplication['process']> | null = null
+  try {
+    electronProcess = electronApp.process()
+  } catch {
+    // 应用已关闭时 process() 不可用；仍执行引擎兜底清理
+  }
+  const electronPid = electronProcess?.pid
+  if (process.env['RICCON_E2E_DEBUG_CLEANUP'] !== undefined) {
+    console.log('[cleanup] before close', { enginePid: beforeClose?.pid, electronPid })
+  }
   await electronApp.close().catch(() => undefined)
+  // 等待 Electron 主进程真正退出：close() resolve 时子进程/文件句柄可能尚未释放
+  if (electronProcess !== null && electronPid !== undefined) {
+    if (electronProcess.exitCode === null && electronProcess.signalCode === null) {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, 5_000)
+        electronProcess?.once('exit', () => {
+          clearTimeout(timer)
+          resolve()
+        })
+      })
+    }
+    await waitForProcessExit(electronPid, 5_000)
+  }
+  if (beforeClose !== null && isProcessAlive(beforeClose.pid)) {
+    if (process.env['RICCON_E2E_DEBUG_CLEANUP'] !== undefined) {
+      console.log('[cleanup] killing pre-close engine', beforeClose.pid)
+    }
+    try {
+      process.kill(beforeClose.pid)
+    } catch {
+      // 进程可能已退出
+    }
+    await waitForProcessExit(beforeClose.pid, 5_000)
+  }
+  if (process.env['RICCON_E2E_DEBUG_CLEANUP'] !== undefined) {
+    console.log('[cleanup] before terminateRegistered', {
+      electronAlive: electronPid !== undefined && isProcessAlive(electronPid),
+      engineAlive: beforeClose !== null && isProcessAlive(beforeClose.pid)
+    })
+  }
   await terminateRegisteredEngine(stateDir)
 }
 

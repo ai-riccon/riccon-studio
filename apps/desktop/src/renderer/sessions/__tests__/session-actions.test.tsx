@@ -98,7 +98,9 @@ function makeApi(options: { state?: WorkspaceStateView; sessionsByDirectory?: (d
           ...(input.archived !== undefined ? { archived: input.archived } : {})
         })
       ),
-      deleteSession: vi.fn(async () => ({ ok: true }))
+      deleteSession: vi.fn(
+        async (): Promise<{ ok: boolean } | RError> => ({ ok: true })
+      )
     }
   }
   return api
@@ -342,6 +344,34 @@ describe('session lifecycle actions', () => {
     })
     expect(result.activeSessionID).toBe('ses_2')
     expect(api.workspaces.setActiveSession).not.toHaveBeenCalled()
+  })
+
+  it('propagates CHAT_SESSION_NOT_FOUND so App can refresh the list (T052)', async () => {
+    const api = makeApi()
+    api.chat.deleteSession.mockResolvedValueOnce(reerror('CHAT_SESSION_NOT_FOUND'))
+
+    await expect(
+      deleteSessionFlow(api, {
+        directory: 'D:/ws/a',
+        session: SESSIONS[1]!,
+        currentSessionID: 'ses_2'
+      })
+    ).rejects.toMatchObject({ code: 'CHAT_SESSION_NOT_FOUND' })
+  })
+
+  it('falls back when the preferred session is already missing from the engine list (T052)', async () => {
+    const api = makeApi({
+      sessionsByDirectory: () => SESSIONS.filter((item) => item.id !== 'ses_2')
+    })
+    const result = await loadWorkspaceSelection(api, 'D:/ws/a', 'ses_2')
+
+    expect(api.chat.listSessions).toHaveBeenCalledWith({ directory: 'D:/ws/a' })
+    expect(result.sessions.map((item) => item.id)).toEqual(['ses_4', 'ses_1'])
+    expect(result.activeSessionID).toBe('ses_4')
+    expect(api.workspaces.setActiveSession).toHaveBeenCalledWith({
+      workspacePath: 'D:/ws/a',
+      sessionID: 'ses_4'
+    })
   })
 
   it('loadWorkspaceSelection returns sessions even when preferred is null', async () => {

@@ -6,6 +6,7 @@ import type {
   MessageView,
   PermissionRequestView,
   SessionView,
+  StepEventPhase,
   ToolPart,
   WorkspaceRef
 } from '@riccon/shared'
@@ -34,6 +35,8 @@ export interface StreamingOverlay {
   toolParts: ToolPart[]
   lastTextOrdinal: number
   lastReasoningOrdinal: number
+  /** 最近一次 step 事件阶段（T051：FR-009 step 状态可见；快照水合后清空）。 */
+  stepPhase: StepEventPhase | null
 }
 
 export interface PermissionEntry {
@@ -86,7 +89,8 @@ function createOverlay(sessionID: string, messageID: string): StreamingOverlay {
     reasoning: '',
     toolParts: [],
     lastTextOrdinal: 0,
-    lastReasoningOrdinal: 0
+    lastReasoningOrdinal: 0,
+    stepPhase: null
   }
 }
 
@@ -254,6 +258,16 @@ function applyToolEvent(
   })
 }
 
+function applyStepEvent(
+  state: ChatState,
+  event: Extract<ChatEvent, { type: 'step' }>
+): ChatState {
+  return upsertOverlay(state, event.sessionID, event.messageID, (overlay) => ({
+    ...overlay,
+    stepPhase: event.phase
+  }))
+}
+
 export function applyChatEvent(state: ChatState, event: ChatEvent): ChatState {
   switch (event.type) {
     case 'text.delta':
@@ -264,8 +278,8 @@ export function applyChatEvent(state: ChatState, event: ChatEvent): ChatState {
       return applyToolEvent(state, event)
 
     case 'step':
-      // 步骤事件不改变展示状态（TLS：由 message.updated/快照补齐）
-      return state
+      // T051：step 事件驱动消息内可见的步骤状态（快照水合后覆盖清除）
+      return applyStepEvent(state, event)
 
     case 'message.updated': {
       // 消息已落盘：保留流式覆盖直到 chat:refresh 快照水合（避免内容闪空）；
@@ -451,8 +465,11 @@ export function hydrateSnapshot(state: ChatState, snapshot: ChatSnapshotView): C
   }
 }
 
+/** 流式覆盖消息的 renderer 本地扩展（step 不进入共享 MessageView 契约）。 */
+export type StreamedMessageView = MessageView & { stepPhase?: StepEventPhase }
+
 /** 流式覆盖 → 待定 assistant 消息（供 selectors 合并展示）。 */
-export function overlayToMessage(overlay: StreamingOverlay): MessageView {
+export function overlayToMessage(overlay: StreamingOverlay): StreamedMessageView {
   const parts: MessagePart[] = []
   if (overlay.reasoning.length > 0) {
     parts.push({ type: 'reasoning', text: overlay.reasoning })
@@ -466,6 +483,7 @@ export function overlayToMessage(overlay: StreamingOverlay): MessageView {
     role: 'assistant',
     createdAt: 0,
     parts,
-    pending: true
+    pending: true,
+    ...(overlay.stepPhase !== null ? { stepPhase: overlay.stepPhase } : {})
   }
 }

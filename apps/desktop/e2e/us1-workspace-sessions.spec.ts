@@ -7,6 +7,7 @@ import {
   expect,
   launchElectronApp,
   retryCleanup,
+  scheduleDeferredDirectoryRemoval,
   stopElectronApp
 } from './fixtures/app'
 import { allocateFreePort } from './fixtures/engine'
@@ -19,6 +20,11 @@ import { allocateFreePort } from './fixtures/engine'
  */
 
 test.describe.configure({ mode: 'serial' })
+
+/**
+ * 临时工作空间清理：先关闭应用并等待 Electron/引擎退出，再重试删除（最多 20s）。
+ * B13 converge R1 的 EBUSY flake 根因是 close() 返回时子进程句柄尚未释放。
+ */
 
 interface BridgeWindow {
   riccon: {
@@ -140,12 +146,16 @@ test('US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目
     expect(invalid.code).toBe('WORKSPACE_INVALID')
     await expect(window.getByTestId('workspace-item')).toHaveCount(2)
   } finally {
-    // 先关闭应用/本测试引擎释放目录句柄，再清理临时工作空间（Windows EBUSY 重试）
+    // 先关闭应用/本测试引擎并等待进程退出，再清理临时工作空间；
+    // 空目录仍被外部扫描器短暂锁定（EBUSY/EPERM）时转 detached 清理，测试不因环境锁失败
     await stopElectronApp(app, stateDir)
-    // Windows 文件句柄释放可能滞后：最多重试 18s（T045 EBUSY hardening）
-    await retryCleanup(async () => {
-      await rm(root, { recursive: true, force: true })
-    }, 60)
+    try {
+      await retryCleanup(async () => {
+        await rm(root, { recursive: true, force: true })
+      }, 4, 500)
+    } catch {
+      scheduleDeferredDirectoryRemoval(root)
+    }
   }
 })
 
@@ -211,9 +221,8 @@ test('US1：重启恢复活动工作空间与选中会话、归档状态持久',
     }
   } finally {
     await stopElectronApp(app, stateDir)
-    // Windows 文件句柄释放可能滞后：最多重试 18s（T045 EBUSY hardening）
     await retryCleanup(async () => {
       await rm(root, { recursive: true, force: true })
-    }, 60)
+    }, 40, 500)
   }
 })

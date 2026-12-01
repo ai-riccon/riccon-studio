@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { MessageView } from '@riccon/shared'
 import ChatHeader, { formatElapsed, workspaceLabel } from '../ChatHeader'
 import Composer from '../Composer'
-import MessageItem from '../MessageItem'
+import MessageItem, { formatMessageTime } from '../MessageItem'
 import SessionItem from '../SessionItem'
 import SessionSidebar from '../SessionSidebar'
 
@@ -144,6 +144,69 @@ describe('MessageItem — system/synthetic notes (T048②)', () => {
     )
     expect(html).not.toContain('data-testid="system-note"')
     expect(html).toContain('已切换模型')
+  })
+})
+
+describe('MessageItem — roles and times (T050 / FR-008)', () => {
+  const createdAt = new Date(2026, 0, 2, 9, 5, 0).getTime()
+
+  it('formats local HH:mm and hides placeholder timestamps', () => {
+    expect(formatMessageTime(0)).toBe('')
+    expect(formatMessageTime(Number.NaN)).toBe('')
+    expect(formatMessageTime(createdAt)).toBe('09:05')
+  })
+
+  it('renders user role and local time', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(MessageItem, {
+        message: {
+          id: 'u1',
+          role: 'user',
+          createdAt,
+          parts: [{ type: 'text', text: '你好' }]
+        }
+      })
+    )
+    expect(html).toContain('ric-message__meta--user')
+    expect(html).toContain('你')
+    expect(html).toContain('data-testid="message-time"')
+    expect(html).toContain('09:05')
+    expect(html).toContain('<time')
+  })
+
+  it('renders assistant role, time and step status (T051 / FR-009)', () => {
+    const stepMessage = {
+      ...message({ createdAt, pending: true, parts: [{ type: 'text', text: '处理中' }] }),
+      stepPhase: 'streamed'
+    } as MessageView & { stepPhase: 'streamed' }
+    const html = renderToStaticMarkup(React.createElement(MessageItem, { message: stepMessage }))
+    expect(html).toContain('助手')
+    expect(html).toContain('data-testid="step-status"')
+    expect(html).toContain('data-phase="streamed"')
+    expect(html).toContain('步骤进行中')
+    expect(html).toContain('data-testid="message-time"')
+    expect(html).toContain('09:05')
+  })
+
+  it('marks system role/time in both collapsed and inline system notes', () => {
+    const longText = ['工具目录已变更。', '', '新增工具：', '- tool-a'].join('\n')
+    const collapsed = renderToStaticMarkup(
+      React.createElement(MessageItem, {
+        message: { id: 's1', role: 'system', createdAt, parts: [{ type: 'text', text: longText }] }
+      })
+    )
+    expect(collapsed).toContain('data-testid="system-note"')
+    expect(collapsed).toContain('系统')
+    expect(collapsed).toContain('09:05')
+
+    const inline = renderToStaticMarkup(
+      React.createElement(MessageItem, {
+        message: { id: 's2', role: 'system', createdAt, parts: [{ type: 'text', text: '已切换模型' }] }
+      })
+    )
+    expect(inline).not.toContain('data-testid="system-note"')
+    expect(inline).toContain('系统')
+    expect(inline).toContain('09:05')
   })
 })
 

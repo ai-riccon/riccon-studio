@@ -4,6 +4,7 @@ import {
   applyChatEvent,
   createInitialChatState,
   hydrateSnapshot,
+  overlayToMessage,
   type ChatState
 } from '../apply'
 
@@ -155,5 +156,23 @@ describe('streaming convergence', () => {
       status: 'completed',
       output: 'done'
     })
+  })
+
+  it('tracks step phases and exposes them on the streamed message (T051 / FR-009)', () => {
+    let state = baseState()
+    const phases = ['started', 'streamed', 'ended', 'failed'] as const
+    for (const phase of phases) {
+      state = applyChatEvent(state, {
+        type: 'step',
+        sessionID: 'ses_1',
+        messageID: 'msg_1',
+        phase
+      })
+      expect(state.streaming['msg_1']?.stepPhase).toBe(phase)
+    }
+
+    const view = overlayToMessage(state.streaming['msg_1']!)
+    expect(view.stepPhase).toBe('failed')
+    expect(view).toMatchObject({ id: 'msg_1', role: 'assistant', pending: true })
   })
 })

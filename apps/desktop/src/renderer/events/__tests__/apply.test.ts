@@ -80,11 +80,14 @@ describe('applyChatEvent — streaming deltas', () => {
     expect(state.streaming['msg_1']?.text).toBe('text')
   })
 
-  it('ignores step events without mutating state', () => {
-    const state = baseState()
-    expect(
-      applyChatEvent(state, { type: 'step', sessionID: 'ses_1', messageID: 'msg_1', phase: 'started' })
-    ).toBe(state)
+  it('records step phases for visible step status (T051)', () => {
+    const state = applyChatEvent(baseState(), {
+      type: 'step',
+      sessionID: 'ses_1',
+      messageID: 'msg_1',
+      phase: 'started'
+    })
+    expect(state.streaming['msg_1']?.stepPhase).toBe('started')
   })
 })
 

@@ -746,8 +746,54 @@ body {
   color: var(--ric-text-secondary);
 }
 
+.ric-message__meta--user {
+  justify-content: flex-end;
+}
+
+.ric-message__meta--system {
+  color: var(--ric-text-tertiary);
+}
+
 .ric-message__author {
   font-weight: 600;
+}
+
+/* FR-008：消息级本地时间（低调 meta，随虚拟滚动行高一起测量） */
+.ric-message__time {
+  margin-left: auto;
+  flex: none;
+  font-size: 11px;
+  color: var(--ric-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ric-message__meta--user .ric-message__time {
+  margin-left: 0;
+}
+
+/* FR-009：step 状态可见（流式覆盖期间） */
+.ric-message__step {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ric-accent-soft);
+  color: var(--ric-action-strong);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ric-message__step--started,
+.ric-message__step--streamed {
+  color: var(--ric-action-strong);
+}
+
+.ric-message__step--ended {
+  color: var(--ric-accent);
+}
+
+.ric-message__step--failed {
+  background: #fbeaea;
+  color: var(--ric-danger);
 }
 
 .ric-message__pending,
@@ -768,10 +814,21 @@ body {
 }
 
 .ric-message-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   align-self: flex-start;
   font-size: var(--ric-font-size-meta);
   color: var(--ric-warning);
   padding: 2px 0;
+}
+
+.ric-message-status__role {
+  color: var(--ric-text-tertiary);
+}
+
+.ric-message-status .ric-message__time {
+  margin-left: 0;
 }
 
 .ric-message-status[data-outcome='failed'] {
@@ -1517,6 +1574,10 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ric-system-note__summary .ric-message__time {
+  margin-left: 0;
 }
 
 .ric-system-note__chevron {

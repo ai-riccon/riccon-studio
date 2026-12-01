@@ -466,6 +466,24 @@ export default function App(): JSX.Element {
             store.mergeSessions(workspacePath, result.sessions)
           }
         } catch (caught) {
+          // T052：引擎端已不存在（并发删除）→ 重载列表/选中回退，并保留「已不存在」提示
+          if (isRError(caught) && caught.code === 'CHAT_SESSION_NOT_FOUND') {
+            try {
+              const selection = await actions.loadWorkspaceSelection(
+                api,
+                workspacePath,
+                activeSessionID
+              )
+              updateActiveSelection(workspacePath, selection.activeSessionID)
+              if (showArchived) {
+                await reloadSessions(workspacePath, { archived: true })
+              } else {
+                store.mergeSessions(workspacePath, selection.sessions)
+              }
+            } catch {
+              // 刷新失败不覆盖原始「已不存在」错误提示
+            }
+          }
           handleChatError(caught)
         }
       }
