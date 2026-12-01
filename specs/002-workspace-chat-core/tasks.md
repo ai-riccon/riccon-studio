@@ -254,3 +254,13 @@
 - 任一任务若需修改 `.sdd` 事实源或规格，停止并上报 spec-lead（constitution II）。
 - 真实引擎 E2E 使用隔离 XDG/端口/临时工作空间；禁止误杀用户既有 opencode 进程。
 - 视觉验收证据（1280/1024/960 + 关键状态）入 `.sdd/features/002-workspace-chat-core/acceptance/`，禁止 gitignore。
+
+---
+
+## Phase 10: Convergence
+
+> R1（2026-12-02，审计 HEAD `dda2cb1`）：行为复核发现 3 项差距，按 append-only 追加。
+
+- [ ] T050 [US2] 消息历史显示角色与时间：`renderer/sessions/MessageItem.tsx` + `styles.css` 为 user/assistant/system 消息呈现角色标识与本地时间（system 折叠与展开态均标注「系统」；时间以低调 meta/可访问文本呈现，不破坏 Qoder 参照视觉与虚拟滚动行高测量），补充组件测试断言（`renderer/sessions/__tests__/visual.test.tsx`）；验证：定向 vitest + us2 截图复核；引用 spec §FR-008（显示角色与时间）、.sdd FR-008（时间戳与角色标识） per FR-008 (partial)
+- [ ] T051 [US2] 落地 FR-009「step 状态可见」：为 step 事件（started/streamed/ended/failed）定义并实现用户可见呈现（如消息内处理阶段/步骤指示或运行态细分），在 `renderer/events/apply.ts`（当前显式忽略 step）与 `MessageItem.tsx` 消费并渲染；补充 `renderer/events/__tests__/streaming.test.ts` 断言；验证：定向 vitest + us2 截图复核；引用 spec §FR-009 per FR-009 (partial)
+- [ ] T052 [US1] 删除引擎端已不存在会话时刷新列表并提示：`renderer/App.tsx` `handleDelete` 对 `CHAT_SESSION_NOT_FOUND` 追加列表重载（`reloadSessions`/`loadWorkspaceSelection`）并保持选中回退；补充测试覆盖（`session-actions`/组件或集成用例）；验证：定向 vitest；引用 spec §Edge Cases「删除他人正在使用的会话（引擎端不存在）→ 刷新列表并提示已不存在」、checklists/chat-core CHK031 per FR-007 edge (partial)

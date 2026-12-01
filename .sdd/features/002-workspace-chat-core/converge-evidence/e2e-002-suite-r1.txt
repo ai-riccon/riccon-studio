@@ -1,0 +1,39 @@
+
+Running 8 tests using 1 worker
+
+  x  1 e2e\us1-workspace-sessions.spec.ts:63:1 › US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目录 (25.7s)
+  -  2 e2e\us1-workspace-sessions.spec.ts:152:1 › US1：重启恢复活动工作空间与选中会话、归档状态持久
+  ok 3 e2e\us2-chat-streaming.spec.ts:62:1 › US2：文本流式/工具卡/中断/历史回显/切换快照/分页 (19.4s)
+  ok 4 e2e\us3-composer.spec.ts:100:1 › US3：键盘/IME/附件/超限/queue·steer/停止 (17.0s)
+  ok 5 e2e\us4-permissions.spec.ts:104:1 › US4：权限卡片/三决策/跨会话与跨空间角标/规则撤销重问 (15.7s)
+  ok 6 e2e\us5-connection.spec.ts:88:1 › US5：断线状态≤1s / 自动重连快照补齐 / 引擎不可用可操作错误 / 无重复 (16.8s)
+[seed] import 810 1000 [ '使用 experimental.session.import 一次性导入（2.4.3 实测可用）' ]
+[long-session] openMs 39
+[long-session] typeMs 20
+[long-session] scrollProbe { elapsedMs: 0.09999999403953552, scrollTop: 14897.3330078125 }
+  ok 7 e2e\us6-long-session.spec.ts:128:1 › US6-long：1000 条消息打开 ≤2s / 向上分页 / 输入不阻塞 (4.7s)
+  ok 8 e2e\us7-ui-ux.spec.ts:194:1 › US7：三档截图/关键状态/键盘焦点/Esc/对比度 (22.0s)
+
+
+  1) e2e\us1-workspace-sessions.spec.ts:63:1 › US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目录 ─────────────────────
+
+    Error: EBUSY: resource busy or locked, rmdir 'C:\Users\<user>\AppData\Local\Temp\riccon-e2e-us1-MLGYuD\ws-b'
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\us1-workspace-sessions-US1：两目录隔离-搜索-重命名-归档筛选-删除确认-无效目录\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\us1-workspace-sessions-US1：两目录隔离-搜索-重命名-归档筛选-删除确认-无效目录\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\us1-workspace-sessions-US1：两目录隔离-搜索-重命名-归档筛选-删除确认-无效目录\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\us1-workspace-sessions-US1：两目录隔离-搜索-重命名-归档筛选-删除确认-无效目录\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e\us1-workspace-sessions.spec.ts:63:1 › US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目录 ──────────────────────
+  1 did not run
+  6 passed (2.1m)
