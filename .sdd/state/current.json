@@ -3,12 +3,12 @@
   "updated_at": "2026-12-01T21:10:00+08:00",
   "active": {
     "kind": "feature",
-    "id": null,
-    "feature_dir": null,
-    "branch": null,
-    "phase": "inception",
-    "gate": "门①待评审",
-    "next": "等待用户门①裁决（事实源三件套+constitution+testing-standards+特性拆分提案）；通过后提交文档并启动 001-desktop-shell 的 speckit-specify"
+    "id": "001-desktop-shell",
+    "feature_dir": "specs/001-desktop-shell",
+    "branch": "001-desktop-shell",
+    "phase": "clarify",
+    "gate": "门①已通过（2026-12-01）",
+    "next": "G1：执行 /speckit-clarify（feature=specs/001-desktop-shell），≤5 问，事实源可答者代答并记录，结果写回 spec Clarifications 区"
   },
   "head": null,
   "baseline": null,
