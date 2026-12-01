@@ -66,7 +66,7 @@ idle → checking → (no-update → idle) | (available → downloading → veri
 - safeStorage 不可用或加密失败 → **拒绝保存凭证**并返回 `SETTINGS_INVALID` 错误（禁止明文降级）。
 - 崩溃日志：`userData/logs/` 本地留存（默认上限 100MB/保留 7 天，滚动清理），默认不上传。
 
-### UpdateManifest（远程静态清单，引擎与客户端共用）
+### UpdateManifest（远程静态清单，仅引擎更新通道）
 
 ```json
 {
@@ -76,12 +76,13 @@ idle → checking → (no-update → idle) | (available → downloading → veri
       { "version": "x.y.z", "platform": "win32-x64", "url": "https://…/opencode-win32-x64.zip",
         "sha256": "…", "compatMin": "…", "compatMax": "…", "notes": "…" }
     ]
-  },
-  "app": { "latest": "a.b.c", "url": "https://…/riccon-studio-setup.exe", "sha256": "…", "notes": "…" }
+  }
 }
 ```
 
 校验规则：清单与包均强制 HTTPS；SHA256 不符 → 拒绝安装（Clarifications Q1）；engine 版本须满足 SDK 兼容谓词才可安装（FR-003）。
+
+> 说明：客户端自身更新（FR-019）由 electron-updater 通道文件（latest.yml 等）承载，**不**消费本清单（research R4）；企业镜像需同时镜像两类产物。
 
 ### WorkspaceRef（userData/workspaces.json，为 002 特性预留）
 

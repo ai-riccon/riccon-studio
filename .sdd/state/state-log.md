@@ -27,3 +27,8 @@
 ## 2026-12-01 22:55 gate2-pass — 001 门②通过
 - 证据：spec/G1(5)/plan/research/data-model/contracts/quickstart/G2 checklist 33/33 全部落盘并提交；用户明确「通过」
 - 下一步：/speckit-tasks → G3 analyze → 基线 → 派发 builder
+
+## 2026-12-01 23:20 g3-pass — G3 analyze 两轮通过
+- 证据：Round1 发现 2 HIGH（UpdateManifest.app 矛盾、字段引用缺失）+1 MEDIUM（WorkspaceRef 无任务）→ 回源修复 data-model.md/tasks.md → Round2 0 CRITICAL/0 HIGH；报告 .sdd/features/001-desktop-shell/analyze-report.md
+- 基线：空项目（tier=none，0/0）；B1 后建首个真实基线
+- 下一步：派发 builder B1（T001–T005）

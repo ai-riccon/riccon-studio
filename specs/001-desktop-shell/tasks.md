@@ -37,8 +37,8 @@ description: "Task list for 001-desktop-shell"
 
 **⚠️ CRITICAL**: 用户故事阶段开始前必须完成
 
-- [ ] T006 实现 shared 契约类型：`packages/shared/src/ipc-contract.ts`（通道常量、调用/事件载荷）与 `packages/shared/src/engine.ts`（`RError`、`EngineRuntimeState`、`AppSettingsView/Patch`、`UpdateManifest`）；字段约束以 `data-model.md` 为唯一来源：`AppSettings.schemaVersion`、`AppSettings.update.channel` 枚举、`AppSettings.privacy.telemetryOptIn` 默认 false、`AppSettings.externalServer.authType` 枚举、`EngineRuntimeState.status` 枚举、`UpdateManifest.engine.versions[].compatMin/compatMax`
-- [ ] T007 实现设置持久化：`apps/desktop/src/main/settings/store.ts`（settings.json 原子写、`schemaVersion` 迁移骨架）与 `secure.ts`（safeStorage encrypt/decrypt；不可用返回 `SETTINGS_INVALID`，禁止明文降级）；覆盖 `data-model.md` `AppSettings.update.sourceUrl`（HTTPS 校验）、`AppSettings.externalServer.secretRef`
+- [ ] T006 实现 shared 契约类型：`packages/shared/src/ipc-contract.ts`（通道常量、调用/事件载荷）与 `packages/shared/src/engine.ts`（`RError`、`EngineRuntimeState`、`AppSettingsView/Patch`、`UpdateManifest`）；字段约束以 `data-model.md` 为唯一来源：`AppSettings.schemaVersion`、`AppSettings.update.channel` 枚举、`AppSettings.update.autoCheck` 默认 true、`AppSettings.privacy.telemetryOptIn`/`AppSettings.privacy.crashReportingOptIn` 默认 false、`AppSettings.engine.mode` 枚举、`AppSettings.engine.activeVersion`/`AppSettings.engine.previousVersion`、`AppSettings.externalServer.enabled`/`AppSettings.externalServer.url`/`AppSettings.externalServer.authType` 枚举/`AppSettings.externalServer.username`/`AppSettings.externalServer.headerName`、`EngineRuntimeState.status` 枚举、`EngineRuntimeState.url`/`version`/`error`/`restarts`、`UpdateManifest.engine.versions[].compatMin/compatMax`、`WorkspaceRef.path/name/lastOpenedAt`
+- [ ] T007 实现设置持久化：`apps/desktop/src/main/settings/store.ts`（settings.json 原子写、`schemaVersion` 迁移骨架、workspaces.json 存储 `WorkspaceRef.path/name/lastOpenedAt`）与 `secure.ts`（safeStorage encrypt/decrypt；不可用返回 `SETTINGS_INVALID`，禁止明文降级）；覆盖 `data-model.md` `AppSettings.update.sourceUrl`（HTTPS 校验）、`AppSettings.externalServer.secretRef`
 - [ ] T008 实现 IPC 注册框架与 preload 桥：`apps/desktop/src/main/ipc/registry.ts`（白名单注册、未知通道拒绝、异常→`RError` 规范化）与 `apps/desktop/src/preload/index.ts`（contextBridge 暴露类型化 `window.riccon`）
 - [ ] T009 实现引擎二进制获取脚本：`scripts/fetch-engine.mjs`（从 npm 平台包或 GitHub Releases 下载指定版本、SHA256 校验、注入 `apps/desktop/resources/engine/<platform>/`、生成 `NOTICE-opencode.md` 版权声明）；平台映射含 win32-x64 与 mac/linux 目标（Linux 变体规则见 research R1 deferred 说明）
 - [ ] T010 IPC 契约集成测试：`apps/desktop/tests/integration/ipc-contract.test.ts`（通道清单与 shared 类型一致、未注册通道拒绝、错误规范化、`secretRef` 不经 preload 泄露）
@@ -62,8 +62,8 @@ description: "Task list for 001-desktop-shell"
 ### Implementation for User Story 1
 
 - [ ] T011 [US1] 实现单实例与主窗口：`apps/desktop/src/main/index.ts`（`requestSingleInstanceLock`、second-instance focus、窗口创建与生命周期、`app:getInfo` 基础）
-- [ ] T012 [US1] 实现引擎定位：`apps/desktop/src/main/engine/locate.ts`（resources 路径解析、PATH 注入、`OPENCODE_BIN` 开发覆盖）
-- [ ] T013 [US1] 实现引擎生命周期：`apps/desktop/src/main/engine/lifecycle.ts`（动态 `import('@opencode/client/service')`、ensure 探活/复用、就绪判据与 20s 超时、重试 2 次、异常退出自动重启 1 次、`EngineRuntimeState` 状态机）
+- [ ] T012 [US1] 实现引擎定位：`apps/desktop/src/main/engine/locate.ts`（resources 路径解析、PATH 注入、`OPENCODE_BIN` 开发覆盖；安装元数据按 `data-model.md` `EngineInstallation.platform`/`EngineInstallation.bundledVersion` 记录）
+- [ ] T013 [US1] 实现引擎生命周期：`apps/desktop/src/main/engine/lifecycle.ts`（动态 `import('@opencode/client/service')`、ensure 探活/复用、就绪判据与 20s 超时、重试 2 次、异常退出自动重启 1 次；按 `data-model.md` `EngineRuntimeState.status`/`EngineRuntimeState.url`/`EngineRuntimeState.version`/`EngineRuntimeState.error`/`EngineRuntimeState.restarts` 维护状态机）
 - [ ] T014 [US1] 引擎状态 IPC 与事件：`apps/desktop/src/main/ipc/engine.ts`（`engine:getState`/`engine:restart`/`engine:stateChanged`）+ renderer 订阅封装 `src/renderer/app-shell/useEngine.ts`
 - [ ] T015 [US1] 实现 renderer app-shell：`src/renderer/app-shell/App.tsx`（布局、引擎三态指示、失败卡含 `RError.action` 操作、空态工作空间入口）+ `styles.css`
 
@@ -87,9 +87,9 @@ description: "Task list for 001-desktop-shell"
 
 - [ ] T019 [US2] 实现版本校验：`apps/desktop/src/main/engine/version.ts`（ensure version 谓词为主判据 + `UpdateManifest.engine.versions[].compatMin/compatMax` 展示门槛；冲突时以 ensure 结果为准）
 - [ ] T020 [US2] 实现清单模块：`apps/desktop/src/main/updater/manifest.ts`（HTTPS 强制、JSON 校验、SHA256 工具）
-- [ ] T021 [US2] 实现引擎更新：`apps/desktop/src/main/updater/engine-update.ts`（`userData/updates/tmp/` 下载→校验→原子替换→N-1 保留/回滚；启动清理；进度事件 `update:progress`）
-- [ ] T022 [US2] 实现外部 server：`apps/desktop/src/main/engine/external.ts`（Basic/Bearer/自定义 Header、连通测试、切换时先停内置；外部模式禁用更新/回滚）
-- [ ] T023 [US2] IPC 扩展与设置页引擎区块：`src/main/ipc/update.ts`、`src/main/ipc/engine.ts`（`update:check/install/rollback`、`engine:setMode/testConnection/checkCompat`）+ `src/renderer/settings/EngineSection.tsx`
+- [ ] T021 [US2] 实现引擎更新：`apps/desktop/src/main/updater/engine-update.ts`（`userData/updates/tmp/` 下载→校验→原子替换→N-1 保留/回滚；启动清理；进度事件 `update:progress`；按 `data-model.md` `EngineInstallation.installed[]`/`EngineInstallation.activeVersion`/`EngineInstallation.rollbackVersion` 与 `AppSettings.engine.activeVersion`/`AppSettings.engine.previousVersion` 持久化）
+- [ ] T022 [US2] 实现外部 server：`apps/desktop/src/main/engine/external.ts`（Basic/Bearer/自定义 Header、连通测试、切换时先停内置；外部模式禁用更新/回滚；覆盖 `data-model.md` `AppSettings.externalServer.enabled`/`AppSettings.externalServer.url`/`AppSettings.externalServer.authType`/`AppSettings.externalServer.username`/`AppSettings.externalServer.headerName` 与 `AppSettings.engine.mode`）
+- [ ] T023 [US2] IPC 扩展与设置页引擎区块：`src/main/ipc/update.ts`、`src/main/ipc/engine.ts`（`update:check/install/rollback`、`engine:setMode/testConnection/checkCompat`、`workspaces:list` 空实现返回 `WorkspaceRef[]`）+ `src/renderer/settings/EngineSection.tsx`
 
 **Checkpoint**: US1+US2 可独立验证
 
@@ -108,9 +108,9 @@ description: "Task list for 001-desktop-shell"
 
 ### Implementation for User Story 3
 
-- [ ] T027 [US3] 实现客户端更新：`apps/desktop/src/main/updater/app-update.ts`（electron-updater generic provider、`update.channel=disabled` 不检查、进度事件）
-- [ ] T028 [US3] 实现隐私基线：`apps/desktop/src/main/settings/privacy.ts`（telemetry/crash 默认 false、同意门控、崩溃日志 `userData/logs/` 本地留存 100MB/7 天滚动）
-- [ ] T029 [US3] 设置页更新与隐私区块：`src/renderer/settings/UpdateSection.tsx`、`PrivacySection.tsx`
+- [ ] T027 [US3] 实现客户端更新：`apps/desktop/src/main/updater/app-update.ts`（electron-updater generic provider、按 `data-model.md` `AppSettings.update.channel`=disabled 不检查、`AppSettings.update.autoCheck` 控制启动静默检查、进度事件）
+- [ ] T028 [US3] 实现隐私基线：`apps/desktop/src/main/settings/privacy.ts`（按 `data-model.md` `AppSettings.privacy.telemetryOptIn`/`AppSettings.privacy.crashReportingOptIn` 默认 false、同意门控、崩溃日志 `userData/logs/` 本地留存 100MB/7 天滚动）
+- [ ] T029 [US3] 设置页更新与隐私区块：`src/renderer/settings/UpdateSection.tsx`（`AppSettings.update.channel`/`AppSettings.update.sourceUrl`/`AppSettings.update.autoCheck`）、`PrivacySection.tsx`（`AppSettings.privacy.telemetryOptIn`/`AppSettings.privacy.crashReportingOptIn`）
 
 **Checkpoint**: US1–US3 全部可独立验证
 
