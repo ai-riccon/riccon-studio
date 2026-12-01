@@ -224,3 +224,10 @@
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B6
 - 范围：完整 Composer/附件选择与校验/乐观消息+queue·steer/US3 E2E；L4 build
 - 下一步：等待回调 → lead 独立核验 → B7（US4 权限）
+
+## 2026-12-02 03:16 b6-verify — B6 核验通过（@a61fed3）
+- 证据：batch-report 002-B6.md；代码 commit 5c32491（12 文件，未改 .sdd/spec/plan/data-model/contracts）；tasks T025–T028 [X]，T029+ 未触碰；会话 031d16fd ready/idle
+- lead 独立重跑：L0 PASS；L1 desktop 365/365（38 files）+ shared 50/50；L2 messages-prompt 4/4（真实引擎）+ IPC 5/5；L5 定向 us3 1/1（17.1s）；L4 build PASS
+- 安全：E2E 附件注入仅 process.defaultApp=true + env，打包环境关闭；路径不写日志；产品路径仍走原生对话框
+- R-MCP-03 权限拒绝：builder 尾部清理系统临时目录被沙箱拒绝（“操作未获得授权”），非产品代码路径；遗留空目录 %TEMP%/riccon-e2e-workspace-QtYPI1，内容已清空，不影响仓库/用户数据；已登记 risk_watch
+- 下一步：B7（T029–T032，US4 权限）
