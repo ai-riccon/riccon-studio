@@ -190,3 +190,10 @@
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B3
 - 范围：event-bridge/IPC+main 装配/theme tokens/events store/三栏骨架；L4 build（main/chat 进入 bundle）
 - 下一步：等待回调 → lead 独立核验 → B4（US1 T016–T019）
+
+## 2026-12-02 02:27 b3-verify — B3 核验通过（@f58c39e）
+- 证据：batch-report 002-B3.md；代码 commit 405a7a2（24 文件，未改 .sdd/spec/plan/data-model/contracts）；tasks T011–T015 [X]，T016+ 未触碰；会话 031d16fd ready/idle
+- lead 独立重跑：L0 PASS；L1 desktop 289/289（30 files）+ shared 50/50；L2 IPC 5/5 + 真实引擎 lifecycle 1/1（1 skipped）；L4 build PASS（main 158.26 kB；renderer 3039 modules）
+- 新增：event-bridge 10 用例、ipc chat 8、workspace 5、theme 5、apply 12、store 8、app-shell 5、IPC 装配冒烟 +1
+- 注意项：chat:refresh activeSession 首屏 50 → T016 getSession 回退；disconnected→connected 与 reconnected 双路径刷新 → T034；未引用 renderer/app-shell/App.tsx → T045 清理；L4 运行时/打包 smoke converge 必查
+- 下一步：B4（T016–T019，US1 工作空间与会话）

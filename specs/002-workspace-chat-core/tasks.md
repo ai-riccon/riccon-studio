@@ -53,7 +53,7 @@
 
 **Independent Test**: 打开两个目录 → 各建会话 → 切换空间验证隔离 → 重命名/归档/删除 → 重启恢复。
 
-- [ ] T016 [US1] 实现 workspace/session 命令处理：`main/ipc/workspace.ts`（openDialog/add/remove/setActive/setActiveSession）与 `main/ipc/chat.ts`（listSessions/createSession/updateSession/deleteSession）；测试 `tests/integration/workspace-session.test.ts`；引用 `data-model.md §SessionView.title`、`§SessionView.status`、`§UIState.activeSessionByWorkspace`
+- [ ] T016 [US1] 实现 workspace/session 命令处理：`main/ipc/workspace.ts`（openDialog/add/remove/setActive/setActiveSession）与 `main/ipc/chat.ts`（listSessions/createSession/getSession/updateSession/deleteSession；`chat:refresh` 的 activeSession 在非首屏/归档时按 id 回退获取）；测试 `tests/integration/workspace-session.test.ts`；引用 `data-model.md §SessionView.title`、`§SessionView.status`、`§UIState.activeSessionByWorkspace`
 - [ ] T017 [US1] 实现侧栏与工作空间切换：`renderer/sessions/WorkspaceSwitcher.tsx`、`SessionSidebar.tsx`、`SessionItem.tsx`、`SessionSearch.tsx`（分组/搜索/已归档筛选/角标/选中 pill）；测试 `renderer/sessions/__tests__/sidebar.test.tsx`；引用 `data-model.md §SessionView.updatedAt`、`§SessionView.archived`
 - [ ] T018 [US1] 实现会话生命周期交互：重命名/归档/取消归档/删除二次确认/归档当前会话选中回退/工作空间打开校验与重启恢复（`renderer/sessions/session-actions.ts` + `AppShell` 接线）；测试 `renderer/sessions/__tests__/session-actions.test.tsx`；引用 `data-model.md §SessionView.archived`、`§UIState.activeWorkspacePath`
 - [ ] T019 [US1] US1 测试与 E2E：`apps/desktop/e2e/us1-workspace-sessions.spec.ts`（两目录隔离/搜索/归档筛选/删除确认/重启恢复/无效目录）；验证：`npm run test:e2e -w @riccon/desktop -- us1`
@@ -115,7 +115,7 @@
 **Independent Test**: 杀引擎/断流 → 状态提示 → 恢复后消息/列表/权限/状态补齐。
 
 - [ ] T033 [US5] 完成连接状态机与重连：`main/chat/event-bridge.ts` + `main/chat/connection.ts`（SSE 断线仅重建流、引擎 restart/failed 停订阅、reconnected 标记）；测试 `main/chat/__tests__/reconnect.test.ts`；引用 `data-model.md §ChatConnectionState.status`、`§ChatConnectionState.error`
-- [ ] T034 [US5] 实现连接 UI 与快照刷新：`renderer/sessions/ConnectionBanner.tsx` + `renderer/events/store.ts`（`chat:refresh`：列表+当前消息+待处理权限+运行状态）；测试 `renderer/events/__tests__/refresh.test.ts`；引用 `data-model.md §ChatConnectionState.reconnected`、`§ChatEvent`
+- [ ] T034 [US5] 实现连接 UI 与快照刷新：`renderer/sessions/ConnectionBanner.tsx` + `renderer/events/store.ts`（`chat:refresh`：列表+当前消息+待处理权限+运行状态；**disconnected→connected 迁移与 reconnected=true 双路径均触发刷新；activeSession 非首屏时按 id 回退**）；测试 `renderer/events/__tests__/refresh.test.ts`；引用 `data-model.md §ChatConnectionState.reconnected`、`§ChatEvent`
 - [ ] T035 [US5] US5 测试与 E2E：`apps/desktop/e2e/us5-connection.spec.ts`（杀本测试引擎→状态≤1s→重启→10s 补齐→无重复）；验证：`npm run test:e2e -w @riccon/desktop -- us5`
 
 **Checkpoint**: 韧性闭环可用。
@@ -146,7 +146,7 @@
 - [ ] T042 扩展 mock provider 场景脚本：`e2e/fixtures/mock-model-server.ts`（失败/中断/工具错误/长文本流）与 `e2e/fixtures/workspace.ts`（预热硬化/多场景 workspace）；验证：US2/US4/US5 E2E 复用同一基座（research R6）
 - [ ] T043 实现 1000 条消息种子与长会话 E2E：`e2e/fixtures/seed-session.ts`（优先 `experimental.session.import`，回退 synthetic 批量）+ `e2e/us6-long-session.spec.ts`（打开 ≤2s、滚动、输入不阻塞）；验证：`npm run test:e2e -w @riccon/desktop -- us6`；引用 `data-model.md §SessionMessagesWindow`
 - [ ] T044 E2E 全套整合与清理：`e2e/fixtures/app.ts`（附件路径注入/临时目录/进程清理）、全部 chat E2E 串行；验证：无残留引擎进程、用户既有进程基线不变
-- [ ] T045 Polish 全量收口：`apps/desktop` 全量 typecheck/lint/unit/integration + build + 启动探针；更新 batch 报告；验证：命令与数字入报告（L3/L5 由 auditor 终局执行）
+- [ ] T045 Polish 全量收口：`apps/desktop` 全量 typecheck/lint/unit/integration + build + 启动探针；删除未被引用的 `renderer/app-shell/App.tsx`（001 空态壳）；更新 batch 报告；验证：命令与数字入报告（L3/L5 由 auditor 终局执行）
 - [ ] T046 文档与契约同步：`specs/002-workspace-chat-core/quickstart.md`、`contracts/ipc-contract.md`、`.sdd/testing-standards.md` 如有漂移；验证：derived 文档与 .sdd 一致
 - [ ] T047 quickstart 场景实跑与证据准备：按 `quickstart.md` 跑 US1–US6 手工场景；记录截图/命令输出到 `.sdd/features/002-workspace-chat-core/acceptance/` 预备目录（最终由 auditor 复核）
 
