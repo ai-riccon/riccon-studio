@@ -19,3 +19,91 @@
 ## 2026-12-01 21:55 gate1-submit — 澄清收敛，事实源与宪法草案提交门①
 - 证据：.sdd/requirements.md（37 FR + 10 NFR + 17 SC）、.sdd/architecture.md、.sdd/adr/ADR-001..008、.sdd/testing-standards.md v1.0.0 草案、.specify/memory/constitution.md v1.0.0 草案；git 初始提交完成（工作流包+状态基线）
 - 下一步：等待用户门①裁决
+
+## 2026-12-01 22:00 gate1-pass — 门①通过
+- 证据：用户明确「通过」；文档已提交 master（ca0e246）
+- 下一步：001-desktop-shell specify
+
+## 2026-12-01 22:55 gate2-pass — 001 门②通过
+- 证据：spec/G1(5)/plan/research/data-model/contracts/quickstart/G2 checklist 33/33 全部落盘并提交；用户明确「通过」
+- 下一步：/speckit-tasks → G3 analyze → 基线 → 派发 builder
+
+## 2026-12-01 23:20 g3-pass — G3 analyze 两轮通过
+- 证据：Round1 发现 2 HIGH（UpdateManifest.app 矛盾、字段引用缺失）+1 MEDIUM（WorkspaceRef 无任务）→ 回源修复 data-model.md/tasks.md → Round2 0 CRITICAL/0 HIGH；报告 .sdd/features/001-desktop-shell/analyze-report.md
+- 基线：空项目（tier=none，0/0）；B1 后建首个真实基线
+- 下一步：派发 builder B1（T001–T005）
+
+## 2026-12-01 22:40 batch-verify — B1（T001–T005）独立核验通过
+- 证据：会话 2001b4cb 空闲（ready/无活动 Turn/无后台）；报告 .sdd/state/batches/001-desktop-shell/001-B1.md 完整；commit c28694b 27 文件与报告一致；spec-lead 于 HEAD 6f97d77 重跑 L0（typecheck+lint）/L1（3/3）/L4（build 1456 modules）全绿，数字与报告一致；tasks T001–T005 勾选
+- 偏差：L4 启动探针因 Electron 二进制惰性下载延至 B3/B4（已记 risk_watch）
+- 基线：L0+L1(3/3)+L4 @6f97d77（首个真实基线）
+- 下一步：B2 派发（T006–T010 Foundational，接续会话）
+
+## 2026-12-01 22:46 batch-verify — B2（T006–T010）独立核验通过
+- 证据：会话 2001b4cb 空闲；报告 001-B2.md 完整；commit 1b98cac 20 文件与报告一致；spec-lead 于 HEAD 6994e0a 重跑 L0（typecheck+lint）/L1 43/43/L2 4/4/fetch-engine self-test 全绿，数字一致；tasks T006–T010 勾选
+- 决策：契约补充类型字段定义已写入 contracts/ipc-contract.md（与 B2 实现对齐）；引擎二进制 gitignore 策略定为「二进制不入库、NOTICE 入库」（B8 前生效）
+- 偏差/风险：preload contextBridge 运行时行为待 B4 E2E 覆盖（已记）
+- 下一步：B3 派发（T011–T015 US1 核心，需真实引擎二进制 + @opencode/client）
+
+## 2026-12-01 23:00 batch-verify — B3（T011–T015）独立核验通过（含偏差报备认可）
+- 证据：会话 2001b4cb 空闲；报告 001-B3.md 完整；commit 94d4bba 19 文件与报告一致；spec-lead 于 HEAD 3870c84 重跑 L0/L1 70/70/L2 4/4/L4（out/main 仅 index.js，external 生效）与 opencode.exe --version v2.4.3，数字一致
+- 偏差认可：electron-vite 配置文件名修复（B1 遗留缺陷：electron-vite.config.ts 从未被加载）+ ssr.external 修复——必要修复已报备；RICCON_ENGINE_PORT 隔离端口与 fixture 契约一致
+- 真实引擎冒烟：ensure 336ms、/api/info v2.4.3、无残留、未误杀用户既有 opencode 进程
+- 风险转 B4/T019：Electron 运行时未验证（B4 E2E 覆盖）；默认端口策略（T022/T033）；兼容谓词暂定 2.x（T019 细化）
+- 下一步：B4 派发（T016–T018）
+
+## 2026-12-01 23:10 batch-verify — B4（T016–T018）独立核验通过（US1 里程碑达成）
+- 证据：会话空闲；报告 001-B4.md 完整；commit 59cb1b2 6 文件；spec-lead 于 HEAD 2ca8913 重跑 L1 71/71、L2 5 passed+1 skipped（守护）、US1 E2E 4/4（17.9s）全绿；进程基线 6→6（无残留/无误杀）
+- SC-001 实测：803–997ms（口径 spawn→入口渲染且引擎非 starting），远优于 3000ms
+- flake 判定：E2E 场景4 首跑失败为测试定位器缺陷（antd「重 试」空格），修正后连续全绿，非产品缺陷
+- 风险转 converge：L2/E2E 依赖 fetch-engine 产物（新环境需先执行）；单实例焦点断言依赖 Windows 前台语义（CI 无桌面需决策）
+- 下一步：B5 派发（T019–T022 US2 主体）
+
+## 2026-12-01 23:13 batch-verify — B5（T019–T022）独立核验通过
+- 证据：会话空闲；报告 001-B5.md 完整（含设计说明）；commit f9f5021 10 文件；spec-lead 于 HEAD 8de8993 重跑 L0/L1 118/118/L2 5+1 skipped 全绿，数字一致
+- 设计认可：版本谓词 major.minor（ADR-003）+ ensure 主判据；版本化目录切换规避 Windows 文件锁；外部模式先测后停；localhost 例外与 quickstart 一致
+- 偏差认可：lifecycle.ts 默认谓词替换（T019 要求）
+- 接线遗留（B6 承接）：locate 优先 runtime 安装版；persistSettings 注入 SettingsStore；IPC/设置页
+- 下一步：B6 派发（T023–T026）
+
+## 2026-12-01 23:33 batch-verify — B6（T023–T026）独立核验通过
+- 证据：会话空闲；报告 001-B6.md 完整；commit 68c505c 19 文件；spec-lead 于 HEAD 51458eb 重跑 L0/L1 133/133/L2 12+1 skipped/L4（out/main 仅 index.js）/E2E 9/9（27.7s，SC-001 898ms）全绿；进程基线 6→6
+- 偏差认可：① settings patch 作用域校验（用户改 sourceUrl 仍强制 HTTPS；加载不重验副作用已记录）② 下载临时文件 .zip 扩展 ③ shared AppSettingsPatch.engine 内部字段 ④ store.ts/engine-update.ts 边界外修改（接线必需）
+- 功能差距（converge 必查）：安装/回滚后未自动重启引擎（spec US2 场景2 明文要求），预计 converge 追加任务
+- 下一步：B7 派发（T027–T031 US3）
+
+## 2026-12-01 23:43 batch-verify — B7（T027–T031）独立核验通过
+- 证据：会话空闲；报告 001-B7.md 完整；commit f4dd166+22e8709；spec-lead 于 HEAD c18c38d 重跑 L0/L1 152/152/L2 12+1 skipped/L4（out/main 仅 index.js）/E2E 12/12（30.8s）全绿；进程基线 6→6
+- 亮点：dev 降级与 disabled 均以计数服务器实证 0 网络请求；崩溃日志本地留存接线
+- 偏差认可：新增 electron-updater@6.8.11（T027 必需）
+- 风险转投产：真实自动更新需签名 NSIS + CI；official 源需构建期 app-update.yml；renderer 崩溃采集留后续
+- 下一步：B8 派发（T032–T035 Polish）
+
+## 2026-12-01 23:56 batch-verify — B8（T032–T035）独立核验通过；001 实现阶段全部完成
+- 证据：会话空闲；报告 001-B8.md 完整；commit 5660612；spec-lead 于 HEAD 7ae6612 重跑 L0/L1 155/155/L2 12+1 skipped/E2E 12/12（31.7s）/打包 smoke PASS（672.1MB，引擎 2.4.3 就绪，无残留）；35/35 任务勾选、0 未勾选
+- 契约同步：app:openLogs 通道已由 lead 补入 contracts/ipc-contract.md
+- 偏差认可：main/index.ts 与 preload/bridge.ts 边界外修改（openLogs 必需）
+- 下一步：converge 派发（spec-auditor 新会话）；审计窗口内 lead 停止提交
+
+## 2026-12-02 00:16 converge-R1 — 审计 Diverged，修复批路由
+- 证据：converge-report.md（91 行）+ converge-evidence（audit-r1-all.txt 274 行原始输出）；fa2f4c1 仅 tasks 追加/报告/证据/台账（append-only 12 行）；判定 0C/5H/2M/2L，追加 T036–T044
+- risk_watch 结论：F2 更新后不重启=差距成立（T037）；official 占位=差距（T041）；patch 作用域=安全语义未受损（观察项）；external 无监控=002 范围；mac/linux/图标=投产项
+- 下一步：B9 派发（T036/T037/T038/T040/T043）→ B10（T039/T041/T042/T044）→ auditor re-converge
+
+## 2026-12-02 00:28 batch-verify — B9（T036/T037/T038/T040/T043）独立核验通过
+- 证据：会话空闲；报告 001-B9.md 完整（发现→修复映射）；commit f1b1078 25 文件；spec-lead 于 HEAD 871d3bf 重跑 L0/L1 168/168/L2 13+1 skipped/L4（out/main 仅 index.js）/E2E 13/13（32.9s）全绿；进程基线 6→6
+- 重要：F2 修复中发现真实产品缺陷 lifecycle.restart 在 ready 态返回旧快照（已修复+单测锁定）；L2 update-restart 实测真实版本切换 2.4.3→2.4.8→2.4.3
+- 偏差认可：新增 menu/fake-engine/update-restart/shared 事件通道/lifecycle 修复（任务必需）
+- 下一步：B10 派发（T039/T041/T042/T044）
+
+## 2026-12-02 00:44 batch-verify — B10（T039/T041/T042/T044）独立核验通过；44/44 任务全部完成
+- 证据：会话空闲；报告 001-B10.md 完整（发现→修复映射）；commit 011b5ca 16 文件；spec-lead 于 HEAD f429ed5 重跑 L0/L1 179/179/L2 13+1/E2E 13/13（31.7s）/NSIS smoke PASS（installer 225.4MB，安装→引擎 2.4.3 就绪→静默卸载→无残留）；tasks 44/44 全勾选、0 未勾选
+- 修复覆盖：F4 update:apply+quitAndInstall（用户确认）/F6 RICCON_UPDATE_URL 可配置/F7 NSIS smoke/F9 磁盘预检≥2GB；NSIS artifactName 配置缺陷（${name} 含斜杠）已修复
+- 偏差认可：electron-builder.yml/bridge/index/shared 通道（T039/T042 必需）
+- 下一步：auditor re-converge R2（接续 9cfd7de9）；审计窗口内 lead 停止提交
+
+## 2026-12-02 01:06 converge-R2 — Converged（交付 HEAD 0c73deb）
+- 证据：converge-report.md R2 段（F1–F9 全部闭环实测、tasks 逐字节未变）；acceptance/（FR 8/8、SC 6/6、22 检查点 PASS、40 截图/3.4MB 预算内、UX 0C/0H/1M/7L）；l3-evidence.md（L0/L1 179/L2 13+1/L5 13/13/pack dir+nsis 全 PASS @0c73deb）
+- lead 核验：L3 后提交仅证据类（6e4b0e5/379e6c8）；截图预算合规；UX 不阻断
+- lead 收尾：contracts 同步 update:apply 与 app:navigateSettings；.sdd/lessons.md 建立（8 条）
+- 门③材料齐备 → 等待用户裁决

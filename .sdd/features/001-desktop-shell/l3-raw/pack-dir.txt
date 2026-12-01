@@ -1,0 +1,55 @@
+# L4 pack smoke --dir | 2026-12-02T01:00:39+08:00 | HEAD=0c73deb86ef532e35c727f126a70f107954a89c9
+[pack-smoke] 步骤 1/5：electron-vite 构建
+[pack-smoke] > npm.cmd run build
+
+> @riccon/desktop@0.1.0 build
+> electron-vite build
+
+[36mvite v6.4.6 [32mbuilding SSR bundle for production...[36m[39m
+transforming...
+[32m✓[39m 19 modules transformed.
+rendering chunks...
+[2mout/main/[22m[36mindex.js  [39m[1m[2m96.90 kB[22m[1m[22m
+[32m✓ built in 222ms[39m
+[36mvite v6.4.6 [32mbuilding SSR bundle for production...[36m[39m
+transforming...
+[32m✓[39m 2 modules transformed.
+rendering chunks...
+[2mout/preload/[22m[36mindex.js  [39m[1m[2m1.92 kB[22m[1m[22m
+[32m✓ built in 13ms[39m
+[36mvite v6.4.6 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 1471 modules transformed.
+rendering chunks...
+[2m../../out/renderer/[22m[32mindex.html                 [39m[1m[2m    0.40 kB[22m[1m[22m
+[2m../../out/renderer/[22m[35massets/index-CPhgUEAK.css  [39m[1m[2m    1.64 kB[22m[1m[22m
+[2m../../out/renderer/[22m[36massets/index-C9HGf54h.js   [39m[1m[33m1,997.90 kB[39m[22m
+[32m✓ built in 7.44s[39m
+[pack-smoke] 步骤 2/5：electron-builder --win --dir
+[pack-smoke] > npx.cmd electron-builder --win --dir --config electron-builder.yml
+  • electron-builder  version=26.18.0 os=10.0.26200
+  • loaded configuration  file=D:\Development\riccon-studio\apps\desktop\electron-builder.yml
+  • author is missed in the package.json  appPackageFile=D:\Development\riccon-studio\apps\desktop\package.json
+  • packageManager not detected by file, falling back to environment detection  resolvedPackageManager=npm detected=D:\Development\riccon-studio\apps\desktop
+  • detected workspace root for project using lock file  pm=npm config=undefined resolved=D:\Development\riccon-studio projectDir=D:\Development\riccon-studio\apps\desktop
+  • executing @electron/rebuild  electronVersion=45.5.0 arch=x64 buildFromSource=false workspaceRoot=D:\Development\riccon-studio projectDir=./ appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=win32 arch=x64 electron=45.5.0 appOutDir=dist\win-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=D:\Development\riccon-studio\apps\desktop\dist\win-unpacked
+  • searching for node modules  pm=npm searchDir=D:\Development\riccon-studio\apps\desktop
+  • duplicate dependency references  dependencies=["@opencode/schema@2.4.3"]
+  • updating asar integrity executable resource  executablePath=dist\win-unpacked\riccon-studio.exe
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\resources\engine\win32-x64\opencode.exe
+  • default Electron icon is used  reason=application icon is not set
+  • no code signing certificate configured, signing is skipped  path=dist\win-unpacked\riccon-studio.exe
+[pack-smoke] 步骤 3/5：校验打包产物（exe + extraResources 引擎）
+[pack-smoke] 步骤 4/5：启动探针（独立 userData/XDG/随机端口）
+(node:20196) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[pack-smoke] 打包产物启动探针：exe = D:\Development\riccon-studio\apps\desktop\dist\win-unpacked\riccon-studio.exe | engine port = 14315
+[pack-smoke] 打包产物引擎就绪：version = 2.4.3 | url = http://127.0.0.1:14315
+[pack-smoke] 步骤 5/5：退出与清理完成
+[pack-smoke] 产物尺寸：win-unpacked = 672.1 MB | exe = 238.8 MB | engine = 266.0 MB
+[pack-smoke] PASS：--dir 打包启动探针通过，临时目录已清理，无残留进程

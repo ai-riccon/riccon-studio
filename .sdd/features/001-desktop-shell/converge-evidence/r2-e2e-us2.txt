@@ -1,0 +1,11 @@
+# E2E US2 targeted (audit R2) 2026-12-02T00:45:05+08:00 HEAD=c14720fe4459f9a3a41b65fa9a38c7d88b92c015
+
+Running 5 tests using 1 worker
+
+  ok 1 e2e\us2-update-external.spec.ts:119:3 › 场景 5–7：引擎更新通道（localhost mock 清单） › 场景5：检查更新展示可用版本；不兼容版本标记不可装 (1.9s)
+  ok 2 e2e\us2-update-external.spec.ts:150:3 › 场景 5–7：引擎更新通道（localhost mock 清单） › 场景6：安装后自动重启至新版本，回滚后恢复上一版本（T037） (3.1s)
+  ok 3 e2e\us2-update-external.spec.ts:206:3 › 场景 5–7：引擎更新通道（localhost mock 清单） › 场景7：SHA256 不符拒绝安装并保留旧版本 (1.8s)
+  ok 4 e2e\us2-update-external.spec.ts:264:3 › 场景8：外部 server（真实引擎扮演） › 失败（不可达）给出可读原因；Basic 连通后切换成功 (2.0s)
+  ok 5 e2e\us2-update-external.spec.ts:325:1 › 资源清理：本仓库引擎进程为 0（用户既有 opencode 基线不受影响） (588ms)
+
+  5 passed (11.6s)

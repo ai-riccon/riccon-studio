@@ -1,9 +1,15 @@
 node_modules/
 dist/
 out/
+coverage/
 *.log
+.env*
 .DS_Store
 Thumbs.db
 .playwright-mcp/
 test-results/
 playwright-report/
+# 引擎二进制不入库（构建期由 scripts/fetch-engine.mjs 注入）；NOTICE 与目录占位保留
+apps/desktop/resources/engine/**
+!apps/desktop/resources/engine/.gitkeep
+!apps/desktop/resources/engine/NOTICE-opencode.md

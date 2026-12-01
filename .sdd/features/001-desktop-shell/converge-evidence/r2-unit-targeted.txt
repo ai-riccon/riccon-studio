@@ -1,0 +1,25 @@
+# Targeted unit tests (audit R2) 2026-12-02T00:46:20+08:00 HEAD=c14720fe4459f9a3a41b65fa9a38c7d88b92c015
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Development/riccon-studio/apps/desktop[39m
+
+[90mstderr[2m | src/main/engine/__tests__/lifecycle.test.ts[2m > [22m[2mEngineLifecycle startup[2m > [22m[2mfails fast without retries when the binary is missing
+[22m[39m[engine] 引擎定位失败: 未找到引擎
+
+ [32m✓[39m src/main/menu/__tests__/app-menu.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+[90mstderr[2m | src/main/engine/__tests__/lifecycle.test.ts[2m > [22m[2mEngineLifecycle recovery[2m > [22m[2mmanual restart from failed recovers and counts restarts
+[22m[39m[engine] 启动失败: startup broken
+
+ [32m✓[39m src/main/engine/__tests__/external.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/main/engine/__tests__/lifecycle.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/main/updater/__tests__/app-update.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/update.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+[90mstderr[2m | src/main/updater/__tests__/engine-update.test.ts[2m > [22m[2mdisk space precheck (T044)[2m > [22m[2mproceeds when space is sufficient and tolerates probe failures (non-blocking)
+[22m[39m[update] 磁盘空间探测失败，跳过预检: statfs unsupported
+
+ [32m✓[39m src/main/updater/__tests__/engine-update.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 232[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m80 passed[39m[22m[90m (80)[39m
+[2m   Start at [22m 00:46:21
+[2m   Duration [22m 530ms[2m (tests 62%, import 20%, transform 12%, worker 6%)[22m
+

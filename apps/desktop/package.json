@@ -1,0 +1,38 @@
+{
+  "name": "@riccon/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Riccon Studio 桌面客户端（Electron 壳 + opencode 引擎管理）",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.tests.json",
+    "lint": "eslint . --config ../../eslint.config.mjs",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "test:all": "npm run test:unit && npm run test:integration"
+  },
+  "dependencies": {
+    "@opencode/client": "^2.4.3",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@ant-design/v5-patch-for-react-19": "^1.0.3",
+    "@playwright/test": "1.65.1",
+    "@riccon/shared": "*",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "antd": "^5.29.3",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^4.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,28 @@
+name: build
+
+# 三平台构建矩阵占位（不随本特性自动触发；由 CI/发布流程接入后启用）
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm run build
+      # mac 投产需注入签名/公证 secrets（CSC_LINK/APPLE_ID 等，见 apps/desktop/README.md）
+      - run: npx electron-builder --publish never
+        working-directory: apps/desktop
