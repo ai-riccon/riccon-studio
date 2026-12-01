@@ -8,8 +8,9 @@ import {
 } from '@riccon/shared'
 import { IpcRegistry, type IpcTransport } from '../registry'
 import {
-  DEFAULT_OFFICIAL_MANIFEST_URL,
   EXTERNAL_MODE_UPDATE_NOTE,
+  OFFICIAL_UPDATE_INVALID_NOTE,
+  OFFICIAL_UPDATE_UNCONFIGURED_NOTE,
   UPDATE_DISABLED_NOTE,
   checkEngineUpdate,
   createEngineUpdateLock,
@@ -104,19 +105,36 @@ async function asRError(promise: Promise<unknown>): Promise<RError> {
 }
 
 describe('resolveManifestUrl', () => {
-  it('maps official / mirror / disabled per settings', () => {
-    expect(resolveManifestUrl(makeSettings({ update: { channel: 'official', sourceUrl: null, autoCheck: true } }))).toBe(
-      DEFAULT_OFFICIAL_MANIFEST_URL
-    )
-    expect(resolveManifestUrl(makeSettings())).toBe('http://127.0.0.1:9444/manifest.json')
+  it('maps mirror / disabled and official via RICCON_UPDATE_URL (T041)', () => {
+    const official = makeSettings({
+      update: { channel: 'official', sourceUrl: null, autoCheck: true }
+    })
+    expect(resolveManifestUrl(official, {})).toEqual({
+      url: null,
+      note: OFFICIAL_UPDATE_UNCONFIGURED_NOTE
+    })
+    expect(resolveManifestUrl(official, { RICCON_UPDATE_URL: 'https://updates.example.com' })).toEqual({
+      url: 'https://updates.example.com/opencode/manifest.json'
+    })
+    expect(resolveManifestUrl(official, { RICCON_UPDATE_URL: 'http://updates.example.com' })).toEqual({
+      url: null,
+      note: OFFICIAL_UPDATE_INVALID_NOTE
+    })
+    expect(resolveManifestUrl(makeSettings(), {})).toEqual({
+      url: 'http://127.0.0.1:9444/manifest.json'
+    })
     expect(
       resolveManifestUrl(
-        makeSettings({ update: { channel: 'mirror', sourceUrl: 'http://127.0.0.1:9444/', autoCheck: false } })
+        makeSettings({ update: { channel: 'mirror', sourceUrl: 'http://127.0.0.1:9444/', autoCheck: false } }),
+        {}
       )
-    ).toBe('http://127.0.0.1:9444/manifest.json')
+    ).toEqual({ url: 'http://127.0.0.1:9444/manifest.json' })
     expect(
-      resolveManifestUrl(makeSettings({ update: { channel: 'disabled', sourceUrl: null, autoCheck: false } }))
-    ).toBeNull()
+      resolveManifestUrl(
+        makeSettings({ update: { channel: 'disabled', sourceUrl: null, autoCheck: false } }),
+        {}
+      )
+    ).toEqual({ url: null, note: UPDATE_DISABLED_NOTE })
   })
 
   it('rejects mirror without sourceUrl as SETTINGS_INVALID', async () => {
@@ -192,6 +210,7 @@ describe('update IPC handlers', () => {
     const { deps } = makeHarness()
     registerUpdateIpc(registry, deps)
     expect(registry.registeredChannels().sort()).toEqual([
+      'update:apply',
       'update:check',
       'update:install',
       'update:rollback'
@@ -210,6 +229,55 @@ describe('update IPC handlers', () => {
     registerUpdateIpc(registry2, enabled.deps)
     const placeholder = await registry2.dispatch('update:check', { target: 'app' })
     expect(placeholder).toMatchObject({ target: 'app', available: false })
+  })
+
+  it('checkEngineUpdate uses RICCON_UPDATE_URL for official channel (T041)', async () => {
+    const fetchManifest = vi.fn(async () => makeManifest([entry('2.4.8')]))
+    const harness = makeHarness({
+      fetchManifest: fetchManifest as unknown as UpdateIpcDeps['fetchManifest'],
+      getEnv: () => ({ RICCON_UPDATE_URL: 'https://updates.example.com' })
+    })
+    const result = await checkEngineUpdate(
+      harness.deps,
+      makeSettings({ update: { channel: 'official', sourceUrl: null, autoCheck: true } })
+    )
+    expect(fetchManifest).toHaveBeenCalledWith(
+      'https://updates.example.com/opencode/manifest.json',
+      undefined
+    )
+    expect(result.available).toBe(true)
+  })
+
+  it('checkEngineUpdate official without RICCON_UPDATE_URL returns readable note without network (T041)', async () => {
+    const fetchManifest = vi.fn()
+    const harness = makeHarness({
+      fetchManifest: fetchManifest as unknown as UpdateIpcDeps['fetchManifest'],
+      getEnv: () => ({})
+    })
+    const result = await checkEngineUpdate(
+      harness.deps,
+      makeSettings({ update: { channel: 'official', sourceUrl: null, autoCheck: true } })
+    )
+    expect(result).toMatchObject({ available: false, notes: OFFICIAL_UPDATE_UNCONFIGURED_NOTE })
+    expect(fetchManifest).not.toHaveBeenCalled()
+  })
+
+  it('update:apply delegates to applyAppUpdate and reports ok (T039)', async () => {
+    const applyAppUpdate = vi.fn(async () => undefined)
+    const harness = makeHarness({ applyAppUpdate })
+    const { registry } = makeRegistry()
+    registerUpdateIpc(registry, harness.deps)
+    expect(await registry.dispatch('update:apply', undefined)).toEqual({ ok: true })
+    expect(applyAppUpdate).toHaveBeenCalledTimes(1)
+  })
+
+  it('update:apply without handler returns a readable RError', async () => {
+    const harness = makeHarness()
+    const { registry } = makeRegistry()
+    registerUpdateIpc(registry, harness.deps)
+    const result = await registry.dispatch('update:apply', undefined)
+    expect(isRError(result)).toBe(true)
+    expect((result as RError).code).toBe('UPDATE_INSTALL_FAILED')
   })
 
   it('update:install rejects external mode with failed progress event', async () => {

@@ -14,6 +14,7 @@ import { compareSemver, decideInstallability } from '../engine/version'
 import {
   findManifestEntry,
   fetchUpdateManifest,
+  isAllowedRemoteUrl,
   type FetchManifestOptions
 } from '../updater/manifest'
 import {
@@ -55,9 +56,11 @@ export function createEngineUpdateLock(): EngineUpdateLock {
 /** 进程内共享锁（main 将同一实例注入 update IPC 与 EngineModeController）。 */
 export const sharedEngineUpdateLock = createEngineUpdateLock()
 
-/** official 通道占位地址（投产前由企业镜像/官网替换；B7/B8 决策）。 */
-export const DEFAULT_OFFICIAL_MANIFEST_URL =
-  'https://updates.riccon.example/opencode/manifest.json'
+/** official 通道未配置时的可读提示（T041：RICCON_UPDATE_URL 注入官方基础 URL）。 */
+export const OFFICIAL_UPDATE_UNCONFIGURED_NOTE =
+  '官方更新源未配置（管理员可配置 RICCON_UPDATE_URL）'
+export const OFFICIAL_UPDATE_INVALID_NOTE =
+  '官方更新源 URL 非法（RICCON_UPDATE_URL 必须为 HTTPS 或 localhost）'
 
 export const UPDATE_DISABLED_NOTE = '更新已禁用'
 export const EXTERNAL_MODE_UPDATE_NOTE = '外部 server 模式下已禁用引擎更新与回滚'
@@ -88,16 +91,34 @@ export interface UpdateIpcDeps {
   checkAppUpdate?: () => Promise<UpdateCheckResult>
   /** 客户端自身更新下载（T027；进度经 update:progress target=app） */
   installAppUpdate?: (version: string) => Promise<void>
+  /** 用户确认安装已下载的客户端更新（T039：quitAndInstall） */
+  applyAppUpdate?: () => Promise<void>
+  /** 更新源环境（默认 process.env；测试可注入 RICCON_UPDATE_URL，T041） */
+  getEnv?: () => Record<string, string | undefined>
 }
 
 export function updateError(detail: string, message = '更新操作失败'): RError {
   return { code: 'UPDATE_INSTALL_FAILED', message, detail, action: 'retry' }
 }
 
-/** mirror 源来自设置（基础 URL）；official 为占位常量；disabled 返回 null。 */
-export function resolveManifestUrl(settings: AppSettingsView): string | null {
+export interface ManifestResolution {
+  url: string | null
+  note?: string
+}
+
+/**
+ * 解析引擎清单 URL（T041）：
+ * - disabled → 不可用 + 禁用提示
+ * - mirror → settings.update.sourceUrl（基础 URL）+ manifest.json
+ * - official → 环境变量 RICCON_UPDATE_URL（官方基础 URL）+ opencode/manifest.json；
+ *   未配置/非法 → 不可用 + 可读提示（不联网）
+ */
+export function resolveManifestUrl(
+  settings: AppSettingsView,
+  env: Record<string, string | undefined> = process.env
+): ManifestResolution {
   if (settings.update.channel === 'disabled') {
-    return null
+    return { url: null, note: UPDATE_DISABLED_NOTE }
   }
   if (settings.update.channel === 'mirror') {
     const sourceUrl = settings.update.sourceUrl
@@ -110,9 +131,17 @@ export function resolveManifestUrl(settings: AppSettingsView): string | null {
       } satisfies RError
     }
     const base = sourceUrl.endsWith('/') ? sourceUrl : `${sourceUrl}/`
-    return new URL('manifest.json', base).toString()
+    return { url: new URL('manifest.json', base).toString() }
   }
-  return DEFAULT_OFFICIAL_MANIFEST_URL
+  const officialBase = env['RICCON_UPDATE_URL']?.trim()
+  if (officialBase === undefined || officialBase.length === 0) {
+    return { url: null, note: OFFICIAL_UPDATE_UNCONFIGURED_NOTE }
+  }
+  if (!isAllowedRemoteUrl(officialBase)) {
+    return { url: null, note: OFFICIAL_UPDATE_INVALID_NOTE }
+  }
+  const normalized = officialBase.endsWith('/') ? officialBase : `${officialBase}/`
+  return { url: new URL('opencode/manifest.json', normalized).toString() }
 }
 
 function emptyCheck(target: 'app' | 'engine', currentVersion: string | null, notes: string): UpdateCheckResult {
@@ -130,10 +159,12 @@ export async function checkEngineUpdate(
   if (settings.engine.mode === 'external') {
     return emptyCheck('engine', currentVersion, EXTERNAL_MODE_UPDATE_NOTE)
   }
-  const manifestUrl = resolveManifestUrl(settings)
-  if (manifestUrl === null) {
-    return emptyCheck('engine', currentVersion, UPDATE_DISABLED_NOTE)
+  const env = deps.getEnv !== undefined ? deps.getEnv() : process.env
+  const resolution = resolveManifestUrl(settings, env)
+  if (resolution.url === null) {
+    return emptyCheck('engine', currentVersion, resolution.note ?? UPDATE_DISABLED_NOTE)
   }
+  const manifestUrl = resolution.url
   const fetchManifest = deps.fetchManifest ?? fetchUpdateManifest
   const manifest = await fetchManifest(manifestUrl, fetchOptions)
   const platform = deps.getPlatform()
@@ -220,10 +251,13 @@ export function registerUpdateIpc(registry: IpcRegistry, deps: UpdateIpcDeps): v
     if (settings.update.channel === 'disabled') {
       return failProgress(updateError(UPDATE_DISABLED_NOTE, UPDATE_DISABLED_NOTE))
     }
-    const manifestUrl = resolveManifestUrl(settings)
-    if (manifestUrl === null) {
-      return failProgress(updateError(UPDATE_DISABLED_NOTE, UPDATE_DISABLED_NOTE))
+    const env = deps.getEnv !== undefined ? deps.getEnv() : process.env
+    const resolution = resolveManifestUrl(settings, env)
+    if (resolution.url === null) {
+      const note = resolution.note ?? UPDATE_DISABLED_NOTE
+      return failProgress(updateError(note, note))
     }
+    const manifestUrl = resolution.url
     const fetchManifest = deps.fetchManifest ?? fetchUpdateManifest
     const manifest = await fetchManifest(manifestUrl)
     const platform = deps.getPlatform()
@@ -343,5 +377,14 @@ export function registerUpdateIpc(registry: IpcRegistry, deps: UpdateIpcDeps): v
     } finally {
       lock.end()
     }
+  })
+
+  // T039：用户确认安装已下载的客户端更新（quitAndInstall，应用将重启）
+  registry.register('update:apply', async () => {
+    if (deps.applyAppUpdate === undefined) {
+      throw updateError('客户端更新尚无已下载内容', '客户端更新尚未下载完成')
+    }
+    await deps.applyAppUpdate()
+    return { ok: true }
   })
 }

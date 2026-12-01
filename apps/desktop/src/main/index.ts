@@ -302,7 +302,8 @@ async function bootstrap(): Promise<void> {
     updateLock: sharedEngineUpdateLock,
     broadcast,
     checkAppUpdate: () => appUpdate.checkForUpdates(),
-    installAppUpdate: () => appUpdate.installUpdate()
+    installAppUpdate: () => appUpdate.installUpdate(),
+    applyAppUpdate: () => appUpdate.applyDownloadedUpdate()
   })
   registry.install()
 

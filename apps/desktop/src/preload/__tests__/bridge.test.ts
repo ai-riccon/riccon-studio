@@ -34,6 +34,7 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     await bridge.update.check({ target: 'engine' })
     await bridge.update.install({ target: 'engine', version: '1.2.3' })
     await bridge.update.rollback()
+    await bridge.update.apply()
     await bridge.app.getInfo()
     await bridge.app.openLogs()
     await bridge.workspaces.list()

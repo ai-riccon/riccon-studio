@@ -37,7 +37,8 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  artifactName: ${name}-${version}-setup.${ext}
+  # 显式产物名（package.json name 为 @riccon/desktop，${name} 含斜杠不可用作文件名）
+  artifactName: riccon-studio-${version}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always

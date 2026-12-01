@@ -4,6 +4,7 @@ import {
   APP_UPDATE_DEV_NOTICE,
   APP_UPDATE_DISABLED_NOTE,
   APP_UPDATE_NO_SOURCE_NOTE,
+  APP_UPDATE_OFFICIAL_INVALID_NOTE,
   APP_UPDATE_OFFICIAL_UNCONFIGURED_NOTE,
   AppUpdateManager,
   resolveMirrorFeed,
@@ -32,6 +33,7 @@ interface FakeUpdater {
   feedCalls: Array<{ provider: string; url: string }>
   checkCalls: () => number
   downloadCalls: () => number
+  quitAndInstall: ReturnType<typeof vi.fn>
   emit: (event: string, ...args: unknown[]) => void
 }
 
@@ -41,6 +43,7 @@ function makeUpdater(behavior: {
 } = {}): FakeUpdater {
   const listeners = new Map<string, Array<(...args: unknown[]) => void>>()
   const feedCalls: Array<{ provider: string; url: string }> = []
+  const quitAndInstall = vi.fn()
   let checks = 0
   let downloads = 0
   const updater: UpdaterLike = {
@@ -57,6 +60,7 @@ function makeUpdater(behavior: {
       downloads += 1
       return behavior.download !== undefined ? await behavior.download() : undefined
     },
+    quitAndInstall: quitAndInstall as unknown as UpdaterLike['quitAndInstall'],
     on: (event, listener) => {
       const current = listeners.get(event) ?? []
       current.push(listener)
@@ -68,6 +72,7 @@ function makeUpdater(behavior: {
     feedCalls,
     checkCalls: () => checks,
     downloadCalls: () => downloads,
+    quitAndInstall,
     emit: (event, ...args) => {
       for (const listener of listeners.get(event) ?? []) {
         listener(...args)
@@ -87,6 +92,7 @@ function makeHarness(options: {
   isPackaged?: boolean
   behavior?: Parameters<typeof makeUpdater>[0]
   loaderThrows?: boolean
+  env?: Record<string, string>
 } = {}): Harness {
   const fake = makeUpdater(options.behavior)
   const broadcasts: Array<{ channel: string; payload: unknown }> = []
@@ -103,7 +109,8 @@ function makeHarness(options: {
     broadcast: (channel, payload) => {
       broadcasts.push({ channel, payload })
     },
-    loadUpdater: loadUpdater as unknown as () => Promise<UpdaterLike>
+    loadUpdater: loadUpdater as unknown as () => Promise<UpdaterLike>,
+    getEnv: () => options.env ?? {}
   })
   return { ...fake, manager, broadcasts, loadUpdater }
 }
@@ -184,6 +191,27 @@ describe('checkForUpdates with mocked updater', () => {
     expect(result.latestVersion).toBe('0.1.0')
   })
 
+  it('uses RICCON_UPDATE_URL as generic feed for official channel when configured (T041)', async () => {
+    const harness = makeHarness({
+      settings: makeSettings({ channel: 'official', sourceUrl: null }),
+      env: { RICCON_UPDATE_URL: 'https://updates.example.com' }
+    })
+    await harness.manager.checkForUpdates()
+    expect(harness.feedCalls).toEqual([
+      { provider: 'generic', url: 'https://updates.example.com/' }
+    ])
+  })
+
+  it('rejects invalid RICCON_UPDATE_URL with a readable note (T041)', async () => {
+    const harness = makeHarness({
+      settings: makeSettings({ channel: 'official', sourceUrl: null }),
+      env: { RICCON_UPDATE_URL: 'http://updates.example.com' }
+    })
+    const result = await harness.manager.checkForUpdates()
+    expect(result.notes).toBe(APP_UPDATE_OFFICIAL_INVALID_NOTE)
+    expect(harness.loadUpdater).not.toHaveBeenCalled()
+  })
+
   it('maps check failures to UPDATE_CHECK_FAILED', async () => {
     const harness = makeHarness({
       behavior: {
@@ -258,6 +286,35 @@ describe('installUpdate', () => {
     expect(harness.broadcasts.at(-1)).toMatchObject({
       payload: { target: 'app', phase: 'failed' }
     })
+  })
+})
+
+describe('applyDownloadedUpdate (T039 user-confirmed install)', () => {
+  it('rejects before download completes', async () => {
+    const harness = makeHarness()
+    const rerror = await asRError(harness.manager.applyDownloadedUpdate())
+    expect(rerror.code).toBe('UPDATE_INSTALL_FAILED')
+    expect(harness.quitAndInstall).not.toHaveBeenCalled()
+  })
+
+  it('calls quitAndInstall(false, true) after update-downloaded', async () => {
+    const harness = makeHarness()
+    await harness.manager.installUpdate()
+    harness.emit('update-downloaded')
+    await harness.manager.applyDownloadedUpdate()
+    expect(harness.quitAndInstall).toHaveBeenCalledWith(false, true)
+  })
+
+  it('keeps disabled/dev guards for apply', async () => {
+    const disabled = makeHarness({ settings: makeSettings({ channel: 'disabled' }) })
+    const disabledError = await asRError(disabled.manager.applyDownloadedUpdate())
+    expect(disabledError.message).toBe(APP_UPDATE_DISABLED_NOTE)
+
+    const dev = makeHarness({ isPackaged: false })
+    const devError = await asRError(dev.manager.applyDownloadedUpdate())
+    expect(devError.message).toBe(APP_UPDATE_DEV_NOTICE)
+    expect(disabled.quitAndInstall).not.toHaveBeenCalled()
+    expect(dev.quitAndInstall).not.toHaveBeenCalled()
   })
 })
 

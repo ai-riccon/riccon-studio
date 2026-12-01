@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isRError, type RError, type UpdateManifestVersion, type UpdateProgress } from '@riccon/shared'
 import {
+  MIN_ENGINE_UPDATE_FREE_BYTES,
   cleanupIncompleteDownloads,
   installEngineUpdate,
   readInstallation,
@@ -277,6 +278,55 @@ describe('N-1 retention and rollback', () => {
     const rerror = await asRError(rollbackEngineUpdate({ userDataDir }))
     expect(rerror.code).toBe('UPDATE_INSTALL_FAILED')
     expect(rerror.message).toContain('回滚')
+  })
+})
+
+describe('disk space precheck (T044)', () => {
+  it('rejects before download when free space is below the threshold', async () => {
+    expect(MIN_ENGINE_UPDATE_FREE_BYTES).toBe(2 * 1024 * 1024 * 1024)
+    const download = vi.fn()
+    const rerror = await asRError(
+      installEngineUpdate({
+        userDataDir,
+        entry: makeEntry('2.5.0'),
+        bundledVersion: '2.4.3',
+        download: download as unknown as ArtifactDownloader,
+        extract: makeExtractor(),
+        getFreeSpaceBytes: async () => 1024,
+        minFreeBytes: 2 * 1024 * 1024
+      })
+    )
+    expect(rerror.code).toBe('UPDATE_INSTALL_FAILED')
+    expect(rerror.message).toContain('磁盘空间不足')
+    expect(rerror.detail).toContain('至少需要')
+    expect(download).not.toHaveBeenCalled()
+  })
+
+  it('proceeds when space is sufficient and tolerates probe failures (non-blocking)', async () => {
+    const sufficient = await installEngineUpdate({
+      userDataDir,
+      entry: makeEntry('2.5.0'),
+      bundledVersion: '2.4.3',
+      download: defaultDownloader(),
+      extract: makeExtractor(),
+      getFreeSpaceBytes: async () => 10 * 1024 * 1024 * 1024,
+      minFreeBytes: 1024
+    })
+    expect(sufficient.installation.activeVersion).toBe('2.5.0')
+
+    await expect(
+      installEngineUpdate({
+        userDataDir,
+        entry: makeEntry('2.6.0'),
+        bundledVersion: '2.4.3',
+        download: defaultDownloader(),
+        extract: makeExtractor(),
+        getFreeSpaceBytes: async () => {
+          throw new Error('statfs unsupported')
+        },
+        minFreeBytes: 1024
+      })
+    ).resolves.toMatchObject({ installation: { activeVersion: '2.6.0' } })
   })
 })
 

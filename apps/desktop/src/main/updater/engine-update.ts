@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
-import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, rename, rm, stat, statfs, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -45,6 +45,24 @@ export function resolveEngineUpdateLayout(userDataDir: string): EngineUpdateLayo
 
 export function engineBinNameForPlatform(platform: EnginePlatform): string {
   return platform === 'win32-x64' ? 'opencode.exe' : 'opencode'
+}
+
+/**
+ * 引擎更新磁盘空间下限（T044）：固定 2GB。
+ * 理由：更新包体积未在清单中声明，无法按「包大小 × 2」动态计算；
+ * 2GB ≈ 典型引擎包（~130MB 压缩 + 解包 + N-1 版本 + 下载临时）的充足余量。
+ */
+export const MIN_ENGINE_UPDATE_FREE_BYTES = 2 * 1024 * 1024 * 1024
+
+export type FreeSpaceProbe = (dir: string) => Promise<number>
+
+export async function defaultGetFreeSpaceBytes(dir: string): Promise<number> {
+  const stats = await statfs(dir)
+  return stats.bavail * stats.bsize
+}
+
+function formatGb(bytes: number): string {
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`
 }
 
 export function installFailed(detail: string, message = '引擎更新失败'): RError {
@@ -277,6 +295,10 @@ export interface InstallEngineUpdateOptions {
   onProgress?: (progress: UpdateProgress) => void
   persistSettings?: PersistEngineVersions
   now?: () => Date
+  /** 可用空间探测（默认 fs.statfs(userDataDir)；测试可注入） */
+  getFreeSpaceBytes?: FreeSpaceProbe
+  /** 空间阈值覆盖（测试用；默认 MIN_ENGINE_UPDATE_FREE_BYTES=2GB） */
+  minFreeBytes?: number
 }
 
 export interface InstallEngineUpdateResult {
@@ -306,6 +328,27 @@ export async function installEngineUpdate(
     throw installFailed('外部 server 模式下已禁用引擎更新', '外部 server 模式不支持引擎更新')
   }
   validateEntry(options.entry)
+  // T044：下载前磁盘空间预检（不足则拒绝，不破坏现有引擎）
+  const minFreeBytes = options.minFreeBytes ?? MIN_ENGINE_UPDATE_FREE_BYTES
+  const probe = options.getFreeSpaceBytes ?? defaultGetFreeSpaceBytes
+  try {
+    const freeBytes = await probe(options.userDataDir)
+    if (freeBytes < minFreeBytes) {
+      throw installFailed(
+        `磁盘空间不足：至少需要 ${formatGb(minFreeBytes)}，当前可用 ${formatGb(freeBytes)}`,
+        '磁盘空间不足，无法安装引擎更新，请清理磁盘后重试'
+      )
+    }
+  } catch (error) {
+    if (isRError(error)) {
+      throw error
+    }
+    // 探测失败不阻塞安装（诊断日志）
+    console.warn(
+      '[update] 磁盘空间探测失败，跳过预检:',
+      error instanceof Error ? error.message : String(error)
+    )
+  }
   const layout = resolveEngineUpdateLayout(options.userDataDir)
   const binName = engineBinNameForPlatform(options.entry.platform)
   const tmpPath = join(layout.downloadsTmpDir, `${options.entry.version}-${randomUUID()}.zip`)

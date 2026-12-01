@@ -61,6 +61,7 @@ export interface RicconBridge {
       version: string
     }): Promise<IpcReply<UpdateInstallResult>>
     rollback(): Promise<IpcReply<UpdateRollbackResult>>
+    apply(): Promise<IpcReply<{ ok: boolean }>>
   }
   app: {
     getInfo(): Promise<IpcReply<AppInfo>>
@@ -97,7 +98,8 @@ export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): 
     update: {
       check: (input) => call<UpdateCheckResult>('update:check', input),
       install: (input) => call<UpdateInstallResult>('update:install', input),
-      rollback: () => call<UpdateRollbackResult>('update:rollback')
+      rollback: () => call<UpdateRollbackResult>('update:rollback'),
+      apply: () => call<{ ok: boolean }>('update:apply')
     },
     app: {
       getInfo: () => call<AppInfo>('app:getInfo'),

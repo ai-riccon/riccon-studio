@@ -41,6 +41,7 @@ export default function UpdateSection(): JSX.Element {
   const [progress, setProgress] = useState<UpdateProgress | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [downloaded, setDownloaded] = useState(false)
 
   const loadSettings = useCallback(async () => {
     const result = await window.riccon.settings.get()
@@ -69,7 +70,8 @@ export default function UpdateSection(): JSX.Element {
 
   useEffect(() => {
     if (progress?.phase === 'done') {
-      setFeedback({ type: 'info', text: '客户端更新已下载完成，将在重启应用后安装' })
+      setDownloaded(true)
+      setFeedback({ type: 'info', text: '客户端更新已下载完成，可点击「立即重启并安装」完成安装' })
       void loadSettings()
     }
     if (progress?.phase === 'failed' && progress.error !== undefined) {
@@ -122,6 +124,7 @@ export default function UpdateSection(): JSX.Element {
   const handleInstall = (): void => {
     void run('install', async () => {
       setProgress(null)
+      setDownloaded(false)
       const result = await window.riccon.update.install({
         target: 'app',
         version: check?.latestVersion ?? ''
@@ -135,6 +138,18 @@ export default function UpdateSection(): JSX.Element {
         return
       }
       setFeedback({ type: 'info', text: '已开始下载客户端更新' })
+    })
+  }
+
+  // T039：用户确认安装已下载的更新（quitAndInstall，应用将重启）
+  const handleApply = (): void => {
+    void run('apply', async () => {
+      const result = await window.riccon.update.apply()
+      if (isRError(result)) {
+        setFeedback({ type: 'error', text: errorText(result) })
+        return
+      }
+      setFeedback({ type: 'success', text: '正在重启并安装更新…' })
     })
   }
 
@@ -219,6 +234,15 @@ export default function UpdateSection(): JSX.Element {
             }
             showInfo={progress.phase === 'done' || progress.phase === 'failed'}
           />
+        </Space>
+      ) : null}
+
+      {downloaded ? (
+        <Space>
+          <Button type="primary" danger onClick={handleApply} loading={busy === 'apply'}>
+            立即重启并安装
+          </Button>
+          <Typography.Text type="secondary">应用将退出并安装已下载的更新</Typography.Text>
         </Space>
       ) : null}
 

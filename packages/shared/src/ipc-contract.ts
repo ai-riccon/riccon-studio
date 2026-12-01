@@ -44,6 +44,8 @@ export interface IpcInvokeMap {
     response: UpdateInstallResult
   }
   'update:rollback': { request: undefined; response: UpdateRollbackResult }
+  /** 用户确认安装已下载的客户端更新（quitAndInstall；T039） */
+  'update:apply': { request: undefined; response: { ok: boolean } }
   'app:getInfo': { request: undefined; response: AppInfo }
   'app:openLogs': { request: undefined; response: { ok: boolean } }
   'workspaces:list': { request: undefined; response: WorkspaceRef[] }
@@ -76,6 +78,7 @@ export const IPC_INVOKE_CHANNELS = [
   'update:check',
   'update:install',
   'update:rollback',
+  'update:apply',
   'app:getInfo',
   'app:openLogs',
   'workspaces:list'

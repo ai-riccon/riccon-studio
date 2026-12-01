@@ -19,7 +19,10 @@ import { isAllowedRemoteUrl } from './manifest'
 export const APP_UPDATE_DEV_NOTICE = '仅安装包版本支持自动更新'
 export const APP_UPDATE_DISABLED_NOTE = '更新已禁用'
 export const APP_UPDATE_NO_SOURCE_NOTE = '未配置更新源'
-export const APP_UPDATE_OFFICIAL_UNCONFIGURED_NOTE = '官方更新源未配置（构建期设置）'
+export const APP_UPDATE_OFFICIAL_UNCONFIGURED_NOTE =
+  '官方更新源未配置（管理员可配置 RICCON_UPDATE_URL）'
+export const APP_UPDATE_OFFICIAL_INVALID_NOTE =
+  '官方更新源 URL 非法（RICCON_UPDATE_URL 必须为 HTTPS 或 localhost）'
 
 export interface UpdaterLike {
   autoDownload: boolean
@@ -27,6 +30,8 @@ export interface UpdaterLike {
   setFeedURL(options: { provider: string; url: string }): void
   checkForUpdates(): Promise<{ updateInfo?: { version?: string } } | null | undefined>
   downloadUpdate(): Promise<unknown>
+  /** 用户确认后安装并重启（T039；isSilent=false, isForceRunAfter=true） */
+  quitAndInstall(isSilent?: boolean, isForceRunAfter?: boolean): void
   on(event: string, listener: (...args: unknown[]) => void): void
 }
 
@@ -39,6 +44,8 @@ export interface AppUpdateOptions {
   isPackaged: boolean
   broadcast: (channel: 'update:progress', payload: UpdateProgress) => void
   loadUpdater?: UpdaterLoader
+  /** 更新源环境（默认 process.env；测试可注入 RICCON_UPDATE_URL，T041） */
+  getEnv?: () => Record<string, string | undefined>
 }
 
 async function defaultLoadUpdater(): Promise<UpdaterLike> {
@@ -80,6 +87,7 @@ export function resolveMirrorFeed(settings: AppSettingsView): { feed: string | n
 export class AppUpdateManager {
   private updater: UpdaterLike | null = null
   private listenersAttached = false
+  private updateDownloaded = false
 
   constructor(private readonly options: AppUpdateOptions) {}
 
@@ -108,6 +116,7 @@ export class AppUpdateManager {
       })
     })
     updater.on('update-downloaded', () => {
+      this.updateDownloaded = true
       this.options.broadcast('update:progress', { target: 'app', phase: 'done' })
     })
     updater.on('error', (error) => {
@@ -140,6 +149,17 @@ export class AppUpdateManager {
         return this.empty(currentVersion, resolved.note ?? APP_UPDATE_NO_SOURCE_NOTE)
       }
       feed = resolved.feed
+    } else {
+      // T041：official 通道支持 RICCON_UPDATE_URL 覆盖（未配置则回退构建期 app-update.yml）
+      const envBase = (this.options.getEnv !== undefined ? this.options.getEnv() : process.env)[
+        'RICCON_UPDATE_URL'
+      ]?.trim()
+      if (envBase !== undefined && envBase.length > 0) {
+        if (!isAllowedRemoteUrl(envBase)) {
+          return this.empty(currentVersion, APP_UPDATE_OFFICIAL_INVALID_NOTE)
+        }
+        feed = envBase.endsWith('/') ? envBase : `${envBase}/`
+      }
     }
 
     let updater: UpdaterLike
@@ -194,13 +214,46 @@ export class AppUpdateManager {
     }
     const updater = await this.getUpdater()
     updater.autoDownload = false
+    this.updateDownloaded = false
     try {
       await updater.downloadUpdate()
     } catch (error) {
+      this.updateDownloaded = false
       const rerror = downloadFailed(error)
       this.options.broadcast('update:progress', { target: 'app', phase: 'failed', error: rerror })
       throw rerror
     }
+  }
+
+  /** T039：用户确认安装已下载的客户端更新（quitAndInstall 会重启应用）。 */
+  async applyDownloadedUpdate(): Promise<void> {
+    const settings = await this.options.readSettings()
+    if (settings.update.channel === 'disabled') {
+      throw {
+        code: 'UPDATE_INSTALL_FAILED',
+        message: APP_UPDATE_DISABLED_NOTE
+      } satisfies RError
+    }
+    if (!this.options.isPackaged) {
+      throw {
+        code: 'UPDATE_INSTALL_FAILED',
+        message: APP_UPDATE_DEV_NOTICE
+      } satisfies RError
+    }
+    if (!this.updateDownloaded) {
+      throw {
+        code: 'UPDATE_INSTALL_FAILED',
+        message: '客户端更新尚未下载完成，无法安装'
+      } satisfies RError
+    }
+    const updater = await this.getUpdater()
+    if (typeof updater.quitAndInstall !== 'function') {
+      throw {
+        code: 'UPDATE_INSTALL_FAILED',
+        message: '当前更新器不支持安装操作'
+      } satisfies RError
+    }
+    updater.quitAndInstall(false, true)
   }
 
   /** 启动静默检查（autoCheck=false 或 disabled → 不执行；失败静默）。 */

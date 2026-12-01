@@ -46,7 +46,8 @@ npm run build -w apps/desktop
 cd apps/desktop
 npx electron-builder --win --dir          # 免安装目录产物（dist/win-unpacked）
 npx electron-builder --win                # NSIS 安装包
-node ../../scripts/pack-smoke.mjs         # L4 打包 smoke：--win --dir + 启动探针 + 残留断言
+node ../../scripts/pack-smoke.mjs         # L4 打包 smoke（--dir 模式：构建 + 启动探针 + 残留断言）
+node ../../scripts/pack-smoke.mjs --nsis  # L4 NSIS smoke：构建安装包 → 静默安装 → 启动探针 → 静默卸载
 ```
 
 - 引擎经 `extraResources` 注入 `resources/engine/`（运行时 `process.resourcesPath/engine/<platform>/`）。
@@ -54,6 +55,19 @@ node ../../scripts/pack-smoke.mjs         # L4 打包 smoke：--win --dir + 启�
 - **macOS 投产**：需 Apple Developer ID 签名 + 公证（CI 注入 `CSC_LINK`/`CSC_KEY_PASSWORD`、
   `APPLE_ID`/`APPLE_APP_SPECIFIC_PASSWORD`/`APPLE_TEAM_ID`）；未签名 dmg 仅内测。
 - **Windows 内测**：未签名包触发 SmartScreen 提示，投产前签名。
+
+## 官方更新源配置（RICCON_UPDATE_URL）
+
+- 客户端更新（electron-updater）：official 通道默认使用构建期 `app-update.yml`；
+  设置环境变量 `RICCON_UPDATE_URL=<基础URL>` 可覆盖为运行时 generic feed。
+- 引擎更新清单（official 通道）：清单地址为 `<RICCON_UPDATE_URL>/opencode/manifest.json`。
+- 未配置时检查返回可读提示「官方更新源未配置（管理员可配置 RICCON_UPDATE_URL）」，不发起网络请求。
+- 例：`RICCON_UPDATE_URL=https://updates.example.com/`（HTML/清单镜像目录按上文规范布局）。
+
+## 引擎更新磁盘空间预检
+
+引擎更新安装前检查 userData 所在磁盘可用空间，**要求 ≥ 2GB**（更新包体积未在清单声明，
+按典型包体与解包/N-1 预留取固定阈值）；不足时拒绝安装并给出「清理磁盘后重试」提示，旧版本不受影响。
 
 ## 企业镜像双产物规范（更新通道）
 
