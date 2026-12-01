@@ -1,0 +1,29 @@
+# L3 integration | 2026-12-02T00:59:38+08:00 | HEAD=0c73deb86ef532e35c727f126a70f107954a89c9
+
+> riccon-studio@0.1.0 test:integration
+> npm run test:integration --workspaces --if-present
+
+
+> @riccon/desktop@0.1.0 test:integration
+> vitest run --config vitest.integration.config.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Development/riccon-studio/apps/desktop[39m
+
+ [32m✓[39m tests/integration/engine-update.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 5372[2mms[22m[39m
+   [32m✓[39m engine update integration (mock manifest server) [2m(3)[22m
+     [33m[2m✓[22m[39m downloads, verifies, installs versioned dirs, switches activeVersion and rolls back N-1[33m 1416[2mms[22m[39m
+ [32m✓[39m tests/integration/engine-lifecycle.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 6809[2mms[22m[39m
+   [32m✓[39m engine lifecycle integration (real opencode) [2m(1)[22m
+     [33m[2m✓[22m[39m starts, becomes ready, recovers after engine kill, and leaves no residual process[33m 6790[2mms[22m[39m
+ [32m✓[39m tests/integration/update-restart.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2682[2mms[22m[39m
+   [32m✓[39m engine update auto-restart integration (T037) [2m(1)[22m
+     [33m[2m✓[22m[39m installs a new engine version, restarts into it, rolls back and restarts again[33m 917[2mms[22m[39m
+ [32m✓[39m tests/integration/external-server.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1528[2mms[22m[39m
+ [32m✓[39m tests/integration/ipc-contract.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m13 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (14)[39m
+[2m   Start at [22m 00:59:39
+[2m   Duration [22m 17.50s[2m (tests 98%, transform 2%, import 1%)[22m
+

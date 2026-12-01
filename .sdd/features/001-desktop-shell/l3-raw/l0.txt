@@ -1,0 +1,19 @@
+# L0 typecheck+lint | 2026-12-02T01:03:56+08:00 | HEAD=0c73deb86ef532e35c727f126a70f107954a89c9
+
+> riccon-studio@0.1.0 typecheck
+> npm run typecheck --workspaces --if-present
+
+
+> @riccon/desktop@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.tests.json
+
+
+> @riccon/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+typecheck_exit=0
+
+> riccon-studio@0.1.0 lint
+> eslint .
+
+lint_exit=0

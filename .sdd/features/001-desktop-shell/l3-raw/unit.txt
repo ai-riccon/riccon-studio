@@ -1,0 +1,49 @@
+# L3 unit | 2026-12-02T00:59:31+08:00 | HEAD=0c73deb86ef532e35c727f126a70f107954a89c9
+
+> riccon-studio@0.1.0 test:unit
+> npm run test:unit --workspaces --if-present
+
+
+> @riccon/desktop@0.1.0 test:unit
+> vitest run --config vitest.config.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Development/riccon-studio/apps/desktop[39m
+
+ [32m✓[39m src/main/engine/__tests__/version.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+[90mstderr[2m | src/main/engine/__tests__/lifecycle.test.ts[2m > [22m[2mEngineLifecycle startup[2m > [22m[2mfails fast without retries when the binary is missing
+[22m[39m[engine] 引擎定位失败: 未找到引擎
+
+[90mstderr[2m | src/main/engine/__tests__/lifecycle.test.ts[2m > [22m[2mEngineLifecycle recovery[2m > [22m[2mmanual restart from failed recovers and counts restarts
+[22m[39m[engine] 启动失败: startup broken
+
+ [32m✓[39m src/main/engine/__tests__/lifecycle.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/registry.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/main/engine/__tests__/external.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/main/updater/__tests__/app-update.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/main/updater/__tests__/manifest.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 97[2mms[22m[39m
+ [32m✓[39m src/main/settings/__tests__/privacy.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 117[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/update.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 95[2mms[22m[39m
+ [32m✓[39m src/main/engine/__tests__/locate.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 267[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/engine-mode.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+[90mstderr[2m | src/main/updater/__tests__/engine-update.test.ts[2m > [22m[2mdisk space precheck (T044)[2m > [22m[2mproceeds when space is sufficient and tolerates probe failures (non-blocking)
+[22m[39m[update] 磁盘空间探测失败，跳过预检: statfs unsupported
+
+ [32m✓[39m src/main/menu/__tests__/app-menu.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/contract.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/preload/__tests__/bridge.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/engine.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/app.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/main/updater/__tests__/engine-update.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 466[2mms[22m[39m
+ [32m✓[39m src/main/settings/__tests__/store.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 445[2mms[22m[39m
+ [32m✓[39m src/main/settings/__tests__/secure.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/main/engine/__tests__/smoke.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+[2m      Tests [22m [1m[32m179 passed[39m[22m[90m (179)[39m
+[2m   Start at [22m 00:59:34
+[2m   Duration [22m 1.33s[2m (tests 40%, transform 36%, import 13%, worker 11%)[22m
+
+[2m    Isolate [22m [33m19 workers spawned[39m[2m · ~463ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~337ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+

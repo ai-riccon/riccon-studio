@@ -132,9 +132,16 @@
 - UX 评审：CRITICAL 0 / HIGH 0 / MEDIUM 1 / LOW 6（`acceptance/ux-review.md`）；**不阻断门③**
 - 验收环境：真实 Electron + 真实 opencode 2.4.3；引擎更新用 localhost mock 清单 + 可运行假引擎 2.4.8（E2E 口径）
 
-## R2.4 终局全量回归
+## R2.4 终局全量回归（交付 HEAD `0c73deb`）
 
-- 见 `.sdd/features/001-desktop-shell/l3-evidence.md`（L3+L5+pack smoke；在验收证据提交 HEAD 上执行一次；数字在下方补记）
+- 执行 HEAD：`0c73deb86ef532e35c727f126a70f107954a89c9`（验收证据提交后；代码 HEAD `011b5ca`）
+- L0：`npm run typecheck` + `npm run lint` → PASS（exit 0/0）
+- L3：`npm run test:unit` **179/179（19 files）** + `npm run test:integration` **13 passed / 1 skipped（5 files）**
+  - skip = `describe.skipIf(hasEngineBinary)` 的「缺二进制守护」用例（二进制存在时跳过），非失败/非伪造
+- L5：`npm run test:e2e` **13/13 passed（34.5s）**；SC-001 859ms
+- L4：`node scripts/pack-smoke.mjs`（--dir）**PASS**（672.1MB，引擎 2.4.3 就绪，无残留）；`node scripts/pack-smoke.mjs --nsis` **PASS**（installer 225.4MB，安装→就绪→卸载→无残留）
+- flake：无（终局一次通过，无需复跑）；资源清理：repo 引擎=0、打包产物进程=0、系统 opencode=6（基线未变）
+- 原始输出：`.sdd/features/001-desktop-shell/l3-raw/*.txt`；汇总：`.sdd/features/001-desktop-shell/l3-evidence.md`
 
 ## R2.5 观察项 / 风险（不追加任务）
 
