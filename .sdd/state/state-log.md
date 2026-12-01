@@ -95,3 +95,9 @@
 - 重要：F2 修复中发现真实产品缺陷 lifecycle.restart 在 ready 态返回旧快照（已修复+单测锁定）；L2 update-restart 实测真实版本切换 2.4.3→2.4.8→2.4.3
 - 偏差认可：新增 menu/fake-engine/update-restart/shared 事件通道/lifecycle 修复（任务必需）
 - 下一步：B10 派发（T039/T041/T042/T044）
+
+## 2026-12-02 00:44 batch-verify — B10（T039/T041/T042/T044）独立核验通过；44/44 任务全部完成
+- 证据：会话空闲；报告 001-B10.md 完整（发现→修复映射）；commit 011b5ca 16 文件；spec-lead 于 HEAD f429ed5 重跑 L0/L1 179/179/L2 13+1/E2E 13/13（31.7s）/NSIS smoke PASS（installer 225.4MB，安装→引擎 2.4.3 就绪→静默卸载→无残留）；tasks 44/44 全勾选、0 未勾选
+- 修复覆盖：F4 update:apply+quitAndInstall（用户确认）/F6 RICCON_UPDATE_URL 可配置/F7 NSIS smoke/F9 磁盘预检≥2GB；NSIS artifactName 配置缺陷（${name} 含斜杠）已修复
+- 偏差认可：electron-builder.yml/bridge/index/shared 通道（T039/T042 必需）
+- 下一步：auditor re-converge R2（接续 9cfd7de9）；审计窗口内 lead 停止提交

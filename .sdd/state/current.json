@@ -8,13 +8,13 @@
     "branch": "001-desktop-shell",
     "phase": "implement",
     "gate": "门②已通过；G3 PASS（0 CRITICAL/0 HIGH，两轮）",
-    "next": "B10 派发中（converge R1 修复批 2：T039 quitAndInstall/T041 official 源可配置/T042 NSIS 打包 smoke/T044 磁盘空间预检）；完成后 auditor re-converge（接续 9cfd7de9）"
+    "next": "auditor re-converge R2 派发中（接续 9cfd7de9；审计窗口内 lead 停止提交）；R2 Converged 后完成 E2E 验收+终局 L3 → 门③"
   },
-  "head": "871d3bf",
-  "baseline": { "tier": "L0+L1+L2+L4+L5+pack", "passed": 180, "total": 181, "at": "2026-12-01T23:55:00+08:00", "head": "7ae6612", "note": "B8 后基线：L0 通过；L1 155/155（17 files）；L2 12 passed+1 skipped（4 files）；L4 build OK + 打包 smoke PASS（win-unpacked 672.1MB，引擎 2.4.3 就绪，无残留）；L5 E2E 12/12（31.7s）；35/35 任务勾选；spec-lead 独立重跑确认" },
+  "head": "R2-BASELINE-PENDING",
+  "baseline": { "tier": "L0+L1+L2+L4(dir+nsis)+L5", "passed": 205, "total": 206, "at": "2026-12-02T00:44:00+08:00", "head": "f429ed5", "note": "B10 后基线：L0 通过；L1 179/179（19 files）；L2 13 passed+1 skipped（5 files）；L4 --dir smoke 672.1MB PASS + **NSIS smoke PASS**（installer 225.4MB，静默安装→引擎 2.4.3 就绪→静默卸载→无残留）；L5 E2E 13/13（31.7s）；tasks 44/44 全勾选；spec-lead 独立重跑确认" },
   "sessions": [
-    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement-fix", "batches": 10, "status": "running", "last_batch": "B10 (T039/T041/T042/T044 converge 修复)" },
-    { "role": "auditor", "sessionId": "9cfd7de9-4a6d-5689-a412-0b3837973cc7", "ref": null, "feature": "001-desktop-shell", "phase": "converge", "batches": 1, "status": "idle", "last_batch": "R1 Diverged（9 任务追加，报告 fa2f4c1）；待 re-converge" }
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement-fix", "batches": 10, "status": "idle", "last_batch": "B10 完成（44/44 任务），待 R2 结果" },
+    { "role": "auditor", "sessionId": "9cfd7de9-4a6d-5689-a412-0b3837973cc7", "ref": null, "feature": "001-desktop-shell", "phase": "converge", "batches": 2, "status": "dispatching-r2", "last_batch": "R2 re-converge 派发中" }
   ],
   "decisions": [
     { "date": "2026-12-01", "gate": "启动", "type": "standing", "text": "项目为全新起点：仅 SDD 工作流包在位，无代码、无 git；constitution 为空模板待起草；testing-standards 待建立" },
