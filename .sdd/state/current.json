@@ -4,11 +4,11 @@
   "active": {
     "kind": "feature",
     "id": "002-workspace-chat-core",
-    "feature_dir": null,
-    "branch": null,
-    "phase": "specify",
-    "gate": "门③已通过（001，2026-12-02）",
-    "next": "执行 /speckit-specify 创建特性 002-workspace-chat-core（args 引用 .sdd/requirements.md FR-005~013/018）"
+    "feature_dir": "specs/002-workspace-chat-core",
+    "branch": "002-workspace-chat-core",
+    "phase": "clarify",
+    "gate": "门③已通过（001，2026-12-02）；002 specify 完成（checklist 17/17）",
+    "next": "G1：执行 /speckit-clarify（feature=specs/002-workspace-chat-core），≤5 问，事实源/引擎能力可答者批量代答并记录；结果写回 spec Clarifications 区 → 随后 /speckit-plan → G2 checklist → 门②"
   },
   "head": "a0d1529",
   "baseline": { "tier": "L3+L5+L4(L0+L1+L2 全量)", "passed": 192, "total": 193, "at": "2026-12-02T01:04:00+08:00", "head": "0c73deb", "note": "001 终局 L3（auditor @交付 HEAD 0c73deb）：L0 PASS；L1 179/179；L2 13+1 skipped；L5 13/13；pack dir+nsis PASS；R2 Converged；lead 核验通过" },

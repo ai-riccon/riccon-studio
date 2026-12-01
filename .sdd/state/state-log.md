@@ -112,3 +112,8 @@
 - 证据：用户「通过」；合并 master（--no-ff，a0d1529）；分支 001-desktop-shell 已删除；batches 归档 .sdd/state/archive/001-desktop-shell/
 - decision-archive：001-desktop-shell 4 条裁决（clarify-R1/R2/R3-R4/门③standing）入本日志；current.json 仅留 standing 指针
 - 下一步：002-workspace-chat-core specify（P1 M1 核心）
+
+## 2026-12-02 01:32 handoff — 002 specify 完成，会话交接
+- 证据：specs/002-workspace-chat-core/spec.md（5 用户故事/25 FR/7 SC/10 边界）+ checklists/requirements.md 17/17；feature.json 指向 002；skill-runs/002 已建
+- 场景：用户新开会话继续 002（本会话交接收尾）
+- 下一步（新会话）：读 current.json → 执行 G1 /speckit-clarify（002）
