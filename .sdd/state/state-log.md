@@ -242,3 +242,8 @@
 - lead 独立重跑：L0 PASS；L1 desktop 379/379（42 files）+ shared 50/50；L2 messages-prompt 4/4 + IPC 5/5；L5 定向 us4 1/1（15.4s）；L4 build PASS
 - 实现说明：权限页签 local activeKey；SC-014 预热后 <1s；always resource 由引擎推导；长 system/synthetic 文本 → T045 评估；2 个空临时目录被 OS 占用
 - 下一步：B8（T033–T036，US5 连接 + US6 主题 tokens 收口）
+
+## 2026-12-02 03:36 b8-dispatch — B8 派发（T033–T036）
+- 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B8
+- 范围：连接状态机/重连、连接 UI+双路径刷新、US5 E2E、主题 tokens 收口；L4 build
+- 下一步：等待回调 → lead 独立核验 → B9（US6 视觉/右栏/响应式/设置/UX 验收）
