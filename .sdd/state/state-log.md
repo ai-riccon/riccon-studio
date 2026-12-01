@@ -202,3 +202,9 @@
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B4
 - 范围：workspace/session handlers/getSession、侧栏与工作空间切换、会话生命周期、US1 E2E；L4 build
 - 下一步：等待回调 → lead 独立核验（workspace-session/IPC + L5 定向 us1）→ B5（US2）
+
+## 2026-12-02 02:41 b4-verify — B4 核验通过（@360de3d）
+- 证据：batch-report 002-B4.md；代码 commit f38b25c（21 文件，未改 .sdd/spec/plan/data-model/contracts）；tasks T016–T019 [X]，T020+ 未触碰；会话 031d16fd ready/idle
+- lead 独立重跑：L0 PASS；L1 desktop 320/320（32 files）+ shared 50/50；L2 IPC 5/5 + workspace-session 2/2（真实引擎 session 全生命周期 828ms）；L5 定向 us1 2/2（9.4s）；L4 build PASS
+- 真实引擎修正：session.list 默认 archived=false；session.get not found 文本映射；并发删除 refresh 收敛 null；引擎 ready 后恢复 UIState
+- 下一步：B5（T020–T024，US2 对话与流式；T021 真实引擎验证 cursor.next）
