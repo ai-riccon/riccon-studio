@@ -1,4 +1,4 @@
-# riccon-studio 分层测试标准（v1.0.0 草案）
+# riccon-studio 分层测试标准（v1.1.0）
 
 > 由 spec-lead 依模板建立，经用户确认后生效。硬性不变式（不可豁免）：**批次 = L1 全量 + L2 闭包定向；终局 = L3 全量一次 + E2E**。任何档位豁免须用户书面批准并记录。
 
@@ -46,9 +46,12 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | 变更路径/模式 | 必选测试（映射） | 闭包追加（共享基座依赖） |
 |---|---|---|
 | `apps/desktop/src/main/**` | 对应 `*.test.ts`（main） | IPC 契约测试全集 + 受该通道影响的 renderer store 测试 |
+| `apps/desktop/src/main/chat/**` | chat-gateway/event-bridge 集成测试（fake SDK/HTTP + 真实引擎桥接冒烟） | IPC 契约全集 + `renderer/events/**` 测试 + 受影响 chat E2E 冒烟 |
+| `apps/desktop/src/main/workspace/**` | workspace service 单测 | IPC 契约（`workspaces:*`）+ 受影响 chat E2E |
 | `apps/desktop/src/preload/**` | preload 契约测试 | IPC 契约测试全集 + typecheck |
 | `apps/desktop/src/renderer/**` | `vitest related <files>` | 事件流全局 store/Provider 变更时 → 冒烟 E2E |
-| `apps/desktop/src/renderer/events/**` | 事件映射单测全部 | 所有消费该事件族的组件/store 测试 |
+| `apps/desktop/src/renderer/events/**` | 事件映射/归并 reducer 单测全部 | 所有消费该事件族的组件/store 测试 + chat E2E 冒烟 |
+| `apps/desktop/src/renderer/permissions/**` | 权限卡片/角标组件测试 | 事件 store 测试 + 权限 E2E（真实引擎） |
 | `packages/shared/**` | shared 单测 | **全部引用该包的测试**（desktop main/renderer 全量相关） |
 | 引擎管理（engine/updater/service 探测） | 引擎集成测试 | 含 spawn/探活的全部集成测试（隔离 XDG 状态目录） |
 | `electron-builder.*` / 打包脚本 / 原生依赖 | 打包 smoke | L4 启动探针 + 目标平台矩阵 smoke |
@@ -88,3 +91,4 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | 日期 | 版本 | 变更摘要 | 批准 |
 |---|---|---|---|
 | 2026-12-01 | v1.0.0 草案 | 建立桌面端档位/映射/反脆弱规则；P2 服务端档位预留 | 门①（待批） |
+| 2026-12-02 | v1.1.0 | 002 增补：main/chat、main/workspace、renderer/events、renderer/permissions、chat E2E fixture 的 L2 闭包映射 | 门②（待批） |

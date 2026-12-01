@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T01:12:00+08:00",
+  "updated_at": "2026-12-02T01:24:00+08:00",
   "active": {
     "kind": "feature",
     "id": "002-workspace-chat-core",
     "feature_dir": "specs/002-workspace-chat-core",
     "branch": "002-workspace-chat-core",
-    "phase": "plan",
-    "gate": "门③已通过（001，2026-12-02）；002：specify + G1 完成（5 问事实源代答，checklist 17/17）",
-    "next": "执行 /speckit-plan（feature=specs/002-workspace-chat-core）：输入=spec（含 Clarifications）+ .sdd 事实源；约束=Electron/React19/TS/AntD5、SDK 2.4.3、SSE 无重放、userData 持久化；产出 plan/research/data-model/contracts → 随后 G2 /speckit-checklist → 门②"
+    "phase": "checklist",
+    "gate": "门③已通过（001，2026-12-02）；002：specify + G1 + plan 完成（research/data-model/contracts/quickstart；E2E mock provider spike 通过）",
+    "next": "G2：执行 /speckit-checklist（feature=specs/002-workspace-chat-core），焦点=事件归并幂等/快照兜底、权限作用域与撤销、重连与终态判定（execution.*）、1000 条性能、附件边界、IPC 安全、宪法 IX；未勾选项门②前全部处置 → 提交门②"
   },
   "head": "a0d1529",
   "baseline": { "tier": "L3+L5+L4(L0+L1+L2 全量)", "passed": 192, "total": 193, "at": "2026-12-02T01:04:00+08:00", "head": "0c73deb", "note": "001 终局 L3（auditor @交付 HEAD 0c73deb）：L0 PASS；L1 179/179；L2 13+1 skipped；L5 13/13；pack dir+nsis PASS；R2 Converged；lead 核验通过" },
@@ -25,6 +25,7 @@
     "002 前置：L2/E2E 需 fetch-engine 产物（resources/engine/win32-x64/opencode.exe v2.4.3）+ Electron 已下载",
     "002 环境：用户既有 opencode 进程基线 6 个，禁止误杀；独立 userData/XDG/RICCON_ENGINE_PORT",
     "002 参考实现：riccon-demo（D:/Development/opencode-demo）会话/消息/权限/事件转发为最小参考，但需按 spec 全新实现",
-    "002 G1 引擎事实：SDK 提供 permission.request.list + permission.saved.list/update/remove；message.list 支持 limit/cursor；session.list 支持 search/archived/directory；session.prompt files 仅 uri（无客户端限制）；SSE 无重放"
+    "002 G1 引擎事实：SDK 提供 permission.request.list + permission.saved.list/update/remove；message.list 支持 limit/cursor；session.list 支持 search/archived/directory；session.prompt files 仅 uri（无客户端限制）；SSE 无重放",
+    "002 E2E spike：2.4.3 实测 session.idle 不触发，生成终态用 session.execution.succeeded/failed/interrupted；mock provider 配置可用（providers/package/baseURL），provider 注册约 1s 预热；shell 工具 action=shell"
   ]
 }

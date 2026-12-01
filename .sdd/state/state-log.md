@@ -122,3 +122,9 @@
 - 证据：spec.md Clarifications Session 2026-12-02（5 条：编号冲突/重连范围/归档入口/重启恢复/附件基准）；编号冲突修正 FR-030~032、SC-013~016 回写 .sdd/requirements.md（变更记录）；checklist 17/17 → 17/17；hooks no-op
 - 事实核查：@opencode/client 2.4.3 类型——permission.request.list / permission.saved.list·update·remove；message.list（limit/cursor）；session.list（search/archived/directory）；session.prompt（files/delivery）；session.interrupt
 - 下一步：/speckit-plan（002）→ G2 /speckit-checklist → 门②
+
+## 2026-12-02 01:24 plan-done — 002 Phase 0/1 完成
+- 证据：plan.md / research.md / data-model.md / contracts/ipc-contract.md / quickstart.md；research 子代理 2 项完成：前端选型（TanStack Virtual 3.14.31 + react-markdown 10.1.0 + remark-gfm 4.0.1，React 19 兼容）与 E2E spike（真实 2.4.3 引擎 + mock provider 流式/工具/权限实跑通过）
+- 关键修正：2.4.3 实测 session.idle 不触发 → 生成终态改用 session.execution.succeeded/failed/interrupted（plan/data-model/contracts/quickstart 已同步）
+- 事实源同步：.sdd/architecture.md 新增 main/chat 与 UIState；testing-standards.md v1.1.0（L2 映射）
+- 下一步：G2 /speckit-checklist（002）→ 门②

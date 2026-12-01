@@ -38,7 +38,8 @@
 | 模块 | 职责（一句话） | 对外接口 | 依赖模块 | 边界约束 |
 |---|---|---|---|---|
 | main/engine | opencode 引擎管理：二进制定位/版本谓词/探活/拉起/重启、外部 server 连接 | EngineService（IPC 暴露状态与操作） | shared | 主进程唯一可 spawn 进程的模块 |
-| main/workspace | 工作空间持久化（最近列表/移除）与目录校验 | WorkspaceRepo | shared | 只读写 userData 配置文件 |
+| main/chat | opencode 传输网关：会话/消息/权限命令 + SSE 事件订阅/重连/批处理/未知事件日志 | ChatGateway / EventBridge（IPC 暴露） | shared, main/engine | 唯一持有 renderer 引擎连接的模块；renderer 不直连引擎 |
+| main/workspace | 工作空间持久化（最近列表/活动空间/各空间选中会话）与目录校验 | WorkspaceService（IPC 暴露） | shared | 只读写 userData 配置文件 |
 | main/settings | 应用设置（更新源/隐私/外部 server/引擎基线选择）持久化 | SettingsRepo | shared | 同上 |
 | main/updater | 客户端更新检查/下载/安装；openode 二进制升级下载 | UpdateService | engine, settings | 唯一网络下载入口 |
 | main/ipc | IPC 通道注册与白名单路由、错误规范化 | typed handlers | 以上全部 | 所有 renderer→main 通信必须经此注册 |
@@ -102,7 +103,8 @@
 | 数据 | 关键字段 | 归属 | 持久化方式 |
 |---|---|---|---|
 | Settings | updateChannel/updateSource, telemetryOptIn(false), externalServer{url,credential}, engineBaseline | main/settings | JSON（userData/settings.json，原子写） |
-| Workspaces | list[{path, name, lastOpenedAt}] | main/workspace | JSON（userData/workspaces.json，原子写） |
+| Workspaces | list[{path, name, lastOpenedAt}]（≤10 去重） | main/workspace | JSON（userData/workspaces.json，原子写） |
+| UIState | activeWorkspacePath, activeSessionByWorkspace（002 新增） | main/workspace | JSON（userData/ui-state.json，原子写） |
 | 凭据 | 模型 Key 由 opencode credential API 存储（引擎托管）；客户端不落地明文 | main/engine | opencode server 存储 |
 
 会话/消息数据由 opencode server 自管（客户端不建本地库）。
@@ -144,3 +146,4 @@
 | 日期 | 特性 | 变更摘要 | 原因 |
 |---|---|---|---|
 | 2026-12-01 | inception | 初版：系统上下文、模块划分（P1/P2/P3）、数据模型、技术选型、ADR 索引 | 项目启动 |
+| 2026-12-02 | 002-workspace-chat-core | 新增 main/chat 传输网关（SDK 命令 + SSE 事件桥）；main/workspace 职责扩展为活动空间/选中会话；本地持久化新增 UIState（ui-state.json） | 002 plan：renderer 不直连引擎，会话/事件经 main 统一传输；G1 决议重启恢复粒度 |
