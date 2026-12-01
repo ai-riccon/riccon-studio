@@ -1,0 +1,9 @@
+# SC-016 / FR-032 evidence — 2026-12-02T05:58:10+08:00 — HEAD bcee4bba49f106ef303173f7742c05ecafacf494
+
+## shared chat-events (unknown/invalid payload safe map → null)
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m28 passed[39m[22m[90m (28)[39m
+
+## main event-bridge (unknown-event diagnostic log, rate limit, rolling)
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m

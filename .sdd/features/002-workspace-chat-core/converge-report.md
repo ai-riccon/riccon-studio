@@ -69,3 +69,54 @@
 1. 派发修复批完成 T050（HIGH）、T051、T052；批次按 L1 全量 + L2 闭包（renderer/sessions、renderer/events、App 接线）收口。
 2. 修复后接续本会话 re-converge（R2）：复核三项行为 + 定向回归，Converged 后进入 E2E 验收与终局 L3/L4/L5。
 3. flake 登记建议（由 lead 决定是否写入 testing-standards）：US1 cleanup EBUSY 于 002 converge R1 复发一次（18s 重试未覆盖，复跑 2/2×2 通过），建议 builder 评估延长/加固清理重试或先终止引擎再删目录。
+
+---
+
+# R2（re-converge + 终局验收）
+
+- 审计会话：sessionId 57ec7257-da5a-5e8c-ab0e-a11e2e20a2ef（轮次 R2，接续 R1；依据 `.sdd/state/current.json` 派发与 B13 修复批次）
+- 执行 HEAD：`bcee4bba49f106ef303173f7742c05ecafacf494`（开工时记录；结束时复核一致：是；此后仅提交本报告与验收证据）
+- 分支：002-workspace-chat-core ｜ 任务范围：converge R2 + E2E 验收 + 终局 L3/L4/L5
+
+## R2.1 converge 结果
+
+- skill 真实执行：是（Skill 工具 `speckit-converge` round=R2；通道 `Skill工具`；extensions hooks `{}` → no-op；check-prerequisites 成功）
+- 终态：**Converged**（tasks.md 本轮逐字节未变：是；52/52 保持 B13 勾选状态，无新增任务）
+- R1 三项关闭证据（实测）：
+  - **T050 / FR-008（HIGH）→ 关闭**：`MessageItem.tsx` 增加角色标识（user「你」/assistant「助手」/system「系统」，含折叠/内联/终止态）与 `<time>` 本地 HH:mm；us2 实跑断言角色与 `message-time` 可见；截图 `acceptance/1280-us2-history.png`、`acceptance/screenshots/FR-008-1.png`
+  - **T051 / FR-009（MEDIUM）→ 关闭**：`apply.ts` 记录 stepPhase → overlay → 消息 meta chip（步骤开始/进行中/完成/失败 + aria-label）；快照水合后清除（不虚构持久化）；us2 实跑断言流式期间 `step-status` 可见；截图 `1280-us2-streaming-step.png`、`FR-009-1.png`
+  - **T052 / FR-007 边界（MEDIUM）→ 关闭**：`App.tsx handleDelete` 对 `CHAT_SESSION_NOT_FOUND` 重载列表 + 选中回退并保留提示；`session-actions` 定向 +2 用例（404 透传/缺失回退）；App 接线代码复核
+- R2 定向实测：L0 PASS（typecheck+lint）；L1 闭包 **79/79**（apply/streaming/store/refresh/visual/session-actions/message-list，7 files）；E2E us1+us2+us7 **4/4**（真实 Electron+2.4.3，含 T050/T051 断言与截图）
+- 发现：无新增（missing/partial/contradicts/unrequested 均 0）→ 进入验收
+
+## R2.2 E2E 验收（acceptance/）
+
+- L5a 确定性套件：002 全套 **8/8 passed（1.9m）**（`converge-evidence/e2e-acceptance-002-suite-r2.txt`）
+- L5b 智能体验收（真实用户操作脚本 + 逐检查点截图）：24 张 css 尺度截图；补充实测：首增量 **110–126ms**、中断收敛 **199–215ms**、权限卡 **89ms**、断线横幅 **72ms**、恢复 **1099ms**、附件拦截、真实工具失败可读错误、缩放 125%/150% 无横向溢出（`converge-evidence/acceptance-r2-exec-log.txt`）
+- 覆盖：**FR 16/16、SC 9/9**（acceptance/acceptance-matrix.md，空行 0；25/25 PASS，0 FAIL/0 BLOCKED）
+- 截图预算：36 张 / **2.62 MB**（≤100 张、≤20 MB）；E2E 套件截图在 150% DPI 下为 1920×1200 物理像素（CSS 视口 1280×800），已在矩阵说明
+- UX 评审（acceptance/ux-review.md）：**0 CRITICAL / 0 HIGH / 1 MEDIUM / 3 LOW** → 不阻断门③（MEDIUM ≤5）；MEDIUM 为右栏「消息 N 条」计数与聊天区不一致（初始 0/含协议消息），建议 backlog，不阻断交付
+
+## R2.3 终局全量（l3-evidence.md）
+
+- **L3**：`npm run test:all -w @riccon/desktop` + shared/fixtures → **516 passed / 1 skipped**（L1 427/427；L2 20+1/21；shared+fixtures 69/69），无 flake
+- **L4**：build PASS（main 163.35kB / renderer 2,792.79kB + CSS 38.93kB）；启动探针 **813ms**；`electron-builder --dir` 打包 PASS（674MB，engine/opencode.exe 与 @opencode/client unpacked 齐备）；**打包产物运行探针 1952ms**
+- **L5**：全部 E2E（001+002）**21/21 passed（2.5m）**，0 failed/0 flaky；us6 打开 38ms/输入 13ms/import 792ms
+- 残留：仓库引擎 0；用户 opencode 基线 6；报告目录已删；`%TEMP%/riccon-e2e-*` 收尾复核 **0**（L5 us1 的 1 个空目录由 fixture detached 清理在审计结束前完成）
+
+## R2.4 证据路径
+
+- `.sdd/features/002-workspace-chat-core/acceptance/acceptance-matrix.md`
+- `.sdd/features/002-workspace-chat-core/acceptance/ux-review.md`
+- `.sdd/features/002-workspace-chat-core/acceptance/screenshots/*.png`（24 张，逐 FR/SC）+ `acceptance/*.png`（12 张三档/关键状态）
+- `.sdd/features/002-workspace-chat-core/l3-evidence.md`
+- `.sdd/features/002-workspace-chat-core/converge-evidence/`（R2：l0、l1 闭包、e2e 验收套件、acceptance 执行日志、sc016、L3/L4/L5 原始输出、脚本）
+- `.sdd/state/skill-runs/002-workspace-chat-core.md`（第 27 行）
+
+## R2.5 自检
+
+- 未修改产品/测试/构建/事实源/spec/plan：是（仅报告/证据 + skill-runs 追加；L4 构建产物 dist/out 不入库）
+- 未执行修复：是
+- 实测/推断区分：是（时延/通过数均来自原始输出；截图判定基于实际所见）
+- 未夸大：是（MEDIUM/LOW 与 DPI 说明均如实记录；未构建 NSIS 已注明）
+

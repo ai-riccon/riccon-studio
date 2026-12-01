@@ -1,0 +1,17 @@
+# R2 L1 targeted (R1 findings closure) — 2026-12-02T05:54:03+08:00 — HEAD bcee4bba49f106ef303173f7742c05ecafacf494
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Development/riccon-studio/apps/desktop[39m
+
+ [32m✓[39m src/renderer/events/__tests__/apply.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/renderer/events/__tests__/streaming.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/renderer/events/__tests__/store.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/session-actions.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/renderer/events/__tests__/refresh.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/visual.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/message-list.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m79 passed[39m[22m[90m (79)[39m
+[2m   Start at [22m 05:54:05
+[2m   Duration [22m 3.20s[2m (import 95%, tests 3%, transform 1%, worker 1%)[22m
+

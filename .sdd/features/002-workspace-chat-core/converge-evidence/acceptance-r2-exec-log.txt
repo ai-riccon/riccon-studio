@@ -1,0 +1,44 @@
+[shot] FR-005-1.png
+[FR-005] invalid-dir code = WORKSPACE_INVALID
+[shot] FR-006-1.png
+[shot] FR-006-2.png
+[shot] FR-006-3.png
+[shot] FR-007-1.png
+[shot] FR-007-2.png
+[shot] FR-007-3.png
+[shot] FR-007-4.png
+[FR-007] archive-current fallback + confirm modal ok
+[FR-008] role user/assistant = true true time = true true
+[shot] FR-008-1.png
+[FR-009] step phase = started
+[shot] FR-009-1.png
+[SC-005] first-delta ms = 118
+[shot] FR-010-1.png
+[FR-010] failing tool card text = ✕nonexistent_tool_audit失败…{
+  "probe": true
+}错误：No tool named "nonexistent_tool_audit" is currently available. Please us
+[shot] FR-010-2.png
+[FR-011] interrupt convergence ms = 201
+[shot] FR-011-1.png
+[shot] FR-012-1.png
+[shot] FR-012-2.png
+[FR-012] shift-enter newline ok
+[shot] FR-031-1.png
+[FR-031] count alert = 单条消息最多 10 个附件
+[shot] FR-031-2.png
+[shot] FR-031-3.png
+[SC-014] permission card ms = 89
+[shot] FR-013-1.png
+[shot] FR-013-2.png
+[shot] FR-013-3.png
+[FR-013] once/always/reject + saved rule revoke + re-ask ok
+[SC-009] banner visible ms = 72
+[SC-009] banner status = reconnecting
+[shot] FR-018-1.png
+[SC-009] restored ms = 1099
+[shot] FR-018-2.png
+[FR-035] first tab = {"label":"收起侧栏","outline":"2px"}
+[shot] FR-035-1.png
+[zoom] 1.25 {"scrollWidth":1024,"innerWidth":1024}
+[zoom] 1.5 {"scrollWidth":853,"innerWidth":853}
+[DONE] acceptance script completed
