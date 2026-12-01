@@ -303,6 +303,12 @@
 - 会话：spec-auditor session 57ec7257（新开；终局审计）；台账已更新
 - 下一步：发送完整 converge 简报（行为审计→E2E 验收→终局 L3/L4/L5）；审计窗口 lead 不提交
 
+## 2026-12-02 05:21 converge-R1 — 未收敛（T050–T052）
+- 证据：converge-report.md R1（审计 HEAD dda2cb1）；定向 L1 58/58+102/102；E2E 6/8（US1 EBUSY 清理一次，复跑 2/2×2 判定环境 flake）；未执行终局 L3/L4/L5
+- 发现：T050 HIGH FR-008 消息角色/时间缺失；T051 MED FR-009 step 状态未落地；T052 MED FR-007 删除不存在会话仅提示未刷新
+- 处置：builder 031d16fd 派发 B13（T050–T052）；fix 后 auditor 57ec7257 接续 re-converge R2
+- 审计 HEAD 复核：dda2cb1 后仅 tasks/报告/证据提交（3270f7b/14fe288），无产品变更
+
 ## 2026-12-02 04:06 b10-dispatch — B10 派发（T042–T044 + T048）
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B10
 - 范围：mock provider 场景、1000 条长会话种子/E2E、002 E2E 全套整合、B9 UX 修复（右栏展开/长 system 折叠/横幅文案/滚动条）

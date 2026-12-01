@@ -6,15 +6,15 @@
     "id": "002-workspace-chat-core",
     "feature_dir": "specs/002-workspace-chat-core",
     "branch": "002-workspace-chat-core",
-    "phase": "implement",
-    "gate": "实现完成 @703882d：tasks 49/49；预收敛 L0 PASS/L1 420+69/L2 20+1/L4 build/001 E2E 13/13/002 E2E 8/8（1000 条 import 880ms）",
-    "next": "auditor 57ec7257 执行 converge R1（行为审计→E2E 验收→终局 L3/L4/L5 @最终 HEAD）；审计窗口 lead 不提交，等待报告落盘后核验"
+    "phase": "converge-fix",
+    "gate": "Converge R1 未收敛 @dda2cb1：T050（FR-008 角色/时间，HIGH）、T051（FR-009 step 可见）、T052（删除不存在会话刷新）已追加；定向 L1 58/58+102/102、E2E 6/8（US1 EBUSY flake，复跑 2/2×2 判定环境）",
+    "next": "派发 builder B13 修复 T050–T052（L1 全量+L2 闭包+L5 us1/us2/us7+L4）→ 核验 → 接续 auditor 57ec7257 re-converge R2"
   },
-  "head": "703882d",
+  "head": "14fe288",
   "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
-    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B12", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 12, "status": "idle", "last_batch": "002-B12 (T049) 核验通过" },
-    { "role": "auditor", "sessionId": "57ec7257-da5a-5e8c-ab0e-a11e2e20a2ef", "ref": "spec-auditor: 002/converge #R1", "feature": "002-workspace-chat-core", "phase": "converge", "batches": 1, "status": "running", "last_batch": "converge R1 (audit+acceptance+L3/L5)" }
+    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/converge-fix #B13", "feature": "002-workspace-chat-core", "phase": "converge-fix", "batches": 13, "status": "running", "last_batch": "002-B13 (T050-T052) converge 修复" },
+    { "role": "auditor", "sessionId": "57ec7257-da5a-5e8c-ab0e-a11e2e20a2ef", "ref": "spec-auditor: 002/converge #R1", "feature": "002-workspace-chat-core", "phase": "converge", "batches": 1, "status": "idle", "last_batch": "R1 未收敛（T050-T052）" }
   ],
   "decisions": [
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）；002 实现阶段需新开 builder 会话（R-SES-02 不同特性）" },
