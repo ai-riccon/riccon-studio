@@ -208,3 +208,8 @@
 - lead 独立重跑：L0 PASS；L1 desktop 320/320（32 files）+ shared 50/50；L2 IPC 5/5 + workspace-session 2/2（真实引擎 session 全生命周期 828ms）；L5 定向 us1 2/2（9.4s）；L4 build PASS
 - 真实引擎修正：session.list 默认 archived=false；session.get not found 文本映射；并发删除 refresh 收敛 null；引擎 ready 后恢复 UIState
 - 下一步：B5（T020–T024，US2 对话与流式；T021 真实引擎验证 cursor.next）
+
+## 2026-12-02 02:42 b5-dispatch — B5 派发（T020–T024，US2）
+- 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B5
+- 范围：message/prompt/interrupt、虚拟列表+cursor 真实验证、消息分部分渲染、流式归并/中断、US2 E2E；L4 build
+- 下一步：等待回调 → lead 独立核验 → B6（US3 Composer）
