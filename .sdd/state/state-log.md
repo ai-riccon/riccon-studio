@@ -58,3 +58,10 @@
 - flake 判定：E2E 场景4 首跑失败为测试定位器缺陷（antd「重 试」空格），修正后连续全绿，非产品缺陷
 - 风险转 converge：L2/E2E 依赖 fetch-engine 产物（新环境需先执行）；单实例焦点断言依赖 Windows 前台语义（CI 无桌面需决策）
 - 下一步：B5 派发（T019–T022 US2 主体）
+
+## 2026-12-01 23:13 batch-verify — B5（T019–T022）独立核验通过
+- 证据：会话空闲；报告 001-B5.md 完整（含设计说明）；commit f9f5021 10 文件；spec-lead 于 HEAD 8de8993 重跑 L0/L1 118/118/L2 5+1 skipped 全绿，数字一致
+- 设计认可：版本谓词 major.minor（ADR-003）+ ensure 主判据；版本化目录切换规避 Windows 文件锁；外部模式先测后停；localhost 例外与 quickstart 一致
+- 偏差认可：lifecycle.ts 默认谓词替换（T019 要求）
+- 接线遗留（B6 承接）：locate 优先 runtime 安装版；persistSettings 注入 SettingsStore；IPC/设置页
+- 下一步：B6 派发（T023–T026）

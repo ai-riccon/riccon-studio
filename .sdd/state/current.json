@@ -8,12 +8,12 @@
     "branch": "001-desktop-shell",
     "phase": "implement",
     "gate": "门②已通过；G3 PASS（0 CRITICAL/0 HIGH，两轮）",
-    "next": "B5 派发中（T019–T022 US2 主体：版本谓词/清单/引擎更新回滚/外部 server）；renderer UI 属 B6"
+    "next": "B6 派发中（T023–T026：IPC 扩展+设置页+B5 接线、T024 复核、更新/外部 server L2 集成、US2 E2E 场景 5–8）"
   },
-  "head": "2ca8913",
-  "baseline": { "tier": "L0+L1+L2+L5(US1)", "passed": 80, "total": 81, "at": "2026-12-01T23:10:00+08:00", "head": "2ca8913", "note": "B4 后基线：L0 通过；L1 71/71；L2 5 passed+1 skipped（守护待二进制，本机真实用例已执行）；L5 US1 E2E 4/4（17.9s，SC-001 803–997ms，单实例 10/10，杀引擎恢复，进程基线 6→6）；spec-lead 于 HEAD 2ca8913 独立重跑确认" },
+  "head": "8de8993",
+  "baseline": { "tier": "L0+L1+L2", "passed": 118, "total": 118, "at": "2026-12-01T23:12:00+08:00", "head": "8de8993", "note": "B5 后基线：L0 通过；L1 118/118（13 files，新增 47）；L2 5 passed+1 skipped（真实引擎 6.7s，谓词切换后兼容）；spec-lead 于 HEAD 8de8993 独立重跑确认" },
   "sessions": [
-    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 5, "status": "running", "last_batch": "B5 (T019–T022 US2 主体)" },
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 6, "status": "running", "last_batch": "B6 (T023–T026 接线+集成+E2E)" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
