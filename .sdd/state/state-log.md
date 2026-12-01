@@ -158,3 +158,8 @@
 - 证据 @9073816：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files，18.82s）
 - 档位：L0+L1+L2；终局 L3/L5 由 auditor 在交付 HEAD 执行
 - 下一步：新开 builder 会话派发 B1（T001–T005，含 L4 构建探针）
+
+## 2026-12-02 01:46 b1-dispatch — B1 派发（T001–T005）
+- 会话：builder session 031d16fd（spec-builder，supervise）；批次幂等号 002-B1
+- 范围：依赖/共享类型/IPC 契约/preload/事件映射/E2E mock provider 基座；L4 构建探针
+- 下一步：等待回调 → lead 独立核验（batch-report + HEAD L2 选择集）→ B2
