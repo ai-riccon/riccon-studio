@@ -32,6 +32,53 @@ export type AppFixtures = {
   window: Page
 }
 
+export interface LaunchAppOptions {
+  userDataDir: string
+  stateDir: string
+  enginePort: number
+  extraEnv?: Record<string, string>
+}
+
+/** 以隔离环境启动 Electron（app fixture 与"重启恢复"用例共用）。 */
+export async function launchElectronApp(
+  options: LaunchAppOptions
+): Promise<ElectronApplication> {
+  const electronApp = await _electron.launch({
+    args: ['.', `--user-data-dir=${options.userDataDir}`],
+    cwd: desktopRoot,
+    env: {
+      ...process.env,
+      XDG_STATE_HOME: options.stateDir,
+      RICCON_ENGINE_PORT: String(options.enginePort),
+      RICCON_E2E_LAUNCH_STARTED_AT: String(Date.now()),
+      ELECTRON_ENABLE_LOGGING: '1',
+      ...options.extraEnv
+    }
+  })
+  if (process.env['RICCON_E2E_DEBUG_MAIN'] !== undefined) {
+    electronApp.process().stderr?.on('data', (chunk: Buffer) => {
+      console.log('[electron-main]', chunk.toString().trim())
+    })
+  }
+  return electronApp
+}
+
+/** 关闭应用并兜底清理本临时 state 目录注册的引擎（禁止误杀用户进程）。 */
+export async function stopElectronApp(
+  electronApp: ElectronApplication,
+  stateDir: string
+): Promise<void> {
+  await electronApp.close().catch(() => undefined)
+  const registration = await readEngineRegistration(stateDir)
+  if (registration !== null && isProcessAlive(registration.pid)) {
+    try {
+      process.kill(registration.pid)
+    } catch {
+      // 进程可能已退出
+    }
+  }
+}
+
 export const test = base.extend<AppFixtures>({
   // eslint-disable-next-line no-empty-pattern -- Playwright 要求 fixture 首参为对象解构
   userDataDir: async ({}, use) => {
@@ -81,36 +128,16 @@ export const test = base.extend<AppFixtures>({
     { userDataDir, stateDir, enginePort, launchStartedAt, extraEnv },
     use
   ) => {
-    const electronApp = await _electron.launch({
-      args: ['.', `--user-data-dir=${userDataDir}`],
-      cwd: desktopRoot,
-      env: {
-        ...process.env,
-        XDG_STATE_HOME: stateDir,
-        RICCON_ENGINE_PORT: String(enginePort),
-        RICCON_E2E_LAUNCH_STARTED_AT: String(launchStartedAt),
-        ELECTRON_ENABLE_LOGGING: '1',
-        ...extraEnv
-      }
+    const electronApp = await launchElectronApp({
+      userDataDir,
+      stateDir,
+      enginePort,
+      extraEnv: { ...extraEnv, RICCON_E2E_LAUNCH_STARTED_AT: String(launchStartedAt) }
     })
-    if (process.env['RICCON_E2E_DEBUG_MAIN'] !== undefined) {
-      electronApp.process().stderr?.on('data', (chunk: Buffer) => {
-        console.log('[electron-main]', chunk.toString().trim())
-      })
-    }
     try {
       await use(electronApp)
     } finally {
-      await electronApp.close().catch(() => undefined)
-      // 优雅退出已触发 before-quit → Service.stop；此处兜底清理本临时 state 的残留引擎
-      const registration = await readEngineRegistration(stateDir)
-      if (registration !== null && isProcessAlive(registration.pid)) {
-        try {
-          process.kill(registration.pid)
-        } catch {
-          // 已退出
-        }
-      }
+      await stopElectronApp(electronApp, stateDir)
     }
   },
 

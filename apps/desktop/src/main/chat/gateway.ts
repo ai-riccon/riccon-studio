@@ -128,6 +128,8 @@ export interface ReplyPermissionInput {
 export interface ChatGateway {
   listSessions(input: ListSessionsInput): Promise<SessionPageView>
   createSession(input: { directory: string; title?: string }): Promise<SessionView>
+  /** 按 id 获取会话快照（T016：chat:refresh 在非首屏/归档时回退使用）。 */
+  getSession(input: { sessionID: string }): Promise<SessionView>
   updateSession(input: UpdateSessionInput): Promise<SessionView>
   deleteSession(input: { sessionID: string }): Promise<{ ok: boolean }>
   listMessages(input: ListMessagesInput): Promise<MessagePageView>
@@ -197,6 +199,14 @@ export function normalizeChatError(
   }
   const status = readHttpStatus(error)
   if (status === 404 && options.notFoundCode !== undefined) {
+    return {
+      code: options.notFoundCode,
+      message: NOT_FOUND_MESSAGES[options.notFoundCode] ?? options.fallbackMessage
+    }
+  }
+  const message = error instanceof Error ? error.message : String(error)
+  // 引擎部分端点以纯文本 "Session not found: <id>" 表达 404（2.4.3 实测 session.get/prompt）
+  if (options.notFoundCode !== undefined && /not found/i.test(message)) {
     return {
       code: options.notFoundCode,
       message: NOT_FOUND_MESSAGES[options.notFoundCode] ?? options.fallbackMessage
@@ -567,15 +577,16 @@ export function createChatGateway(options: ChatGatewayOptions): ChatGateway {
       const record = asRecord(input)
       const directory = requireNonEmptyString(record['directory'], 'directory')
       const search = optionalString(record['search'], 'search')
-      const archived = optionalBoolean(record['archived'], 'archived')
+      // data-model §SessionView：归档由筛选器决定（默认 false → 仅未归档）
+      const archived = optionalBoolean(record['archived'], 'archived') ?? false
       const cursor = optionalString(record['cursor'], 'cursor')
       const limit = optionalLimit(record['limit'], SESSION_PAGE_SIZE)
       const sdkInput: SessionListInput = {
         directory,
         order: 'desc',
         limit,
+        archived,
         ...(search !== undefined ? { search } : {}),
-        ...(archived !== undefined ? { archived } : {}),
         ...(cursor !== undefined ? { cursor } : {})
       }
       return await run(undefined, '获取会话列表失败', async (client) => {
@@ -602,6 +613,18 @@ export function createChatGateway(options: ChatGatewayOptions): ChatGateway {
       return await run(undefined, '创建会话失败', async (client) =>
         toSessionView(await client.session.create(sdkInput), false)
       )
+    },
+
+    async getSession(input) {
+      const record = asRecord(input)
+      const sessionID = requireNonEmptyString(record['sessionID'], 'sessionID')
+      return await run('CHAT_SESSION_NOT_FOUND', '获取会话失败', async (client) => {
+        const [info, active] = await Promise.all([
+          client.session.get({ sessionID }),
+          client.session.active().catch(() => ({}) as Record<string, { type: 'running' }>)
+        ])
+        return toSessionView(info, Object.prototype.hasOwnProperty.call(active, sessionID))
+      })
     },
 
     async updateSession(input) {

@@ -53,10 +53,10 @@
 
 **Independent Test**: 打开两个目录 → 各建会话 → 切换空间验证隔离 → 重命名/归档/删除 → 重启恢复。
 
-- [ ] T016 [US1] 实现 workspace/session 命令处理：`main/ipc/workspace.ts`（openDialog/add/remove/setActive/setActiveSession）与 `main/ipc/chat.ts`（listSessions/createSession/getSession/updateSession/deleteSession；`chat:refresh` 的 activeSession 在非首屏/归档时按 id 回退获取）；测试 `tests/integration/workspace-session.test.ts`；引用 `data-model.md §SessionView.title`、`§SessionView.status`、`§UIState.activeSessionByWorkspace`
-- [ ] T017 [US1] 实现侧栏与工作空间切换：`renderer/sessions/WorkspaceSwitcher.tsx`、`SessionSidebar.tsx`、`SessionItem.tsx`、`SessionSearch.tsx`（分组/搜索/已归档筛选/角标/选中 pill）；测试 `renderer/sessions/__tests__/sidebar.test.tsx`；引用 `data-model.md §SessionView.updatedAt`、`§SessionView.archived`
-- [ ] T018 [US1] 实现会话生命周期交互：重命名/归档/取消归档/删除二次确认/归档当前会话选中回退/工作空间打开校验与重启恢复（`renderer/sessions/session-actions.ts` + `AppShell` 接线）；测试 `renderer/sessions/__tests__/session-actions.test.tsx`；引用 `data-model.md §SessionView.archived`、`§UIState.activeWorkspacePath`
-- [ ] T019 [US1] US1 测试与 E2E：`apps/desktop/e2e/us1-workspace-sessions.spec.ts`（两目录隔离/搜索/归档筛选/删除确认/重启恢复/无效目录）；验证：`npm run test:e2e -w @riccon/desktop -- us1`
+- [X] T016 [US1] 实现 workspace/session 命令处理：`main/ipc/workspace.ts`（openDialog/add/remove/setActive/setActiveSession）与 `main/ipc/chat.ts`（listSessions/createSession/getSession/updateSession/deleteSession；`chat:refresh` 的 activeSession 在非首屏/归档时按 id 回退获取）；测试 `tests/integration/workspace-session.test.ts`；引用 `data-model.md §SessionView.title`、`§SessionView.status`、`§UIState.activeSessionByWorkspace`
+- [X] T017 [US1] 实现侧栏与工作空间切换：`renderer/sessions/WorkspaceSwitcher.tsx`、`SessionSidebar.tsx`、`SessionItem.tsx`、`SessionSearch.tsx`（分组/搜索/已归档筛选/角标/选中 pill）；测试 `renderer/sessions/__tests__/sidebar.test.tsx`；引用 `data-model.md §SessionView.updatedAt`、`§SessionView.archived`
+- [X] T018 [US1] 实现会话生命周期交互：重命名/归档/取消归档/删除二次确认/归档当前会话选中回退/工作空间打开校验与重启恢复（`renderer/sessions/session-actions.ts` + `AppShell` 接线）；测试 `renderer/sessions/__tests__/session-actions.test.tsx`；引用 `data-model.md §SessionView.archived`、`§UIState.activeWorkspacePath`
+- [X] T019 [US1] US1 测试与 E2E：`apps/desktop/e2e/us1-workspace-sessions.spec.ts`（两目录隔离/搜索/归档筛选/删除确认/重启恢复/无效目录）；验证：`npm run test:e2e -w @riccon/desktop -- us1`
 
 **Checkpoint**: US1 独立可演示。
 

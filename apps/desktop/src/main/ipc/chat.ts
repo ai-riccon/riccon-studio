@@ -1,4 +1,4 @@
-import type { ChatConnectionState, ChatSnapshotView, RError } from '@riccon/shared'
+import { isRError, type ChatConnectionState, type ChatSnapshotView, type RError } from '@riccon/shared'
 import type { AttachmentService } from '../chat/attachments'
 import type { ChatGateway } from '../chat/gateway'
 import type { IpcRegistry } from './registry'
@@ -62,13 +62,32 @@ export function registerChatIpc(registry: IpcRegistry, deps: ChatIpcDeps): void 
 
     let activeSession: ChatSnapshotView['activeSession'] = null
     if (sessionID !== undefined) {
-      const session = sessions.items.find((item) => item.id === sessionID)
+      let session = sessions.items.find((item) => item.id === sessionID)
+      if (session === undefined) {
+        // 非首屏/归档会话：按 id 回退获取（T016；归档会话不在默认列表）
+        try {
+          session = await gateway.getSession({ sessionID })
+        } catch (error) {
+          if (!(isRError(error) && error.code === 'CHAT_SESSION_NOT_FOUND')) {
+            throw error
+          }
+        }
+      }
       if (session !== undefined) {
-        const messages = await gateway.listMessages({ sessionID })
-        activeSession = {
-          session,
-          messages,
-          pendingPermissions: pendingPermissions.filter((request) => request.sessionID === sessionID)
+        try {
+          const messages = await gateway.listMessages({ sessionID })
+          activeSession = {
+            session,
+            messages,
+            pendingPermissions: pendingPermissions.filter(
+              (request) => request.sessionID === sessionID
+            )
+          }
+        } catch (error) {
+          // 并发删除：快照组合期间会话消失 → 视为无激活会话（不返回裸错误）
+          if (!(isRError(error) && error.code === 'CHAT_SESSION_NOT_FOUND')) {
+            throw error
+          }
         }
       }
     }

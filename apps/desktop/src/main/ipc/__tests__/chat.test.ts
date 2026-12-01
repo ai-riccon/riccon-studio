@@ -6,7 +6,8 @@ import {
   type MessagePageView,
   type PermissionRequestView,
   type RError,
-  type SessionPageView
+  type SessionPageView,
+  type SessionView
 } from '@riccon/shared'
 import type { ChatGateway } from '../../chat/gateway'
 import { IpcRegistry } from '../registry'
@@ -56,6 +57,9 @@ function makeGateway(): ChatGateway & Record<string, ReturnType<typeof vi.fn>> {
   return {
     listSessions: vi.fn(async () => SESSION_PAGE),
     createSession: vi.fn(async () => SESSION_PAGE.items[0]!),
+    getSession: vi.fn(async () => {
+      throw { code: 'CHAT_SESSION_NOT_FOUND', message: '会话不存在' } satisfies RError
+    }),
     updateSession: vi.fn(async () => SESSION_PAGE.items[0]!),
     deleteSession: vi.fn(async () => ({ ok: true })),
     listMessages: vi.fn(async () => MESSAGE_PAGE),
@@ -221,6 +225,41 @@ describe('registerChatIpc — chat:refresh snapshot', () => {
       sessionID: 'ses_gone'
     })) as ChatSnapshotView
     expect(missing.activeSession).toBeNull()
+  })
+
+  it('falls back to getSession when the target is outside the first page (T016)', async () => {
+    const { registry, gateway } = makeRegistry()
+    const archived: SessionView = {
+      ...SESSION_PAGE.items[0]!,
+      id: 'ses_arch',
+      title: '归档会话',
+      archived: true
+    }
+    vi.mocked(gateway.getSession).mockResolvedValueOnce(archived)
+
+    const snapshot = (await registry.dispatch('chat:refresh', {
+      directory: 'D:/ws/a',
+      sessionID: 'ses_arch'
+    })) as ChatSnapshotView
+
+    expect(gateway.getSession).toHaveBeenCalledWith({ sessionID: 'ses_arch' })
+    expect(gateway.listMessages).toHaveBeenCalledWith({ sessionID: 'ses_arch' })
+    expect(snapshot.activeSession?.session.id).toBe('ses_arch')
+    expect(snapshot.activeSession?.session.archived).toBe(true)
+  })
+
+  it('returns null activeSession when the session vanishes during refresh (concurrent delete)', async () => {
+    const { registry, gateway } = makeRegistry()
+    vi.mocked(gateway.listMessages).mockRejectedValueOnce({
+      code: 'CHAT_SESSION_NOT_FOUND',
+      message: '会话不存在'
+    } satisfies RError)
+
+    const snapshot = (await registry.dispatch('chat:refresh', {
+      directory: 'D:/ws/a',
+      sessionID: 'ses_1'
+    })) as ChatSnapshotView
+    expect(snapshot.activeSession).toBeNull()
   })
 
   it('rejects malformed refresh input with CHAT_INVALID_INPUT', async () => {

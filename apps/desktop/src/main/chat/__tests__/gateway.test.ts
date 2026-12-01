@@ -123,7 +123,8 @@ describe('chat gateway — sessions', () => {
 
   it('still lists sessions when the active-status probe fails', async () => {
     const client = makeClient()
-    vi.spyOn(client.session, 'list').mockResolvedValueOnce({
+    const list = vi.spyOn(client.session, 'list')
+    list.mockResolvedValueOnce({
       data: [sessionInfo()],
       cursor: {}
     })
@@ -131,6 +132,12 @@ describe('chat gateway — sessions', () => {
 
     const { gateway } = makeGateway(client)
     const page = await gateway.listSessions({ directory: 'D:/ws/a' })
+    expect(list).toHaveBeenCalledWith({
+      directory: 'D:/ws/a',
+      order: 'desc',
+      limit: 50,
+      archived: false
+    })
     expect(page.items[0]?.status).toBe('idle')
     expect(page.cursor).toBeNull()
   })
@@ -188,6 +195,31 @@ describe('chat gateway — sessions', () => {
       code: 'CHAT_INVALID_INPUT'
     })
     expect(update).not.toHaveBeenCalled()
+  })
+
+  it('gets a session by id with running status (T016 fallback)', async () => {
+    const client = makeClient()
+    const get = vi.spyOn(client.session, 'get')
+    get.mockResolvedValueOnce(sessionInfo({ id: 'ses_x', title: '归档会话' }))
+    const active = vi.spyOn(client.session, 'active')
+    active.mockResolvedValueOnce({ ses_x: { type: 'running' } })
+
+    const { gateway } = makeGateway(client)
+    const view = await gateway.getSession({ sessionID: 'ses_x' })
+
+    expect(get).toHaveBeenCalledWith({ sessionID: 'ses_x' })
+    expect(view).toMatchObject({ id: 'ses_x', title: '归档会话', status: 'busy' })
+
+    get.mockRejectedValueOnce(httpError(404))
+    await expect(gateway.getSession({ sessionID: 'gone' })).rejects.toMatchObject({
+      code: 'CHAT_SESSION_NOT_FOUND'
+    })
+
+    // 2.4.3 实测：session.get 可能以纯文本 "Session not found: <id>" 表达 404
+    get.mockRejectedValueOnce(new Error('Session not found: gone'))
+    await expect(gateway.getSession({ sessionID: 'gone' })).rejects.toMatchObject({
+      code: 'CHAT_SESSION_NOT_FOUND'
+    })
   })
 
   it('deletes sessions and maps 404 to CHAT_SESSION_NOT_FOUND', async () => {

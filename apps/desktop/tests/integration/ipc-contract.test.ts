@@ -202,6 +202,9 @@ describe('002 chat/workspace IPC registration (T012 assembly smoke)', () => {
       createSession: async () => {
         throw new Error('not used')
       },
+      getSession: async () => {
+        throw { code: 'CHAT_SESSION_NOT_FOUND', message: 'not used' }
+      },
       updateSession: async () => {
         throw new Error('not used')
       },

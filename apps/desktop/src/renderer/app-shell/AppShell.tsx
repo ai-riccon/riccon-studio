@@ -2,7 +2,6 @@ import {
   AppstoreOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  PlusOutlined,
   RightOutlined,
   SettingOutlined
 } from '@ant-design/icons'
@@ -216,18 +215,6 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
           data-open={sidebarOpen ? 'true' : 'false'}
           aria-label="工作空间与会话"
         >
-          <div className="ric-sidebar__header">
-            <span className="ric-sidebar__title">工作空间</span>
-            <Tooltip title="新建会话将在后续批次开放">
-              <Button
-                size="small"
-                type="text"
-                disabled
-                icon={<PlusOutlined />}
-                aria-label="新建会话（暂不可用）"
-              />
-            </Tooltip>
-          </div>
           <div className="ric-sidebar__body">{props.sidebar ?? <SidebarPlaceholder />}</div>
         </aside>
 
