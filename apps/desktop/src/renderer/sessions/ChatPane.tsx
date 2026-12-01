@@ -1,16 +1,25 @@
-import { SendOutlined, StopOutlined } from '@ant-design/icons'
-import { Button, Spin, message } from 'antd'
-import React, { useCallback, useState } from 'react'
-import { isRError, type MessagePageView, type MessageView, type RError, type SessionView } from '@riccon/shared'
+import { Spin, message } from 'antd'
+import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import {
+  MAX_ATTACHMENTS,
+  isRError,
+  type AttachmentRef,
+  type MessagePageView,
+  type MessageView,
+  type RError,
+  type SessionView
+} from '@riccon/shared'
+import Composer from './Composer'
+import { createComposerController, pendingToMessageView } from './composer-state'
 import MessageList from './MessageList'
 import { mergeWithOverlays, useMessageWindow } from './useMessageWindow'
 
 /**
- * 会话对话面板（T021/T023，US2）：
- * - 历史消息分页/虚拟滚动；流式覆盖合并（store overlay → pending assistant message）
- * - execution.* 终态由 App 触发 chat:refresh → refreshToken +1 → 合并最新一页（含工具名/终态）
- * - 最小发送入口（Enter 发送；附件/queue·steer/完整 Composer 归 T025）
- * - 中断按钮（生成中）；中断终态由 execution.interrupted 收敛为「已中断」状态行
+ * 会话对话面板（US2 + US3）：
+ * - 历史分页/虚拟滚动 + 流式覆盖合并（US2）
+ * - 完整 Composer（US3：附件/queue·steer/停止/发送）替换 US2 最小发送入口
+ * - 乐观用户消息（pending）与 engine 真实用户消息按文本收敛（composer.reconcile）
+ * - execution.* 终态由 App 触发 chat:refresh → refreshToken +1 → 合并最新一页
  */
 
 export interface ChatPaneProps {
@@ -23,9 +32,23 @@ export interface ChatPaneProps {
 
 export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
   const { session } = props
-  const [draft, setDraft] = useState('')
-  const [sending, setSending] = useState(false)
+  const [attachments, setAttachments] = useState<AttachmentRef[]>([])
+  const [picking, setPicking] = useState(false)
+  const [attachmentError, setAttachmentError] = useState<RError | null>(null)
   const [error, setError] = useState<RError | null>(null)
+
+  const composer = useMemo(
+    () =>
+      createComposerController({
+        sendPrompt: async (input) => await window.riccon.chat.sendPrompt(input)
+      }),
+    []
+  )
+  const composerState = useSyncExternalStore(
+    composer.subscribe,
+    composer.getState,
+    composer.getState
+  )
 
   const loadPage = useCallback(
     async (input: { sessionID: string; cursor?: string; limit?: number }): Promise<MessagePageView> =>
@@ -43,7 +66,19 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
     refreshToken: props.refreshToken ?? 0
   })
 
-  const messages = mergeWithOverlays(windowState.items, props.liveOverlays)
+  useEffect(() => {
+    composer.setSession(session?.id ?? null)
+    setAttachments([])
+    setAttachmentError(null)
+    setError(null)
+  }, [composer, session?.id])
+
+  useEffect(() => {
+    composer.reconcile(windowState.items)
+  }, [composer, windowState.items])
+
+  const pendingViews = composerState.pending.map(pendingToMessageView)
+  const messages = [...mergeWithOverlays(windowState.items, props.liveOverlays), ...pendingViews]
 
   const handleError = (caught: unknown): void => {
     const rerror: RError = isRError(caught)
@@ -53,29 +88,47 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
     message.error(rerror.message)
   }
 
-  const send = async (): Promise<void> => {
+  const pickAttachments = async (): Promise<void> => {
     if (session === null) {
       return
     }
-    const text = draft.trim()
-    if (text.length === 0 || sending) {
-      return
-    }
-    setSending(true)
-    setError(null)
+    setPicking(true)
+    setAttachmentError(null)
     try {
-      const result = await window.riccon.chat.sendPrompt({ sessionID: session.id, text })
+      const result = await window.riccon.chat.pickAttachments({
+        workspacePath: session.directory
+      })
       if (isRError(result)) {
-        handleError(result)
+        setAttachmentError(result)
         return
       }
-      setDraft('')
-      props.onAfterSend?.()
+      const merged = [...attachments, ...result]
+      if (merged.length > MAX_ATTACHMENTS) {
+        setAttachmentError({
+          code: 'ATTACHMENT_INVALID',
+          message: `单条消息最多 ${MAX_ATTACHMENTS} 个附件`
+        })
+      } else {
+        setAttachments(merged)
+      }
     } catch (caught) {
       handleError(caught)
     } finally {
-      setSending(false)
+      setPicking(false)
     }
+  }
+
+  const send = async (text: string): Promise<boolean> => {
+    if (session === null) {
+      return false
+    }
+    const ok = await composer.submit({ text, attachments, busy: props.busy })
+    if (ok) {
+      setAttachments([])
+      setAttachmentError(null)
+      props.onAfterSend?.()
+    }
+    return ok
   }
 
   const interrupt = async (): Promise<void> => {
@@ -113,19 +166,6 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
         ) : (
           <span className="ric-chat-pane__idle">空闲</span>
         )}
-        {props.busy ? (
-          <Button
-            danger
-            size="small"
-            icon={<StopOutlined />}
-            aria-label="中断生成"
-            onClick={() => {
-              void interrupt()
-            }}
-          >
-            停止
-          </Button>
-        ) : null}
       </header>
 
       {error !== null ? (
@@ -142,38 +182,25 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
         onLoadOlder={windowState.loadOlder}
       />
 
-      <footer className="ric-composer">
-        <textarea
-          className="ric-composer__input"
-          aria-label="消息输入"
-          placeholder="输入消息，Enter 发送，Shift+Enter 换行"
-          rows={2}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (
-              event.key === 'Enter' &&
-              !event.shiftKey &&
-              !(event.nativeEvent as { isComposing?: boolean }).isComposing
-            ) {
-              event.preventDefault()
-              void send()
-            }
-          }}
-        />
-        <Button
-          type="primary"
-          icon={<SendOutlined />}
-          aria-label="发送消息"
-          disabled={draft.trim().length === 0 || sending}
-          loading={sending}
-          onClick={() => {
-            void send()
-          }}
-        >
-          发送
-        </Button>
-      </footer>
+      <Composer
+        busy={props.busy}
+        mode={composerState.mode}
+        onModeChange={(mode) => composer.setMode(mode)}
+        attachments={attachments}
+        picking={picking}
+        queued={composerState.queued.map((item) => ({ id: item.id, text: item.text }))}
+        error={attachmentError ?? composerState.error}
+        onPickAttachments={() => {
+          void pickAttachments()
+        }}
+        onRemoveAttachment={(attachment) =>
+          setAttachments((previous) => previous.filter((item) => item.path !== attachment.path))
+        }
+        onSend={send}
+        onStop={() => {
+          void interrupt()
+        }}
+      />
     </div>
   )
 }

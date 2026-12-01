@@ -1,4 +1,4 @@
-import { access, realpath, stat } from 'node:fs/promises'
+import { access, readFile, realpath, stat } from 'node:fs/promises'
 import { constants as fsConstants } from 'node:fs'
 import { basename, isAbsolute, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -30,6 +30,11 @@ export interface AttachmentServiceOptions {
   dialog: AttachmentDialog
   maxAttachments?: number
   maxBytes?: number
+  /**
+   * 显式注入路径（单测用）。生产/E2E 默认按「未打包 + env」读取
+   * （RICCON_E2E_ATTACHMENT_PATHS 或 RICCON_E2E_ATTACHMENT_MANIFEST）。
+   */
+  e2eAttachmentPaths?: readonly string[] | null
 }
 
 export interface AttachmentService {
@@ -40,6 +45,69 @@ export interface AttachmentService {
 }
 
 export const ATTACHMENT_DIALOG_TITLE = '选择附件'
+
+/** E2E 受控注入（仅未打包生效；产品路径仍走原生对话框）。 */
+export const E2E_ATTACHMENT_PATHS_ENV = 'RICCON_E2E_ATTACHMENT_PATHS'
+export const E2E_ATTACHMENT_MANIFEST_ENV = 'RICCON_E2E_ATTACHMENT_MANIFEST'
+
+export type E2eAttachmentSource =
+  | { kind: 'paths'; paths: string[] }
+  | { kind: 'manifest'; manifestPath: string }
+
+/**
+ * 解析 E2E 附件注入源：
+ * - 仅未打包（process.defaultApp === true）生效；打包环境一律 null
+ * - RICCON_E2E_ATTACHMENT_PATHS：JSON 字符串数组
+ * - RICCON_E2E_ATTACHMENT_MANIFEST：JSON 清单文件路径（pick 时实时读取，便于用例切换）
+ */
+export function resolveE2eAttachmentSource(
+  env: NodeJS.ProcessEnv,
+  isUnpackaged: boolean
+): E2eAttachmentSource | null {
+  if (!isUnpackaged) {
+    return null
+  }
+  const rawPaths = env[E2E_ATTACHMENT_PATHS_ENV]
+  if (typeof rawPaths === 'string' && rawPaths.trim().length > 0) {
+    try {
+      const parsed = JSON.parse(rawPaths) as unknown
+      if (Array.isArray(parsed)) {
+        const paths = parsed.filter((item): item is string => typeof item === 'string')
+        return paths.length > 0 ? { kind: 'paths', paths } : null
+      }
+    } catch {
+      return null
+    }
+  }
+  const manifestPath = env[E2E_ATTACHMENT_MANIFEST_ENV]
+  if (typeof manifestPath === 'string' && manifestPath.trim().length > 0) {
+    return { kind: 'manifest', manifestPath }
+  }
+  return null
+}
+
+function isUnpackagedProcess(): boolean {
+  return (process as NodeJS.Process & { defaultApp?: boolean }).defaultApp === true
+}
+
+async function readInjectedPaths(source: E2eAttachmentSource | null): Promise<string[] | null> {
+  if (source === null) {
+    return null
+  }
+  if (source.kind === 'paths') {
+    return source.paths
+  }
+  try {
+    const parsed = JSON.parse(await readFile(source.manifestPath, 'utf8')) as unknown
+    if (!Array.isArray(parsed)) {
+      return null
+    }
+    const paths = parsed.filter((item): item is string => typeof item === 'string')
+    return paths.length > 0 ? paths : null
+  } catch {
+    return null
+  }
+}
 
 function invalid(message: string, detail?: string): RError {
   return {
@@ -130,6 +198,19 @@ export function createAttachmentService(
 
   return {
     async pick(workspacePath) {
+      // E2E 受控注入（仅未打包）：绕过原生对话框，但仍走同一校验（边界/数量/大小）
+      const injected =
+        options.e2eAttachmentPaths !== undefined
+          ? options.e2eAttachmentPaths === null
+            ? null
+            : [...options.e2eAttachmentPaths]
+          : await readInjectedPaths(
+              resolveE2eAttachmentSource(process.env, isUnpackagedProcess())
+            )
+      if (injected !== null && injected.length > 0) {
+        return await validatePaths(workspacePath, injected)
+      }
+
       const result = await options.dialog.showOpenDialog({
         title: ATTACHMENT_DIALOG_TITLE,
         properties: ['openFile', 'multiSelections']

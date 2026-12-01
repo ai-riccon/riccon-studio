@@ -4,7 +4,9 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES } from '@riccon/shared'
 import {
+  E2E_ATTACHMENT_MANIFEST_ENV,
   createAttachmentService,
+  resolveE2eAttachmentSource,
   toFileUri,
   type AttachmentDialog
 } from '../attachments'
@@ -167,6 +169,85 @@ describe('attachment service — dialog + validation', () => {
     await expect(service.pick(workspace)).rejects.toMatchObject({
       code: 'ATTACHMENT_INVALID'
     })
+  })
+})
+
+describe('attachment service — E2E path injection (unpackaged + env only)', () => {
+  it('resolves injected sources only when unpackaged', () => {
+    expect(resolveE2eAttachmentSource({}, true)).toBeNull()
+    expect(
+      resolveE2eAttachmentSource(
+        { RICCON_E2E_ATTACHMENT_PATHS: JSON.stringify(['C:/a']) },
+        false
+      )
+    ).toBeNull()
+    expect(
+      resolveE2eAttachmentSource(
+        { RICCON_E2E_ATTACHMENT_PATHS: JSON.stringify(['C:/a', 'C:/b']) },
+        true
+      )
+    ).toEqual({ kind: 'paths', paths: ['C:/a', 'C:/b'] })
+    expect(
+      resolveE2eAttachmentSource({ RICCON_E2E_ATTACHMENT_PATHS: 'not-json' }, true)
+    ).toBeNull()
+    expect(
+      resolveE2eAttachmentSource({ RICCON_E2E_ATTACHMENT_MANIFEST: 'C:/m.json' }, true)
+    ).toEqual({ kind: 'manifest', manifestPath: 'C:/m.json' })
+  })
+
+  it('uses explicitly injected paths without the dialog and still validates boundaries', async () => {
+    const file = await writeWorkspaceFile('injected.txt', 'abc')
+    const dialog = makeDialog({ filePaths: ['ignored'] })
+    const service = createAttachmentService({ dialog, e2eAttachmentPaths: [file] })
+    await expect(service.pick(workspace)).resolves.toMatchObject([
+      { name: 'injected.txt', size: 3 }
+    ])
+    expect(dialog.showOpenDialog).not.toHaveBeenCalled()
+
+    const outside = path.join(root, 'outside.txt')
+    await writeFile(outside, 'x')
+    const badService = createAttachmentService({ dialog, e2eAttachmentPaths: [outside] })
+    await expect(badService.pick(workspace)).rejects.toMatchObject({
+      code: 'ATTACHMENT_INVALID'
+    })
+  })
+
+  it('reads the manifest at pick time when unpackaged and ignores env when packaged', async () => {
+    const file = await writeWorkspaceFile('manifest.txt', 'x')
+    const manifest = path.join(root, 'manifest.json')
+    await writeFile(manifest, JSON.stringify([file]))
+
+    const dialog = makeDialog({ canceled: true, filePaths: [] })
+    const service = createAttachmentService({ dialog })
+    const proc = process as unknown as { defaultApp?: boolean }
+    const previousDefaultApp = proc.defaultApp
+    const previousManifest = process.env[E2E_ATTACHMENT_MANIFEST_ENV]
+    try {
+      proc.defaultApp = true
+      process.env[E2E_ATTACHMENT_MANIFEST_ENV] = manifest
+      await expect(service.pick(workspace)).resolves.toMatchObject([{ name: 'manifest.txt' }])
+      expect(dialog.showOpenDialog).not.toHaveBeenCalled()
+
+      // 清单实时读取：用例可切换注入集合
+      await writeFile(manifest, JSON.stringify([file, file]))
+      await expect(service.pick(workspace)).resolves.toHaveLength(2)
+
+      // 打包环境（defaultApp 非 true）→ 走原生对话框（取消 → 空）
+      delete proc.defaultApp
+      await expect(service.pick(workspace)).resolves.toEqual([])
+      expect(dialog.showOpenDialog).toHaveBeenCalledTimes(1)
+    } finally {
+      if (previousDefaultApp === undefined) {
+        delete proc.defaultApp
+      } else {
+        proc.defaultApp = previousDefaultApp
+      }
+      if (previousManifest === undefined) {
+        delete process.env[E2E_ATTACHMENT_MANIFEST_ENV]
+      } else {
+        process.env[E2E_ATTACHMENT_MANIFEST_ENV] = previousManifest
+      }
+    }
   })
 })
 

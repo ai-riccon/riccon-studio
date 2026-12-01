@@ -84,10 +84,10 @@
 
 **Independent Test**: Enter/Shift+Enter；附件随消息发送；生成中 queue/steer 行为。
 
-- [ ] T025 [US3] 实现 Composer 组件：`renderer/sessions/Composer.tsx`（多行自增高、Enter/Shift+Enter、IME 组合态、生成中 queue/steer 分段、停止/发送按钮）；测试 `renderer/sessions/__tests__/composer.test.tsx`；引用 `spec §FR-012`、`data-model.md §AttachmentRef.name`
-- [ ] T026 [US3] 实现附件选择与校验接线：`renderer/sessions/AttachmentPicker.tsx` + `main/chat/attachments.ts` 的 E2E 路径注入（仅未打包 + env）；测试 `renderer/sessions/__tests__/attachment-picker.test.tsx`、`main/chat/__tests__/attachments.test.ts`；引用 `data-model.md §AttachmentRef.path`、`§AttachmentRef.size`、`§常量.MAX_ATTACHMENT_BYTES`
-- [ ] T027 [US3] 实现乐观用户消息与 queue/steer 状态：`renderer/sessions/composer-state.ts`（pending 消息、队列列表、失败回显、发送后快照合并）；测试 `renderer/sessions/__tests__/composer-state.test.ts`；引用 `data-model.md §MessageView.pending`
-- [ ] T028 [US3] US3 测试与 E2E：`apps/desktop/e2e/us3-composer.spec.ts`（键盘/附件/超限拦截/queue/steer）；验证：`npm run test:e2e -w @riccon/desktop -- us3`
+- [X] T025 [US3] 实现 Composer 组件：`renderer/sessions/Composer.tsx`（多行自增高、Enter/Shift+Enter、IME 组合态、生成中 queue/steer 分段、停止/发送按钮）；测试 `renderer/sessions/__tests__/composer.test.tsx`；引用 `spec §FR-012`、`data-model.md §AttachmentRef.name`
+- [X] T026 [US3] 实现附件选择与校验接线：`renderer/sessions/AttachmentPicker.tsx` + `main/chat/attachments.ts` 的 E2E 路径注入（仅未打包 + env）；测试 `renderer/sessions/__tests__/attachment-picker.test.tsx`、`main/chat/__tests__/attachments.test.ts`；引用 `data-model.md §AttachmentRef.path`、`§AttachmentRef.size`、`§常量.MAX_ATTACHMENT_BYTES`
+- [X] T027 [US3] 实现乐观用户消息与 queue/steer 状态：`renderer/sessions/composer-state.ts`（pending 消息、队列列表、失败回显、发送后快照合并）；测试 `renderer/sessions/__tests__/composer-state.test.ts`；引用 `data-model.md §MessageView.pending`
+- [X] T028 [US3] US3 测试与 E2E：`apps/desktop/e2e/us3-composer.spec.ts`（键盘/附件/超限拦截/queue/steer）；验证：`npm run test:e2e -w @riccon/desktop -- us3`
 
 **Checkpoint**: Composer 完整可用。
 
