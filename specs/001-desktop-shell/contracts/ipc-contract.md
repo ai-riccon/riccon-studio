@@ -19,6 +19,13 @@
 | `update:rollback` | — | `{ok: boolean; state: EngineRuntimeState}` | 引擎回滚到 N-1 |
 | `app:getInfo` | — | `{appVersion: string; platform: string; arch: string; engine?: {version: string; url: string}}` | 关于页信息 |
 | `app:openLogs` | — | `{ok: boolean}` | 打开日志目录（T032/B8 新增，shared 与契约测试同步） |
+| `update:apply` | — | `{ok: boolean}` | 已下载客户端更新的重启安装（quitAndInstall，用户显式确认；T039/B10 新增） |
+
+事件通道（R2 同步）：
+
+| 事件 | 载荷 | 触发 |
+|---|---|---|
+| `app:navigateSettings` | `{tab: 'engine'\|'update'\|'privacy'\|'about'}` | 应用菜单「关于」等导航至设置页签（T036/B9 新增） |
 | `workspaces:list` | — | `WorkspaceRef[]` | 002 特性预留（本特性返回空/既有数据） |
 
 ## 事件通道（main → renderer，webContents.send）

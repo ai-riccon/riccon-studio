@@ -101,3 +101,9 @@
 - 修复覆盖：F4 update:apply+quitAndInstall（用户确认）/F6 RICCON_UPDATE_URL 可配置/F7 NSIS smoke/F9 磁盘预检≥2GB；NSIS artifactName 配置缺陷（${name} 含斜杠）已修复
 - 偏差认可：electron-builder.yml/bridge/index/shared 通道（T039/T042 必需）
 - 下一步：auditor re-converge R2（接续 9cfd7de9）；审计窗口内 lead 停止提交
+
+## 2026-12-02 01:06 converge-R2 — Converged（交付 HEAD 0c73deb）
+- 证据：converge-report.md R2 段（F1–F9 全部闭环实测、tasks 逐字节未变）；acceptance/（FR 8/8、SC 6/6、22 检查点 PASS、40 截图/3.4MB 预算内、UX 0C/0H/1M/7L）；l3-evidence.md（L0/L1 179/L2 13+1/L5 13/13/pack dir+nsis 全 PASS @0c73deb）
+- lead 核验：L3 后提交仅证据类（6e4b0e5/379e6c8）；截图预算合规；UX 不阻断
+- lead 收尾：contracts 同步 update:apply 与 app:navigateSettings；.sdd/lessons.md 建立（8 条）
+- 门③材料齐备 → 等待用户裁决
