@@ -116,6 +116,32 @@ describe('testExternalConnection (401 vs connectivity)', () => {
     expect((call[1].headers as Record<string, string>)['authorization']).toContain('Basic ')
   })
 
+  it('rejects non-opencode 200 responses (identity check, T040)', async () => {
+    const nonOpencode = await testExternalConnection(makeInput(), {
+      fetchImpl: (async () => jsonResponse(200, { hello: 'world' })) as unknown as typeof fetch
+    })
+    expect(nonOpencode.ok).toBe(false)
+    expect(nonOpencode.error?.code).toBe('EXTERNAL_UNREACHABLE')
+    expect(nonOpencode.error?.message).toContain('opencode')
+
+    const nonJson = await testExternalConnection(makeInput(), {
+      fetchImpl: (async () => new Response('OK', { status: 200 })) as unknown as typeof fetch
+    })
+    expect(nonJson.ok).toBe(false)
+    expect(nonJson.error?.message).toContain('opencode')
+  })
+
+  it('rejects incompatible external server versions with a readable reason (T040)', async () => {
+    const result = await testExternalConnection(makeInput(), {
+      fetchImpl: (async () =>
+        jsonResponse(200, { version: '9.9.9', pid: 123 })) as unknown as typeof fetch
+    })
+    expect(result.ok).toBe(false)
+    expect(result.error?.code).toBe('ENGINE_INCOMPATIBLE')
+    expect(result.error?.detail).toContain('2.4')
+    expect(result.error?.detail).toContain('9.9.9')
+  })
+
   it('distinguishes auth failures (401/403) from unreachable (5xx/network)', async () => {
     for (const status of [401, 403]) {
       const result = await testExternalConnection(makeInput(), {

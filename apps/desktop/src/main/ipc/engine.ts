@@ -55,6 +55,8 @@ export interface EngineModeControllerOptions {
   connect?: typeof testExternalConnection
   /** 外部模式重测时读取明文凭证（SettingsStore.getSecret；仅在主进程内存中使用） */
   getSecret?: () => Promise<string | null>
+  /** T043：引擎更新（安装/回滚）进行中时禁止切换 external 模式 */
+  isEngineUpdateInProgress?: () => boolean
 }
 
 /**
@@ -122,6 +124,17 @@ export class EngineModeController implements EngineStateSource {
   /** 切换模式（engine:setMode）；失败时保持当前模式。 */
   async setMode(input: { mode: EngineMode; external?: ExternalServerInput }): Promise<EngineModeSwitchResult> {
     if (input.mode === 'external') {
+      if (this.options.isEngineUpdateInProgress?.() === true) {
+        return {
+          ok: false,
+          state: this.getState(),
+          error: {
+            code: 'UPDATE_INSTALL_FAILED',
+            message: '引擎更新进行中，暂不能切换到外部 server 模式，请等待完成',
+            action: 'retry'
+          }
+        }
+      }
       if (input.external === undefined) {
         return {
           ok: false,

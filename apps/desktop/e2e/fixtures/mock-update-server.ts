@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import { join } from 'node:path'
 
@@ -32,6 +32,33 @@ export async function createZipFixture(options: {
   await mkdir(stageDir, { recursive: true })
   const binPath = join(stageDir, binName)
   await writeFile(binPath, options.payload ?? `fake-engine-${options.version}`, 'utf8')
+  const zipPath = join(options.workDir, `opencode-${options.version}.zip`)
+  const script = `Compress-Archive -LiteralPath '${escapePowerShell(binPath)}' -DestinationPath '${escapePowerShell(zipPath)}' -Force`
+  const result = spawnSync(
+    'powershell',
+    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script],
+    { stdio: 'ignore' }
+  )
+  if (result.status !== 0) {
+    throw new Error(`创建 zip fixture 失败: ${zipPath}`)
+  }
+  const buffer = await readFile(zipPath)
+  const sha256 = createHash('sha256').update(buffer).digest('hex')
+  return { version: options.version, zipPath, sha256, size: buffer.length }
+}
+
+/** 从既有文件（如可执行 fixture）打 zip + 计算 SHA256（T037 可运行假引擎包）。 */
+export async function createZipFromFile(options: {
+  workDir: string
+  version: string
+  sourceFile: string
+  binName?: string
+}): Promise<ZipFixture> {
+  const binName = options.binName ?? 'opencode.exe'
+  const stageDir = join(options.workDir, `stage-${options.version}`)
+  await mkdir(stageDir, { recursive: true })
+  const binPath = join(stageDir, binName)
+  await copyFile(options.sourceFile, binPath)
   const zipPath = join(options.workDir, `opencode-${options.version}.zip`)
   const script = `Compress-Archive -LiteralPath '${escapePowerShell(binPath)}' -DestinationPath '${escapePowerShell(zipPath)}' -Force`
   const result = spawnSync(

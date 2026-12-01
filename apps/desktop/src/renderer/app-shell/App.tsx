@@ -1,6 +1,6 @@
 import { Alert, Badge, Button, Empty, Space, Spin, Tag, Tooltip, Typography } from 'antd'
-import { useState, type JSX } from 'react'
-import type { EngineRuntimeState, RError } from '@riccon/shared'
+import { useEffect, useState, type JSX } from 'react'
+import type { EngineRuntimeState, RError, SettingsTab } from '@riccon/shared'
 import SettingsDrawer from '../settings/SettingsDrawer'
 import { useEngine } from './useEngine'
 
@@ -109,6 +109,15 @@ function WorkspaceEmpty(): JSX.Element {
 export default function App(): JSX.Element {
   const { state, loading, error, restarting, restart } = useEngine()
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('engine')
+  useEffect(() => {
+    const off = window.riccon.onNavigateSettings((payload) => {
+      setSettingsTab(payload.tab)
+      setSettingsOpen(true)
+    })
+    return off
+  }, [])
+
   const badge = describeBadge(state, loading)
   const showFailure = !loading && (state?.status === 'failed' || (state === null && error !== null))
 
@@ -175,7 +184,12 @@ export default function App(): JSX.Element {
         </Space>
       </footer>
 
-      <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsDrawer
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        activeTab={settingsTab}
+        onTabChange={setSettingsTab}
+      />
     </main>
   )
 }

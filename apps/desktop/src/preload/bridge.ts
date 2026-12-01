@@ -14,6 +14,7 @@ import type {
   UpdateInstallResult,
   UpdateProgress,
   UpdateRollbackResult,
+  SettingsTab,
   WorkspaceRef
 } from '@riccon/shared'
 
@@ -71,6 +72,7 @@ export interface RicconBridge {
   onEngineStateChanged(listener: (state: EngineRuntimeState) => void): () => void
   onUpdateProgress(listener: (progress: UpdateProgress) => void): () => void
   onAppError(listener: (error: RError) => void): () => void
+  onNavigateSettings(listener: (payload: { tab: SettingsTab }) => void): () => void
 }
 
 export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): RicconBridge {
@@ -108,6 +110,10 @@ export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): 
       subscribe('engine:stateChanged', (payload) => listener(payload as EngineRuntimeState)),
     onUpdateProgress: (listener) =>
       subscribe('update:progress', (payload) => listener(payload as UpdateProgress)),
-    onAppError: (listener) => subscribe('app:error', (payload) => listener(payload as RError))
+    onAppError: (listener) => subscribe('app:error', (payload) => listener(payload as RError)),
+    onNavigateSettings: (listener) =>
+      subscribe('app:navigateSettings', (payload) =>
+        listener(payload as { tab: SettingsTab })
+      )
   }
 }

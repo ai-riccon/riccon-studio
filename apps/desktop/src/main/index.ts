@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, safeStorage, session, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, safeStorage, session, shell } from 'electron'
 import type { AppInfo, AppSettingsPatch, IpcEventChannel } from '@riccon/shared'
 import { EngineLifecycle } from './engine/lifecycle'
 import {
@@ -9,6 +9,7 @@ import {
   resolveEnginePlatform,
   resolveResourcesEngineDir
 } from './engine/locate'
+import { buildAppMenuTemplate } from './menu/app-menu'
 import { registerAppIpc } from './ipc/app'
 import {
   EngineModeController,
@@ -16,7 +17,7 @@ import {
   registerEngineModeIpc
 } from './ipc/engine'
 import { IpcRegistry, type IpcTransport } from './ipc/registry'
-import { registerUpdateIpc } from './ipc/update'
+import { registerUpdateIpc, sharedEngineUpdateLock } from './ipc/update'
 import { writeCrashLog } from './settings/privacy'
 import { createSecureStorage } from './settings/secure'
 import { SettingsStore } from './settings/store'
@@ -77,7 +78,7 @@ function createMainWindow(): BrowserWindow {
     minWidth: 960,
     minHeight: 640,
     show: false,
-    autoHideMenuBar: true,
+    autoHideMenuBar: false,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -226,7 +227,8 @@ async function bootstrap(): Promise<void> {
     lifecycle,
     readSettings: () => settingsStore.getView(),
     saveSettings: (patch) => settingsStore.update(patch),
-    getSecret: () => settingsStore.getSecret()
+    getSecret: () => settingsStore.getSecret(),
+    isEngineUpdateInProgress: () => sharedEngineUpdateLock.isBusy()
   })
   modeController = controller
   await controller.initialize()
@@ -296,11 +298,26 @@ async function bootstrap(): Promise<void> {
       })
     },
     getEngineState: () => controller.getState(),
+    restartEngine: () => controller.restart(),
+    updateLock: sharedEngineUpdateLock,
     broadcast,
     checkAppUpdate: () => appUpdate.checkForUpdates(),
     installAppUpdate: () => appUpdate.installUpdate()
   })
   registry.install()
+
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate(
+      buildAppMenuTemplate({
+        onAbout: () => {
+          if (mainWindow !== null && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('app:navigateSettings', { tab: 'about' })
+            focusMainWindow()
+          }
+        }
+      })
+    )
+  )
 
   createMainWindow()
 

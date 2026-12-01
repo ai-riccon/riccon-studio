@@ -9,8 +9,10 @@ import {
 import { IpcRegistry, type IpcTransport } from '../registry'
 import {
   DEFAULT_OFFICIAL_MANIFEST_URL,
+  EXTERNAL_MODE_UPDATE_NOTE,
   UPDATE_DISABLED_NOTE,
   checkEngineUpdate,
+  createEngineUpdateLock,
   registerUpdateIpc,
   resolveManifestUrl,
   type UpdateIpcDeps
@@ -51,10 +53,18 @@ function makeManifest(entries: UpdateManifestVersion[]): UpdateManifest {
 interface Harness {
   deps: UpdateIpcDeps
   broadcasts: Array<{ channel: string; payload: unknown }>
+  restartEngine: ReturnType<typeof vi.fn>
 }
 
 function makeHarness(overrides: Partial<UpdateIpcDeps> = {}): Harness {
   const broadcasts: Array<{ channel: string; payload: unknown }> = []
+  const restartEngine = vi.fn(async () => ({
+    status: 'ready' as const,
+    mode: 'bundled' as const,
+    restarts: 1,
+    version: '2.4.8',
+    url: 'http://127.0.0.1:4096'
+  }))
   const deps: UpdateIpcDeps = {
     userDataDir: () => 'C:/tmp/userData',
     readSettings: async () => makeSettings(),
@@ -64,12 +74,13 @@ function makeHarness(overrides: Partial<UpdateIpcDeps> = {}): Harness {
     getBundledVersion: async () => '2.4.3',
     persistEngineVersions: vi.fn(async () => undefined),
     getEngineState: () => ({ status: 'ready', mode: 'bundled', restarts: 0 }),
+    restartEngine: restartEngine as unknown as UpdateIpcDeps['restartEngine'],
     broadcast: (channel, payload) => {
       broadcasts.push({ channel, payload })
     },
     ...overrides
   }
-  return { deps, broadcasts }
+  return { deps, broadcasts, restartEngine }
 }
 
 function makeRegistry(): { registry: IpcRegistry; handled: string[] } {
@@ -257,11 +268,98 @@ describe('update IPC handlers', () => {
       entry: { version: string }
       bundledVersion: string
       persistSettings: unknown
+      onProgress?: (progress: { target: string; phase: string }) => void
     }
     expect(call.entry.version).toBe('2.4.8')
     expect(call.bundledVersion).toBe('2.4.3')
     expect(call.persistSettings).toBe(harness.deps.persistEngineVersions)
-    expect(harness.broadcasts.some((item) => item.channel === 'update:progress')).toBe(true)
+    await vi.waitFor(() => {
+      expect(harness.restartEngine).toHaveBeenCalledTimes(1)
+    })
+    await vi.waitFor(() => {
+      expect(
+        harness.broadcasts.some(
+          (item) =>
+            item.channel === 'update:progress' &&
+            (item.payload as { phase?: string }).phase === 'done'
+        )
+      ).toBe(true)
+    })
+  })
+
+  it('update:check returns external-mode unavailability without network (T038)', async () => {
+    const fetchManifest = vi.fn()
+    const harness = makeHarness({
+      readSettings: async () =>
+        makeSettings({ engine: { mode: 'external', activeVersion: null, previousVersion: null } }),
+      fetchManifest: fetchManifest as unknown as UpdateIpcDeps['fetchManifest']
+    })
+    const { registry } = makeRegistry()
+    registerUpdateIpc(registry, harness.deps)
+    const result = await registry.dispatch('update:check', { target: 'engine' })
+    expect(result).toMatchObject({
+      target: 'engine',
+      available: false,
+      notes: EXTERNAL_MODE_UPDATE_NOTE
+    })
+    expect(fetchManifest).not.toHaveBeenCalled()
+  })
+
+  it('install emits failed when engine restart fails after install (T037)', async () => {
+    const fetchManifest = vi.fn(async () => makeManifest([entry('2.4.8')]))
+    const install = vi.fn(async () => ({}))
+    const restartEngine = vi.fn(async () => ({
+      status: 'failed' as const,
+      mode: 'bundled' as const,
+      restarts: 1,
+      error: { code: 'ENGINE_START_FAILED' as const, message: 'spawn failed' }
+    }))
+    const harness = makeHarness({
+      fetchManifest: fetchManifest as unknown as UpdateIpcDeps['fetchManifest'],
+      install: install as unknown as UpdateIpcDeps['install'],
+      restartEngine: restartEngine as unknown as UpdateIpcDeps['restartEngine']
+    })
+    const { registry } = makeRegistry()
+    registerUpdateIpc(registry, harness.deps)
+    await registry.dispatch('update:install', { target: 'engine', version: '2.4.8' })
+    await vi.waitFor(() => {
+      expect(
+        harness.broadcasts.some(
+          (item) =>
+            item.channel === 'update:progress' &&
+            (item.payload as { phase?: string }).phase === 'failed'
+        )
+      ).toBe(true)
+    })
+    const failed = harness.broadcasts.find(
+      (item) => (item.payload as { phase?: string }).phase === 'failed'
+    )?.payload as { error?: { message?: string } }
+    expect(failed.error?.message).toContain('重启失败')
+  })
+
+  it('holds the update lock during install and releases after completion (T043)', async () => {
+    let resolveInstall: (() => void) | undefined
+    const install = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveInstall = resolve
+        })
+    )
+    const lock = createEngineUpdateLock()
+    const fetchManifest = vi.fn(async () => makeManifest([entry('2.4.8')]))
+    const harness = makeHarness({
+      fetchManifest: fetchManifest as unknown as UpdateIpcDeps['fetchManifest'],
+      install: install as unknown as UpdateIpcDeps['install'],
+      updateLock: lock
+    })
+    const { registry } = makeRegistry()
+    registerUpdateIpc(registry, harness.deps)
+    await registry.dispatch('update:install', { target: 'engine', version: '2.4.8' })
+    expect(lock.isBusy()).toBe(true)
+    resolveInstall?.()
+    await vi.waitFor(() => {
+      expect(lock.isBusy()).toBe(false)
+    })
   })
 
   it('update:rollback rejects external mode and returns engine state on success', async () => {
@@ -280,7 +378,8 @@ describe('update IPC handlers', () => {
     const { registry: registry2 } = makeRegistry()
     registerUpdateIpc(registry2, harness.deps)
     const result = await registry2.dispatch('update:rollback', undefined)
-    expect(result).toEqual({ ok: true, state: { status: 'ready', mode: 'bundled', restarts: 0 } })
+    expect(result).toMatchObject({ ok: true, state: { status: 'ready', version: '2.4.8' } })
     expect(rollback).toHaveBeenCalledTimes(1)
+    expect(harness.restartEngine).toHaveBeenCalledTimes(1)
   })
 })

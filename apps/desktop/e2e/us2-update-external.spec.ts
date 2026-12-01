@@ -8,11 +8,13 @@ import {
   allocateFreePort,
   countEngineProcesses,
   isProcessAlive,
-  readEngineRegistration
+  readEngineRegistration,
+  waitForEnginePid
 } from './fixtures/engine'
+import { buildFakeEngine } from './fixtures/fake-engine'
 import {
   buildManifest,
-  createZipFixture,
+  createZipFromFile,
   startMockUpdateServer,
   type MockUpdateServer
 } from './fixtures/mock-update-server'
@@ -70,6 +72,24 @@ async function seedMirrorSettings(userDataDir: string, baseUrl: string): Promise
   await writeFile(path.join(userDataDir, 'settings.json'), JSON.stringify(settings, null, 2), 'utf8')
 }
 
+interface EngineStateSnapshot {
+  status: string
+  version?: string
+  url?: string
+  restarts: number
+}
+
+async function readEngineState(page: Page): Promise<EngineStateSnapshot> {
+  return await page.evaluate(async () => {
+    const api = (
+      globalThis as unknown as {
+        riccon: { engine: { getState(): Promise<EngineStateSnapshot> } }
+      }
+    ).riccon
+    return await api.engine.getState()
+  })
+}
+
 async function openSettings(page: Page): Promise<void> {
   await expect(page.getByText(/引擎就绪/)).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: /设\s*置/ }).click()
@@ -84,7 +104,9 @@ test.describe('场景 5–7：引擎更新通道（localhost mock 清单）', ()
   test.beforeAll(async () => {
     workDir = await mkdtemp(path.join(tmpdir(), 'riccon-us2-e2e-'))
     server = await startMockUpdateServer()
-    const zip = await createZipFixture({ workDir, version: '2.4.8' })
+    // T037：安装包为可运行「假引擎」（报告版本 2.4.8），以验证安装后自动重启与运行版本切换
+    const fakeEngine = await buildFakeEngine(workDir, '2.4.8')
+    const zip = await createZipFromFile({ workDir, version: '2.4.8', sourceFile: fakeEngine })
     zipSha = zip.sha256
     server.addZip(zip.version, await readFile(zip.zipPath))
   })
@@ -125,8 +147,12 @@ test.describe('场景 5–7：引擎更新通道（localhost mock 清单）', ()
     test.info().annotations.push({ type: 'evidence', description: '场景5 更新检查与不可装标记已断言' })
   })
 
-  test('场景6：安装新版本后 activeVersion 更新，回滚恢复上一版本', async ({ window, userDataDir }) => {
-    test.setTimeout(180_000)
+  test('场景6：安装后自动重启至新版本，回滚后恢复上一版本（T037）', async ({
+    window,
+    userDataDir,
+    stateDir
+  }) => {
+    test.setTimeout(240_000)
     await seedMirrorSettings(userDataDir, server.baseUrl)
     server.setManifest(
       buildManifest(server.baseUrl, [
@@ -134,14 +160,31 @@ test.describe('场景 5–7：引擎更新通道（localhost mock 清单）', ()
       ])
     )
     await openSettings(window)
+    const before = await readEngineState(window)
+    const pidBefore = (await readEngineRegistration(stateDir))?.pid
+    expect(before.status).toBe('ready')
+    expect(before.version).toBe('2.4.3')
+    expect(pidBefore).toBeDefined()
+
     await window.getByRole('button', { name: /检查更新/ }).click()
     await expect(window.getByText('可安装', { exact: true })).toBeVisible({ timeout: 20_000 })
 
     await window.getByRole('button', { name: /安装更新/ }).click()
-    await expect(window.getByText(/更新进度：完成/)).toBeVisible({ timeout: 60_000 })
+    await expect(window.getByText(/更新进度：完成/)).toBeVisible({ timeout: 90_000 })
     await expect
       .poll(async () => (await readSettings(window)).engine.activeVersion, { timeout: 30_000 })
       .toBe('2.4.8')
+    // T037：自动重启后的运行版本与 PID 变化
+    await expect(window.getByText(/引擎就绪（v2\.4\.8）/)).toBeVisible({ timeout: 60_000 })
+    await expect
+      .poll(async () => (await readEngineState(window)).version, { timeout: 30_000 })
+      .toBe('2.4.8')
+    const pidAfterInstall = await waitForEnginePid(stateDir, {
+      excludePid: pidBefore,
+      timeoutMs: 20_000
+    })
+    expect(pidAfterInstall).not.toBeNull()
+    expect(pidAfterInstall).not.toBe(pidBefore)
 
     const rollbackButton = window.getByRole('button', { name: /回滚到上一版本/ })
     await expect(rollbackButton).toBeEnabled({ timeout: 30_000 })
@@ -150,7 +193,14 @@ test.describe('场景 5–7：引擎更新通道（localhost mock 清单）', ()
     await expect
       .poll(async () => (await readSettings(window)).engine.activeVersion, { timeout: 30_000 })
       .toBe('2.4.3')
-    await expect(window.getByText(/引擎就绪/)).toBeVisible()
+    // 回滚后自动重启回内置 2.4.3，PID 再次变化
+    await expect(window.getByText(/引擎就绪（v2\.4\.3）/)).toBeVisible({ timeout: 60_000 })
+    const pidAfterRollback = await waitForEnginePid(stateDir, {
+      excludePid: pidAfterInstall ?? -1,
+      timeoutMs: 20_000
+    })
+    expect(pidAfterRollback).not.toBeNull()
+    expect(pidAfterRollback).not.toBe(pidAfterInstall)
   })
 
   test('场景7：SHA256 不符拒绝安装并保留旧版本', async ({ window, userDataDir }) => {
@@ -242,6 +292,24 @@ test.describe('场景8：外部 server（真实引擎扮演）', () => {
     expect(settings.externalServer.url).toBe(endpoint.url)
     expect(settings.externalServer.hasSecret).toBe(true)
     expect('secretRef' in settings.externalServer).toBe(false)
+
+    // T038：external 模式下更新入口灰置 + 后端不可用（不联网）
+    await expect(window.getByRole('button', { name: /检查更新/ })).toBeDisabled({ timeout: 15_000 })
+    await expect(window.getByRole('button', { name: /安装更新/ })).toBeDisabled()
+    await expect(window.getByRole('button', { name: /回滚到上一版本/ })).toBeDisabled()
+    await expect(
+      window.getByText(/外部 server 模式下已禁用引擎更新与回滚/)
+    ).toBeVisible()
+    const externalCheck = await window.evaluate(async () => {
+      const api = (
+        globalThis as unknown as {
+          riccon: { update: { check(input: { target: 'engine' }): Promise<{ available: boolean; notes?: string }> } }
+        }
+      ).riccon
+      return await api.update.check({ target: 'engine' })
+    })
+    expect(externalCheck.available).toBe(false)
+    expect(externalCheck.notes ?? '').toContain('外部 server')
 
     const registration = await readEngineRegistration(externalStateDir)
     expect(registration).not.toBeNull()

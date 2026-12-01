@@ -7,6 +7,7 @@ import {
   type ExternalServerInput,
   type RError
 } from '@riccon/shared'
+import { isEngineVersionCompatible, SDK_ENGINE_COMPAT } from './version'
 
 /**
  * 外部 opencode server（T022，data-model.md AppSettings.externalServer / FR-004）：
@@ -105,6 +106,26 @@ function authFailed(detail: string): RError {
   }
 }
 
+/** T040：响应不具 opencode 服务特征（/api/info 需含 version + pid）。 */
+function notOpencodeError(detail: string): RError {
+  return {
+    code: 'EXTERNAL_UNREACHABLE',
+    message: '目标不是可用的 opencode 服务',
+    detail,
+    action: 'openSettings'
+  }
+}
+
+/** T040：版本不满足当前 SDK 兼容谓词。 */
+function incompatibleVersionError(version: string): RError {
+  return {
+    code: 'ENGINE_INCOMPATIBLE',
+    message: '外部 server 版本与当前客户端不兼容',
+    detail: `需 ${SDK_ENGINE_COMPAT.major}.${SDK_ENGINE_COMPAT.minor}.x，实际 ${version}，请升级客户端或更换 server 版本`,
+    action: 'openSettings'
+  }
+}
+
 /** 连通测试（GET /api/info；不改变当前模式）。 */
 export async function testExternalConnection(
   input: ExternalServerInput,
@@ -140,19 +161,32 @@ export async function testExternalConnection(
   if (!response.ok) {
     return { ok: false, error: unreachable(`HTTP ${response.status}`) }
   }
-  let version: string | undefined
+  // T040：校验 opencode 服务身份（version+pid）与 SDK 版本兼容
+  let body: unknown
   try {
-    const body = (await response.json()) as unknown
-    if (typeof body === 'object' && body !== null) {
-      const candidate = (body as { version?: unknown }).version
-      if (typeof candidate === 'string' && candidate.length > 0) {
-        version = candidate
-      }
-    }
+    body = (await response.json()) as unknown
   } catch {
-    // /api/info 非 JSON：视为连通但无法确认版本
+    return { ok: false, error: notOpencodeError('/api/info 响应不是合法 JSON') }
   }
-  return version === undefined ? { ok: true } : { ok: true, version }
+  if (typeof body !== 'object' || body === null) {
+    return { ok: false, error: notOpencodeError('/api/info 响应不是对象') }
+  }
+  const candidate = body as { version?: unknown; pid?: unknown }
+  const version =
+    typeof candidate.version === 'string' && candidate.version.length > 0
+      ? candidate.version
+      : undefined
+  const pidOk = typeof candidate.pid === 'number' && Number.isInteger(candidate.pid)
+  if (version === undefined || !pidOk) {
+    return {
+      ok: false,
+      error: notOpencodeError('/api/info 响应缺少 opencode 服务特征（version/pid）')
+    }
+  }
+  if (!isEngineVersionCompatible(version)) {
+    return { ok: false, error: incompatibleVersionError(version) }
+  }
+  return { ok: true, version }
 }
 
 export interface ModePolicy {

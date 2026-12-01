@@ -237,6 +237,18 @@ describe('EngineLifecycle recovery', () => {
     expect(harness.ensureCalls).toHaveLength(2)
   })
 
+  it('manual restart from ready actually respawns (does not return stale state) (T037)', async () => {
+    const harness = createHarness()
+    await harness.lifecycle.start()
+    expect(harness.ensureCalls).toHaveLength(1)
+
+    const restarted = await harness.lifecycle.restart()
+    expect(restarted.status).toBe('ready')
+    expect(restarted.restarts).toBe(1)
+    expect(harness.ensureCalls).toHaveLength(2)
+    expect(harness.stopCalls()).toBeGreaterThanOrEqual(1)
+  })
+
   it('manual restart from failed recovers and counts restarts', async () => {
     const harness = createHarness({
       ensure: async (index) => {

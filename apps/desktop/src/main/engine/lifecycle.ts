@@ -168,6 +168,8 @@ export class EngineLifecycle {
     this.autoRestartUsed = false
     this.setState({ ...this.state, restarts: this.state.restarts + 1 })
     await this.stopServiceQuietly()
+    // 关键：stopServiceQuietly 不改状态；若维持 ready，start() 会 early-return 旧状态（B9/T037 缺陷）
+    this.setState({ status: 'stopped', mode: 'bundled', restarts: this.state.restarts })
     return await this.start()
   }
 

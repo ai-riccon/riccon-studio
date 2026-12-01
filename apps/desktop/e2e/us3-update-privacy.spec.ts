@@ -95,6 +95,23 @@ async function startCountingServer(): Promise<CountingServer> {
   }
 }
 
+test('T036：应用菜单「关于」打开设置-关于页签', async ({ app, window }) => {
+  test.setTimeout(120_000)
+  await expect(window.getByText(/引擎就绪/)).toBeVisible({ timeout: 30_000 })
+  const clicked = await app.evaluate(({ Menu }) => {
+    const item = Menu.getApplicationMenu()?.getMenuItemById('app-menu-about')
+    if (!item) {
+      return false
+    }
+    const click = item.click as unknown as (() => void) | undefined
+    click?.()
+    return true
+  })
+  expect(clicked).toBe(true)
+  await expect(window.getByRole('tab', { name: '关于' })).toHaveAttribute('aria-selected', 'true')
+  await expect(window.getByText('打开日志目录')).toBeVisible({ timeout: 10_000 })
+})
+
 test('场景9：禁用后检查提示「更新已禁用」且无网络请求（dev 降级同样不联网）', async ({
   window,
   userDataDir

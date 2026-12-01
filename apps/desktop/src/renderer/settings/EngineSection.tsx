@@ -254,6 +254,8 @@ export default function EngineSection(): JSX.Element {
     }
   }, [progress, refresh])
 
+  const externalMode = settings?.engine.mode === 'external'
+
   return (
     <Space direction="vertical" size={16} className="settings-section">
       <Descriptions
@@ -315,12 +317,12 @@ export default function EngineSection(): JSX.Element {
         引擎更新
       </Divider>
       <Space wrap>
-        <Button onClick={handleCheckUpdate} loading={busy === 'check'}>
+        <Button onClick={handleCheckUpdate} loading={busy === 'check'} disabled={externalMode}>
           检查更新
         </Button>
         <Button
           type="primary"
-          disabled={check?.available !== true}
+          disabled={externalMode || check?.available !== true}
           onClick={handleInstall}
           loading={busy === 'install'}
         >
@@ -328,13 +330,20 @@ export default function EngineSection(): JSX.Element {
         </Button>
         <Button
           danger
-          disabled={settings?.engine.previousVersion == null}
+          disabled={externalMode || settings?.engine.previousVersion == null}
           onClick={handleRollback}
           loading={busy === 'rollback'}
         >
           回滚到上一版本
         </Button>
       </Space>
+      {externalMode ? (
+        <Alert
+          type="info"
+          showIcon
+          message="外部 server 模式下已禁用引擎更新与回滚；切回内置引擎后可恢复。"
+        />
+      ) : null}
       {check !== null ? (
         <Space direction="vertical" size={2}>
           <Space size={8} wrap>

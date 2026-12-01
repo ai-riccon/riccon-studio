@@ -47,13 +47,17 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
   })
 
   it('subscribes to exactly the contract event channels and returns unsubscribe', () => {
-    const subscriptions: Array<{ channel: string; unsubscribe: () => void }> = []
+    const subscriptions: Array<{
+      channel: string
+      unsubscribe: () => void
+      listener: (payload: unknown) => void
+    }> = []
     const unsubscribed: string[] = []
-    const subscribe: IpcSubscribe = (channel, _listener) => {
+    const subscribe: IpcSubscribe = (channel, listener) => {
       const unsubscribe = (): void => {
         unsubscribed.push(channel)
       }
-      subscriptions.push({ channel, unsubscribe })
+      subscriptions.push({ channel, unsubscribe, listener })
       return unsubscribe
     }
     const bridge = createRicconBridge(makeInvoke([]), subscribe)
@@ -61,17 +65,23 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     const listeners = {
       state: vi.fn(),
       progress: vi.fn(),
-      error: vi.fn()
+      error: vi.fn(),
+      navigate: vi.fn()
     }
     const offState = bridge.onEngineStateChanged(listeners.state)
     bridge.onUpdateProgress(listeners.progress)
     bridge.onAppError(listeners.error)
+    bridge.onNavigateSettings(listeners.navigate)
 
     expect(subscriptions.map((item) => item.channel)).toEqual([
       'engine:stateChanged',
       'update:progress',
-      'app:error'
+      'app:error',
+      'app:navigateSettings'
     ])
+
+    subscriptions[3]?.listener({ tab: 'about' })
+    expect(listeners.navigate).toHaveBeenCalledWith({ tab: 'about' })
 
     offState()
     subscriptions[0]?.unsubscribe()

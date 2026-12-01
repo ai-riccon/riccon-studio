@@ -32,11 +32,35 @@ import type { IpcRegistry } from './registry'
  * 依赖注入以便纯 Node 单测；安全语义（HTTPS 例外仅 localhost、SHA256、N-1）沿用 T020/T021。
  */
 
+/** 引擎更新互斥锁（T043）：安装/回滚期间禁止切换 external 模式。 */
+export interface EngineUpdateLock {
+  isBusy(): boolean
+  begin(): void
+  end(): void
+}
+
+export function createEngineUpdateLock(): EngineUpdateLock {
+  let busy = false
+  return {
+    isBusy: () => busy,
+    begin: () => {
+      busy = true
+    },
+    end: () => {
+      busy = false
+    }
+  }
+}
+
+/** 进程内共享锁（main 将同一实例注入 update IPC 与 EngineModeController）。 */
+export const sharedEngineUpdateLock = createEngineUpdateLock()
+
 /** official 通道占位地址（投产前由企业镜像/官网替换；B7/B8 决策）。 */
 export const DEFAULT_OFFICIAL_MANIFEST_URL =
   'https://updates.riccon.example/opencode/manifest.json'
 
 export const UPDATE_DISABLED_NOTE = '更新已禁用'
+export const EXTERNAL_MODE_UPDATE_NOTE = '外部 server 模式下已禁用引擎更新与回滚'
 
 export interface UpdateIpcDeps {
   userDataDir: () => string
@@ -52,6 +76,10 @@ export interface UpdateIpcDeps {
     previousVersion: string | null
   }) => Promise<void>
   getEngineState: () => EngineRuntimeState
+  /** 更新/回滚完成后自动重启引擎并等待就绪（T037） */
+  restartEngine: () => Promise<EngineRuntimeState>
+  /** 更新互斥锁（T043；默认共享实例） */
+  updateLock?: EngineUpdateLock
   broadcast: (channel: IpcEventChannel, payload: unknown) => void
   fetchManifest?: typeof fetchUpdateManifest
   install?: typeof installEngineUpdate
@@ -98,6 +126,10 @@ export async function checkEngineUpdate(
   fetchOptions?: FetchManifestOptions
 ): Promise<UpdateCheckResult> {
   const currentVersion = await deps.getCurrentEngineVersion()
+  // T038：external 模式后端直接不可用，不联网
+  if (settings.engine.mode === 'external') {
+    return emptyCheck('engine', currentVersion, EXTERNAL_MODE_UPDATE_NOTE)
+  }
   const manifestUrl = resolveManifestUrl(settings)
   if (manifestUrl === null) {
     return emptyCheck('engine', currentVersion, UPDATE_DISABLED_NOTE)
@@ -219,13 +251,56 @@ export function registerUpdateIpc(registry: IpcRegistry, deps: UpdateIpcDeps): v
       persistSettings: deps.persistEngineVersions
     }
     const install = deps.install ?? installEngineUpdate
-    void install(installOptions).catch((error: unknown) => {
-      // 诊断日志（不含凭证）；用户侧错误经 update:progress failed 展示
-      console.error(
-        '[update] 引擎更新失败:',
-        isRError(error) ? `${error.code} | ${error.detail ?? error.message}` : error
-      )
-    })
+    const lock = deps.updateLock ?? sharedEngineUpdateLock
+    lock.begin()
+    // T037：done 延迟到引擎重启就绪后再发（失败发 failed 并给出可读原因）
+    const installProgress = (progress: UpdateProgress): void => {
+      if (progress.phase === 'done') {
+        return
+      }
+      deps.broadcast('update:progress', progress)
+    }
+    void install({ ...installOptions, onProgress: installProgress })
+      .then(async () => {
+        try {
+          const state = await deps.restartEngine()
+          if (state.status === 'ready') {
+            deps.broadcast('update:progress', { target: 'engine', phase: 'done' })
+          } else {
+            deps.broadcast('update:progress', {
+              target: 'engine',
+              phase: 'failed',
+              error: {
+                code: 'ENGINE_START_FAILED',
+                message: '更新已安装，但引擎重启失败，请手动重试',
+                ...(state.error?.message !== undefined ? { detail: state.error.message } : {}),
+                action: 'retry'
+              }
+            })
+          }
+        } catch (error) {
+          deps.broadcast('update:progress', {
+            target: 'engine',
+            phase: 'failed',
+            error: {
+              code: 'ENGINE_START_FAILED',
+              message: '更新已安装，但引擎重启失败，请手动重试',
+              detail: error instanceof Error ? error.message : String(error),
+              action: 'retry'
+            }
+          })
+        }
+      })
+      .catch((error: unknown) => {
+        // 安装失败已在 installProgress 中转发 failed；此处仅诊断日志（不含凭证）
+        console.error(
+          '[update] 引擎更新失败:',
+          isRError(error) ? `${error.code} | ${error.detail ?? error.message}` : error
+        )
+      })
+      .finally(() => {
+        lock.end()
+      })
     return { accepted: true }
   })
 
@@ -241,7 +316,32 @@ export function registerUpdateIpc(registry: IpcRegistry, deps: UpdateIpcDeps): v
       onProgress: (progress) => deps.broadcast('update:progress', progress)
     }
     const rollback = deps.rollback ?? rollbackEngineUpdate
-    const result = await rollback(rollbackOptions)
-    return { ok: result.ok, state: deps.getEngineState() }
+    const lock = deps.updateLock ?? sharedEngineUpdateLock
+    lock.begin()
+    try {
+      const rollbackProgress = (progress: UpdateProgress): void => {
+        if (progress.phase === 'done') {
+          return
+        }
+        deps.broadcast('update:progress', progress)
+      }
+      const result = await rollback({ ...rollbackOptions, onProgress: rollbackProgress })
+      if (!result.ok) {
+        return { ok: false, state: deps.getEngineState() }
+      }
+      const state = await deps.restartEngine()
+      if (state.status !== 'ready') {
+        throw {
+          code: 'UPDATE_INSTALL_FAILED',
+          message: '引擎回滚完成，但重启失败，请手动重试',
+          detail: state.error?.message,
+          action: 'retry'
+        } satisfies RError
+      }
+      deps.broadcast('update:progress', { target: 'engine', phase: 'done' })
+      return { ok: true, state }
+    } finally {
+      lock.end()
+    }
   })
 }

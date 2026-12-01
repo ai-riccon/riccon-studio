@@ -33,7 +33,8 @@ describe('IPC contract channel lists', () => {
     expect([...IPC_EVENT_CHANNELS]).toEqual([
       'engine:stateChanged',
       'update:progress',
-      'app:error'
+      'app:error',
+      'app:navigateSettings'
     ])
   })
 

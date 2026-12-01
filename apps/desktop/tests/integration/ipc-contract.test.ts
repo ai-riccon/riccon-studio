@@ -108,6 +108,7 @@ describe('IPC contract integration', () => {
     bridge.onEngineStateChanged(() => undefined)
     bridge.onUpdateProgress(() => undefined)
     bridge.onAppError(() => undefined)
+    bridge.onNavigateSettings(() => undefined)
 
     expect([...invoked].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
     const eventChannels = new Set(IPC_EVENT_CHANNELS as readonly string[])

@@ -51,10 +51,14 @@ export interface IpcInvokeMap {
 
 export type IpcInvokeChannel = keyof IpcInvokeMap
 
+export type SettingsTab = 'engine' | 'update' | 'privacy' | 'about'
+
 export interface IpcEventMap {
   'engine:stateChanged': EngineRuntimeState
   'update:progress': UpdateProgress
   'app:error': RError
+  /** 菜单等主进程入口导航到设置页签（T036） */
+  'app:navigateSettings': { tab: SettingsTab }
 }
 
 export type IpcEventChannel = keyof IpcEventMap
@@ -81,7 +85,8 @@ export const IPC_INVOKE_CHANNELS = [
 export const IPC_EVENT_CHANNELS = [
   'engine:stateChanged',
   'update:progress',
-  'app:error'
+  'app:error',
+  'app:navigateSettings'
 ] as const satisfies readonly IpcEventChannel[]
 
 type AssertNever<T extends never> = T
