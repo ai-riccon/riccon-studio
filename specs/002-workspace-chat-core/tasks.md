@@ -150,7 +150,7 @@
 - [X] T046 文档与契约同步：`specs/002-workspace-chat-core/quickstart.md`、`contracts/ipc-contract.md`、`.sdd/testing-standards.md` 如有漂移；验证：derived 文档与 .sdd 一致
 - [X] T047 quickstart 场景实跑与证据准备：按 `quickstart.md` 跑 US1–US6 手工场景；记录截图/命令输出到 `.sdd/features/002-workspace-chat-core/acceptance/` 预备目录（最终由 auditor 复核）
 - [X] T048 [US6] B9 截图审阅 UX 修复：① 上下文面板折叠态保留可见展开入口（右侧窄轨/浮动按钮或 ChatHeader 面板切换），1024/960 可手动展开并验证 aria-expanded；② 引擎注入的长 system/synthetic 文本（工具目录变更等）默认折叠为一行摘要、可展开，不铺满消息区；③ ConnectionBanner 与引擎状态一致（engine ready + connection disconnected → “正在连接引擎…”；仅 engine 非 ready 才显示“引擎未连接”）；④ 滚动条细化（accent 细条，不抢视觉）。文件：`renderer/app-shell/AppShell.tsx`、`renderer/sessions/{ChatHeader,MessageItem,ConnectionBanner}.tsx`、`renderer/App.tsx`、`renderer/styles.css`；测试 `visual/context-panel/responsive/refresh` + `e2e/us7-ui-ux.spec.ts`（更新三档截图）；引用 spec §FR-034/035、SC-017（不改事实源）
-- [ ] T049 001 E2E 壳兼容修复（跨特性）：更新 `apps/desktop/e2e/us1-shell-engine.spec.ts` 选择器以适配 002 新三栏壳（`.app-shell__header`→`.ric-topbar`、`.app-shell__home`→`.ric-empty-state`）；`.app-shell__footer` 重启计数断言改为「引擎就绪 + 引擎 PID 变化」并声明非削弱；场景4 header 同步；跑 001 全套 E2E（us1-shell-engine/us2-update-external/us3-update-privacy），记录测试修改声明与结果（001 覆盖不得删除）
+- [X] T049 001 E2E 壳兼容修复（跨特性）：更新 `apps/desktop/e2e/us1-shell-engine.spec.ts` 选择器以适配 002 新三栏壳（`.app-shell__header`→`.ric-topbar`、`.app-shell__home`→`.ric-empty-state`）；`.app-shell__footer` 重启计数断言改为「引擎就绪 + 引擎 PID 变化」并声明非削弱；场景4 header 同步；跑 001 全套 E2E（us1-shell-engine/us2-update-external/us3-update-privacy），记录测试修改声明与结果（001 覆盖不得删除）
 
 ---
 
