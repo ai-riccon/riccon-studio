@@ -1,5 +1,7 @@
 appId: com.riccon.studio
 productName: Riccon Studio
+# package.json 中 electron 为 semver range；builder 需精确版本（打包时下载对应平台二进制）
+electronVersion: 45.5.0
 directories:
   buildResources: build
   output: dist
@@ -12,14 +14,25 @@ files:
   - '!vitest*.config.{js,ts,mjs,cjs}'
   - '!tsconfig*.json'
   - '!{.eslintcache,eslint.config.mjs,.editorconfig,README.md}'
+  # 引擎二进制经 extraResources 注入（不以 asar 内文件形式重复打包）
+  - '!resources/engine/**'
 asarUnpack:
-  - resources/**
+  # @opencode/client 为 ESM-only（main 动态 import）；解包避免 asar 内 ESM 解析限制
+  - node_modules/@opencode/client/**
+extraResources:
+  - from: resources/engine
+    to: engine
+    filter:
+      - '**/*'
+# 不配置发布通道；electron-updater 通过运行时 feed（mirror）或构建期 app-update.yml 使用
+publish: null
 win:
   target:
     - target: nsis
       arch:
         - x64
   executableName: riccon-studio
+  # 投产前建议代码签名（证书经 CSC_LINK/CSC_KEY_PASSWORD 注入 CI）；未签名内测包会触发 SmartScreen 提示
 nsis:
   oneClick: false
   perMachine: false
@@ -29,11 +42,27 @@ nsis:
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
 mac:
-  # 投产前置：签名 + 公证证书（research R4）；当前仅目标占位
+  # 投产前置：Apple Developer ID 证书签名 + 公证（research R4）
+  # CI 需注入：CSC_LINK/CSC_KEY_PASSWORD（签名）、APPLE_ID/APPLE_APP_SPECIFIC_PASSWORD/APPLE_TEAM_ID（notarize）
   target:
-    - dmg
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    # zip 供 electron-updater 增量更新通道使用
+    - target: zip
+      arch:
+        - x64
+        - arm64
   category: public.app-category.developer-tools
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  # 未签名/未公证的 dmg 仅可内测使用；站外分发需公证，否则 Gatekeeper 拦截
 linux:
+  # AppImage 供终端用户直接运行；deb 供内网软件源分发
   target:
     - AppImage
+    - deb
   category: Development
+  maintainer: riccon-studio <dev@riccon.example>
+  synopsis: Riccon Studio 桌面客户端

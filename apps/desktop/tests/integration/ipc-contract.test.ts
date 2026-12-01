@@ -102,6 +102,7 @@ describe('IPC contract integration', () => {
     await bridge.update.install({ target: 'app', version: '1.0.0' })
     await bridge.update.rollback()
     await bridge.app.getInfo()
+    await bridge.app.openLogs()
     await bridge.workspaces.list()
 
     bridge.onEngineStateChanged(() => undefined)

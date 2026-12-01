@@ -118,10 +118,10 @@ description: "Task list for 001-desktop-shell"
 
 ## Phase 6: Polish & Cross-Cutting
 
-- [ ] T032 [P] 关于页与诊断：`src/renderer/settings/AboutSection.tsx`（`app:getInfo`、打开日志目录 action `openLogs`）
-- [ ] T033 [P] 三平台构建配置：完善 `apps/desktop/electron-builder.yml` macOS/Linux 目标与签名注解（mac 投产需签名+公证，见 research R4）、CI 构建矩阵占位
-- [ ] T034 文档：`apps/desktop/README.md`（开发/构建/引擎镜像双产物规范/许可 NOTICE）
-- [ ] T035 L4 打包 smoke：`scripts/pack-smoke.mjs`（win nsis 打包 + 启动探针 + 退出清理；无残留进程）
+- [x] T032 [P] 关于页与诊断：`src/renderer/settings/AboutSection.tsx`（`app:getInfo`、打开日志目录 action `openLogs`）
+- [x] T033 [P] 三平台构建配置：完善 `apps/desktop/electron-builder.yml` macOS/Linux 目标与签名注解（mac 投产需签名+公证，见 research R4）、CI 构建矩阵占位
+- [x] T034 文档：`apps/desktop/README.md`（开发/构建/引擎镜像双产物规范/许可 NOTICE）
+- [x] T035 L4 打包 smoke：`scripts/pack-smoke.mjs`（win nsis 打包 + 启动探针 + 退出清理；无残留进程）
 
 ---
 

@@ -1,5 +1,6 @@
 import { Drawer, Tabs } from 'antd'
 import type { JSX } from 'react'
+import AboutSection from './AboutSection'
 import EngineSection from './EngineSection'
 import PrivacySection from './PrivacySection'
 import UpdateSection from './UpdateSection'
@@ -18,7 +19,8 @@ export default function SettingsDrawer({ open, onClose }: SettingsDrawerProps): 
         items={[
           { key: 'engine', label: '引擎', children: <EngineSection /> },
           { key: 'update', label: '更新', children: <UpdateSection /> },
-          { key: 'privacy', label: '隐私', children: <PrivacySection /> }
+          { key: 'privacy', label: '隐私', children: <PrivacySection /> },
+          { key: 'about', label: '关于', children: <AboutSection /> }
         ]}
       />
     </Drawer>

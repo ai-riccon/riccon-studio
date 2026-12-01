@@ -1,3 +1,4 @@
+import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, safeStorage, session, shell } from 'electron'
 import type { AppInfo, AppSettingsPatch, IpcEventChannel } from '@riccon/shared'
@@ -8,6 +9,7 @@ import {
   resolveEnginePlatform,
   resolveResourcesEngineDir
 } from './engine/locate'
+import { registerAppIpc } from './ipc/app'
 import {
   EngineModeController,
   registerEngineIpc,
@@ -236,18 +238,28 @@ async function bootstrap(): Promise<void> {
   }
   const registry = new IpcRegistry(transport)
 
-  registry.register('app:getInfo', (): AppInfo => {
-    const state = controller.getState()
-    const info: AppInfo = {
-      appVersion: app.getVersion(),
-      platform: process.platform,
-      arch: process.arch
+  registerAppIpc(registry, {
+    getAppInfo: (): AppInfo => {
+      const state = controller.getState()
+      const info: AppInfo = {
+        appVersion: app.getVersion(),
+        platform: process.platform,
+        arch: process.arch
+      }
+      const engineVersion = state.version ?? undefined
+      if (state.status === 'ready' && engineVersion !== undefined && state.url !== undefined) {
+        info.engine = { version: engineVersion, url: state.url }
+      }
+      return info
+    },
+    openLogs: async () => {
+      const logsDir = join(userDataDir, 'logs')
+      await mkdir(logsDir, { recursive: true })
+      const failure = await shell.openPath(logsDir)
+      if (failure.length > 0) {
+        throw new Error(`无法打开日志目录: ${failure}`)
+      }
     }
-    const engineVersion = state.version ?? undefined
-    if (state.status === 'ready' && engineVersion !== undefined && state.url !== undefined) {
-      info.engine = { version: engineVersion, url: state.url }
-    }
-    return info
   })
   registry.register('settings:get', () => settingsStore.getView())
   registry.register('settings:update', async (patch) => settingsStore.update(sanitizeSettingsPatch(patch)))

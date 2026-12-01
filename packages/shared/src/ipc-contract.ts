@@ -45,6 +45,7 @@ export interface IpcInvokeMap {
   }
   'update:rollback': { request: undefined; response: UpdateRollbackResult }
   'app:getInfo': { request: undefined; response: AppInfo }
+  'app:openLogs': { request: undefined; response: { ok: boolean } }
   'workspaces:list': { request: undefined; response: WorkspaceRef[] }
 }
 
@@ -72,6 +73,7 @@ export const IPC_INVOKE_CHANNELS = [
   'update:install',
   'update:rollback',
   'app:getInfo',
+  'app:openLogs',
   'workspaces:list'
 ] as const satisfies readonly IpcInvokeChannel[]
 

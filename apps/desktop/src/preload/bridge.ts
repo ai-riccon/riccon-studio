@@ -63,6 +63,7 @@ export interface RicconBridge {
   }
   app: {
     getInfo(): Promise<IpcReply<AppInfo>>
+    openLogs(): Promise<IpcReply<{ ok: boolean }>>
   }
   workspaces: {
     list(): Promise<IpcReply<WorkspaceRef[]>>
@@ -97,7 +98,8 @@ export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): 
       rollback: () => call<UpdateRollbackResult>('update:rollback')
     },
     app: {
-      getInfo: () => call<AppInfo>('app:getInfo')
+      getInfo: () => call<AppInfo>('app:getInfo'),
+      openLogs: () => call<{ ok: boolean }>('app:openLogs')
     },
     workspaces: {
       list: () => call<WorkspaceRef[]>('workspaces:list')
