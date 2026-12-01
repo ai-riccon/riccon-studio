@@ -8,12 +8,12 @@
     "branch": "002-workspace-chat-core",
     "phase": "implement",
     "gate": "B9 测试核验通过 @a90dff2（L0/L1 416/shared 50/L2 5/L5 us7/L4）；截图审阅发现 4 项 UX 缺陷 → 新增 T048，B10 = T042–T044 + T048",
-    "next": "接续 builder 031d16fd 派发 B10（T042–T044 + T048：mock provider 场景/1000 条长会话/E2E 整合/UX 修复）；批后 lead 独立核验（L5 全套 002 + 更新截图 + L4）"
+    "next": "等待 B10 回调 → 核验 batch-report + 重跑 L0/L1/L2/L4 + 全 002 L5（含 us6-long/us7）+ 审阅更新截图 → 勾选范围一致 → B11（T045–T047 全量收口/文档/quickstart）"
   },
   "head": "a90dff2",
   "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
-    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B10", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 9, "status": "idle", "last_batch": "002-B9 (T037-T041) 核验通过（含 T048 待修）" },
+    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B10", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 10, "status": "running", "last_batch": "002-B10 (T042-T044+T048)" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
