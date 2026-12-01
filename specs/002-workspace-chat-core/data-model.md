@@ -146,7 +146,7 @@ failed --引擎恢复/手动重试--> connecting
 |---|---|
 | `text.delta` | `{sessionID, messageID, ordinal, delta}` |
 | `reasoning.delta` | `{sessionID, messageID, ordinal, delta}` |
-| `tool` | `{sessionID, messageID, toolID, name?:string, phase:'called'\|'progress'\|'success'\|'failed', input?, output?, error?}`（SDK 2.4.3 tool 事件不含工具名 → name 可空，UI 先显示占位，message.updated/终态快照补齐） |
+| `tool` | `{sessionID, messageID, toolID, name:string, phase:'called'\|'progress'\|'success'\|'failed', input?, output?, error?}`（SDK 2.4.3 tool 事件不含工具名 → name 允许空串，UI 先显示占位，message.updated/终态快照补齐） |
 | `step` | `{sessionID, messageID, phase:'started'\|'streamed'\|'ended'\|'failed', ...}` |
 | `session` | `{sessionID, kind:'created'\|'renamed'\|'archived'\|'unarchived'\|'deleted'\|'status'\|'execution'\|'idle', title?, status?, outcome?, error?}`（`execution` 为生成终态判据；`idle` 仅兼容兜底） |
 | `permission` | `{sessionID, directory?:string, kind:'asked'\|'replied', request?, requestID?, decision?}`（directory 来自事件 location，用于跨工作空间角标） |

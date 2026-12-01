@@ -96,3 +96,17 @@
 2. 派发 B1（T001–T005）；批次收口含 L4 构建探针（依赖变更）。
 3. B10 的 T043 先做 `experimental.session.import` spike；不可用即按任务回退 synthetic 并记录。
 4. 不需再次运行 `/speckit-analyze`；后续 converge 追加任务后按需重跑。
+
+---
+
+## Round 2（2026-12-02 01:59，B1 核验后）
+
+**输入**：spec/plan/tasks（T001–T005 [X]）/research/data-model/contracts/quickstart + checklists + constitution；B1 代码提交 `f240275`，核验 HEAD `512d4e6`，修正提交 `efbbe27`。
+
+| ID | Category | Severity | Location(s) | Summary | Recommendation | Status |
+|---|---|---|---|---|---|---|
+| R2-1 | Consistency | LOW | data-model.md §ChatEvent.tool vs packages/shared/src/chat.ts | B1 实现 `ToolEvent.name: string`（允许空串），data-model 原写 `name?:string` | data-model 统一为 `name:string（允许空串，UI 占位）` | ✅ 已修正 |
+| R2-2 | Coverage / planned | MEDIUM | tasks.md T007；contracts §错误契约 | `RErrorCode` 扩展未在 B1 范围，当前 `ChatConnectionState.error.code` 暂为 string | T007 写入边界已加入 `packages/shared/src/engine.ts` RErrorCode + 测试；B2 完成前不视为交付完成 | ✅ 已登记到 B2 |
+| R2-3 | Risk | LOW | B1 报告；plan §L4 | L4 仅 build，未做 Electron 启动探针/打包 smoke | converge 必查打包 smoke；已入 `current.json.risk_watch` | ⏳ converge 必查 |
+
+**Round 2 结论**：无 CRITICAL / HIGH；B1 落地与契约/数据模型一致（除已修正的 `ToolEvent.name` 表述）。B2 可继续接续实现（T006–T010）。
