@@ -44,3 +44,10 @@
 - 决策：契约补充类型字段定义已写入 contracts/ipc-contract.md（与 B2 实现对齐）；引擎二进制 gitignore 策略定为「二进制不入库、NOTICE 入库」（B8 前生效）
 - 偏差/风险：preload contextBridge 运行时行为待 B4 E2E 覆盖（已记）
 - 下一步：B3 派发（T011–T015 US1 核心，需真实引擎二进制 + @opencode/client）
+
+## 2026-12-01 23:00 batch-verify — B3（T011–T015）独立核验通过（含偏差报备认可）
+- 证据：会话 2001b4cb 空闲；报告 001-B3.md 完整；commit 94d4bba 19 文件与报告一致；spec-lead 于 HEAD 3870c84 重跑 L0/L1 70/70/L2 4/4/L4（out/main 仅 index.js，external 生效）与 opencode.exe --version v2.4.3，数字一致
+- 偏差认可：electron-vite 配置文件名修复（B1 遗留缺陷：electron-vite.config.ts 从未被加载）+ ssr.external 修复——必要修复已报备；RICCON_ENGINE_PORT 隔离端口与 fixture 契约一致
+- 真实引擎冒烟：ensure 336ms、/api/info v2.4.3、无残留、未误杀用户既有 opencode 进程
+- 风险转 B4/T019：Electron 运行时未验证（B4 E2E 覆盖）；默认端口策略（T022/T033）；兼容谓词暂定 2.x（T019 细化）
+- 下一步：B4 派发（T016–T018）
