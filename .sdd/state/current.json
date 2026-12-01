@@ -8,12 +8,12 @@
     "branch": "001-desktop-shell",
     "phase": "implement",
     "gate": "门②已通过；G3 PASS（0 CRITICAL/0 HIGH，两轮）",
-    "next": "B6 派发中（T023–T026：IPC 扩展+设置页+B5 接线、T024 复核、更新/外部 server L2 集成、US2 E2E 场景 5–8）"
+    "next": "B7 派发中（T027–T031 US3：客户端更新可控/隐私基线+设置页区块+单测+E2E 场景 9–10）"
   },
-  "head": "8de8993",
-  "baseline": { "tier": "L0+L1+L2", "passed": 118, "total": 118, "at": "2026-12-01T23:12:00+08:00", "head": "8de8993", "note": "B5 后基线：L0 通过；L1 118/118（13 files，新增 47）；L2 5 passed+1 skipped（真实引擎 6.7s，谓词切换后兼容）；spec-lead 于 HEAD 8de8993 独立重跑确认" },
+  "head": "51458eb",
+  "baseline": { "tier": "L0+L1+L2+L4+L5", "passed": 141, "total": 142, "at": "2026-12-01T23:32:00+08:00", "head": "51458eb", "note": "B6 后基线：L0 通过；L1 133/133（14 files）；L2 12 passed+1 skipped（4 files：mock 清单更新链路+真实引擎外部 server）；L4 build OK（out/main 仅 index.js）；L5 E2E 9/9（27.7s，SC-001 898ms，进程基线 6→6）；spec-lead 于 HEAD 51458eb 独立重跑确认" },
   "sessions": [
-    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 6, "status": "running", "last_batch": "B6 (T023–T026 接线+集成+E2E)" },
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 7, "status": "running", "last_batch": "B7 (T027–T031 US3)" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
@@ -23,9 +23,10 @@
     { "date": "2026-12-01", "gate": "clarify-R3/R4", "type": "tradeoff", "text": "工作空间=类IDE多空间模型；客户端更新可控源+遥测默认关闭；RAGFlow HTTP API集成在企业服务端(适配层)，检索经MCP暴露给opencode，客户端提供知识库入口；限流=用户×模型RPM/TPM/额度+80%告警；非目标六条确认；P1功能=包A(12项)+包B(9项含skill管理)，M1/M2两里程碑；主窗口=单窗口侧边栏；模型配置=动态全量provider" }
   ],
   "risk_watch": [
-    "converge 必查：Electron 二进制惰性下载（首次 dev/E2E 需网络或 ELECTRON_MIRROR）——L4 启动探针延至 B3/B4 补跑",
+    "converge 必查（功能差距）：引擎安装/回滚后未自动重启引擎——spec US2 场景2 要求「应用重启引擎后版本号更新」，待 converge 追加任务",
+    "converge 必查：IPC 契约变更、更新通道安全（patch 作用域校验副作用）、外部凭证、E2E 基座变更",
+    "converge 必查：official 更新源 URL 为占位（投产需真实镜像）；external 模式无持续健康监控",
     "converge 必查：npm 11 allowScripts（electron-winstaller/esbuild）未执行，B8 打包前需环境处理",
-    "converge 必查：本特性横切命中——IPC 契约变更、safeStorage 安全面、packages/shared 共享类型",
-    "SDK 兼容窗口：@opencode/client 2.4.3 与内置二进制版本配对需在 B3/T013 时锁定并校验 /api/info"
+    "converge 必查：L2/E2E 依赖 fetch-engine 产物（新环境需先执行）；单实例焦点断言依赖 Windows 前台语义"
   ]
 }

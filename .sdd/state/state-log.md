@@ -65,3 +65,9 @@
 - 偏差认可：lifecycle.ts 默认谓词替换（T019 要求）
 - 接线遗留（B6 承接）：locate 优先 runtime 安装版；persistSettings 注入 SettingsStore；IPC/设置页
 - 下一步：B6 派发（T023–T026）
+
+## 2026-12-01 23:33 batch-verify — B6（T023–T026）独立核验通过
+- 证据：会话空闲；报告 001-B6.md 完整；commit 68c505c 19 文件；spec-lead 于 HEAD 51458eb 重跑 L0/L1 133/133/L2 12+1 skipped/L4（out/main 仅 index.js）/E2E 9/9（27.7s，SC-001 898ms）全绿；进程基线 6→6
+- 偏差认可：① settings patch 作用域校验（用户改 sourceUrl 仍强制 HTTPS；加载不重验副作用已记录）② 下载临时文件 .zip 扩展 ③ shared AppSettingsPatch.engine 内部字段 ④ store.ts/engine-update.ts 边界外修改（接线必需）
+- 功能差距（converge 必查）：安装/回滚后未自动重启引擎（spec US2 场景2 明文要求），预计 converge 追加任务
+- 下一步：B7 派发（T027–T031 US3）
