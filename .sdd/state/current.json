@@ -8,12 +8,12 @@
     "branch": "002-workspace-chat-core",
     "phase": "implement",
     "gate": "B2 核验通过 @5e2976a：L0 PASS；L1 desktop 236/236 + shared 50/50；L2 5+1 skipped（IPC+真实引擎 lifecycle）；L4 build PASS；tasks T006–T010 [X]",
-    "next": "接续 builder 031d16fd 派发 B3（T011–T015：event-bridge/IPC 装配/theme/events store/三栏骨架）；批后 lead 独立核验（IPC 契约+真实引擎+renderer 测试+L4）"
+    "next": "等待 B3 回调 → 核验 batch-report + HEAD 重跑 L0/L1/L2（IPC 契约/真实引擎生活周期/event-bridge/ipc）+ L4 build → 勾选范围一致 → B4（T016–T019，US1）"
   },
   "head": "9073816",
   "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
-    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B3", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 2, "status": "idle", "last_batch": "002-B2 (T006-T010) 核验通过" },
+    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B3", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 3, "status": "running", "last_batch": "002-B3 (T011-T015)" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [

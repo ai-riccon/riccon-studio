@@ -185,3 +185,8 @@
 - 新增码：RErrorCode +7；gateway 24 用例、connection 12、attachments 8、workspace 10、lifecycle +2
 - 实现假设登记：message.list desc 的 cursor.next=更早页（T021 真实引擎验证）；permission 快照 createdAt=0；session 快照无 retry；main/chat 未装配（T012）
 - 下一步：B3（T011–T015：event-bridge/IPC 装配/theme/events store/三栏骨架）
+
+## 2026-12-02 02:11 b3-dispatch — B3 派发（T011–T015）
+- 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B3
+- 范围：event-bridge/IPC+main 装配/theme tokens/events store/三栏骨架；L4 build（main/chat 进入 bundle）
+- 下一步：等待回调 → lead 独立核验 → B4（US1 T016–T019）
