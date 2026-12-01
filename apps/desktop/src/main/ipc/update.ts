@@ -56,8 +56,10 @@ export interface UpdateIpcDeps {
   fetchManifest?: typeof fetchUpdateManifest
   install?: typeof installEngineUpdate
   rollback?: typeof rollbackEngineUpdate
-  /** 客户端自身更新检查（T027 electron-updater；B6 返回占位） */
+  /** 客户端自身更新检查（T027 electron-updater） */
   checkAppUpdate?: () => Promise<UpdateCheckResult>
+  /** 客户端自身更新下载（T027；进度经 update:progress target=app） */
+  installAppUpdate?: (version: string) => Promise<void>
 }
 
 export function updateError(detail: string, message = '更新操作失败'): RError {
@@ -154,17 +156,29 @@ export function registerUpdateIpc(registry: IpcRegistry, deps: UpdateIpcDeps): v
   })
 
   registry.register('update:install', async ({ target, version }): Promise<UpdateInstallResult> => {
-    if (target === 'app') {
-      throw updateError('客户端更新安装将在后续版本提供', '客户端更新尚未开放')
-    }
     const settings = await deps.readSettings()
-    const failProgress = (error: RError): UpdateInstallResult => {
+    const failProgress = (error: RError, progressTarget: 'app' | 'engine' = 'engine'): UpdateInstallResult => {
       deps.broadcast('update:progress', {
-        target: 'engine',
+        target: progressTarget,
         phase: 'failed',
         error
       } satisfies UpdateProgress)
       return { accepted: false }
+    }
+    if (target === 'app') {
+      if (settings.update.channel === 'disabled') {
+        return failProgress(updateError(UPDATE_DISABLED_NOTE, UPDATE_DISABLED_NOTE), 'app')
+      }
+      if (deps.installAppUpdate === undefined) {
+        throw updateError('客户端更新安装尚未提供', '客户端更新尚未开放')
+      }
+      void deps.installAppUpdate(version).catch((error: unknown) => {
+        console.error(
+          '[update] 客户端更新失败:',
+          isRError(error) ? `${error.code} | ${error.detail ?? error.message}` : error
+        )
+      })
+      return { accepted: true }
     }
     if (settings.engine.mode === 'external') {
       return failProgress(

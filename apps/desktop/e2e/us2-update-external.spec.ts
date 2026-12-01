@@ -73,7 +73,7 @@ async function seedMirrorSettings(userDataDir: string, baseUrl: string): Promise
 async function openSettings(page: Page): Promise<void> {
   await expect(page.getByText(/引擎就绪/)).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: /设\s*置/ }).click()
-  await expect(page.getByText('引擎更新')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText('引擎更新', { exact: true })).toBeVisible({ timeout: 10_000 })
 }
 
 test.describe('场景 5–7：引擎更新通道（localhost mock 清单）', () => {

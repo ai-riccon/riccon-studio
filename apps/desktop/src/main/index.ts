@@ -17,6 +17,7 @@ import { IpcRegistry, type IpcTransport } from './ipc/registry'
 import { registerUpdateIpc } from './ipc/update'
 import { createSecureStorage } from './settings/secure'
 import { SettingsStore } from './settings/store'
+import { AppUpdateManager } from './updater/app-update'
 import { cleanupIncompleteDownloads, resolveRuntimeEngineBinary } from './updater/engine-update'
 
 /**
@@ -149,6 +150,12 @@ async function bootstrap(): Promise<void> {
     userDataDir,
     secureStorage: createSecureStorage(safeStorage)
   })
+  const appUpdate = new AppUpdateManager({
+    readSettings: () => settingsStore.getView(),
+    getAppVersion: () => app.getVersion(),
+    isPackaged: app.isPackaged,
+    broadcast
+  })
 
   const getBundledVersion = async (): Promise<string> => {
     const notice = await readBundledNotice(resourcesEngineDir)
@@ -246,7 +253,9 @@ async function bootstrap(): Promise<void> {
       })
     },
     getEngineState: () => controller.getState(),
-    broadcast
+    broadcast,
+    checkAppUpdate: () => appUpdate.checkForUpdates(),
+    installAppUpdate: () => appUpdate.installUpdate()
   })
   registry.install()
 
@@ -257,6 +266,8 @@ async function bootstrap(): Promise<void> {
   if (settings.engine.mode === 'bundled') {
     void requireLifecycle().start()
   }
+  // 启动静默检查（autoCheck 且非 disabled；dev/未打包降级为静默无操作）
+  void appUpdate.maybeAutoCheck()
 }
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock()

@@ -103,14 +103,14 @@ description: "Task list for 001-desktop-shell"
 
 ### Tests for User Story 3
 
-- [ ] T030 [P] [US3] 单元测试：`updater/__tests__/app-update.test.ts`（禁用逻辑/feed 配置）、`settings/__tests__/privacy.test.ts`（默认 false、同意门控、日志滚动清理）
-- [ ] T031 [US3] E2E：`e2e/us3-update-privacy.spec.ts`（quickstart 场景 9–10）
+- [x] T030 [P] [US3] 单元测试：`updater/__tests__/app-update.test.ts`（禁用逻辑/feed 配置）、`settings/__tests__/privacy.test.ts`（默认 false、同意门控、日志滚动清理）
+- [x] T031 [US3] E2E：`e2e/us3-update-privacy.spec.ts`（quickstart 场景 9–10）
 
 ### Implementation for User Story 3
 
-- [ ] T027 [US3] 实现客户端更新：`apps/desktop/src/main/updater/app-update.ts`（electron-updater generic provider、按 `data-model.md` `AppSettings.update.channel`=disabled 不检查、`AppSettings.update.autoCheck` 控制启动静默检查、进度事件）
-- [ ] T028 [US3] 实现隐私基线：`apps/desktop/src/main/settings/privacy.ts`（按 `data-model.md` `AppSettings.privacy.telemetryOptIn`/`AppSettings.privacy.crashReportingOptIn` 默认 false、同意门控、崩溃日志 `userData/logs/` 本地留存 100MB/7 天滚动）
-- [ ] T029 [US3] 设置页更新与隐私区块：`src/renderer/settings/UpdateSection.tsx`（`AppSettings.update.channel`/`AppSettings.update.sourceUrl`/`AppSettings.update.autoCheck`）、`PrivacySection.tsx`（`AppSettings.privacy.telemetryOptIn`/`AppSettings.privacy.crashReportingOptIn`）
+- [x] T027 [US3] 实现客户端更新：`apps/desktop/src/main/updater/app-update.ts`（electron-updater generic provider、按 `data-model.md` `AppSettings.update.channel`=disabled 不检查、`AppSettings.update.autoCheck` 控制启动静默检查、进度事件）
+- [x] T028 [US3] 实现隐私基线：`apps/desktop/src/main/settings/privacy.ts`（按 `data-model.md` `AppSettings.privacy.telemetryOptIn`/`AppSettings.privacy.crashReportingOptIn` 默认 false、同意门控、崩溃日志 `userData/logs/` 本地留存 100MB/7 天滚动）
+- [x] T029 [US3] 设置页更新与隐私区块：`src/renderer/settings/UpdateSection.tsx`（`AppSettings.update.channel`/`AppSettings.update.sourceUrl`/`AppSettings.update.autoCheck`）、`PrivacySection.tsx`（`AppSettings.privacy.telemetryOptIn`/`AppSettings.privacy.crashReportingOptIn`）
 
 **Checkpoint**: US1–US3 全部可独立验证
 
