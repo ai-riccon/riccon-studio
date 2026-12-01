@@ -20,11 +20,11 @@
 
 **Purpose**: 依赖、共享契约与 E2E 基座骨架
 
-- [ ] T001 在 `apps/desktop/package.json` 显式声明 `@ant-design/icons@5.6.1`、`@tanstack/react-virtual@3.14.31`、`react-markdown@10.1.0`、`remark-gfm@4.0.1`，更新 lockfile；验证：`npm install` + typecheck/lint + **L4 构建探针**（依赖变更命中横切清单，B1 收口执行 `npm run build -w @riccon/desktop`）
-- [ ] T002 实现 E2E mock provider 基座 `apps/desktop/e2e/fixtures/mock-model-server.ts`（OpenAI 兼容 SSE：text/tool_calls/usage/[DONE]；permission 脚本）与 `apps/desktop/e2e/fixtures/workspace.ts`（临时 workspace + `opencode.json` 的 providers/model/permissions + provider 预热等待）；验证：fixture 自检通过，可供 US2/US4 E2E 直接使用（research R6）
-- [ ] T003 实现共享领域类型与常量 `packages/shared/src/chat.ts`（WorkspaceStateView/SessionView/MessageView/PermissionRequestView/SavedPermissionView/AttachmentRef/ChatConnectionState/ChatEvent 与 MAX_* 常量）；测试 `packages/shared/src/__tests__/chat-types.test.ts`；引用 `data-model.md §AttachmentRef.size`、`§SessionMessagesWindow.items`、`§ChatConnectionState.status`
-- [ ] T004 扩展 IPC 契约与 preload：`packages/shared/src/ipc-contract.ts`（workspaces:*、chat:*、chat:events/chat:connection）、`apps/desktop/src/preload/bridge.ts`、`apps/desktop/src/preload/global.d.ts`；测试 `packages/shared/src/__tests__/ipc-contract.test.ts`、`apps/desktop/src/preload/__tests__/bridge.test.ts`；引用 `contracts/ipc-contract.md`
-- [ ] T005 实现共享事件映射纯函数 `packages/shared/src/chat-events.ts`（`toChatEvent`、已知未消费静默、未知/非法载荷返回 null、`session.execution.*` 终态映射）；测试 `packages/shared/src/__tests__/chat-events.test.ts`；引用 `data-model.md §ChatEvent`、`§MessageView`
+- [X] T001 在 `apps/desktop/package.json` 显式声明 `@ant-design/icons@5.6.1`、`@tanstack/react-virtual@3.14.31`、`react-markdown@10.1.0`、`remark-gfm@4.0.1`，更新 lockfile；验证：`npm install` + typecheck/lint + **L4 构建探针**（依赖变更命中横切清单，B1 收口执行 `npm run build -w @riccon/desktop`）
+- [X] T002 实现 E2E mock provider 基座 `apps/desktop/e2e/fixtures/mock-model-server.ts`（OpenAI 兼容 SSE：text/tool_calls/usage/[DONE]；permission 脚本）与 `apps/desktop/e2e/fixtures/workspace.ts`（临时 workspace + `opencode.json` 的 providers/model/permissions + provider 预热等待）；验证：fixture 自检通过，可供 US2/US4 E2E 直接使用（research R6）
+- [X] T003 实现共享领域类型与常量 `packages/shared/src/chat.ts`（WorkspaceStateView/SessionView/MessageView/PermissionRequestView/SavedPermissionView/AttachmentRef/ChatConnectionState/ChatEvent 与 MAX_* 常量）；测试 `packages/shared/src/__tests__/chat-types.test.ts`；引用 `data-model.md §AttachmentRef.size`、`§SessionMessagesWindow.items`、`§ChatConnectionState.status`
+- [X] T004 扩展 IPC 契约与 preload：`packages/shared/src/ipc-contract.ts`（workspaces:*、chat:*、chat:events/chat:connection）、`apps/desktop/src/preload/bridge.ts`、`apps/desktop/src/preload/global.d.ts`；测试 `packages/shared/src/__tests__/ipc-contract.test.ts`、`apps/desktop/src/preload/__tests__/bridge.test.ts`；引用 `contracts/ipc-contract.md`
+- [X] T005 实现共享事件映射纯函数 `packages/shared/src/chat-events.ts`（`toChatEvent`、已知未消费静默、未知/非法载荷返回 null、`session.execution.*` 终态映射）；测试 `packages/shared/src/__tests__/chat-events.test.ts`；引用 `data-model.md §ChatEvent`、`§MessageView`
 
 ---
 

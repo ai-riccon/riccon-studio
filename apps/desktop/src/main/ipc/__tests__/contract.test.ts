@@ -34,7 +34,9 @@ describe('IPC contract channel lists', () => {
       'engine:stateChanged',
       'update:progress',
       'app:error',
-      'app:navigateSettings'
+      'app:navigateSettings',
+      'chat:events',
+      'chat:connection'
     ])
   })
 

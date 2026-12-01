@@ -4,4 +4,6 @@
 export const APP_NAME = 'riccon-studio' as const
 
 export * from './engine'
+export * from './chat'
+export * from './chat-events'
 export * from './ipc-contract'

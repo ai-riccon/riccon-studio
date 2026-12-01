@@ -106,10 +106,44 @@ describe('IPC contract integration', () => {
     await bridge.app.openLogs()
     await bridge.workspaces.list()
 
+    // 002：工作空间
+    await bridge.workspaces.getState()
+    await bridge.workspaces.openDialog()
+    await bridge.workspaces.add({ path: 'D:/ws/a' })
+    await bridge.workspaces.remove({ path: 'D:/ws/b' })
+    await bridge.workspaces.setActive({ path: 'D:/ws/a' })
+    await bridge.workspaces.setActiveSession({ workspacePath: 'D:/ws/a', sessionID: null })
+
+    // 002：会话与消息
+    await bridge.chat.listSessions({ directory: 'D:/ws/a' })
+    await bridge.chat.createSession({ directory: 'D:/ws/a' })
+    await bridge.chat.updateSession({ sessionID: 'ses_1', archived: true })
+    await bridge.chat.deleteSession({ sessionID: 'ses_1' })
+    await bridge.chat.listMessages({ sessionID: 'ses_1' })
+    await bridge.chat.sendPrompt({ sessionID: 'ses_1', text: 'hello' })
+    await bridge.chat.interrupt({ sessionID: 'ses_1' })
+    await bridge.chat.refresh({ directory: 'D:/ws/a' })
+
+    // 002：权限
+    await bridge.chat.listPendingPermissions({ directory: 'D:/ws/a' })
+    await bridge.chat.replyPermission({
+      sessionID: 'ses_1',
+      requestID: 'per_1',
+      decision: 'reject'
+    })
+    await bridge.chat.listSavedPermissions({ directory: 'D:/ws/a' })
+    await bridge.chat.removeSavedPermission({ id: 'sav_1' })
+
+    // 002：附件与连接
+    await bridge.chat.pickAttachments({ workspacePath: 'D:/ws/a' })
+    await bridge.chat.getConnection()
+
     bridge.onEngineStateChanged(() => undefined)
     bridge.onUpdateProgress(() => undefined)
     bridge.onAppError(() => undefined)
     bridge.onNavigateSettings(() => undefined)
+    bridge.onChatEvents(() => undefined)
+    bridge.onChatConnection(() => undefined)
 
     expect([...invoked].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
     const eventChannels = new Set(IPC_EVENT_CHANNELS as readonly string[])
