@@ -1,0 +1,48 @@
+# 批次报告模板（spec-builder → spec-lead）
+
+> 路径：`.sdd/state/batches/<feature>/<feature>-builder-B<n>.md`（每条派发批次一份；提交入库）
+> 硬规则：报告先落盘、后返回消息；返回消息只含 ≤10 行摘要 + 本文件路径。摘要不是证据，本文件是证据。
+
+```
+# 批次报告：<feature> / builder / B<n>
+
+- 批次幂等号：<feature>-B<n>-<简报哈希前8位>
+- 执行会话：sessionId <id>（新开/接续：<依据>）
+- 分支：<branch> ｜ 起始 HEAD：<sha> ｜ 结束 HEAD：<sha>
+- 本批任务子集：T0xx, T0xy, …（与 tasks.md 勾选一一对应：是/否）
+- [X] 跳过语义确认：是（本批外任务未触碰：是）
+
+## 变更与提交
+- commit 哈希：<sha(s)>
+- 变更文件清单：
+  - <path>（新增/修改/删除）
+- 变更统计：+N/-M，文件 K 个
+
+## 验证（档位必须标注）
+- 档位：定向（选择集：<列出测试类/文件>）｜全量
+- L1：命令 <cmd> → <passed>/<total>
+- L2：命令 <cmd> → <passed>/<total>（选择集来源：.sdd/testing-standards.md 闭包映射 / 简报指定 / 补选依据：…）
+- L4（如适用）：<无头加载/启动探针> → <结果>
+- 新增测试明细：<文件:用例数>
+- flake 复跑：<无 / 现象 + 复跑次数 + 结论>
+- 残留清理：<容器/卷/临时文件已清理：是/否（说明）>
+
+## skill 执行证据
+- 执行的 skill：speckit-implement / speckit-bug-fix（Skill 工具：是/否）
+- 降级（如有）：<原因 + SKILL.md 路径>
+- skill-runs 记录：.sdd/state/skill-runs/&lt;feature&gt;.md 第 N 行
+- hook 检查：hooks no-op / 已执行 <hook>
+
+## 问题与风险
+- 未决问题：<无 / 列表>
+- 规格疑点：<无 / 描述 + 文件行号>
+- 风险：<无 / 描述>
+
+## 边界自检
+- 事实源（.sdd）未修改：是 ｜ spec.md 未修改：是 ｜ plan.md 未修改：是 ｜ assessment.md 未修改：是/不适用 ｜ constitution 未修改：是
+- 本批外任务未触碰：是
+- 发现他人在工作区的未提交改动：<无 / 说明（未代提交）>
+
+## 上下文状态
+- 是否紧张/曾被压缩：否 / 是（说明）
+```

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-01T21:10:00+08:00",
+  "active": {
+    "kind": "feature",
+    "id": null,
+    "feature_dir": null,
+    "branch": null,
+    "phase": "inception",
+    "gate": "入口A-澄清中",
+    "next": "spec-lead grilling 澄清需求（demo 路径/技术栈/范围待用户确认），随后起草 .sdd 事实源 + constitution 草案并提交门①"
+  },
+  "head": null,
+  "baseline": null,
+  "sessions": [
+    { "role": "builder", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null },
+    { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
+  ],
+  "decisions": [
+    { "date": "2026-12-01", "gate": "启动", "type": "standing", "text": "项目为全新起点：仅 SDD 工作流包在位，无代码、无 git；constitution 为空模板待起草；testing-standards 待建立" },
+    { "date": "2026-12-01", "gate": "clarify-R1", "type": "tradeoff", "text": "产品形态=Electron+React；阶段=P1本地闭环/P2云+登录+企业模型网关/P3 RAGFlow；服务端=Java21+SpringBoot；本目录monorepo+git init；opencode内置基线可升级；云侧直连opencode HTTP API" },
+    { "date": "2026-12-01", "gate": "clarify-R2", "type": "tradeoff", "text": "企业管理端=独立Web后台(React+AntD5)，RBAC权限点+角色动态配置双端渲染；单企业私有化(无tenant)；内置opencode基线+应用内升级+外部server模式；JWT双令牌(access/refresh可吊销)+预留OIDC；P1以Windows交付、投产必须出macOS/Linux" },
+    { "date": "2026-12-01", "gate": "clarify-R3/R4", "type": "tradeoff", "text": "工作空间=类IDE多空间模型；客户端更新可控源+遥测默认关闭；RAGFlow HTTP API集成在企业服务端(适配层)，检索经MCP暴露给opencode，客户端提供知识库入口；限流=用户×模型RPM/TPM/额度+80%告警；非目标六条确认；P1功能=包A(12项)+包B(9项含skill管理)，M1/M2两里程碑；主窗口=单窗口侧边栏；模型配置=动态全量provider" }
+  ],
+  "risk_watch": [
+    "用户所述 demo 路径 D:/Development/riccon-studio 实为工作流包目录，未发现 demo 代码（D:/Development/opencode-demo 为空）——需用户澄清 demo 位置或放弃参考",
+    "opencode 集成方式（@opencode/client SDK vs 直接 HTTP API）与桌面壳技术栈（Electron/Tauri）未定",
+    "企业服务端技术栈未定；Token 生命周期与限流为安全敏感面（R-SEC-02）"
+  ]
+}

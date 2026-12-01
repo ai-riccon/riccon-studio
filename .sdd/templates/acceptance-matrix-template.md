@@ -1,0 +1,39 @@
+# E2E 验收矩阵模板（spec-auditor）
+
+> 路径：`.sdd/features/NNN/acceptance/acceptance-matrix.md`（入库提交）
+> 硬规则：spec 中**全部 FR 与 SC 必须各至少一行**；UI 类走浏览器真实操作 + 截图，非 UI 类走命令证据；**空行 = 未完成**；BLOCKED 必须写明原因与风险。
+
+```
+# 验收矩阵：<feature>
+- 执行 HEAD：<sha> ｜ 环境：<真实栈描述 / 启动命令> ｜ 日期：<date>
+- 执行人：spec-auditor（sessionId <id>）
+
+| ID | 来源 | 类型 | 操作步骤（真实用户动作） | 期望结果 | 证据 | 判定 |
+|---|---|---|---|---|---|---|
+| FR-001 | spec | UI | 打开 /xxx → 点击「新建」→ 输入「示例」→ 提交 | 列表出现新条目，提示成功 | screens/FR-001-1.png, FR-001-2.png | PASS |
+| FR-002 | spec | API | curl POST /api/xxx（body…） | 201 + body 字段齐全 | cmd-output/FR-002.txt | PASS |
+| SC-001 | spec | UI | 全流程：A→B→C | 3 步内完成且数据一致 | screens/SC-001-1..3.png | FAIL（见 converge 发现 #2） |
+| … | … | … | … | … | … | BLOCKED（原因：环境依赖 X 不可用；风险：…） |
+
+## 汇总
+- FR 覆盖：<n>/<n>（空行数必须为 0）｜SC 覆盖：<n>/<n>
+- PASS / FAIL / BLOCKED：<n>/<n>/<n>
+- 截图：<n> 张（screenshots/）
+- 备注：失败项已按 converge 流程追加任务：T0xx…
+```
+
+## 截图命名规范
+
+`<ID>-<步骤序号>.png`（例：`FR-001-2.png`）；同一步骤重跑保留历史：`<ID>-<步骤>-r<轮次>.png`。截图必须能看出判定所依据的界面状态（必要时附局部放大图）。
+
+## 体积与预算（R-E2E-08）
+
+单图宽度 ≤1280px、PNG 优化；整页与关键局部各一张即可，避免冗余重复截图。**每特性预算：截图 ≤100 张且 ≤20MB**；超限必须在门③申请用户书面批准并记录。trace/playwright-report 等临时产物永不入库。
+
+## 无 UI 项目
+
+UI 类行改为命令级证据并标注 N/A 理由；UX 评审整体 N/A（记录原因）。**不得借此豁免 FR/SC 覆盖**——每个 FR/SC 仍须有检查点。
+
+## 验收口径拆分（跨进程类验收）
+
+浏览器刷新持久化 = E2E；关库重开 = 集成测试；进程重启手演 = 门③人工验收演示（记录命令与截图）。**不要在 E2E 中试图重启由 webServer 管理的进程**（实战教训：重启放 E2E 不可行，需按此拆分）。
