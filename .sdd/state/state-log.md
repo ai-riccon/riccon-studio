@@ -19,3 +19,11 @@
 ## 2026-12-01 21:55 gate1-submit — 澄清收敛，事实源与宪法草案提交门①
 - 证据：.sdd/requirements.md（37 FR + 10 NFR + 17 SC）、.sdd/architecture.md、.sdd/adr/ADR-001..008、.sdd/testing-standards.md v1.0.0 草案、.specify/memory/constitution.md v1.0.0 草案；git 初始提交完成（工作流包+状态基线）
 - 下一步：等待用户门①裁决
+
+## 2026-12-01 22:00 gate1-pass — 门①通过
+- 证据：用户明确「通过」；文档已提交 master（ca0e246）
+- 下一步：001-desktop-shell specify
+
+## 2026-12-01 22:55 gate2-pass — 001 门②通过
+- 证据：spec/G1(5)/plan/research/data-model/contracts/quickstart/G2 checklist 33/33 全部落盘并提交；用户明确「通过」
+- 下一步：/speckit-tasks → G3 analyze → 基线 → 派发 builder
