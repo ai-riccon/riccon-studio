@@ -6,9 +6,9 @@
     "id": "001-desktop-shell",
     "feature_dir": "specs/001-desktop-shell",
     "branch": "001-desktop-shell",
-    "phase": "plan",
-    "gate": "门①已通过；G1 完成（5 问代答有据）",
-    "next": "执行 /speckit-plan（feature=specs/001-desktop-shell），随后 G2 checklist → 门②"
+    "phase": "checklist",
+    "gate": "门①已通过；G1 完成；plan 完成（research/data-model/contracts/quickstart 齐备）",
+    "next": "G2：执行 /speckit-checklist（feature=specs/001-desktop-shell），未勾选项全部处置后提交门②"
   },
   "head": null,
   "baseline": null,
