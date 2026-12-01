@@ -53,7 +53,7 @@
 
 ### main 进程
 
-- `main/chat/gateway.ts`：`OpenCode.make({ baseUrl, headers })` 封装——会话 CRUD、消息分页、prompt（files/delivery）、interrupt、权限（pending/reply/saved）、project 解析；输入校验 + `RError` 规范化；SDK 模块动态 import（沿用 001 externalize 约束）。
+- `main/chat/gateway.ts`：`OpenCode.make({ baseUrl, headers })` 封装——会话 CRUD、消息分页、prompt（files/delivery）、interrupt、权限（pending/reply/saved）、project 解析；输入校验 + `RError` 规范化（扩展 `packages/shared/src/engine.ts` 的 `RErrorCode`：WORKSPACE_*/CHAT_*/ATTACHMENT_INVALID 等）；SDK 模块动态 import（沿用 001 externalize 约束）。
 - `main/chat/connection.ts`：由 `EngineModeController` 状态 + `SettingsStore` 解析连接（bundled 用 lifecycle endpoint + `Service.headers`；external 用持久化凭证构建 headers）；仅在 ready 时建立 client。
 - `main/chat/event-bridge.ts`：订阅 `event.subscribe()` 异步迭代；连接状态机（connecting/connected/reconnecting/failed）；**SSE 断线且引擎仍 ready 时仅重建事件流（退避 1/2/5/10s 封顶、持续重试）；引擎 restart/failed 时停订阅，待 ready 后重建连接**；事件经 shared 映射（已知未消费静默忽略；未知类型/非法载荷写 `userData/logs/chat-events.log`：同类型每分钟 1 条、文件 ≤1MB 滚动；映射异常不得中断订阅循环）→ 16ms/200 条批处理 → `chat:events`；重连成功推送 `reconnected=true`。生成终态以 `session.execution.succeeded/failed/interrupted` 为准（2.4.3 实测 `session.idle` 不触发）。
 - `main/workspace/service.ts`：`workspaces.json` 列表（≤10 去重）+ `ui-state.json`（活动空间/各空间选中会话）；目录校验（存在/可读/目录）；移除活动空间清空状态。
@@ -64,7 +64,7 @@
 ### renderer
 
 - `renderer/events/store.ts`：Zustand 单 store（workspaces/active/sessions/messages windows/streaming overlay/permissions/connection）；`applyChatEvent` 幂等 reducer；`refreshSnapshot`；seq 断档触发刷新；`session.execution.*` 终态收敛流式占位并触发单条/最新页快照。
-- `renderer/sessions/`：WorkspaceSwitcher（各空间待处理权限角标）、SessionSidebar（搜索/归档筛选/会话角标）、SessionItem、ChatPane、MessageList（虚拟滚动 + 上翻加载 + 滚动锚点）、MessageItem（Markdown/推理折叠/工具卡片/附件）、Composer（Enter/Shift+Enter、附件、生成中默认 queue/可切 steer、中断）、ConnectionBanner、空态/错误态。
+- `renderer/sessions/`：WorkspaceSwitcher（各空间待处理权限角标）、SessionSidebar（搜索/归档筛选/会话角标）、SessionItem、ChatPane、MessageList（虚拟滚动 + 上翻加载 + 滚动锚点）、MessageItem（Markdown/推理折叠/工具卡片/附件；tool 事件 name 缺失时占位并在 `message.updated` 补齐）、Composer（Enter/Shift+Enter、附件、生成中默认 queue/可切 steer、中断）、ConnectionBanner、空态/错误态。
 - `renderer/permissions/`：PermissionCard（once/always/reject）、会话角标、SavedPermissionsPanel（设置页签：查看/撤销）。
 - `renderer/i18n/zh-CN.ts`：002 新增文案集中目录（NFR-008）。
 - `renderer/app-shell/App.tsx`：接入两栏布局与工作空间入口，替换 001 空态占位。

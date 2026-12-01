@@ -163,3 +163,9 @@
 - 会话：builder session 031d16fd（spec-builder，supervise）；批次幂等号 002-B1
 - 范围：依赖/共享类型/IPC 契约/preload/事件映射/E2E mock provider 基座；L4 构建探针
 - 下一步：等待回调 → lead 独立核验（batch-report + HEAD L2 选择集）→ B2
+
+## 2026-12-02 01:58 b1-verify — B1 核验通过（@512d4e6）
+- 证据：batch-report 002-B1.md；代码 commit f240275（19 文件，范围一致；未改 .sdd/spec/plan）；tasks T001–T005 [X]、T006+ 未触碰；会话 031d16fd ready/idle（无活动 Turn/后台进程）
+- lead 独立重跑：L0 PASS；L1 desktop 180/180（19 files）+ shared/fixtures 59/59（5 files）；L2 IPC 契约 4/4；L4 build PASS（1,998.44 kB renderer）
+- 发现项处置：data-model 附件常量统一为 20,000,000；tool 事件 name 可空→占位+message.updated 补齐（doc/plan/tasks T023）；T007 增 RErrorCode 扩展；L4 探针/打包 smoke 记 converge 必查
+- 下一步：G3 Round2 analyze → 接续 031d16fd 派发 B2（T006–T010）

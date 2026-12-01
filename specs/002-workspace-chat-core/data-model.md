@@ -63,7 +63,7 @@ MessagePart 联合：
 | tool | `{type:'tool'; id:string; name:string; status:'streaming'\|'running'\|'completed'\|'error'; input?:Json; output?:string; error?:string; startedAt?:number; completedAt?:number}` | 可折叠工具卡片 |
 | file | `{type:'file'; uri:string; name?:string; size?:number; mime?:string}` | 用户消息附件引用 |
 
-流式归并规则：`session.text.delta` / `session.reasoning.delta` 以 `(sessionID, assistantMessageID, ordinal)` 为幂等键；仅接受 `ordinal > lastOrdinal` 的增量，重复/乱序丢弃并记诊断。工具事件按 `(messageID, toolID)` 更新状态机 `streaming → running → completed|error`。**生成终态以 `session.execution.succeeded/failed/interrupted` 为准**（2.4.3 实测 `session.idle` 不触发）；终态后以 `session.message.get`/最新一页消息快照收敛（FR-009），禁止重复追加。`session.status` 用于 busy/retry 展示；`session.idle` 若出现仅作兼容兜底。
+流式归并规则：`session.text.delta` / `session.reasoning.delta` 以 `(sessionID, assistantMessageID, ordinal)` 为幂等键；仅接受 `ordinal > lastOrdinal` 的增量，重复/乱序丢弃并记诊断。工具事件按 `(messageID, toolID)` 更新状态机 `streaming → running → completed|error`；2.4.3 的 tool 事件不含工具名，UI 先显示「工具」占位并在 `message.updated`/终态快照补齐名称（FR-010 最终必须显示名称）。**生成终态以 `session.execution.succeeded/failed/interrupted` 为准**（2.4.3 实测 `session.idle` 不触发）；终态后以 `session.message.get`/最新一页消息快照收敛（FR-009），禁止重复追加。`session.status` 用于 busy/retry 展示；`session.idle` 若出现仅作兼容兜底。
 
 运行态转换：
 ```text
@@ -146,7 +146,7 @@ failed --引擎恢复/手动重试--> connecting
 |---|---|
 | `text.delta` | `{sessionID, messageID, ordinal, delta}` |
 | `reasoning.delta` | `{sessionID, messageID, ordinal, delta}` |
-| `tool` | `{sessionID, messageID, toolID, name, phase:'called'\|'progress'\|'success'\|'failed', input?, output?, error?}` |
+| `tool` | `{sessionID, messageID, toolID, name?:string, phase:'called'\|'progress'\|'success'\|'failed', input?, output?, error?}`（SDK 2.4.3 tool 事件不含工具名 → name 可空，UI 先显示占位，message.updated/终态快照补齐） |
 | `step` | `{sessionID, messageID, phase:'started'\|'streamed'\|'ended'\|'failed', ...}` |
 | `session` | `{sessionID, kind:'created'\|'renamed'\|'archived'\|'unarchived'\|'deleted'\|'status'\|'execution'\|'idle', title?, status?, outcome?, error?}`（`execution` 为生成终态判据；`idle` 仅兼容兜底） |
 | `permission` | `{sessionID, directory?:string, kind:'asked'\|'replied', request?, requestID?, decision?}`（directory 来自事件 location，用于跨工作空间角标） |
@@ -160,7 +160,7 @@ failed --引擎恢复/手动重试--> connecting
 |---|---|---|
 | MAX_WORKSPACES | 10 | FR-005 |
 | MAX_ATTACHMENTS | 10 | G1 决议 |
-| MAX_ATTACHMENT_BYTES | 20 × 1024 × 1024 | G1 + 引擎 20MiB/项 |
+| MAX_ATTACHMENT_BYTES | 20,000,000（十进制 20MB；< 引擎 20MiB/项上限） | G1 决议 + 引擎 20MiB/项 |
 | SESSION_PAGE_SIZE | 50 | 首屏/搜索分页基准（plan 可调） |
 | MESSAGE_PAGE_SIZE | 50 | 首屏/上翻页基准（plan 可调） |
 | EVENT_BATCH_INTERVAL_MS | 16 | 事件批处理窗口（约一帧） |
