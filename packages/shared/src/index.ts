@@ -1,5 +1,7 @@
 /**
- * @riccon/shared —— 001 特性起承载 IPC 契约与引擎领域类型（T006 填充）。
- * B1 仅占位导出，保证包可被 npm workspaces 与桌面端解析。
+ * @riccon/shared —— 001 特性共享契约（类型与纯函数，零运行时依赖）。
  */
 export const APP_NAME = 'riccon-studio' as const
+
+export * from './engine'
+export * from './ipc-contract'

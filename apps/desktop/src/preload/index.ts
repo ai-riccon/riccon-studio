@@ -1,14 +1,24 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
+import type { IpcEventChannel, IpcInvokeChannel } from '@riccon/shared'
+import { createRicconBridge, type RicconBridge } from './bridge'
 
 /**
- * B1 骨架：占位桥。T008 将替换为类型化的 window.riccon（contextBridge 白名单通道）。
- * 保持 contextIsolation + sandbox 下可用的最小信息面。
+ * preload 入口：contextBridge 暴露类型化 window.riccon。
+ * 仅桥接 shared 契约通道（白名单）；不向 renderer 暴露 ipcRenderer / Node 能力。
  */
-const bridge = {
-  product: 'riccon-studio',
-  platform: process.platform
-} as const
+const bridge: RicconBridge = createRicconBridge(
+  (channel: IpcInvokeChannel, payload?: unknown) => ipcRenderer.invoke(channel, payload),
+  (channel: IpcEventChannel, listener: (payload: unknown) => void) => {
+    const wrapped = (_event: unknown, payload: unknown): void => {
+      listener(payload)
+    }
+    ipcRenderer.on(channel, wrapped)
+    return () => {
+      ipcRenderer.removeListener(channel, wrapped)
+    }
+  }
+)
 
 contextBridge.exposeInMainWorld('riccon', bridge)
 
-export type RicconBridge = typeof bridge
+export type { RicconBridge }
