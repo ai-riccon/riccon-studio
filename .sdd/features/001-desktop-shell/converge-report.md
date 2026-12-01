@@ -129,7 +129,7 @@
 
 - acceptance-matrix：**FR 8/8、SC 6/6，PASS 22 / FAIL 0 / BLOCKED 0**（`acceptance/acceptance-matrix.md`）
 - 截图：40 张（`acceptance/screenshots/`，1280×745，3.4MB，预算内）；运行日志 `acceptance/acceptance-run-log.txt`
-- UX 评审：CRITICAL 0 / HIGH 0 / MEDIUM 1 / LOW 6（`acceptance/ux-review.md`）；**不阻断门③**
+- UX 评审：CRITICAL 0 / HIGH 0 / MEDIUM 1 / LOW 7（`acceptance/ux-review.md`）；**不阻断门③**
 - 验收环境：真实 Electron + 真实 opencode 2.4.3；引擎更新用 localhost mock 清单 + 可运行假引擎 2.4.8（E2E 口径）
 
 ## R2.4 终局全量回归（交付 HEAD `0c73deb`）
