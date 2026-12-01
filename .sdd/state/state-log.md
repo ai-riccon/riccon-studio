@@ -117,3 +117,8 @@
 - 证据：specs/002-workspace-chat-core/spec.md（5 用户故事/25 FR/7 SC/10 边界）+ checklists/requirements.md 17/17；feature.json 指向 002；skill-runs/002 已建
 - 场景：用户新开会话继续 002（本会话交接收尾）
 - 下一步（新会话）：读 current.json → 执行 G1 /speckit-clarify（002）
+
+## 2026-12-02 01:14 g1-pass — 002 G1 clarify 完成（5 问事实源代答）
+- 证据：spec.md Clarifications Session 2026-12-02（5 条：编号冲突/重连范围/归档入口/重启恢复/附件基准）；编号冲突修正 FR-030~032、SC-013~016 回写 .sdd/requirements.md（变更记录）；checklist 17/17 → 17/17；hooks no-op
+- 事实核查：@opencode/client 2.4.3 类型——permission.request.list / permission.saved.list·update·remove；message.list（limit/cursor）；session.list（search/archived/directory）；session.prompt（files/delivery）；session.interrupt
+- 下一步：/speckit-plan（002）→ G2 /speckit-checklist → 门②

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T01:20:00+08:00",
+  "updated_at": "2026-12-02T01:12:00+08:00",
   "active": {
     "kind": "feature",
     "id": "002-workspace-chat-core",
     "feature_dir": "specs/002-workspace-chat-core",
     "branch": "002-workspace-chat-core",
-    "phase": "clarify",
-    "gate": "门③已通过（001，2026-12-02）；002 specify 完成（checklist 17/17）",
-    "next": "G1：执行 /speckit-clarify（feature=specs/002-workspace-chat-core），≤5 问，事实源/引擎能力可答者批量代答并记录；结果写回 spec Clarifications 区 → 随后 /speckit-plan → G2 checklist → 门②"
+    "phase": "plan",
+    "gate": "门③已通过（001，2026-12-02）；002：specify + G1 完成（5 问事实源代答，checklist 17/17）",
+    "next": "执行 /speckit-plan（feature=specs/002-workspace-chat-core）：输入=spec（含 Clarifications）+ .sdd 事实源；约束=Electron/React19/TS/AntD5、SDK 2.4.3、SSE 无重放、userData 持久化；产出 plan/research/data-model/contracts → 随后 G2 /speckit-checklist → 门②"
   },
   "head": "a0d1529",
   "baseline": { "tier": "L3+L5+L4(L0+L1+L2 全量)", "passed": 192, "total": 193, "at": "2026-12-02T01:04:00+08:00", "head": "0c73deb", "note": "001 终局 L3（auditor @交付 HEAD 0c73deb）：L0 PASS；L1 179/179；L2 13+1 skipped；L5 13/13；pack dir+nsis PASS；R2 Converged；lead 核验通过" },
@@ -17,12 +17,14 @@
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
-    { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）；002 实现阶段需新开 builder 会话（R-SES-02 不同特性）" }
+    { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）；002 实现阶段需新开 builder 会话（R-SES-02 不同特性）" },
+    { "date": "2026-12-02", "gate": "G1", "type": "machine", "text": "002 clarify 5 问全部事实源代答：编号冲突修正（FR-030~032/SC-013~016 回写 .sdd）；重连快照=列表+当前会话消息+待处理权限+运行状态；归档用「已归档」筛选；重启恢复上次空间+会话；附件默认 10 个/20MB 无类型白名单" }
   ],
   "risk_watch": [
     "002 converge 必查：SSE 无重放 → 事件+快照刷新兜底（events store 单点收敛）",
     "002 前置：L2/E2E 需 fetch-engine 产物（resources/engine/win32-x64/opencode.exe v2.4.3）+ Electron 已下载",
     "002 环境：用户既有 opencode 进程基线 6 个，禁止误杀；独立 userData/XDG/RICCON_ENGINE_PORT",
-    "002 参考实现：riccon-demo（D:/Development/opencode-demo）会话/消息/权限/事件转发为最小参考，但需按 spec 全新实现"
+    "002 参考实现：riccon-demo（D:/Development/opencode-demo）会话/消息/权限/事件转发为最小参考，但需按 spec 全新实现",
+    "002 G1 引擎事实：SDK 提供 permission.request.list + permission.saved.list/update/remove；message.list 支持 limit/cursor；session.list 支持 search/archived/directory；session.prompt files 仅 uri（无客户端限制）；SSE 无重放"
   ]
 }
