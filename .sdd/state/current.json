@@ -8,12 +8,12 @@
     "branch": "001-desktop-shell",
     "phase": "implement",
     "gate": "门②已通过；G3 PASS（0 CRITICAL/0 HIGH，两轮）",
-    "next": "B7 派发中（T027–T031 US3：客户端更新可控/隐私基线+设置页区块+单测+E2E 场景 9–10）"
+    "next": "B8 派发中（T032–T035 Polish：关于页/诊断、三平台构建配置、README、打包 smoke）；完成后全部 tasks 勾选 → converge 派发 auditor 新会话"
   },
-  "head": "51458eb",
-  "baseline": { "tier": "L0+L1+L2+L4+L5", "passed": 141, "total": 142, "at": "2026-12-01T23:32:00+08:00", "head": "51458eb", "note": "B6 后基线：L0 通过；L1 133/133（14 files）；L2 12 passed+1 skipped（4 files：mock 清单更新链路+真实引擎外部 server）；L4 build OK（out/main 仅 index.js）；L5 E2E 9/9（27.7s，SC-001 898ms，进程基线 6→6）；spec-lead 于 HEAD 51458eb 独立重跑确认" },
+  "head": "c18c38d",
+  "baseline": { "tier": "L0+L1+L2+L4+L5", "passed": 164, "total": 165, "at": "2026-12-01T23:42:00+08:00", "head": "c18c38d", "note": "B7 后基线：L0 通过；L1 152/152（16 files）；L2 12 passed+1 skipped（4 files）；L4 build OK（out/main 仅 index.js）；L5 E2E 12/12（30.8s，含 US1/US2 回归+US3 场景9/10，进程基线 6→6）；spec-lead 于 HEAD c18c38d 独立重跑确认" },
   "sessions": [
-    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 7, "status": "running", "last_batch": "B7 (T027–T031 US3)" },
+    { "role": "builder", "sessionId": "2001b4cb-530b-5005-a426-3279c11be2b6", "ref": null, "feature": "001-desktop-shell", "phase": "implement", "batches": 8, "status": "running", "last_batch": "B8 (T032–T035 Polish)" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [

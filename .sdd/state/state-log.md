@@ -71,3 +71,10 @@
 - 偏差认可：① settings patch 作用域校验（用户改 sourceUrl 仍强制 HTTPS；加载不重验副作用已记录）② 下载临时文件 .zip 扩展 ③ shared AppSettingsPatch.engine 内部字段 ④ store.ts/engine-update.ts 边界外修改（接线必需）
 - 功能差距（converge 必查）：安装/回滚后未自动重启引擎（spec US2 场景2 明文要求），预计 converge 追加任务
 - 下一步：B7 派发（T027–T031 US3）
+
+## 2026-12-01 23:43 batch-verify — B7（T027–T031）独立核验通过
+- 证据：会话空闲；报告 001-B7.md 完整；commit f4dd166+22e8709；spec-lead 于 HEAD c18c38d 重跑 L0/L1 152/152/L2 12+1 skipped/L4（out/main 仅 index.js）/E2E 12/12（30.8s）全绿；进程基线 6→6
+- 亮点：dev 降级与 disabled 均以计数服务器实证 0 网络请求；崩溃日志本地留存接线
+- 偏差认可：新增 electron-updater@6.8.11（T027 必需）
+- 风险转投产：真实自动更新需签名 NSIS + CI；official 源需构建期 app-update.yml；renderer 崩溃采集留后续
+- 下一步：B8 派发（T032–T035 Polish）
