@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["electron-vite.config.ts", "src/main/**/*.ts", "src/preload/**/*.ts"],
+  "include": ["electron.vite.config.ts", "src/main/**/*.ts", "src/preload/**/*.ts"],
   "exclude": ["src/**/__tests__/**", "src/**/*.test.ts"]
 }

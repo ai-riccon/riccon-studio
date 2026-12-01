@@ -24,10 +24,17 @@ body,
 
 .app-shell__header {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding: 12px 20px;
   border-bottom: 1px solid rgb(0 0 0 / 8%);
+}
+
+.app-shell__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
 }
 
 .app-shell__title {
@@ -40,7 +47,24 @@ body,
   opacity: 0.6;
 }
 
-.app-shell__empty {
+.app-shell__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.app-shell__center {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app-shell__home {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -50,14 +74,29 @@ body,
   text-align: center;
 }
 
-.app-shell__empty h1 {
-  font-size: 24px;
+.app-shell__empty-title {
+  font-size: 16px;
   font-weight: 500;
+}
+
+.app-shell__hint {
   margin: 0;
 }
 
-.app-shell__empty p {
-  font-size: 14px;
-  margin: 0;
-  opacity: 0.65;
+.app-shell__card {
+  max-width: 640px;
+}
+
+.app-shell__spin-anchor {
+  width: 200px;
+  height: 60px;
+}
+
+.app-shell__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 20px;
+  border-top: 1px solid rgb(0 0 0 / 6%);
 }

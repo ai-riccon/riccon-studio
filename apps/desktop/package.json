@@ -15,7 +15,9 @@
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "test:all": "npm run test:unit && npm run test:integration"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@opencode/client": "^2.4.3"
+  },
   "devDependencies": {
     "@ant-design/v5-patch-for-react-19": "^1.0.3",
     "@playwright/test": "1.65.1",

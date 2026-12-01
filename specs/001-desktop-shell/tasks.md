@@ -61,11 +61,11 @@ description: "Task list for 001-desktop-shell"
 
 ### Implementation for User Story 1
 
-- [ ] T011 [US1] 实现单实例与主窗口：`apps/desktop/src/main/index.ts`（`requestSingleInstanceLock`、second-instance focus、窗口创建与生命周期、`app:getInfo` 基础）
-- [ ] T012 [US1] 实现引擎定位：`apps/desktop/src/main/engine/locate.ts`（resources 路径解析、PATH 注入、`OPENCODE_BIN` 开发覆盖；安装元数据按 `data-model.md` `EngineInstallation.platform`/`EngineInstallation.bundledVersion` 记录）
-- [ ] T013 [US1] 实现引擎生命周期：`apps/desktop/src/main/engine/lifecycle.ts`（动态 `import('@opencode/client/service')`、ensure 探活/复用、就绪判据与 20s 超时、重试 2 次、异常退出自动重启 1 次；按 `data-model.md` `EngineRuntimeState.status`/`EngineRuntimeState.url`/`EngineRuntimeState.version`/`EngineRuntimeState.error`/`EngineRuntimeState.restarts` 维护状态机）
-- [ ] T014 [US1] 引擎状态 IPC 与事件：`apps/desktop/src/main/ipc/engine.ts`（`engine:getState`/`engine:restart`/`engine:stateChanged`）+ renderer 订阅封装 `src/renderer/app-shell/useEngine.ts`
-- [ ] T015 [US1] 实现 renderer app-shell：`src/renderer/app-shell/App.tsx`（布局、引擎三态指示、失败卡含 `RError.action` 操作、空态工作空间入口）+ `styles.css`
+- [x] T011 [US1] 实现单实例与主窗口：`apps/desktop/src/main/index.ts`（`requestSingleInstanceLock`、second-instance focus、窗口创建与生命周期、`app:getInfo` 基础）
+- [x] T012 [US1] 实现引擎定位：`apps/desktop/src/main/engine/locate.ts`（resources 路径解析、PATH 注入、`OPENCODE_BIN` 开发覆盖；安装元数据按 `data-model.md` `EngineInstallation.platform`/`EngineInstallation.bundledVersion` 记录）
+- [x] T013 [US1] 实现引擎生命周期：`apps/desktop/src/main/engine/lifecycle.ts`（动态 `import('@opencode/client/service')`、ensure 探活/复用、就绪判据与 20s 超时、重试 2 次、异常退出自动重启 1 次；按 `data-model.md` `EngineRuntimeState.status`/`EngineRuntimeState.url`/`EngineRuntimeState.version`/`EngineRuntimeState.error`/`EngineRuntimeState.restarts` 维护状态机）
+- [x] T014 [US1] 引擎状态 IPC 与事件：`apps/desktop/src/main/ipc/engine.ts`（`engine:getState`/`engine:restart`/`engine:stateChanged`）+ renderer 订阅封装 `src/renderer/app-shell/useEngine.ts`
+- [x] T015 [US1] 实现 renderer app-shell：`src/renderer/app-shell/App.tsx`（布局、引擎三态指示、失败卡含 `RError.action` 操作、空态工作空间入口）+ `styles.css`
 
 **Checkpoint**: US1 独立可演示（MVP）
 
