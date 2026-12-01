@@ -158,7 +158,8 @@ apps/desktop/src/
     ├── i18n/zh-CN.ts
     └── styles.css                    # 三栏布局/消息流/卡片/响应式
 packages/shared/src/
-├── chat.ts               # 实体/事件/常量/映射纯函数
+├── chat.ts               # 实体/事件/常量
+├── chat-events.ts        # 原始引擎事件 → ChatEvent 映射/防御性校验
 ├── ipc-contract.ts       # 增量通道 + 编译期断言
 ├── engine.ts             # RErrorCode 扩展
 └── index.ts

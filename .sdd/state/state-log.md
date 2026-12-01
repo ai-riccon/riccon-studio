@@ -144,3 +144,7 @@
 ## 2026-12-02 01:40 gate2-pass — 002 门②通过（含 UI/UX 修订）
 - 证据：用户明确「通过」；spec/plan/research/data-model/contracts/quickstart + 三份 checklist（17/17、40/40、30/30）全部落盘并提交（bcec5e1）
 - 下一步：/speckit-tasks（002）→ G3 /speckit-analyze → 基线 → 分批委派 builder
+
+## 2026-12-02 01:42 tasks-done — 002 tasks 生成（47 任务 / 11 批）
+- 证据：specs/002-workspace-chat-core/tasks.md；Setup 5/Foundational 10/US1 4/US2 5/US3 4/US4 4/US5 3/US6 6/Polish 6；Data Model Field Coverage 表覆盖全部约束字段；单批 ≤5 任务
+- 下一步：G3 /speckit-analyze → 0C/0H 后建基线并派发 B1（T001–T005）
