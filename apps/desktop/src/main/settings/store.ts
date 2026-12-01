@@ -165,13 +165,15 @@ export function applySettingsPatch(current: AppSettings, patch: AppSettingsPatch
   // secret 是明文输入，绝不进入 next.externalServer
   delete (next.externalServer as { secret?: unknown }).secret
 
-  if (!UPDATE_CHANNELS.includes(next.update.channel)) {
+  // 校验按 patch 作用域执行：仅校验本次修改涉及的字段（未触碰的既有值不重验，
+  // 避免内部持久化（如引擎版本）被本地 mock/localhost 配置阻断；用户修改时仍强制安全约束）
+  if (patch.update?.channel !== undefined && !UPDATE_CHANNELS.includes(next.update.channel)) {
     throw settingsInvalid(`update.channel 非法: ${String(next.update.channel)}`)
   }
   if (patch.update?.autoCheck !== undefined && typeof patch.update.autoCheck !== 'boolean') {
     throw settingsInvalid('update.autoCheck 必须为布尔值')
   }
-  if (next.update.sourceUrl !== null) {
+  if (patch.update?.sourceUrl !== undefined && next.update.sourceUrl !== null) {
     if (typeof next.update.sourceUrl !== 'string' || !isHttpsUrl(next.update.sourceUrl)) {
       throw settingsInvalid('update.sourceUrl 必须为 HTTPS URL')
     }
@@ -182,27 +184,35 @@ export function applySettingsPatch(current: AppSettings, patch: AppSettingsPatch
       throw settingsInvalid(`privacy.${key} 必须为布尔值`)
     }
   }
-  if (!ENGINE_MODES.includes(next.engine.mode)) {
+  if (patch.engine?.mode !== undefined && !ENGINE_MODES.includes(next.engine.mode)) {
     throw settingsInvalid(`engine.mode 非法: ${String(next.engine.mode)}`)
   }
   if (patch.externalServer?.enabled !== undefined && typeof patch.externalServer.enabled !== 'boolean') {
     throw settingsInvalid('externalServer.enabled 必须为布尔值')
   }
-  if (next.externalServer.url !== null) {
+  if (patch.externalServer?.url !== undefined && next.externalServer.url !== null) {
     if (typeof next.externalServer.url !== 'string' || !isHttpUrl(next.externalServer.url)) {
       throw settingsInvalid('externalServer.url 必须为合法的 http(s)://host:port URL')
     }
   }
-  if (!AUTH_TYPES.includes(next.externalServer.authType)) {
+  if (
+    patch.externalServer?.authType !== undefined &&
+    !AUTH_TYPES.includes(next.externalServer.authType)
+  ) {
     throw settingsInvalid(`externalServer.authType 非法: ${String(next.externalServer.authType)}`)
   }
+  const patchTouchesAuth =
+    patch.externalServer?.authType !== undefined || patch.externalServer?.headerName !== undefined
   if (
+    patchTouchesAuth &&
     next.externalServer.authType === 'header' &&
     (next.externalServer.headerName === null || next.externalServer.headerName.trim().length === 0)
   ) {
     throw settingsInvalid('authType=header 时 externalServer.headerName 必填')
   }
-  if (next.externalServer.enabled && next.externalServer.url === null) {
+  const patchTouchesEnabledOrUrl =
+    patch.externalServer?.enabled !== undefined || patch.externalServer?.url !== undefined
+  if (patchTouchesEnabledOrUrl && next.externalServer.enabled && next.externalServer.url === null) {
     throw settingsInvalid('启用外部 server 前必须配置 url 并完成连通测试')
   }
   const secret = patch.externalServer?.secret

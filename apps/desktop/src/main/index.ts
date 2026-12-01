@@ -1,23 +1,38 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, session, shell } from 'electron'
-import type { AppInfo, IpcEventChannel } from '@riccon/shared'
+import { app, BrowserWindow, ipcMain, safeStorage, session, shell } from 'electron'
+import type { AppInfo, AppSettingsPatch, IpcEventChannel } from '@riccon/shared'
 import { EngineLifecycle } from './engine/lifecycle'
-import { locateEngine, resolveResourcesEngineDir } from './engine/locate'
-import { registerEngineIpc } from './ipc/engine'
+import {
+  locateEngine,
+  readBundledNotice,
+  resolveEnginePlatform,
+  resolveResourcesEngineDir
+} from './engine/locate'
+import {
+  EngineModeController,
+  registerEngineIpc,
+  registerEngineModeIpc
+} from './ipc/engine'
 import { IpcRegistry, type IpcTransport } from './ipc/registry'
+import { registerUpdateIpc } from './ipc/update'
+import { createSecureStorage } from './settings/secure'
+import { SettingsStore } from './settings/store'
+import { cleanupIncompleteDownloads, resolveRuntimeEngineBinary } from './updater/engine-update'
 
 /**
- * 主进程入口（T011）：
+ * 主进程入口（T011/T023）：
  * - 用户级单实例锁（research R5）；second-instance 聚焦已有窗口
  * - 窗口创建 + 安全基线（contextIsolation/sandbox/nodeIntegration 关闭；生产 CSP）
- * - 引擎编排：定位内置二进制 → 生命周期（ensure/探活/重启）→ IPC 注册与事件广播
- * - app:getInfo 基础（版本/平台/引擎就绪信息）
+ * - 引擎编排：runtime 安装版优先 → 内置 fallback；模式控制器（bundled ⇄ external）
+ * - 启动清理未完成更新下载；引擎更新持久化 AppSettings.engine.activeVersion/previousVersion
+ * - IPC：settings/privacy/workspaces/app + engine（基础/模式）+ update（检查/安装/回滚）
  */
 
 const isDev = !app.isPackaged
 
 let mainWindow: BrowserWindow | null = null
 let lifecycle: EngineLifecycle | null = null
+let modeController: EngineModeController | null = null
 let disposeEngineIpc: (() => void) | null = null
 
 function requireLifecycle(): EngineLifecycle {
@@ -100,26 +115,22 @@ function broadcast(channel: IpcEventChannel, payload: unknown): void {
   }
 }
 
-function createIpcRegistry(): IpcRegistry {
-  const transport: IpcTransport = {
-    handle: (channel, listener) => {
-      ipcMain.handle(channel, (event, payload) => listener(event, payload))
-    }
+/** renderer 入口剥离 engine.activeVersion/previousVersion（仅供 main 内部更新持久化）。 */
+function sanitizeSettingsPatch(patch: AppSettingsPatch): AppSettingsPatch {
+  const sanitized: AppSettingsPatch = {}
+  if (patch.update !== undefined) {
+    sanitized.update = patch.update
   }
-  const registry = new IpcRegistry(transport)
-  registry.register('app:getInfo', (): AppInfo => {
-    const state = requireLifecycle().getState()
-    const info: AppInfo = {
-      appVersion: app.getVersion(),
-      platform: process.platform,
-      arch: process.arch
-    }
-    if (state.status === 'ready' && state.version !== undefined && state.url !== undefined) {
-      info.engine = { version: state.version, url: state.url }
-    }
-    return info
-  })
-  return registry
+  if (patch.privacy !== undefined) {
+    sanitized.privacy = patch.privacy
+  }
+  if (patch.engine?.mode !== undefined) {
+    sanitized.engine = { mode: patch.engine.mode }
+  }
+  if (patch.externalServer !== undefined) {
+    sanitized.externalServer = patch.externalServer
+  }
+  return sanitized
 }
 
 async function bootstrap(): Promise<void> {
@@ -127,24 +138,125 @@ async function bootstrap(): Promise<void> {
     applyProductionCsp()
   }
 
+  const userDataDir = app.getPath('userData')
   const resourcesEngineDir = resolveResourcesEngineDir({
     isPackaged: app.isPackaged,
     resourcesPath: process.resourcesPath,
     appPath: app.getAppPath()
   })
-
-  lifecycle = new EngineLifecycle({
-    locate: () => locateEngine({ resourcesEngineDir })
+  const platform = resolveEnginePlatform()
+  const settingsStore = new SettingsStore({
+    userDataDir,
+    secureStorage: createSecureStorage(safeStorage)
   })
 
-  const registry = createIpcRegistry()
-  disposeEngineIpc = registerEngineIpc(registry, requireLifecycle(), broadcast)
+  const getBundledVersion = async (): Promise<string> => {
+    const notice = await readBundledNotice(resourcesEngineDir)
+    return notice.version ?? 'unknown'
+  }
+  const getRuntimeBinary = async (): Promise<{ version: string; binaryPath: string } | null> => {
+    if (platform === null) {
+      return null
+    }
+    return await resolveRuntimeEngineBinary(userDataDir, platform)
+  }
+  const getCurrentEngineVersion = async (): Promise<string | null> => {
+    const runtime = await getRuntimeBinary()
+    if (runtime !== null) {
+      return runtime.version
+    }
+    const notice = await readBundledNotice(resourcesEngineDir)
+    return notice.version
+  }
+
+  // 启动清理未完成更新下载（T021/T023）
+  await cleanupIncompleteDownloads(userDataDir).catch(() => [])
+
+  lifecycle = new EngineLifecycle({
+    locate: async () => {
+      const runtime = await getRuntimeBinary()
+      return await locateEngine({
+        resourcesEngineDir,
+        ...(runtime !== null ? { runtimeBinaryPath: runtime.binaryPath } : {})
+      })
+    }
+  })
+
+  const controller = new EngineModeController({
+    lifecycle,
+    readSettings: () => settingsStore.getView(),
+    saveSettings: (patch) => settingsStore.update(patch),
+    getSecret: () => settingsStore.getSecret()
+  })
+  modeController = controller
+  await controller.initialize()
+
+  const transport: IpcTransport = {
+    handle: (channel, listener) => {
+      ipcMain.handle(channel, (event, payload) => listener(event, payload))
+    }
+  }
+  const registry = new IpcRegistry(transport)
+
+  registry.register('app:getInfo', (): AppInfo => {
+    const state = controller.getState()
+    const info: AppInfo = {
+      appVersion: app.getVersion(),
+      platform: process.platform,
+      arch: process.arch
+    }
+    const engineVersion = state.version ?? undefined
+    if (state.status === 'ready' && engineVersion !== undefined && state.url !== undefined) {
+      info.engine = { version: engineVersion, url: state.url }
+    }
+    return info
+  })
+  registry.register('settings:get', () => settingsStore.getView())
+  registry.register('settings:update', async (patch) => settingsStore.update(sanitizeSettingsPatch(patch)))
+  registry.register('privacy:setConsent', async (consent) =>
+    settingsStore.update({
+      privacy: {
+        ...(consent.telemetry !== undefined ? { telemetryOptIn: consent.telemetry } : {}),
+        ...(consent.crashReporting !== undefined
+          ? { crashReportingOptIn: consent.crashReporting }
+          : {})
+      }
+    })
+  )
+  registry.register('workspaces:list', async () => settingsStore.listWorkspaces())
+
+  disposeEngineIpc = registerEngineIpc(registry, controller, broadcast)
+  registerEngineModeIpc(registry, {
+    controller,
+    getCurrentEngineVersion
+  })
+  registerUpdateIpc(registry, {
+    userDataDir: () => app.getPath('userData'),
+    readSettings: () => settingsStore.getView(),
+    getAppVersion: () => app.getVersion(),
+    getPlatform: () => platform,
+    getCurrentEngineVersion,
+    getBundledVersion,
+    persistEngineVersions: async (state) => {
+      await settingsStore.update({
+        engine: {
+          activeVersion: state.activeVersion,
+          previousVersion: state.previousVersion
+        }
+      })
+    },
+    getEngineState: () => controller.getState(),
+    broadcast
+  })
   registry.install()
 
   createMainWindow()
 
-  // 引擎就绪与 UI 并行（SC-001：不阻塞首屏）；状态经事件推送
-  void lifecycle.start()
+  // 引擎就绪与 UI 并行（SC-001）；external 模式不拉起内置引擎
+  const settings = await settingsStore.getView()
+  if (settings.engine.mode === 'bundled') {
+    void requireLifecycle().start()
+  }
 }
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
@@ -180,6 +292,7 @@ if (!gotSingleInstanceLock) {
     event.preventDefault()
     quitting = true
     disposeEngineIpc?.()
+    modeController?.dispose()
     void lifecycle.stop().finally(() => {
       app.quit()
     })

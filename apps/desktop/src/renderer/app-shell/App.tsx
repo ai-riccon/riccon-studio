@@ -1,6 +1,7 @@
 import { Alert, Badge, Button, Empty, Space, Spin, Tag, Tooltip, Typography } from 'antd'
-import type { JSX } from 'react'
+import { useState, type JSX } from 'react'
 import type { EngineRuntimeState, RError } from '@riccon/shared'
+import SettingsDrawer from '../settings/SettingsDrawer'
 import { useEngine } from './useEngine'
 
 /**
@@ -107,6 +108,7 @@ function WorkspaceEmpty(): JSX.Element {
 
 export default function App(): JSX.Element {
   const { state, loading, error, restarting, restart } = useEngine()
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const badge = describeBadge(state, loading)
   const showFailure = !loading && (state?.status === 'failed' || (state === null && error !== null))
 
@@ -117,7 +119,12 @@ export default function App(): JSX.Element {
           <span className="app-shell__title">Riccon Studio</span>
           <span className="app-shell__subtitle">企业 Agent 客户端</span>
         </div>
-        <Badge status={badge.status} text={badge.text} />
+        <div className="app-shell__actions">
+          <Badge status={badge.status} text={badge.text} />
+          <Button size="small" onClick={() => setSettingsOpen(true)}>
+            设置
+          </Button>
+        </div>
       </header>
 
       <section className="app-shell__body">
@@ -167,6 +174,8 @@ export default function App(): JSX.Element {
           ) : null}
         </Space>
       </footer>
+
+      <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </main>
   )
 }

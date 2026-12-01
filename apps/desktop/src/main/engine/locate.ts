@@ -23,7 +23,7 @@ export function parseEnginePort(raw: string | undefined): number | null {
   return Number.isInteger(port) && port > 0 && port < 65536 ? port : null
 }
 
-export type EngineLocationSource = 'bundled' | 'env-override'
+export type EngineLocationSource = 'bundled' | 'env-override' | 'runtime'
 
 export interface EngineLocation {
   platform: EnginePlatform
@@ -41,8 +41,13 @@ export interface LocateEngineOptions {
   resourcesEngineDir: string
   platform?: EnginePlatform
   env?: Record<string, string | undefined>
-  /** 显式覆盖二进制（优先级高于 OPENCODE_BIN 环境变量） */
+  /** 显式覆盖二进制（最高优先级） */
   overrideBinaryPath?: string
+  /**
+   * runtime 安装版（userData/engine/versions/<active>/<bin>，T021）。
+   * 优先级：overrideBinaryPath > OPENCODE_BIN > runtimeBinaryPath > bundled（内置 fallback）。
+   */
+  runtimeBinaryPath?: string
 }
 
 export function resolveEnginePlatform(
@@ -150,12 +155,18 @@ export async function locateEngine(options: LocateEngineOptions): Promise<Engine
   }
   const envOverride = env['OPENCODE_BIN']?.trim()
   const override = options.overrideBinaryPath ?? (envOverride !== undefined && envOverride.length > 0 ? envOverride : undefined)
+  const runtimeBinary =
+    options.runtimeBinaryPath !== undefined && options.runtimeBinaryPath.length > 0
+      ? options.runtimeBinaryPath
+      : undefined
   const binName = engineBinNameFor(platform)
   const bundledPath = join(options.resourcesEngineDir, platform, binName)
-  const binaryPath = override ?? bundledPath
+  const binaryPath = override ?? runtimeBinary ?? bundledPath
   if (!(await exists(binaryPath))) {
     throw engineMissingError(`未找到引擎二进制: ${binaryPath}（platform=${platform}）`)
   }
+  const source: EngineLocationSource =
+    override !== undefined ? 'env-override' : runtimeBinary !== undefined ? 'runtime' : 'bundled'
   const notice = await readBundledNotice(options.resourcesEngineDir)
   const port = parseEnginePort(env['RICCON_ENGINE_PORT'])
   const command = [
@@ -166,7 +177,7 @@ export async function locateEngine(options: LocateEngineOptions): Promise<Engine
   return {
     platform,
     binaryPath,
-    source: override === undefined ? 'bundled' : 'env-override',
+    source,
     bundledVersion: notice.version,
     command,
     spawnEnv: withPathPrefixed(env, dirname(binaryPath))

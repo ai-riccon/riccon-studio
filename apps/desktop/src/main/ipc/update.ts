@@ -1,0 +1,233 @@
+import {
+  isRError,
+  type AppSettingsView,
+  type EnginePlatform,
+  type EngineRuntimeState,
+  type IpcEventChannel,
+  type RError,
+  type UpdateCheckResult,
+  type UpdateInstallResult,
+  type UpdateProgress,
+  type UpdateRollbackResult
+} from '@riccon/shared'
+import { compareSemver, decideInstallability } from '../engine/version'
+import {
+  findManifestEntry,
+  fetchUpdateManifest,
+  type FetchManifestOptions
+} from '../updater/manifest'
+import {
+  installEngineUpdate,
+  rollbackEngineUpdate,
+  type InstallEngineUpdateOptions,
+  type RollbackEngineUpdateOptions
+} from '../updater/engine-update'
+import type { IpcRegistry } from './registry'
+
+/**
+ * US2 更新 IPC（T023，contracts/ipc-contract.md）：
+ * - update:check：按设置解析清单 URL（official 占位 / mirror / disabled 直返禁用）
+ * - update:install：异步执行，进度经 update:progress 推送；外部模式拒绝
+ * - update:rollback：切换 N-1 并返回当前引擎状态
+ * 依赖注入以便纯 Node 单测；安全语义（HTTPS 例外仅 localhost、SHA256、N-1）沿用 T020/T021。
+ */
+
+/** official 通道占位地址（投产前由企业镜像/官网替换；B7/B8 决策）。 */
+export const DEFAULT_OFFICIAL_MANIFEST_URL =
+  'https://updates.riccon.example/opencode/manifest.json'
+
+export const UPDATE_DISABLED_NOTE = '更新已禁用'
+
+export interface UpdateIpcDeps {
+  userDataDir: () => string
+  readSettings: () => Promise<AppSettingsView>
+  getAppVersion: () => string
+  /** 当前平台（不支持时为 null，检查直接返回不可用） */
+  getPlatform: () => EnginePlatform | null
+  /** runtime 安装版 activeVersion → 内置版 fallback */
+  getCurrentEngineVersion: () => Promise<string | null>
+  getBundledVersion: () => Promise<string>
+  persistEngineVersions: (state: {
+    activeVersion: string
+    previousVersion: string | null
+  }) => Promise<void>
+  getEngineState: () => EngineRuntimeState
+  broadcast: (channel: IpcEventChannel, payload: unknown) => void
+  fetchManifest?: typeof fetchUpdateManifest
+  install?: typeof installEngineUpdate
+  rollback?: typeof rollbackEngineUpdate
+  /** 客户端自身更新检查（T027 electron-updater；B6 返回占位） */
+  checkAppUpdate?: () => Promise<UpdateCheckResult>
+}
+
+export function updateError(detail: string, message = '更新操作失败'): RError {
+  return { code: 'UPDATE_INSTALL_FAILED', message, detail, action: 'retry' }
+}
+
+/** mirror 源来自设置（基础 URL）；official 为占位常量；disabled 返回 null。 */
+export function resolveManifestUrl(settings: AppSettingsView): string | null {
+  if (settings.update.channel === 'disabled') {
+    return null
+  }
+  if (settings.update.channel === 'mirror') {
+    const sourceUrl = settings.update.sourceUrl
+    if (sourceUrl === null || sourceUrl.length === 0) {
+      throw {
+        code: 'SETTINGS_INVALID',
+        message: '更新源未配置',
+        detail: 'mirror 通道缺少 update.sourceUrl',
+        action: 'openSettings'
+      } satisfies RError
+    }
+    const base = sourceUrl.endsWith('/') ? sourceUrl : `${sourceUrl}/`
+    return new URL('manifest.json', base).toString()
+  }
+  return DEFAULT_OFFICIAL_MANIFEST_URL
+}
+
+function emptyCheck(target: 'app' | 'engine', currentVersion: string | null, notes: string): UpdateCheckResult {
+  return { target, available: false, currentVersion, latestVersion: null, notes }
+}
+
+/** 引擎更新检查：展示平台最高版本（含不可装标记），available = 可装 且 高于当前。 */
+export async function checkEngineUpdate(
+  deps: UpdateIpcDeps,
+  settings: AppSettingsView,
+  fetchOptions?: FetchManifestOptions
+): Promise<UpdateCheckResult> {
+  const currentVersion = await deps.getCurrentEngineVersion()
+  const manifestUrl = resolveManifestUrl(settings)
+  if (manifestUrl === null) {
+    return emptyCheck('engine', currentVersion, UPDATE_DISABLED_NOTE)
+  }
+  const fetchManifest = deps.fetchManifest ?? fetchUpdateManifest
+  const manifest = await fetchManifest(manifestUrl, fetchOptions)
+  const platform = deps.getPlatform()
+  if (platform === null) {
+    return emptyCheck('engine', currentVersion, '当前平台不受支持')
+  }
+  const candidates = manifest.engine.versions
+    .filter((entry) => entry.platform === platform)
+    .sort((left, right) => (compareSemver(right.version, left.version) ?? 0))
+  const latest = candidates[0]
+  if (latest === undefined) {
+    return emptyCheck('engine', currentVersion, '清单中没有当前平台的引擎版本')
+  }
+  const decision = decideInstallability(latest.version, {
+    ...(latest.compatMin !== undefined ? { compatMin: latest.compatMin } : {}),
+    ...(latest.compatMax !== undefined ? { compatMax: latest.compatMax } : {})
+  })
+  const isNewer =
+    currentVersion === null || (compareSemver(latest.version, currentVersion) ?? 0) > 0
+  const notes = [latest.notes, ...decision.warnings].filter((part) => part !== undefined && part.length > 0).join('；')
+  return {
+    target: 'engine',
+    available: decision.installable && isNewer,
+    currentVersion,
+    latestVersion: latest.version,
+    compatible: decision.installable,
+    ...(latest.compatMin !== undefined ? { min: latest.compatMin } : {}),
+    ...(latest.compatMax !== undefined ? { max: latest.compatMax } : {}),
+    ...(notes.length > 0 ? { notes } : {})
+  }
+}
+
+/** 注册更新相关通道（update:check / update:install / update:rollback）。 */
+export function registerUpdateIpc(registry: IpcRegistry, deps: UpdateIpcDeps): void {
+  registry.register('update:check', async ({ target }) => {
+    if (target === 'app') {
+      const settings = await deps.readSettings()
+      if (settings.update.channel === 'disabled') {
+        return emptyCheck('app', deps.getAppVersion(), UPDATE_DISABLED_NOTE)
+      }
+      if (deps.checkAppUpdate !== undefined) {
+        return await deps.checkAppUpdate()
+      }
+      return emptyCheck(
+        'app',
+        deps.getAppVersion(),
+        '客户端更新检查将在后续版本提供'
+      )
+    }
+    const settings = await deps.readSettings()
+    return await checkEngineUpdate(deps, settings)
+  })
+
+  registry.register('update:install', async ({ target, version }): Promise<UpdateInstallResult> => {
+    if (target === 'app') {
+      throw updateError('客户端更新安装将在后续版本提供', '客户端更新尚未开放')
+    }
+    const settings = await deps.readSettings()
+    const failProgress = (error: RError): UpdateInstallResult => {
+      deps.broadcast('update:progress', {
+        target: 'engine',
+        phase: 'failed',
+        error
+      } satisfies UpdateProgress)
+      return { accepted: false }
+    }
+    if (settings.engine.mode === 'external') {
+      return failProgress(
+        updateError('外部 server 模式下已禁用引擎更新', '外部 server 模式不支持引擎更新')
+      )
+    }
+    if (settings.update.channel === 'disabled') {
+      return failProgress(updateError(UPDATE_DISABLED_NOTE, UPDATE_DISABLED_NOTE))
+    }
+    const manifestUrl = resolveManifestUrl(settings)
+    if (manifestUrl === null) {
+      return failProgress(updateError(UPDATE_DISABLED_NOTE, UPDATE_DISABLED_NOTE))
+    }
+    const fetchManifest = deps.fetchManifest ?? fetchUpdateManifest
+    const manifest = await fetchManifest(manifestUrl)
+    const platform = deps.getPlatform()
+    if (platform === null) {
+      throw updateError('当前平台不受支持')
+    }
+    const entry = findManifestEntry(manifest, platform, version)
+    if (entry === null) {
+      throw updateError(`清单中不存在版本 ${version}`)
+    }
+    const decision = decideInstallability(entry.version, {
+      ...(entry.compatMin !== undefined ? { compatMin: entry.compatMin } : {}),
+      ...(entry.compatMax !== undefined ? { compatMax: entry.compatMax } : {})
+    })
+    if (!decision.installable) {
+      throw updateError(decision.warnings.join('；') || '该版本不可安装')
+    }
+    const bundledVersion = await deps.getBundledVersion()
+    const installOptions: InstallEngineUpdateOptions = {
+      userDataDir: deps.userDataDir(),
+      entry,
+      bundledVersion,
+      mode: settings.engine.mode,
+      onProgress: (progress) => deps.broadcast('update:progress', progress),
+      persistSettings: deps.persistEngineVersions
+    }
+    const install = deps.install ?? installEngineUpdate
+    void install(installOptions).catch((error: unknown) => {
+      // 诊断日志（不含凭证）；用户侧错误经 update:progress failed 展示
+      console.error(
+        '[update] 引擎更新失败:',
+        isRError(error) ? `${error.code} | ${error.detail ?? error.message}` : error
+      )
+    })
+    return { accepted: true }
+  })
+
+  registry.register('update:rollback', async (): Promise<UpdateRollbackResult> => {
+    const settings = await deps.readSettings()
+    if (settings.engine.mode === 'external') {
+      throw updateError('外部 server 模式下已禁用引擎回滚', '外部 server 模式不支持引擎回滚')
+    }
+    const rollbackOptions: RollbackEngineUpdateOptions = {
+      userDataDir: deps.userDataDir(),
+      mode: settings.engine.mode,
+      persistSettings: deps.persistEngineVersions,
+      onProgress: (progress) => deps.broadcast('update:progress', progress)
+    }
+    const rollback = deps.rollback ?? rollbackEngineUpdate
+    const result = await rollback(rollbackOptions)
+    return { ok: result.ok, state: deps.getEngineState() }
+  })
+}

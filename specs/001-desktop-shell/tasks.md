@@ -79,9 +79,9 @@ description: "Task list for 001-desktop-shell"
 
 ### Tests for User Story 2
 
-- [ ] T024 [P] [US2] 单元测试：`updater/__tests__/manifest.test.ts`（HTTPS/SHA256/schema）、`version.test.ts`（谓词与 compatMin/Max 裁决）、`engine-update.test.ts`（回滚状态机）
-- [ ] T025 [US2] L2 集成测试：`tests/integration/engine-update.test.ts`（本地 mock 清单服务器：下载/校验/替换/回滚/清理未完成 tmp）、`external-server.test.ts`（真实引擎扮演外部 server：Basic 连通与失败原因）
-- [ ] T026 [US2] E2E：`e2e/us2-update-external.spec.ts`（quickstart 场景 5–8）
+- [x] T024 [P] [US2] 单元测试：`updater/__tests__/manifest.test.ts`（HTTPS/SHA256/schema）、`version.test.ts`（谓词与 compatMin/Max 裁决）、`engine-update.test.ts`（回滚状态机）
+- [x] T025 [US2] L2 集成测试：`tests/integration/engine-update.test.ts`（本地 mock 清单服务器：下载/校验/替换/回滚/清理未完成 tmp）、`external-server.test.ts`（真实引擎扮演外部 server：Basic 连通与失败原因）
+- [x] T026 [US2] E2E：`e2e/us2-update-external.spec.ts`（quickstart 场景 5–8）
 
 ### Implementation for User Story 2
 
@@ -89,7 +89,7 @@ description: "Task list for 001-desktop-shell"
 - [x] T020 [US2] 实现清单模块：`apps/desktop/src/main/updater/manifest.ts`（HTTPS 强制、JSON 校验、SHA256 工具）
 - [x] T021 [US2] 实现引擎更新：`apps/desktop/src/main/updater/engine-update.ts`（`userData/updates/tmp/` 下载→校验→原子替换→N-1 保留/回滚；启动清理；进度事件 `update:progress`；按 `data-model.md` `EngineInstallation.installed[]`/`EngineInstallation.activeVersion`/`EngineInstallation.rollbackVersion` 与 `AppSettings.engine.activeVersion`/`AppSettings.engine.previousVersion` 持久化）
 - [x] T022 [US2] 实现外部 server：`apps/desktop/src/main/engine/external.ts`（Basic/Bearer/自定义 Header、连通测试、切换时先停内置；外部模式禁用更新/回滚；覆盖 `data-model.md` `AppSettings.externalServer.enabled`/`AppSettings.externalServer.url`/`AppSettings.externalServer.authType`/`AppSettings.externalServer.username`/`AppSettings.externalServer.headerName` 与 `AppSettings.engine.mode`）
-- [ ] T023 [US2] IPC 扩展与设置页引擎区块：`src/main/ipc/update.ts`、`src/main/ipc/engine.ts`（`update:check/install/rollback`、`engine:setMode/testConnection/checkCompat`、`workspaces:list` 空实现返回 `WorkspaceRef[]`）+ `src/renderer/settings/EngineSection.tsx`
+- [x] T023 [US2] IPC 扩展与设置页引擎区块：`src/main/ipc/update.ts`、`src/main/ipc/engine.ts`（`update:check/install/rollback`、`engine:setMode/testConnection/checkCompat`、`workspaces:list` 空实现返回 `WorkspaceRef[]`）+ `src/renderer/settings/EngineSection.tsx`
 
 **Checkpoint**: US1+US2 可独立验证
 

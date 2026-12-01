@@ -100,3 +100,21 @@ body,
   padding: 4px 20px;
   border-top: 1px solid rgb(0 0 0 / 6%);
 }
+
+.app-shell__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-section {
+  width: 100%;
+}
+
+.settings-form {
+  width: 100%;
+}
+
+.settings-progress {
+  width: 100%;
+}

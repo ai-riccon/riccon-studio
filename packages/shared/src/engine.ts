@@ -86,7 +86,11 @@ export interface AppSettingsView {
 export interface AppSettingsPatch {
   update?: Partial<AppSettingsUpdate>
   privacy?: Partial<AppSettingsPrivacy>
-  engine?: Partial<Pick<AppSettingsEngine, 'mode'>>
+  /**
+   * mode 供 renderer 切换；activeVersion/previousVersion 仅供 main 内部
+   * （引擎更新持久化，renderer 入口会被 IPC 层剥离）。
+   */
+  engine?: Partial<Pick<AppSettingsEngine, 'mode' | 'activeVersion' | 'previousVersion'>>
   externalServer?: Partial<Omit<AppSettingsExternalServer, 'secretRef'>> & {
     secret?: string | null
   }

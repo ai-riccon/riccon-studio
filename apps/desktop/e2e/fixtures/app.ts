@@ -93,6 +93,11 @@ export const test = base.extend<AppFixtures>({
         ...extraEnv
       }
     })
+    if (process.env['RICCON_E2E_DEBUG_MAIN'] !== undefined) {
+      electronApp.process().stderr?.on('data', (chunk: Buffer) => {
+        console.log('[electron-main]', chunk.toString().trim())
+      })
+    }
     try {
       await use(electronApp)
     } finally {

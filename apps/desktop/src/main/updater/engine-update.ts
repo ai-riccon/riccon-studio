@@ -308,7 +308,7 @@ export async function installEngineUpdate(
   validateEntry(options.entry)
   const layout = resolveEngineUpdateLayout(options.userDataDir)
   const binName = engineBinNameForPlatform(options.entry.platform)
-  const tmpPath = join(layout.downloadsTmpDir, `${options.entry.version}-${randomUUID()}.download`)
+  const tmpPath = join(layout.downloadsTmpDir, `${options.entry.version}-${randomUUID()}.zip`)
   const stagingDir = join(layout.versionsDir, `.staging-${randomUUID()}`)
   const targetDir = join(layout.versionsDir, options.entry.version)
   let renamed = false

@@ -93,6 +93,65 @@ describe('locateEngine', () => {
     expect(location.spawnEnv['HOME']).toBe('C:/Users/dev')
   })
 
+  it('prefers the runtime installation over the bundled binary', async () => {
+    const runtimeBinary = join(root, 'runtime', 'opencode.exe')
+    await mkdir(join(root, 'runtime'), { recursive: true })
+    await writeFile(runtimeBinary, 'runtime-binary', 'utf8')
+    const location = await locateEngine({
+      resourcesEngineDir: resourcesDir,
+      platform: 'win32-x64',
+      env: {},
+      runtimeBinaryPath: runtimeBinary
+    })
+    expect(location.source).toBe('runtime')
+    expect(location.binaryPath).toBe(runtimeBinary)
+    expect(location.command[0]).toBe(runtimeBinary)
+  })
+
+  it('priority: OPENCODE_BIN > runtimeBinaryPath > bundled', async () => {
+    const runtimeBinary = join(root, 'runtime', 'opencode.exe')
+    await mkdir(join(root, 'runtime'), { recursive: true })
+    await writeFile(runtimeBinary, 'x', 'utf8')
+    const envBinary = join(root, 'env.exe')
+    await writeFile(envBinary, 'x', 'utf8')
+
+    const viaEnv = await locateEngine({
+      resourcesEngineDir: resourcesDir,
+      platform: 'win32-x64',
+      env: { OPENCODE_BIN: envBinary },
+      runtimeBinaryPath: runtimeBinary
+    })
+    expect(viaEnv.source).toBe('env-override')
+    expect(viaEnv.binaryPath).toBe(envBinary)
+
+    const viaRuntime = await locateEngine({
+      resourcesEngineDir: resourcesDir,
+      platform: 'win32-x64',
+      env: {},
+      runtimeBinaryPath: runtimeBinary
+    })
+    expect(viaRuntime.source).toBe('runtime')
+
+    const viaBundled = await locateEngine({
+      resourcesEngineDir: resourcesDir,
+      platform: 'win32-x64',
+      env: {}
+    })
+    expect(viaBundled.source).toBe('bundled')
+  })
+
+  it('fails with ENGINE_MISSING when the runtime binary path is stale', async () => {
+    const rerror = await asRError(
+      locateEngine({
+        resourcesEngineDir: resourcesDir,
+        platform: 'win32-x64',
+        env: {},
+        runtimeBinaryPath: join(root, 'missing-runtime', 'opencode.exe')
+      })
+    )
+    expect(rerror.code).toBe('ENGINE_MISSING')
+  })
+
   it('honors OPENCODE_BIN env override for development', async () => {
     const overrideBin = join(root, 'dev-opencode.exe')
     await writeFile(overrideBin, 'dev-binary', 'utf8')
