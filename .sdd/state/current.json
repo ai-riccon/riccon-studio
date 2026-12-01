@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T01:44:00+08:00",
+  "updated_at": "2026-12-02T01:45:00+08:00",
   "active": {
     "kind": "feature",
     "id": "002-workspace-chat-core",
     "feature_dir": "specs/002-workspace-chat-core",
     "branch": "002-workspace-chat-core",
-    "phase": "baseline",
-    "gate": "门②通过；tasks 47；G3 analyze 0 CRITICAL/0 HIGH（报告落盘）",
-    "next": "建立实现基线：HEAD 上运行 L0（typecheck/lint）、L1（test:unit）、L2（test:integration）并记录分子/分母入 current.json.baseline → 新开 builder 会话派发 B1（T001–T005，含 L4 构建探针）"
+    "phase": "implement",
+    "gate": "基线建立（L0 PASS；L1 179/179；L2 13+1 skipped @9073816）；G3 0C/0H",
+    "next": "新开 builder 会话派发 B1（T001–T005，含 L4 构建探针）；派发前提交编排文件；批后 lead 独立核验 L2 选择集"
   },
-  "head": "a0d1529",
-  "baseline": { "tier": "L3+L5+L4(L0+L1+L2 全量)", "passed": 192, "total": 193, "at": "2026-12-02T01:04:00+08:00", "head": "0c73deb", "note": "001 终局 L3（auditor @交付 HEAD 0c73deb）：L0 PASS；L1 179/179；L2 13+1 skipped；L5 13/13；pack dir+nsis PASS；R2 Converged；lead 核验通过" },
+  "head": "9073816",
+  "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
     { "role": "builder", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
