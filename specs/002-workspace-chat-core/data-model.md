@@ -82,7 +82,7 @@ busy --用户 interrupt--> 等待 execution.interrupted --> idle
 | hasMore | boolean | 是否还有更早消息 |
 | lastStreamOrdinal | Record<string, number> | messageID → 已消费最大 ordinal |
 
-分页规则：首屏 `order=desc, limit=50`（最新 50 条）反转展示；向上滚动用游标加载更早一页（50 条）；切换会话重建窗口；1000+ 条时 DOM 仅渲染可视区（虚拟滚动）。
+分页规则：首屏 `order=desc, limit=50`（最新 50 条）反转展示；向上滚动用游标加载更早一页（50 条）。**2.4.3 实测：`cursor` 不能与 `order` 同传；首屏传 desc，后续仅传 cursor；`cursor.next` 指向更早一页（已用真实引擎验证）**。切换会话重建窗口；1000+ 条时 DOM 仅渲染可视区（虚拟滚动）。
 
 ### PermissionRequestView（待处理权限请求）
 

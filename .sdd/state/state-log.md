@@ -213,3 +213,9 @@
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B5
 - 范围：message/prompt/interrupt、虚拟列表+cursor 真实验证、消息分部分渲染、流式归并/中断、US2 E2E；L4 build
 - 下一步：等待回调 → lead 独立核验 → B6（US3 Composer）
+
+## 2026-12-02 03:03 b5-verify — B5 核验通过（@d664eca）
+- 证据：batch-report 002-B5.md；代码 commit 024eeb2（20 文件，未改 .sdd/spec/plan/data-model/contracts）；tasks T020–T024 [X]，T025+ 未触碰；会话 031d16fd ready/idle
+- lead 独立重跑：L0 PASS；L1 desktop 340/340（35 files）+ shared 50/50；L2 messages-prompt 4/4（真实引擎分页 cursor.next=更早页）+ IPC 5/5；L5 定向 us2 1/1（19.9s）；L4 build PASS
+- 真实引擎事实：cursor 不能与 order 同传 → 首屏 desc、后续仅 cursor；message.updated 整快照刷新（120ms 防抖）；refreshLatest 合并缺陷已修
+- 下一步：B6（T025–T028，US3 Composer）

@@ -41,6 +41,7 @@
 - SDK 类型事实：`SessionListInput` 支持 `search/archived/directory/cursor/limit`；`MessageListInput` 支持 `limit/order/cursor`；响应包含 `cursor.previous/next`。
 - 首屏只加载最新一页可保证 1000+ 条会话打开时间与 DOM 规模；历史经游标按需加载。
 - 搜索/归档过滤下沉引擎，避免客户端全量拉取后过滤。
+- **B5 真实引擎实测**：`message.list` 的 `cursor` 不能与 `order` 同传（报错 "Cursor cannot be combined with order"）；首屏传 `order:'desc'`，后续仅传 `cursor`；`cursor.next` 实测指向更早一页。
 
 **Alternatives considered**:
 - 一次性加载全部消息：1000+ 条渲染与内存不可控，违反 SC-013。
