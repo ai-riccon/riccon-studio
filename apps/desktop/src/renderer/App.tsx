@@ -17,6 +17,7 @@ import {
 } from '@riccon/shared'
 import AppShell from './app-shell/AppShell'
 import { useEngine } from './app-shell/useEngine'
+import { overlayToMessage } from './events/apply'
 import { createChatStore } from './events/store'
 import {
   selectSessionPermissionCount,
@@ -24,17 +25,18 @@ import {
   selectWorkspacePermissionCount
 } from './events/selectors'
 import SettingsDrawer from './settings/SettingsDrawer'
+import ChatPane from './sessions/ChatPane'
 import SessionSidebar from './sessions/SessionSidebar'
 import WorkspaceSwitcher from './sessions/WorkspaceSwitcher'
 import * as actions from './sessions/session-actions'
 import type { WorkspaceLoadResult, WorkspaceSessionApi } from './sessions/session-actions'
 
 /**
- * 002 应用入口（US1，T017/T018）：
+ * 002 应用入口（US1/US2，T017/T018/T021/T023）：
  * - 工作空间最近列表/切换/打开/移除（原生目录对话框；E2E 经 workspaces:add 注入）
  * - 会话列表分组/搜索/已归档筛选；新建/重命名/归档/删除（二次确认）
  * - 启动恢复 activeWorkspacePath + activeSessionByWorkspace（校验/回退并持久化）
- * 事件经 chat:events 收敛到 renderer store；聊天区在 US2 前保持骨架空态。
+ * - 对话面板：历史分页/虚拟滚动 + 流式覆盖 + execution 终态/消息落盘快照刷新
  */
 
 type PromptState = { mode: 'create' } | { mode: 'rename'; session: SessionView } | null
@@ -66,6 +68,9 @@ export default function App(): JSX.Element {
   const [settingsTab, setSettingsTab] = useState<'engine' | 'update' | 'privacy' | 'about'>(
     'engine'
   )
+  /** 消息落盘/生成终态触发 chat:refresh 后 +1 → ChatPane 合并最新一页（工具名/终态补齐）。 */
+  const [chatRefreshToken, setChatRefreshToken] = useState(0)
+  const refreshDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const workspacePath = workspaceState?.activeWorkspacePath ?? null
   const engineReady = engineState?.status === 'ready'
@@ -149,11 +154,26 @@ export default function App(): JSX.Element {
   useEffect(() => {
     const offEvents = window.riccon.onChatEvents((batch: ChatEventBatch) => {
       store.applyBatch(batch)
+      // message.updated：消息已落盘 → 拉快照补齐完整 parts/工具名（T023）；
+      // 防抖避免同一消息多次 content.updated 造成重复刷新。
+      if (batch.events.some((event) => event.type === 'message.updated')) {
+        if (refreshDebounceRef.current !== null) {
+          clearTimeout(refreshDebounceRef.current)
+        }
+        refreshDebounceRef.current = setTimeout(() => {
+          refreshDebounceRef.current = null
+          refreshRef.current()
+        }, 120)
+      }
     })
     const offConnection = window.riccon.onChatConnection((connection) => {
       store.applyConnection(connection)
     })
     return () => {
+      if (refreshDebounceRef.current !== null) {
+        clearTimeout(refreshDebounceRef.current)
+        refreshDebounceRef.current = null
+      }
       offEvents()
       offConnection()
     }
@@ -219,6 +239,7 @@ export default function App(): JSX.Element {
       .then((result) => {
         if (!isRError(result)) {
           store.hydrate(result)
+          setChatRefreshToken((token) => token + 1)
         }
       })
       .catch(() => undefined)
@@ -382,6 +403,17 @@ export default function App(): JSX.Element {
   }
 
   const sessions = workspacePath !== null ? selectSessions(chatState, workspacePath) : []
+  const activeSession =
+    activeSessionID === null ? null : (sessions.find((session) => session.id === activeSessionID) ?? null)
+  const busy =
+    activeSession !== null &&
+    (activeSession.status === 'busy' || activeSession.status === 'retry')
+  const liveOverlays =
+    activeSessionID === null
+      ? []
+      : Object.values(chatState.streaming)
+          .filter((overlay) => overlay.sessionID === activeSessionID)
+          .map(overlayToMessage)
   const permissionCountBySession: Record<string, number> = {}
   for (const session of sessions) {
     permissionCountBySession[session.id] = selectSessionPermissionCount(chatState, session.id)
@@ -449,6 +481,17 @@ export default function App(): JSX.Element {
         }}
         onOpenSettings={() => setSettingsOpen(true)}
         sidebar={sidebar}
+        chat={
+          activeSession !== null ? (
+            <ChatPane
+              session={activeSession}
+              busy={busy}
+              liveOverlays={liveOverlays}
+              refreshToken={chatRefreshToken}
+              onAfterSend={() => refreshRef.current()}
+            />
+          ) : undefined
+        }
       />
       <Modal
         open={promptState !== null}

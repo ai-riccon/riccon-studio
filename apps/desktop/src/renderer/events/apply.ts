@@ -268,12 +268,12 @@ export function applyChatEvent(state: ChatState, event: ChatEvent): ChatState {
       return state
 
     case 'message.updated': {
-      if (state.streaming[event.messageID] === undefined) {
+      // 消息已落盘：保留流式覆盖直到 chat:refresh 快照水合（避免内容闪空）；
+      // 标记 refreshRequested 由装配层触发刷新 → hydrate 用完整 parts/工具名替换覆盖。
+      if (state.streaming[event.messageID] === undefined && state.refreshRequested) {
         return state
       }
-      const streaming = { ...state.streaming }
-      delete streaming[event.messageID]
-      return { ...state, streaming }
+      return { ...state, refreshRequested: true }
     }
 
     case 'session': {

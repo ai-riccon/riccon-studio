@@ -68,11 +68,11 @@
 
 **Independent Test**: 发送消息观察流式/工具卡片；中断；重开会话验证历史完整；1000 条会话可浏览。
 
-- [ ] T020 [US2] 实现 message/prompt/interrupt 命令处理：`main/ipc/chat.ts` + `main/chat/gateway.ts`（listMessages/sendPrompt/interrupt，分页与错误映射）；测试 `tests/integration/messages-prompt.test.ts`；引用 `data-model.md §MessageView.role`、`§MessageView.outcome`、`§SessionMessagesWindow.items`、`§常量.SESSION_PAGE_SIZE`、`§常量.MESSAGE_PAGE_SIZE`
-- [ ] T021 [US2] 实现消息列表与虚拟滚动：`renderer/sessions/MessageList.tsx`、`MessageItem.tsx`、`useMessageWindow`（首屏 desc→反转、向上 cursor 加载、TanStack Virtual 锚点）；**必须在真实 2.4.3 引擎验证 `cursor.next` 指向更早一页**，不符则调整网关映射并记录；测试 `renderer/sessions/__tests__/message-list.test.tsx`；引用 `data-model.md §SessionMessagesWindow.oldestCursor`、`§SessionMessagesWindow.hasMore`、`§MessageView.id`、`§MessageView.createdAt`
-- [ ] T022 [US2] 实现消息分部分渲染：`renderer/sessions/parts/TextPart.tsx`（Markdown/GFM、禁 raw HTML）、`ReasoningPart.tsx`、`ToolCard.tsx`（折叠/状态/错误摘要）、`FilePart.tsx`；测试 `renderer/sessions/__tests__/parts.test.tsx`；引用 `data-model.md §MessageView.parts`
-- [ ] T023 [US2] 实现流式归并与中断收敛：`renderer/events/apply.ts` + `renderer/sessions/ChatPane.tsx`（ordinal 幂等、tool 状态机、tool name 缺失占位并在 message.updated 补齐、execution.* 终态刷新、interrupt 按钮/中断态）；测试 `renderer/events/__tests__/streaming.test.ts`；引用 `data-model.md §ChatEvent`、`§SessionMessagesWindow.lastStreamOrdinal`
-- [ ] T024 [US2] US2 测试与 E2E：`apps/desktop/e2e/us2-chat-streaming.spec.ts`（文本流式/工具卡/中断/历史回显/切走切回快照/长会话分页）；验证：`npm run test:e2e -w @riccon/desktop -- us2`
+- [X] T020 [US2] 实现 message/prompt/interrupt 命令处理：`main/ipc/chat.ts` + `main/chat/gateway.ts`（listMessages/sendPrompt/interrupt，分页与错误映射）；测试 `tests/integration/messages-prompt.test.ts`；引用 `data-model.md §MessageView.role`、`§MessageView.outcome`、`§SessionMessagesWindow.items`、`§常量.SESSION_PAGE_SIZE`、`§常量.MESSAGE_PAGE_SIZE`
+- [X] T021 [US2] 实现消息列表与虚拟滚动：`renderer/sessions/MessageList.tsx`、`MessageItem.tsx`、`useMessageWindow`（首屏 desc→反转、向上 cursor 加载、TanStack Virtual 锚点）；**必须在真实 2.4.3 引擎验证 `cursor.next` 指向更早一页**，不符则调整网关映射并记录；测试 `renderer/sessions/__tests__/message-list.test.tsx`；引用 `data-model.md §SessionMessagesWindow.oldestCursor`、`§SessionMessagesWindow.hasMore`、`§MessageView.id`、`§MessageView.createdAt`
+- [X] T022 [US2] 实现消息分部分渲染：`renderer/sessions/parts/TextPart.tsx`（Markdown/GFM、禁 raw HTML）、`ReasoningPart.tsx`、`ToolCard.tsx`（折叠/状态/错误摘要）、`FilePart.tsx`；测试 `renderer/sessions/__tests__/parts.test.tsx`；引用 `data-model.md §MessageView.parts`
+- [X] T023 [US2] 实现流式归并与中断收敛：`renderer/events/apply.ts` + `renderer/sessions/ChatPane.tsx`（ordinal 幂等、tool 状态机、tool name 缺失占位并在 message.updated 补齐、execution.* 终态刷新、interrupt 按钮/中断态）；测试 `renderer/events/__tests__/streaming.test.ts`；引用 `data-model.md §ChatEvent`、`§SessionMessagesWindow.lastStreamOrdinal`
+- [X] T024 [US2] US2 测试与 E2E：`apps/desktop/e2e/us2-chat-streaming.spec.ts`（文本流式/工具卡/中断/历史回显/切走切回快照/长会话分页）；验证：`npm run test:e2e -w @riccon/desktop -- us2`
 
 **Checkpoint**: US1 + US2 主闭环可用。
 

@@ -662,9 +662,10 @@ export function createChatGateway(options: ChatGatewayOptions): ChatGateway {
       const limit = optionalLimit(record['limit'], MESSAGE_PAGE_SIZE)
       const sdkInput: MessageListInput = {
         sessionID,
-        order: 'desc',
         limit,
-        ...(cursor !== undefined ? { cursor } : {})
+        // 2.4.3 实测：cursor 已编码排序方向，cursor + order 同时传入会被引擎拒绝
+        // （"Cursor cannot be combined with order"）；cursor.next 即更早一页。
+        ...(cursor !== undefined ? { cursor } : { order: 'desc' })
       }
       return await run('CHAT_SESSION_NOT_FOUND', '获取消息失败', async (client) => {
         const response = await client.message.list(sdkInput)

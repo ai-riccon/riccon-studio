@@ -244,11 +244,13 @@ describe('applyChatEvent — permissions and message updates', () => {
     expect(state.permissionCountByWorkspace).toEqual({ 'D:/ws/b': 1 })
   })
 
-  it('drops streaming overlays when a message snapshot update arrives', () => {
+  it('keeps streaming overlays and requests a snapshot refresh on message.updated (T023)', () => {
     let state = baseState()
     state = applyChatEvent(state, textDelta(1, 'partial'))
     state = applyChatEvent(state, { type: 'message.updated', sessionID: 'ses_1', messageID: 'msg_1' })
-    expect(state.streaming['msg_1']).toBeUndefined()
+    // 覆盖保留至 chat:refresh 水合（避免内容闪空）；由装配层触发刷新替换为完整消息
+    expect(state.streaming['msg_1']?.text).toBe('partial')
+    expect(state.refreshRequested).toBe(true)
   })
 })
 

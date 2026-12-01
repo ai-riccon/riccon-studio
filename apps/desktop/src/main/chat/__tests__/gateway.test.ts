@@ -368,12 +368,12 @@ describe('chat gateway — messages', () => {
     expect(agent).toMatchObject({ role: 'system', parts: [] })
   })
 
-  it('passes cursor and explicit limit through', async () => {
+  it('passes cursor and explicit limit through (cursor encodes order)', async () => {
     const client = makeClient()
     const list = vi.spyOn(client.message, 'list')
     const { gateway } = makeGateway(client)
     await gateway.listMessages({ sessionID: 'ses_1', cursor: 'c1', limit: 20 })
-    expect(list).toHaveBeenCalledWith({ sessionID: 'ses_1', order: 'desc', limit: 20, cursor: 'c1' })
+    expect(list).toHaveBeenCalledWith({ sessionID: 'ses_1', limit: 20, cursor: 'c1' })
   })
 
   it('maps message fetch 404 to CHAT_SESSION_NOT_FOUND', async () => {
