@@ -36,7 +36,7 @@
 | archived | boolean | 归档状态（`time.archived !== undefined`） |
 | createdAt | number | 毫秒时间戳 |
 | updatedAt | number | 毫秒时间戳（排序键） |
-| status | `idle` \| `busy` \| `retry` | 运行状态（session.status / execution 事件与快照；2.4.3 实测无 session.idle） |
+| status | `idle` \| `busy` \| `retry` | 运行状态（session.status / execution 事件与快照；2.4.3 实测无 session.idle；快照不含 retry 详情，重连后以实时 status 修正） |
 | retry | `{attempt, message}`? | status=retry 时的重试信息 |
 | agent | string? | 引擎字段，002 不展示/不切换（003 范围） |
 | model | `{providerID, id}`? | 同上 |
@@ -94,7 +94,7 @@ busy --用户 interrupt--> 等待 execution.interrupted --> idle
 | resources | string[] | 资源清单 |
 | message | string? | 说明 |
 | source | `{type:'tool'; messageID; id}`? | 来源工具调用 |
-| createdAt | number | 事件时间 |
+| createdAt | number | 事件时间；引擎快照 `permission.request.list` 不含时间 → 快照映射为 0，UI 不展示 0（实时事件仍带 created） |
 
 聚合规则：待处理请求按 `location={directory}` 经 `permission.request.list` 获取；列表角标按 sessionID 计数；选中会话后按到达顺序展示卡片；`permission.replied` 或本地回复成功后移除。跨工作空间：事件载荷携带 `location.directory`，renderer 按工作空间累计角标；启动/重连时对最近工作空间（≤10）分别查询一次待处理数（`chat:listPendingPermissions`），事件增量更新。
 

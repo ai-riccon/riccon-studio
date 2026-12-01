@@ -7,13 +7,13 @@
     "feature_dir": "specs/002-workspace-chat-core",
     "branch": "002-workspace-chat-core",
     "phase": "implement",
-    "gate": "B1 核验通过 @512d4e6；G3 Round2 0C/0H（B1 修正：附件常量/tool name/RErrorCode 登记）",
-    "next": "等待 B2 回调 → 核验 batch-report + HEAD 重跑 L0/L1/L2 选择集（lifecycle/gateway/connection/workspace/attachments + IPC 契约）+ L4 build → 勾选范围一致 → B3（T011–T015，接续）"
+    "gate": "B2 核验通过 @5e2976a：L0 PASS；L1 desktop 236/236 + shared 50/50；L2 5+1 skipped（IPC+真实引擎 lifecycle）；L4 build PASS；tasks T006–T010 [X]",
+    "next": "接续 builder 031d16fd 派发 B3（T011–T015：event-bridge/IPC 装配/theme/events store/三栏骨架）；批后 lead 独立核验（IPC 契约+真实引擎+renderer 测试+L4）"
   },
   "head": "9073816",
   "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
   "sessions": [
-    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B2", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 2, "status": "running", "last_batch": "002-B2 (T006-T010)" },
+    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/implement #B3", "feature": "002-workspace-chat-core", "phase": "implement", "batches": 2, "status": "idle", "last_batch": "002-B2 (T006-T010) 核验通过" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
@@ -31,6 +31,7 @@
     "002 G1 引擎事实：SDK 提供 permission.request.list + permission.saved.list/update/remove；message.list 支持 limit/cursor；session.list 支持 search/archived/directory；session.prompt files 仅 uri（无客户端限制）；SSE 无重放",
     "002 E2E spike：2.4.3 实测 session.idle 不触发，生成终态用 session.execution.succeeded/failed/interrupted；mock provider 配置可用（providers/package/baseURL），provider 注册约 1s 预热；shell 工具 action=shell",
     "002 UI/UX 验收：Qoder 实窗为参照（暖纸/三栏/扁平消息/右栏分区）；证据=1280/1024/960 截图 + 关键状态 + UX checklist 0C/0H；不复制 Qoder logo/素材；3 档响应式与对比度/焦点为评审重点",
-    "002 B1 风险：L4 仅 build（无 Electron 启动探针/打包 smoke）→ converge 必查；tool 事件 2.4.3 不含工具名 → name 占位 + message.updated 补齐（FR-010 终态必须有名）；RErrorCode 扩展在 B2 T007"
+    "002 B1 风险：L4 仅 build（无 Electron 启动探针/打包 smoke）→ converge 必查；tool 事件 2.4.3 不含工具名 → name 占位 + message.updated 补齐（FR-010 终态必须有名）；RErrorCode 扩展在 B2 T007",
+    "002 B2 实现假设：message.list desc 的 cursor.next 作为更早页（T021 真实引擎验证）；permission.request.list 无 createdAt → 快照 0/UI 不展示；session 快照无 retry 详情 → 实时 status 修正；main/chat 尚未装配（T012）→ L4 运行时加载 converge 必查"
   ]
 }

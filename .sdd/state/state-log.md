@@ -178,3 +178,10 @@
 - 会话：builder 031d16fd 接续（同特性/同阶段，R-SES-03）；批次幂等号 002-B2
 - 范围：lifecycle.getEndpoint / gateway+RErrorCode / connection / workspace service / attachments；L4 build
 - 下一步：等待回调 → lead 独立核验 → B3（T011–T015）
+
+## 2026-12-02 02:10 b2-verify — B2 核验通过（@5e2976a）
+- 证据：batch-report 002-B2.md；代码 commit 0dd96b6（13 文件，未改 .sdd/spec/plan/data-model/contracts）；tasks T006–T010 [X]，T011+ 未触碰；会话 031d16fd ready/idle
+- lead 独立重跑：L0 PASS；L1 desktop 236/236（23 files）+ shared 50/50（4 files）；L2 IPC 契约 4/4 + 真实引擎 lifecycle 1/1（1 skipped）；L4 build PASS
+- 新增码：RErrorCode +7；gateway 24 用例、connection 12、attachments 8、workspace 10、lifecycle +2
+- 实现假设登记：message.list desc 的 cursor.next=更早页（T021 真实引擎验证）；permission 快照 createdAt=0；session 快照无 retry；main/chat 未装配（T012）
+- 下一步：B3（T011–T015：event-bridge/IPC 装配/theme/events store/三栏骨架）
