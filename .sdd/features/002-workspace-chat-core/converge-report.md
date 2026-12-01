@@ -8,7 +8,7 @@
 ## 1. converge 结果
 
 - skill 真实执行：是（Skill 工具 `speckit-converge`；通道 `Skill工具`；check-prerequisites 钉住 feature 成功；`.specify/extensions.yml` hooks `{}` → no-op）
-- skill-runs 记录：`.sdd/state/skill-runs/002-workspace-chat-core.md` 第 26 行（本轮追加）
+- skill-runs 记录：`.sdd/state/skill-runs/002-workspace-chat-core.md` 第 25 行（本轮追加）
 - 终态：**Tasks appended（3 项：T050–T052，Phase 10: Convergence）**；tasks.md 追加前 49/49 勾选逐字节保留（append-only）
 - 行为复核摘要（按域）：
   - IPC 白名单/秘密隔离：满足。preload 仅类型化桥；IPC 通道常量与 `IpcInvokeMap` 编译期断言一致；CSP 保持 `connect-src 'self'`；引擎 url/口令仅 main（connection.ts/gateway.ts）；事件日志仅 type/reason/sessionID。
@@ -55,7 +55,7 @@
 - `.sdd/features/002-workspace-chat-core/converge-report.md`（本文件）
 - `.sdd/features/002-workspace-chat-core/converge-evidence/`（l0/l1/e2e 原始输出 6 件）
 - `specs/002-workspace-chat-core/tasks.md` Phase 10（T050–T052 追加）
-- `.sdd/state/skill-runs/002-workspace-chat-core.md`（第 26 行）
+- `.sdd/state/skill-runs/002-workspace-chat-core.md`（第 25 行）
 
 ## 5. 自检
 
