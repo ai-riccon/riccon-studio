@@ -6,9 +6,9 @@
     "id": "001-desktop-shell",
     "feature_dir": "specs/001-desktop-shell",
     "branch": "001-desktop-shell",
-    "phase": "tasks",
-    "gate": "门②已通过（2026-12-01）",
-    "next": "执行 /speckit-tasks（feature=specs/001-desktop-shell），随后 G3 /speckit-analyze 至 0 CRITICAL/0 HIGH，再建立基线并派发 builder B1（Setup/Foundational）"
+    "phase": "analyze",
+    "gate": "门②已通过；tasks 完成（35 任务/8 批）",
+    "next": "G3：执行 /speckit-analyze，报告落盘 .sdd/features/001-desktop-shell/analyze-report.md，0 CRITICAL/0 HIGH 后进入基线+派发 B1"
   },
   "head": null,
   "baseline": null,
