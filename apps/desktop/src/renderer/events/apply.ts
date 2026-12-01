@@ -156,7 +156,7 @@ function clearSessionOverlays(state: ChatState, sessionID: string): ChatState {
     : { ...state, streaming: Object.fromEntries(streamingEntries) }
 }
 
-function recomputePermissionCounts(entries: PermissionEntry[]): {
+export function recomputePermissionCounts(entries: PermissionEntry[]): {
   bySession: Record<string, number>
   byWorkspace: Record<string, number>
 } {
@@ -393,7 +393,8 @@ export function hydrateSnapshot(state: ChatState, snapshot: ChatSnapshotView): C
   const streaming = { ...state.streaming }
   const activeSessionByWorkspace = { ...state.activeSessionByWorkspace }
 
-  let pendingPermissions: PermissionEntry[] = []
+  // 保留其他会话的待处理权限条目（跨会话角标/卡片），仅以快照替换当前会话条目
+  let pendingPermissions: PermissionEntry[] = state.pendingPermissions
   if (snapshot.activeSession !== null) {
     const sessionID = snapshot.activeSession.session.id
     const previous = windows[sessionID]
@@ -409,10 +410,16 @@ export function hydrateSnapshot(state: ChatState, snapshot: ChatSnapshotView): C
       }
     }
     activeSessionByWorkspace[workspacePath] = sessionID
-    pendingPermissions = snapshot.activeSession.pendingPermissions.map((request) => ({
-      request,
-      directory: workspacePath
-    }))
+    const preserved = state.pendingPermissions.filter(
+      (entry) => entry.request.sessionID !== sessionID
+    )
+    pendingPermissions = [
+      ...preserved,
+      ...snapshot.activeSession.pendingPermissions.map((request) => ({
+        request,
+        directory: workspacePath
+      }))
+    ]
   }
 
   const sessionIDs = new Set(snapshot.sessions.items.map((session) => session.id))
@@ -428,7 +435,7 @@ export function hydrateSnapshot(state: ChatState, snapshot: ChatSnapshotView): C
     windows,
     streaming,
     pendingPermissions,
-    permissionCountBySession: { ...snapshot.pendingPermissionCounts },
+    permissionCountBySession: { ...state.permissionCountBySession, ...snapshot.pendingPermissionCounts },
     permissionCountByWorkspace: {
       ...state.permissionCountByWorkspace,
       [workspacePath]: workspacePermissionCount

@@ -11,6 +11,8 @@ import {
 import {
   isRError,
   type ChatEventBatch,
+  type PermissionDecision,
+  type PermissionRequestView,
   type RError,
   type SessionView,
   type WorkspaceStateView
@@ -20,9 +22,9 @@ import { useEngine } from './app-shell/useEngine'
 import { overlayToMessage } from './events/apply'
 import { createChatStore } from './events/store'
 import {
+  selectPendingPermissions,
   selectSessionPermissionCount,
-  selectSessions,
-  selectWorkspacePermissionCount
+  selectSessions
 } from './events/selectors'
 import SettingsDrawer from './settings/SettingsDrawer'
 import ChatPane from './sessions/ChatPane'
@@ -73,10 +75,15 @@ export default function App(): JSX.Element {
   const refreshDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const workspacePath = workspaceState?.activeWorkspacePath ?? null
+  const workspacePaths = workspaceState?.workspaces.map((workspace) => workspace.path) ?? []
+  const workspacePathsKey = workspacePaths.join('|')
   const engineReady = engineState?.status === 'ready'
   const workspaceStateRef = useRef<WorkspaceStateView | null>(null)
   workspaceStateRef.current = workspaceState
   const selectionRestoredRef = useRef(false)
+  const workspacePathsRef = useRef<string[]>([])
+  workspacePathsRef.current = workspacePaths
+  const reconnectedRef = useRef(false)
 
   const handleChatError = useCallback((caught: unknown) => {
     if (isRError(caught)) {
@@ -84,6 +91,24 @@ export default function App(): JSX.Element {
       message.error(caught.message)
     }
   }, [])
+
+  const refreshWorkspacePermissions = useCallback(
+    async (paths: string[]): Promise<void> => {
+      await Promise.all(
+        paths.map(async (path) => {
+          try {
+            const result = await window.riccon.chat.listPendingPermissions({ directory: path })
+            if (!isRError(result)) {
+              store.hydrateWorkspacePermissions(path, result)
+            }
+          } catch {
+            // 单空间失败不阻塞其他空间；事件/重连会再次补齐
+          }
+        })
+      )
+    },
+    [store]
+  )
 
   const applyLoadResult = useCallback(
     (result: WorkspaceLoadResult) => {
@@ -94,9 +119,10 @@ export default function App(): JSX.Element {
       setError(null)
       if (result.state.activeWorkspacePath !== null) {
         store.mergeSessions(result.state.activeWorkspacePath, result.sessions)
+        void refreshWorkspacePermissions([result.state.activeWorkspacePath])
       }
     },
-    [store]
+    [store, refreshWorkspacePermissions]
   )
 
   const reloadSessions = useCallback(
@@ -179,6 +205,24 @@ export default function App(): JSX.Element {
     }
   }, [store])
 
+  // 启动/最近工作空间变化：对每个最近空间拉取待处理权限（≤10，跨空间角标）
+  useEffect(() => {
+    if (!engineReady || workspacePathsKey.length === 0) {
+      return
+    }
+    void refreshWorkspacePermissions(workspacePathsKey.split('|'))
+  }, [engineReady, workspacePathsKey, refreshWorkspacePermissions])
+
+  // 重连恢复：补齐全部最近工作空间的待处理权限（快速路径：事件增量仍生效）
+  useEffect(() => {
+    const reconnected =
+      chatState.connection.status === 'connected' && chatState.connection.reconnected === true
+    if (reconnected && !reconnectedRef.current) {
+      void refreshWorkspacePermissions(workspacePathsRef.current)
+    }
+    reconnectedRef.current = reconnected
+  }, [chatState.connection, refreshWorkspacePermissions])
+
   // 搜索（引擎 search，防抖）/ 已归档筛选变化 → 重新查询（引擎就绪后才可查询）
   useEffect(() => {
     if (workspacePath === null || !engineReady) {
@@ -240,6 +284,8 @@ export default function App(): JSX.Element {
         if (!isRError(result)) {
           store.hydrate(result)
           setChatRefreshToken((token) => token + 1)
+          // 快照 counts 可能包含非当前会话的待处理权限：同步 hydrate 条目，避免「有角标无卡片」
+          void refreshWorkspacePermissions([result.workspacePath])
         }
       })
       .catch(() => undefined)
@@ -310,6 +356,8 @@ export default function App(): JSX.Element {
     try {
       await actions.selectSession(api, workspacePath, sessionID)
       updateActiveSelection(workspacePath, sessionID)
+      // 切换会话时补齐该空间待处理权限（快照 counts 与卡片条目保持一致）
+      void refreshWorkspacePermissions([workspacePath])
     } catch (caught) {
       handleChatError(caught)
     }
@@ -402,6 +450,31 @@ export default function App(): JSX.Element {
     })
   }
 
+  const handleDecidePermission = async (
+    request: PermissionRequestView,
+    decision: PermissionDecision
+  ): Promise<boolean> => {
+    try {
+      const result = await window.riccon.chat.replyPermission({
+        sessionID: request.sessionID,
+        requestID: request.id,
+        decision
+      })
+      if (isRError(result)) {
+        message.error(result.message)
+        return false
+      }
+      await refreshWorkspacePermissions(workspacePathsRef.current)
+      refreshRef.current()
+      return true
+    } catch (caught) {
+      if (isRError(caught)) {
+        message.error(caught.message)
+      }
+      return false
+    }
+  }
+
   const sessions = workspacePath !== null ? selectSessions(chatState, workspacePath) : []
   const activeSession =
     activeSessionID === null ? null : (sessions.find((session) => session.id === activeSessionID) ?? null)
@@ -429,13 +502,7 @@ export default function App(): JSX.Element {
       <WorkspaceSwitcher
         workspaces={workspaceState?.workspaces ?? []}
         activeWorkspacePath={workspacePath}
-        permissionCountByWorkspace={
-          workspacePath === null
-            ? undefined
-            : {
-                [workspacePath]: selectWorkspacePermissionCount(chatState, workspacePath)
-              }
-        }
+        permissionCountByWorkspace={chatState.permissionCountByWorkspace}
         onSelect={(path) => {
           void handleSelectWorkspace(path)
         }}
@@ -487,6 +554,12 @@ export default function App(): JSX.Element {
               session={activeSession}
               busy={busy}
               liveOverlays={liveOverlays}
+              pendingPermissions={
+                activeSessionID === null
+                  ? []
+                  : selectPendingPermissions(chatState, activeSessionID)
+              }
+              onDecidePermission={handleDecidePermission}
               refreshToken={chatRefreshToken}
               onAfterSend={() => refreshRef.current()}
             />
@@ -522,6 +595,7 @@ export default function App(): JSX.Element {
         onClose={() => setSettingsOpen(false)}
         activeTab={settingsTab}
         onTabChange={setSettingsTab}
+        workspacePath={workspacePath}
       />
     </>
   )

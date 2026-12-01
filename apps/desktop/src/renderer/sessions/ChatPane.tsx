@@ -6,9 +6,12 @@ import {
   type AttachmentRef,
   type MessagePageView,
   type MessageView,
+  type PermissionDecision,
+  type PermissionRequestView,
   type RError,
   type SessionView
 } from '@riccon/shared'
+import PermissionCard from '../permissions/PermissionCard'
 import Composer from './Composer'
 import { createComposerController, pendingToMessageView } from './composer-state'
 import MessageList from './MessageList'
@@ -26,6 +29,11 @@ export interface ChatPaneProps {
   session: SessionView | null
   busy: boolean
   liveOverlays: MessageView[]
+  pendingPermissions: PermissionRequestView[]
+  onDecidePermission(
+    request: PermissionRequestView,
+    decision: PermissionDecision
+  ): Promise<boolean>
   refreshToken?: number
   onAfterSend?: () => void
 }
@@ -36,6 +44,7 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
   const [picking, setPicking] = useState(false)
   const [attachmentError, setAttachmentError] = useState<RError | null>(null)
   const [error, setError] = useState<RError | null>(null)
+  const [decidingID, setDecidingID] = useState<string | null>(null)
 
   const composer = useMemo(
     () =>
@@ -131,6 +140,23 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
     return ok
   }
 
+  const decide = async (
+    request: PermissionRequestView,
+    decision: PermissionDecision
+  ): Promise<void> => {
+    if (session === null) {
+      return
+    }
+    setDecidingID(request.id)
+    try {
+      await props.onDecidePermission(request, decision)
+    } catch (caught) {
+      handleError(caught)
+    } finally {
+      setDecidingID(null)
+    }
+  }
+
   const interrupt = async (): Promise<void> => {
     if (session === null) {
       return
@@ -167,6 +193,21 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
           <span className="ric-chat-pane__idle">空闲</span>
         )}
       </header>
+
+      {props.pendingPermissions.length > 0 ? (
+        <div className="ric-permissions" aria-label="待处理权限">
+          {props.pendingPermissions.map((request) => (
+            <PermissionCard
+              key={request.id}
+              request={request}
+              deciding={decidingID === request.id}
+              onDecide={(decision) => {
+                void decide(request, decision)
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
 
       {error !== null ? (
         <div className="ric-chat-pane__error" role="alert">

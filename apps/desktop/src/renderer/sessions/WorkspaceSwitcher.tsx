@@ -1,7 +1,8 @@
 import { DeleteOutlined, FolderOpenOutlined } from '@ant-design/icons'
-import { Badge, Button, Tooltip } from 'antd'
+import { Button, Tooltip } from 'antd'
 import React from 'react'
 import type { WorkspaceRef } from '@riccon/shared'
+import PermissionBadge from '../permissions/PermissionBadge'
 
 /**
  * 工作空间切换器（T017）：最近列表（≤10）/ 当前选中 pill / 打开与移除。
@@ -57,7 +58,7 @@ export default function WorkspaceSwitcher(props: WorkspaceSwitcherProps): React.
                 >
                   <span className="ric-workspaces__name">{workspace.name}</span>
                   {permissionCount > 0 ? (
-                    <Badge count={permissionCount} size="small" className="ric-workspaces__badge" />
+                    <PermissionBadge count={permissionCount} className="ric-workspaces__badge" />
                   ) : null}
                 </button>
                 <Tooltip title="从最近列表移除">

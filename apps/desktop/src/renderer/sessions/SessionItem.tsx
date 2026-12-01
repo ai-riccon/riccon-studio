@@ -1,7 +1,8 @@
 import { MoreOutlined } from '@ant-design/icons'
-import { Badge, Button, Dropdown, type MenuProps } from 'antd'
+import { Button, Dropdown, type MenuProps } from 'antd'
 import React from 'react'
 import type { SessionView } from '@riccon/shared'
+import PermissionBadge from '../permissions/PermissionBadge'
 
 /**
  * 会话行（T017）：选中 pill / 运行中或归档状态 / 待审批角标 / 操作菜单
@@ -56,7 +57,7 @@ export default function SessionItem(props: SessionItemProps): React.JSX.Element 
         {badge !== null || (props.permissionCount ?? 0) > 0 ? (
           <span className="ric-session__meta">
             {props.permissionCount !== undefined && props.permissionCount > 0 ? (
-              <Badge count={props.permissionCount} size="small" />
+              <PermissionBadge count={props.permissionCount} />
             ) : null}
             {badge !== null ? <span className="ric-session__badge">{badge}</span> : null}
           </span>

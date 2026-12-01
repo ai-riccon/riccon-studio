@@ -1,6 +1,7 @@
 import { isRError, type ChatConnectionState, type ChatSnapshotView, type RError } from '@riccon/shared'
 import type { AttachmentService } from '../chat/attachments'
 import type { ChatGateway } from '../chat/gateway'
+import { createPermissionService, type PermissionService } from '../chat/permissions'
 import type { IpcRegistry } from './registry'
 
 /**
@@ -15,6 +16,8 @@ export interface ChatIpcDeps {
   gateway: ChatGateway
   attachments: AttachmentService
   eventBridge: { getState(): ChatConnectionState }
+  /** 测试注入；默认由 gateway 构建（US4 权限作用域/聚合）。 */
+  permissions?: PermissionService
 }
 
 function invalidInput(message: string): RError {
@@ -34,6 +37,7 @@ function requireDirectory(input: unknown): string {
 
 export function registerChatIpc(registry: IpcRegistry, deps: ChatIpcDeps): void {
   const { gateway } = deps
+  const permissions = deps.permissions ?? createPermissionService({ gateway })
 
   registry.register('chat:listSessions', async (input) => await gateway.listSessions(input))
   registry.register('chat:createSession', async (input) => await gateway.createSession(input))
@@ -50,15 +54,12 @@ export function registerChatIpc(registry: IpcRegistry, deps: ChatIpcDeps): void 
         ? ((input as { sessionID: string }).sessionID)
         : undefined
 
-    const [sessions, pendingPermissions] = await Promise.all([
+    const [sessions, permissionSummary] = await Promise.all([
       gateway.listSessions({ directory }),
-      gateway.listPendingPermissions({ directory })
+      permissions.summarize(directory)
     ])
-
-    const pendingPermissionCounts: Record<string, number> = {}
-    for (const request of pendingPermissions) {
-      pendingPermissionCounts[request.sessionID] = (pendingPermissionCounts[request.sessionID] ?? 0) + 1
-    }
+    const pendingPermissions = permissionSummary.requests
+    const pendingPermissionCounts = permissionSummary.countsBySession
 
     let activeSession: ChatSnapshotView['activeSession'] = null
     if (sessionID !== undefined) {
@@ -103,11 +104,16 @@ export function registerChatIpc(registry: IpcRegistry, deps: ChatIpcDeps): void 
 
   registry.register('chat:listPendingPermissions', async (input) => {
     requireDirectory(input)
-    return await gateway.listPendingPermissions(input)
+    return await permissions.listPending((input as { directory: string }).directory)
   })
-  registry.register('chat:replyPermission', async (input) => await gateway.replyPermission(input))
-  registry.register('chat:listSavedPermissions', async (input) => await gateway.listSavedPermissions(input))
-  registry.register('chat:removeSavedPermission', async (input) => await gateway.removeSavedPermission(input))
+  registry.register('chat:replyPermission', async (input) => await permissions.reply(input))
+  registry.register('chat:listSavedPermissions', async (input) => {
+    requireDirectory(input)
+    return await permissions.listSaved((input as { directory: string }).directory)
+  })
+  registry.register('chat:removeSavedPermission', async (input) =>
+    await permissions.removeSaved(input.id)
+  )
 
   registry.register('chat:pickAttachments', async (input) => {
     if (typeof input !== 'object' || input === null) {

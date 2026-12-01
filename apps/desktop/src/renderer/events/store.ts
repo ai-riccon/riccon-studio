@@ -2,12 +2,14 @@ import type {
   ChatConnectionState,
   ChatEventBatch,
   ChatSnapshotView,
+  PermissionRequestView,
   SessionView
 } from '@riccon/shared'
 import {
   applyChatEvents,
   createInitialChatState,
   hydrateSnapshot,
+  recomputePermissionCounts,
   type ChatState
 } from './apply'
 
@@ -34,6 +36,8 @@ export interface ChatStore {
   hydrate(snapshot: ChatSnapshotView): void
   /** 会话列表快照替换（T016+：创建/删除后重载列表）。 */
   mergeSessions(workspacePath: string, sessions: SessionView[]): void
+  /** 工作空间待处理权限快照（T031：启动/重连/切空间拉取；跨会话角标与卡片来源）。 */
+  hydrateWorkspacePermissions(directory: string, requests: PermissionRequestView[]): void
   reset(): void
 }
 
@@ -105,6 +109,21 @@ export function createChatStore(options: ChatStoreOptions = {}): ChatStore {
       setState({
         ...state,
         sessionsByWorkspace: { ...state.sessionsByWorkspace, [workspacePath]: sessions }
+      })
+    },
+
+    hydrateWorkspacePermissions: (directory, requests) => {
+      const preserved = state.pendingPermissions.filter((entry) => entry.directory !== directory)
+      const pendingPermissions = [
+        ...preserved,
+        ...requests.map((request) => ({ request, directory }))
+      ]
+      const counts = recomputePermissionCounts(pendingPermissions)
+      setState({
+        ...state,
+        pendingPermissions,
+        permissionCountBySession: counts.bySession,
+        permissionCountByWorkspace: counts.byWorkspace
       })
     },
 

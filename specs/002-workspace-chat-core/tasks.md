@@ -99,10 +99,10 @@
 
 **Independent Test**: 触发 shell 工具 → 三种决策 → 撤销 always 后重新询问。
 
-- [ ] T029 [US4] 实现权限命令与作用域：`main/chat/permissions.ts` + `main/ipc/chat.ts`（request.list/reply/saved.list/remove、projectID 解析）；测试 `main/chat/__tests__/permissions.test.ts`；引用 `data-model.md §PermissionRequestView.action`、`§PermissionRequestView.resources`、`§SavedPermissionView.id`、`§SavedPermissionView.projectID`、`§SavedPermissionView.action`、`§SavedPermissionView.resource`
-- [ ] T030 [US4] 实现权限 UI：`renderer/permissions/PermissionCard.tsx`（操作/资源/说明/三决策）、`PermissionBadge.tsx`、`SavedPermissionsPanel.tsx`；测试 `renderer/permissions/__tests__/*.test.tsx`；引用 `data-model.md §PermissionRequestView.id`、`§PermissionRequestView.sessionID`、`§PermissionRequestView.message`、`§PermissionRequestView.source`、`§PermissionRequestView.createdAt`、`§SavedPermissionView.createdAt`、`§SavedPermissionView.updatedAt`
-- [ ] T031 [US4] 实现跨工作空间角标与设置页签：`renderer/sessions/WorkspaceSwitcher.tsx` + `renderer/settings/SettingsDrawer.tsx`（权限规则页签）；测试 `renderer/permissions/__tests__/badges.test.tsx`；引用 `data-model.md §ChatEvent`（permission.directory）
-- [ ] T032 [US4] US4 测试与 E2E：`apps/desktop/e2e/us4-permissions.spec.ts`（卡片 ≤1s/三种决策/其他会话不串台/跨空间角标/撤销重问）；验证：`npm run test:e2e -w @riccon/desktop -- us4`
+- [X] T029 [US4] 实现权限命令与作用域：`main/chat/permissions.ts` + `main/ipc/chat.ts`（request.list/reply/saved.list/remove、projectID 解析）；测试 `main/chat/__tests__/permissions.test.ts`；引用 `data-model.md §PermissionRequestView.action`、`§PermissionRequestView.resources`、`§SavedPermissionView.id`、`§SavedPermissionView.projectID`、`§SavedPermissionView.action`、`§SavedPermissionView.resource`
+- [X] T030 [US4] 实现权限 UI：`renderer/permissions/PermissionCard.tsx`（操作/资源/说明/三决策）、`PermissionBadge.tsx`、`SavedPermissionsPanel.tsx`；测试 `renderer/permissions/__tests__/*.test.tsx`；引用 `data-model.md §PermissionRequestView.id`、`§PermissionRequestView.sessionID`、`§PermissionRequestView.message`、`§PermissionRequestView.source`、`§PermissionRequestView.createdAt`、`§SavedPermissionView.createdAt`、`§SavedPermissionView.updatedAt`
+- [X] T031 [US4] 实现跨工作空间角标与设置页签：`renderer/sessions/WorkspaceSwitcher.tsx` + `renderer/settings/SettingsDrawer.tsx`（权限规则页签）；测试 `renderer/permissions/__tests__/badges.test.tsx`；引用 `data-model.md §ChatEvent`（permission.directory）
+- [X] T032 [US4] US4 测试与 E2E：`apps/desktop/e2e/us4-permissions.spec.ts`（卡片 ≤1s/三种决策/其他会话不串台/跨空间角标/撤销重问）；验证：`npm run test:e2e -w @riccon/desktop -- us4`
 
 **Checkpoint**: 权限闭环可用。
 
