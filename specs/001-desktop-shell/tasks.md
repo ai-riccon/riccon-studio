@@ -55,9 +55,9 @@ description: "Task list for 001-desktop-shell"
 
 ### Tests for User Story 1
 
-- [ ] T016 [P] [US1] 单元测试：`apps/desktop/src/main/engine/__tests__/locate.test.ts`（平台/架构/路径解析）、`lifecycle.test.ts`（状态机：20s 超时、重试 ≤2、异常退出自动重启 1 次后 failed，注入 mock Service）
-- [ ] T017 [US1] L2 集成测试：`apps/desktop/tests/integration/engine-lifecycle.test.ts`（真实引擎 + 独立 XDG/userData：启动→就绪→杀进程→恢复；无残留进程断言）
-- [ ] T018 [US1] E2E：`apps/desktop/e2e/us1-shell-engine.spec.ts`（quickstart 场景 1–4：首启≤3s 计时口径、单实例 10/10、杀引擎恢复、缺二进制错误卡）
+- [x] T016 [P] [US1] 单元测试：`apps/desktop/src/main/engine/__tests__/locate.test.ts`（平台/架构/路径解析）、`lifecycle.test.ts`（状态机：20s 超时、重试 ≤2、异常退出自动重启 1 次后 failed，注入 mock Service）
+- [x] T017 [US1] L2 集成测试：`apps/desktop/tests/integration/engine-lifecycle.test.ts`（真实引擎 + 独立 XDG/userData：启动→就绪→杀进程→恢复；无残留进程断言）
+- [x] T018 [US1] E2E：`apps/desktop/e2e/us1-shell-engine.spec.ts`（quickstart 场景 1–4：首启≤3s 计时口径、单实例 10/10、杀引擎恢复、缺二进制错误卡）
 
 ### Implementation for User Story 1
 

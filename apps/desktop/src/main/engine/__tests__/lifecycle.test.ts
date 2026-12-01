@@ -134,6 +134,21 @@ describe('EngineLifecycle startup', () => {
     expect(harness.ensureCalls).toHaveLength(3)
   })
 
+  it('treats /api/info health failure as not ready and retries until healthy', async () => {
+    const harness = createHarness({
+      fetchInfo: async (call) => {
+        if (call < 3) {
+          throw new Error('info endpoint down')
+        }
+        return { version: '2.4.3', pid: 777 }
+      }
+    })
+    const state = await harness.lifecycle.start()
+    expect(state.status).toBe('ready')
+    expect(state.version).toBe('2.4.3')
+    expect(harness.ensureCalls).toHaveLength(3)
+  })
+
   it('fails after exhausting retries with ENGINE_START_FAILED', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const harness = createHarness({
