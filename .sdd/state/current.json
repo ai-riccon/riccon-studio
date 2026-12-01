@@ -6,9 +6,9 @@
     "id": "001-desktop-shell",
     "feature_dir": "specs/001-desktop-shell",
     "branch": "001-desktop-shell",
-    "phase": "clarify",
-    "gate": "门①已通过（2026-12-01）",
-    "next": "G1：执行 /speckit-clarify（feature=specs/001-desktop-shell），≤5 问，事实源可答者代答并记录，结果写回 spec Clarifications 区"
+    "phase": "plan",
+    "gate": "门①已通过；G1 完成（5 问代答有据）",
+    "next": "执行 /speckit-plan（feature=specs/001-desktop-shell），随后 G2 checklist → 门②"
   },
   "head": null,
   "baseline": null,
