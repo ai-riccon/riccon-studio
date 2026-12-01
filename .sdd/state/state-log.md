@@ -309,6 +309,11 @@
 - 处置：builder 031d16fd 派发 B13（T050–T052）；fix 后 auditor 57ec7257 接续 re-converge R2
 - 审计 HEAD 复核：dda2cb1 后仅 tasks/报告/证据提交（3270f7b/14fe288），无产品变更
 
+## 2026-12-02 05:52 b13-verify — 修复核验通过，准备 re-converge R2
+- 证据：B13 报告；commit 5cadd8d（25 文件；未改主进程/共享契约/事实源）；tasks 52/52；lead 独立：L0 PASS；L1 427/427 + shared/fixtures 69/69；L2 20+1；L4 build PASS；L5 us1/us2/us6-long/us7 5/5
+- 截图确认：1280-us2-history（你/助手/系统 + HH:mm）；1280-us2-streaming-step（步骤开始/生成中/正在思考）
+- 下一步：auditor 57ec7257 接续 re-converge R2（复核 T050–T052 → 验收+L3/L4/L5）
+
 ## 2026-12-02 04:06 b10-dispatch — B10 派发（T042–T044 + T048）
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B10
 - 范围：mock provider 场景、1000 条长会话种子/E2E、002 E2E 全套整合、B9 UX 修复（右栏展开/长 system 折叠/横幅文案/滚动条）
