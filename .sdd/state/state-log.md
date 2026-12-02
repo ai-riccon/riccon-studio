@@ -226,3 +226,10 @@
 - 观察：外部引擎 file.find 可能返回目录条目，结果点击目录不打开预览 → risk_watch，converge 复核是否限定 type='file'。
 - 上下文：未压缩、建议例行轮换 → 新开 B6。
 - 下一步：B6（T022–T024，US4 操作辅助）新会话派发。
+
+## 2026-12-02 21:00 session-rotation — 004 builder 轮换（B5 → B6）
+- 旧会话：`c80a598b-8133-5889-ad08-ec5a26df74c8`（B5，1 批）→ stopped（例行轮换）。
+- 新会话：`da02fff0-b87b-5dd3-ac51-41e52f6246d3`（spec-builder，MCP，supervise）→ 批次 6，last_batch 004-B6。
+- 范围：T022–T024（US4 右键菜单/复制路径/资源管理器显示/系统打开；T023 以测试复核为主）；T025–T028 禁止。
+- 档位：L0 + L1 全量（792）+ renderer/main IPC 闭包 + L2 ipc-contract + `file-panel.spec.ts --grep US4`；无全套 E2E。
+- 下一步：等待 B6 回调 → 核验报告/数字/E2E → B7（T025–T028 Polish）。
