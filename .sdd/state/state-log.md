@@ -194,3 +194,10 @@
 - 风险：AppShell 顶栏新增「工作区文件」入口 → converge 必查 002 us7 键盘/焦点定向 E2E（已记 risk_watch）。
 - 上下文：builder 自报“未压缩、使用中等、建议例行轮换”→ 按 R-SES-04 新开 B4 会话。
 - 下一步：B4（T015–T018，US2 预览）新会话派发。
+
+## 2026-12-02 20:40 session-rotation — 004 builder 轮换（B3 → B4）
+- 旧会话：`c1846860-f199-5c16-a039-e08e9dd31987`（B3，1 批）→ stopped（例行轮换）。
+- 新会话：`fbcfa466-5a9d-57f7-a9de-bca3e774349d`（spec-builder，MCP，supervise）→ 批次 4，last_batch 004-B4。
+- 范围：T015–T018（US2 文本/图片预览与截断、预览编排、AppShell 集成、E2E）；T019–T028 禁止。
+- 档位：L0 + L1 全量（753）+ renderer/files/app-shell 闭包 + `file-panel.spec.ts --grep US2`（真实引擎/隔离 XDG）；无 build/L2。
+- 下一步：等待 B4 回调 → 核验报告/数字/E2E → B5（T019–T021）。
