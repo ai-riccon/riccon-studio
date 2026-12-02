@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T23:20:00+08:00",
+  "updated_at": "2026-12-02T23:55:00+08:00",
   "active": {
     "kind": "feature",
-    "id": "004-workspace-file-panel",
-    "feature_dir": "specs/004-workspace-file-panel",
-    "branch": "master",
-    "phase": "delivered",
-    "gate": "门③通过（用户批准 2026-12-02 22:44:40）；004 已交付：普通 merge 48c1c84（Converged R2；L3 852+1s/L4 PASS/L5 41；验收 12/12+7/7；process-audit PASS；分支已删除）",
-    "next": "无活跃特性（004 已交付）。下一特性待用户指定：P1 剩余建议 FR-021 终端面板（005），入口 A 需新开会话并按 R-SES-02 新开 builder/auditor"
+    "id": "005-neutral-minimal-ui",
+    "feature_dir": "specs/005-neutral-minimal-ui",
+    "branch": "005-neutral-minimal-ui",
+    "phase": "gate1",
+    "gate": "门①待批：方案 A 中性极简 UI 重构 + 默认临时工作空间（Q10-C/Q11-B/Q12-A）；需求/架构/ADR-010/design-decisions 已落盘",
+    "next": "用户审阅门①材料（.sdd/requirements.md FR-036~041/SC-019~022/NFR-013/014、.sdd/architecture.md UI/UX 基线、ADR-010、design-decisions.md）；批准后执行 speckit-specify"
   },
-  "head": "48c1c84",
+  "head": "3a15e17",
   "speckit_version": "1.4.7",
-  "baseline": { "tier": "L3+L4+L5（终局）", "passed": 893, "total": 894, "at": "2026-12-02T22:32:00+08:00", "head": "088d3ff", "note": "L3 852 passed +1 skipped（unit 830/830 + integration 22+1s）｜L4 build PASS + 启动探针 945ms｜L5 41 passed（001 13/002 8/003 9/004 11；3.6m，全套唯一一次）｜首批基线 651（head 6815740）" },
+  "baseline": { "tier": "L3+L4+L5（004 交付终局）", "passed": 893, "total": 894, "at": "2026-12-02T22:32:00+08:00", "head": "088d3ff", "note": "005 开工基线沿用 004 交付数字；首批前重跑 L1 基线并更新" },
   "gate3": { "approved_at": "2026-12-02T22:44:40+08:00", "approved_by": "user" },
   "delivery": { "merged_at": "2026-12-02T22:45:02+08:00", "merge_commit": "48c1c84" },
   "remote": { "name": "origin", "url": "https://github.com/ai-riccon/riccon-studio.git", "visibility": "private", "pushed_at": "2026-12-02T22:49:19+08:00", "push_authorized_by": "user" },
@@ -25,16 +25,20 @@
     { "date": "2026-12-02", "gate": "v2.1.6", "type": "standing", "text": "采用 doc-lint.mjs 机检已交付特性引用的全局 FR 状态与 FR/SC 编号占用；门③材料增 doc-lint 输出；riccon-studio 2 特性/22 FR+14 SC PASS" },
     { "date": "2026-12-02", "gate": "v2.1.7", "type": "standing", "text": "requirements SC/NFR 表增加来源特性/状态列；门③回写 SC/NFR；doc-lint 校验 SC 已交付、NFR 非规划（进行中允许）；riccon-studio 14 SC/11 NFR 引用 PASS" },
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "004-workspace-file-panel 交付完成（Converged R2，审计 HEAD 088d3ff，普通 merge 48c1c84）；后续特性需新开会话与新 builder/auditor（R-SES-02）；004 UX backlog 1M/4L 与 003 backlog 留后续特性或专项" },
-    { "date": "2026-12-02", "gate": "审计", "type": "user", "text": "004 交付后审计裁决：GitHub 仓库已设为 private；22:47/22:49 推送由用户要求智能体执行（授权成立）；spec-kit 1.4.7 保留并允许后续随官方升级；批准 v2.1.9（skill-audit 一调用一匹配/PII 掩码、repo-audit、门禁时间戳、spec-kit 升级记录、doc-lint gate3 前暂缓）" }
+    { "date": "2026-12-02", "gate": "审计", "type": "user", "text": "004 交付后审计裁决：GitHub 仓库已设为 private；22:47/22:49 推送由用户要求智能体执行（授权成立）；spec-kit 1.4.7 保留并允许后续随官方升级；批准 v2.1.9（skill-audit 一调用一匹配/PII 掩码、repo-audit、门禁时间戳、spec-kit 升级记录、doc-lint gate3 前暂缓）" },
+    { "date": "2026-12-02", "gate": "G1", "type": "user", "text": "005 方案 A 已拍板（不再对比 B/C）；Q1/Q9 修正为默认临时工作空间兜底；Q10-C 按会话创建 `<userData>/scratch/<date>/<scratchId>` 并在未选目录时聚合最近会话；Q11-B 启动始终回主页不恢复上次会话；Q12-A 切换器显示会话标题、可移除；Q2–Q8 按推荐（覆盖文件树、<1000 禁预览、上下文默认态、设置入口侧栏底部、单复制按钮、单停止按钮保留 queue/steer、原型建议卡文案）" }
   ],
   "risk_watch": [
     "003 UX backlog：2 MEDIUM / 5 LOW（1024/960 头部细节、切换提示非细线居中、设置页过时描述文案），后续特性或专项处理",
     "真实本机 opencode 数据曾被早期 E2E 写入（已披露；如需清理由用户手动进行）",
     "disabled provider 真实引擎不可得（引擎会移除 disabled provider）；四态由 L1 覆盖",
-    "004 UX backlog：1 MEDIUM（预览头「复制路径/复制相对路径」同图标同 toast，易混淆）+ 4 LOW（1024 隐藏 meta、长 MIME 省略、1×1 fixture 图、tooltip 入镜）——后续特性或专项处理",
+    "004 UX backlog：1 MEDIUM（预览头复制按钮易混淆；005 已决策改为单复制路径）+ 4 LOW（1024 隐藏 meta、长 MIME 省略、1×1 fixture 图、tooltip 入镜）",
     "004 观察（R2 判定不追加）：D6 符号链接不展示（YAGNI）/预览逐行 DOM（256KB 上限内性能 pass）/外部模式真实 server 已实测，仅「外部引擎断开」为集成证据",
     "004 验收证据层级：loading 瞬态无稳定截图（组件/状态机证据）；截图已重拍无 PII",
     "残余 PII（已私有）：23+ 受跟踪文本文件含本机用户名/home 路径；177 个提交 author email 为真实邮箱；仓库已 private，公开前须脱敏/改写历史",
-    "spec-kit 版本：1.4.7（004 R1 期间宿主自更新；用户裁决保留并允许后续官方升级；升级须记录版本与发生轮次）"
+    "spec-kit 版本：1.4.7（004 R1 期间宿主自更新；用户裁决保留并允许后续官方升级；升级须记录版本与发生轮次）",
+    "005 范围扩张：main/workspace 新增 scratch 创建/索引与 workspaces:* 契约增补（ADR-010）；命中 IPC/共享类型横切，converge 必查",
+    "005 行为变更：启动不再恢复上次会话（Q11-B），需更新 002 us1 重启断言并声明非削弱；scratch 会话跨空间聚合为新读取路径",
+    "005 PII 风险：scratch 路径位于 userData（含本机用户名），侧栏/切换器/上下文来源不得展示绝对路径；验收截图使用非用户目录工作空间"
   ]
 }

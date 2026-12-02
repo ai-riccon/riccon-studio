@@ -41,17 +41,19 @@
 | main/chat | opencode 传输网关：会话/消息/权限命令 + SSE 事件订阅/重连/批处理/未知事件日志 | ChatGateway / EventBridge（IPC 暴露） | shared, main/engine | 唯一持有 renderer 引擎连接的模块；renderer 不直连引擎 |
 | main/files（004） | 只读文件网关：本地 fs（stat/部分读取/realpath）与引擎 fs API（外部模式）统一为 `files:*` IPC | FileService（IPC 暴露） | shared, main/workspace, main/chat（连接） | 只读；仅活动工作空间相对路径；不写盘、不订阅文件变化 |
 | main/models（003） | provider/credential/integration-OAuth/模型与 Agent 目录聚合与脱敏；默认模型注入 | ModelsGateway（IPC 暴露 models:*） | shared, main/chat | 凭证与 OAuth attempt 仅主进程；credential.list 明文永不出 main |
-| main/workspace | 工作空间持久化（最近列表/活动空间/各空间选中会话）与目录校验 | WorkspaceService（IPC 暴露） | shared | 只读写 userData 配置文件 |
+| main/workspace | 工作空间持久化（最近列表/活动空间/各空间选中会话）、目录校验与 005 默认临时工作空间（scratch 创建/索引/移除） | WorkspaceService（IPC 暴露 workspaces:*） | shared | 只读写 userData 配置文件；scratch 目录仅限 `<userData>/scratch/**` |
 | main/settings | 应用设置（更新源/隐私/外部 server/引擎基线选择）持久化 | SettingsRepo | shared | 同上 |
 | main/updater | 客户端更新检查/下载/安装；openode 二进制升级下载 | UpdateService | engine, settings | 唯一网络下载入口 |
 | main/ipc | IPC 通道注册与白名单路由、错误规范化 | typed handlers | 以上全部 | 所有 renderer→main 通信必须经此注册 |
 | preload | contextBridge 暴露类型化 API | window.riccon | ipc | 禁止直接暴露 ipcRenderer/Node API |
-| renderer/app-shell | 窗口布局、工作空间切换器、右栏「上下文/工作区文件」视图切换、文件预览主视图状态 | — | shared-ui, renderer/files | 不展示未实现入口 |
-| renderer/sessions | 会话列表/生命周期/消息流式/事件状态机/中断/composer | opencodeClient（经 IPC/HTTP） | renderer/events | SSE 订阅与快照刷新收敛于单一 store |
+| renderer/app-shell | 窗口布局（三栏/四栏）、主页宿主、工作空间切换器、右栏上下文/文件树视图切换、覆盖式文件树与设置模态宿主 | — | shared-ui, renderer/files | 不展示未实现入口；预览态会话保持挂载可见 |
+| renderer/sessions | 会话列表/生命周期/消息流式/事件状态机/中断/composer；005 主页建议卡与无会话自动建会话；scratch 会话聚合（未选真实目录时） | opencodeClient（经 IPC/HTTP） | renderer/events | SSE 订阅与快照刷新收敛于单一 store |
 | renderer/events | SSE 事件族解析、规范化、分发（text/reasoning/tool/step/usage/permission/pty…） | event bus | shared | 事件类型新增必须同步 shared 映射表与测试 |
+| renderer/settings（005 重构） | 设置模态：左侧纵向导航（引擎/更新/模型/隐私/权限规则/关于）+ 单列内容；Provider 行式布局 | — | models, permissions, app-shell | 六项功能与既有 IPC 不变 |
 | renderer/permissions | 权限审批卡片与已保存规则管理 | — | events | — |
 | renderer/models | provider/credential/模型列表/默认模型/会话级切换 | — | events | 凭证展示仅掩码 |
-| renderer/files（004） | 工作区文件面板：右栏文件树（懒加载/文件名搜索）与中央画布预览（文本/图片/截断） | — | shared, app-shell | 只读，不提供编辑 |
+| renderer/files（004；005 扩展） | 工作区文件面板（右栏文件树/覆盖树、懒加载/文件名搜索）与独立中栏文件预览（编辑器式头部/状态栏；文本/图片/截断） | — | shared, app-shell | 只读，不提供编辑；<1000 禁止打开预览 |
+| renderer/home（005） | ChatGPT 式主页：问候、4 张建议卡、居中 Composer；启动默认主页，不自动打开上次会话 | — | sessions, app-shell | 无目录时由 scratch 工作空间兜底 |
 | renderer/insight | 用量（cost/tokens）展示 | — | events | — |
 | renderer/m2/* | 终端(pty)/git/命令面板/MCP/skill/inbox/revert/fork | — | events | M2 里程碑 |
 | packages/shared | opencode 事件类型映射与规范化、IPC 契约类型、企业 API 契约类型（P2）、常量 | TS 类型/纯函数 | — | 零运行时依赖（除类型） |
@@ -106,7 +108,8 @@
 |---|---|---|---|
 | Settings | updateChannel/updateSource, telemetryOptIn(false), externalServer{url,credential}, engineBaseline, models.defaultModel{providerID,id}（003，默认 null） | main/settings | JSON（userData/settings.json，原子写） |
 | Workspaces | list[{path, name, lastOpenedAt}]（≤10 去重） | main/workspace | JSON（userData/workspaces.json，原子写） |
-| UIState | activeWorkspacePath, activeSessionByWorkspace（002 新增） | main/workspace | JSON（userData/ui-state.json，原子写） |
+| ScratchWorkspaces（005） | list[{path, scratchId, createdAt, lastOpenedAt}]（独立配额，不计入 MAX_WORKSPACES；path=`<userData>/scratch/<YYYY-MM-DD>/<scratchId>`；每个 scratch 目录仅一个会话，展示名取会话标题） | main/workspace | JSON（userData/scratch-workspaces.json，原子写） |
+| UIState | activeWorkspacePath, activeSessionByWorkspace（002 新增；005 起启动回主页，仅恢复活动空间与列表，不自动打开上次会话） | main/workspace | JSON（userData/ui-state.json，原子写） |
 | FilePanelView | mode(context/files)、expandedPaths、FilePreviewState.target（004，仅内存） | renderer/files | 内存（不持久化；会话内） |
 | 凭据 | 模型 Key 由 opencode credential API 存储（引擎托管）；客户端不落地明文 | main/engine | opencode server 存储 |
 
@@ -131,65 +134,88 @@
 | 部署 | Docker Compose（server/mysql/redis/admin 静态资源） | — | 单企业私有化 | ADR-005 |
 | 知识库（P3） | RAGFlow（HTTP API 适配）+ MCP 检索 | 开源版 | 不重复造轮子 | ADR-007 |
 
-## UI/UX 设计基线（Qoder Desktop 参照）
+## UI/UX 设计基线（方案 A · 中性极简，005 取代暖纸基线）
 
-> 来源：Qoder Desktop 0.5.21 实窗截图（本地参考，不入库）+ 官方文档（overview/task-management/conversation-input/settings）。只借鉴布局、信息密度、交互模式与色系，**不使用 Qoder logo、图标或素材**；品牌与 accent 使用 riccon 自有。
+> 来源：用户拍板方案 A + 仓库外高保真原型 `plan-a/{home,chat,files,settings}.html`、`theme.css`、`shared/base.css` 与截图 `shots/A-*.png`（只读设计依据，不入库）；四栏文件预览参照 Qoder Desktop 实窗。禁止搬运原型 HTML/JS，不使用 Qoder logo/素材。决策见 `.sdd/features/005-neutral-minimal-ui/design-decisions.md`。
 
-### 布局
+### 布局与模式
 
-- **三栏工作台**：左侧栏（工作空间/会话）｜中间对话画布｜右侧可折叠上下文面板。
-- 尺寸：侧栏 288px（min 240，可收起）；上下文面板 340px（min 300，可折叠）；对话区 min 640px；窗口 min 960×640。
-- 断点：≥1280px 三栏常显；1024–1279px 上下文面板默认折叠；<1024px 侧栏可收起为窄轨/抽屉。用户手动折叠在当前会话内记忆，不跨重启持久化（YAGNI）。
-- 顶栏：应用菜单/窗口控制（40px）；对话头部：面包屑路径 + 右侧状态 pill（绿点 + 文案）+ 操作图标组；右侧面板头部使用灰色 pill 标题 + 计数。
-- 右栏视图（004）：上下文面板与「工作区文件」二选一；文件面板宽度 360–400px（沿用右栏折叠规则）；文件预览在中央画布打开（面包屑 + 行号），返回恢复对话；入口为对话头部图标/应用菜单 + `CmdOrCtrl+Shift+E`。
+- **常规三栏**：侧栏 264px（窄轨 48px）｜会话画布（内容列 max 720 居中，min 640）｜上下文面板 320px（收起轨 40px）。
+- **四栏文件**：侧栏｜会话（≥640）｜文件预览 560px｜文件树 320px；预览打开时会话保持挂载与可见，绝不隐藏。
+- 顶栏 52px：仅面包屑 + 会话状态胶囊 + 面板开关；品牌/引擎状态/设置入口位于侧栏（品牌头部、底部引擎行齿轮）。
+- 主页：问候 + 4 张建议卡 + 居中 Composer；右栏默认 40px 窄轨；启动回主页，不自动打开上次会话。
+- 设置：居中模态约 1024×640（max-width `calc(100vw - 96px)`），左侧 216px 纵向导航（引擎/更新/模型/隐私/权限规则/关于）+ 单列内容；Provider 行式布局，认证方式仅出现一次；入口为侧栏底部齿轮 + 应用菜单。
+- 文件预览：独立中栏，编辑器式头部（路径/体积/修改时间/刷新/复制绝对路径/在外部打开）+ 代码区 + 底部状态栏（语言/编码/换行/只读）；相对路径复制保留在树/搜索右键菜单。
+- 会话状态统一「圆点 + 柔和胶囊」；运行中绿色 `accent-soft` 底 + `accent-ink` 文字 + 计时；空闲中性灰。
+- 窗口最小 960×640；预览最小宽 360；**<1000 禁止打开预览**并提示扩大窗口。
 
-### 视觉 tokens（浅色暖纸基线）
+### 断点矩阵（预览打开时）
+
+| 视口宽度 | 布局 |
+|---|---|
+| ≥1784 | 264 + 会话≥640 + 预览 560 + 文件树 320（完整四栏） |
+| 1560–1783 | 264 + 会话≥736 + 预览 560；文件树收起（顶栏面板开关 → 320 覆盖层） |
+| 1464–1559 | 264 + 会话 640–735 + 预览 560；文件树收起 |
+| 1248–1463 | 侧栏 48 窄轨 + 会话≥640 + 预览 560；文件树收起 |
+| 1000–1247 | 侧栏隐藏 + 预览 `clamp(360, viewport−640, 560)` + 会话≥640；文件树收起 |
+| <1000 | 禁止打开预览；非预览态沿用 <1024 既有降级（侧栏收起） |
+
+- 非预览态：≥1280 上下文面板 320；1024–1279 收 40 轨；<1024 侧栏收起 + 上下文 40 轨（沿用 002）。
+- 覆盖式文件树（<1784）：覆盖预览列右侧 320px，不遮挡会话；Esc/点击外部关闭；选中文件后关闭并刷新预览；焦点回到触发按钮。
+- 手动开合在当前会话内记忆，不跨重启持久化（YAGNI）。
+
+### 视觉 tokens（方案 A 浅色）
 
 | Token | 值 | 用途 |
 |---|---|---|
-| `--ric-canvas` | `#FBFAF5` | 应用画布/顶栏下层 |
-| `--ric-topbar` | `#EBEBC7` | 顶栏（Qoder 实窗采样） |
-| `--ric-sidebar` | `#E1E4D2` | 侧栏底色（采样） |
-| `--ric-sidebar-active` | `#E4E6CF` | 侧栏选中 pill（采样） |
-| `--ric-surface` | `#FFFFFF` | 对话画布/卡片/右侧面板 |
-| `--ric-surface-subtle` | `#F5F6F2` | 次级面板/悬停 |
-| `--ric-bubble-user` | `#F2F4F2` | 用户消息气泡（采样） |
-| `--ric-text` | `#1F2328` | 主文本 |
-| `--ric-text-secondary` | `#6B7280` | 次要文本/元信息 |
-| `--ric-text-tertiary` | `#9CA3AF` | 占位/禁用 |
-| `--ric-border` | `#E7E5DA` | 卡片/输入边框 |
-| `--ric-divider` | `#F0EFE8` | 分隔线 |
-| `--ric-accent` | `#0E9F6E` | riccon 品牌绿（状态/进度/焦点；呼应 Qoder 绿但不复制） |
-| `--ric-accent-soft` | `#DDF3E9` | 选中/成功浅底 |
-| `--ric-action-strong` | `#1F2328` | 主发送按钮（深色圆形，参照 Qoder 实窗） |
-| `--ric-section-title` | `#6B7280` | 右侧面板分区标题/元信息 |
+| `--ric-canvas` | `#FFFFFF` | 应用画布/预览 |
+| `--ric-sidebar` | `#F7F7F8` | 侧栏底色 |
+| `--ric-surface` | `#FFFFFF` | 卡片/面板 |
+| `--ric-bg-subtle` | `#F4F4F5` | 次级底/代码块 |
+| `--ric-hover` | `#ECECEE` | 悬停 |
+| `--ric-active` | `#E7E7E9` | 选中 pill |
+| `--ric-bubble-user` | `#F3F3F4` | 用户气泡 |
+| `--ric-text` | `#111113` | 主文本 |
+| `--ric-text-secondary` | `#5F6066` | 次要文本 |
+| `--ric-text-tertiary` | `#93949B` | 占位/元信息 |
+| `--ric-border` | `#E6E6E9` | 控件/卡片边框 |
+| `--ric-divider` | `#EFEFF1` | 发丝分隔线 |
+| `--ric-border-strong` | `#D7D7DB` | 强调边框 |
+| `--ric-primary` | `#131316` | 主操作（发送/允许一次/主按钮） |
+| `--ric-accent` | `#0E9F6E` | 仅运行/成功状态、焦点 |
+| `--ric-accent-ink` | `#0A7353` | accent 文字 |
+| `--ric-accent-soft` | `#E3F5EC` | accent 浅底 |
 | `--ric-danger` | `#D14343` | 错误/拒绝 |
-| `--ric-warning` | `#B7791F` | 警告/重试提示 |
+| `--ric-warning` | `#A8690F` | 警告 |
+| `--ric-glyph-bg/fg` | `#F0F0F2` / `#3A3B40` | 图标底座 |
+| `--ric-scroll-thumb` | `#DCDCE0` | 滚动条 |
 
-- 字体：系统 UI 栈（Segoe UI/PingFang SC/Microsoft YaHei）；字号 12/13/14/16/20；正文 14/1.6，侧栏 13/1.4，标题 16/600；代码 12.5 等宽。
-- 间距：4/8/12/16/20/24/32；圆角：控件 8、卡片 12、气泡/Composer 16；阴影：`0 1px 2px rgba(20,24,18,.04)`（可用时）+ 细边框分层。
-- 动效：160ms ease-out；尊重 `prefers-reduced-motion`；不做弹跳/炫光。
+- 圆角：控件 8、卡片 14、气泡 18、Composer 24、模态 16；间距 4/8/12/16/20/24/32。
+- 阴影：卡片 `0 1px 2px rgba(16,17,20,.04)`；Composer `0 14px 34px rgba(16,17,20,.08), 0 2px 8px rgba(16,17,20,.04)`；模态 `0 24px 90px rgba(10,10,12,.24)`。
+- 字体：系统 UI 栈（Segoe UI/PingFang SC/Microsoft YaHei）；正文 14/1.6、侧栏 13、标题 16/600、主页标题 26/600；代码 12.5 等宽。
+- 动效：140–160ms ease-out；尊重 `prefers-reduced-motion`；无弹跳/炫光。
+- 仅浅色；深色 tokens 预留不实现。
 
 ### 组件规范
 
-- **侧栏**：顶部工作空间切换器 + 「新建会话」主操作；导航项（搜索/已归档/设置）；分组标题（置顶/工作区）；会话行 34–36px，选中态为 pill，未读/运行/待审批角标；底部仅设置/帮助/关于/用户信息；**不展示未实现能力入口**（知识库/Repo Wiki/站点/自动化等留后续）；紧凑、低对比。
-- **消息**：assistant 为扁平布局（头像 + 名称 + 可折叠「已处理」/工具活动行），不使用气泡；user 为右对齐浅灰绿气泡（圆角 16，最大宽 640）；Markdown 正文不套卡片。
-- **运行态**：生成中显示「正在执行中 · 1m09s」+ 细 spinner；工具活动行用绿色对勾/红色错误图标 + 省略号折叠计数；完成后收敛为「已处理」。
-- **工具/文件卡**：白底、细边框、12px 圆角；左侧彩色图标 badge（类型色），标题 + 类型副标题，右侧省略号；可折叠；状态 chip（running/success/error）不只靠颜色。
-- **Composer**：底部白色浮动卡片（圆角 16、细边框、内边距 12）；多行自增高；底部工具条左侧 `+` 附件、queue/steer 控件，右侧会话状态提示与**深色圆形发送按钮**；生成中显示停止按钮；队列消息在输入框上方；Enter/Shift+Enter；焦点环 2px accent。**不提供模型切换/自动审批模式选择**（003/后续），不展示未实现入口。
-- **右侧上下文面板**：白色；分区标题（12px 灰色 + 线性图标 + 右侧计数/`+`），紧凑行（28–30px，图标 + 名称 + 副文本），无重卡片；分区映射 002 数据：会话概览（状态/工作空间）、待处理权限、工具活动、附件、来源（工作空间路径）；滚动条使用 accent 细条；顶部有折叠/展开图标。
-- **工作区文件面板（004）**：标题 + 「筛选文件…」输入 + 懒加载树；行高 28–30px、类型图标、选中态 accent-soft；右键菜单复制路径/相对路径/资源管理器显示/系统打开（仅本地）；中央预览代码等宽 12.5 + 行号不折行，图片 contain；二进制/超限态说明；不展示编辑/新建/删除入口。
-- **对话头部**：面包屑路径 + 右侧状态 pill（绿点 + 文案 + 下拉）与操作图标组（打开/快捷操作/面板开关）；运行中显示计时。
-- **权限卡**：白卡 + 操作/资源/说明；once/always/reject 按钮主次分明；危险拒绝使用 danger 色；待处理角标同时出现在会话行与工作空间切换器。
-- **设置**：沿用抽屉容器但统一 tokens；左侧页签 + 右侧表单；分组标题/说明/控件间距 8/12/16；001 既有设置页同步换肤。
-- **空态/加载/错误**：留白 + 线性图标 + 一句引导 + 主操作；加载用骨架/细 spinner，不用大面积遮罩。
+- **侧栏**：头部品牌（R mark + Riccon Studio，无副标题）+ 收起按钮；新建会话主操作；搜索；分组「运行中/最近」；已归档；行高 33px、选中 pill；底部工作空间卡 + 引擎状态圆点 + 设置齿轮。
+- **顶栏**：52px；面包屑「工作空间 / 会话」+ 状态胶囊 + 右侧面板开关；无品牌/设置/引擎。
+- **消息**：assistant 扁平（头像/名称/时间/已处理 + 工具活动折叠）；user 右对齐气泡（#F3F3F4、圆角 18、max 520）；正文 720 列。
+- **权限卡/工具卡**：白底、14 圆角、细边框；权限三决策（拒绝 ghost danger / 总是允许 outline / 允许一次 primary）；工具状态圆点+文案，不只靠颜色。
+- **Composer**：浮动大圆角 24 + 阴影；单行工具排；附件 + 模型/Agent chip；busy 时圆形区仅停止，排队/插话切换保留，Enter 按当前递送模式提交；焦点环 2px accent。
+- **上下文面板**：320px；分区标题 11.5px 灰色 + 线性图标 + 计数；紧凑行；状态 chip。
+- **文件树/预览**：树行 29px、选中 pill；预览头部编辑器式 + 状态栏 30px；代码行号不折行；图片 contain；二进制/超限说明；只读。
+- **主页**：问候标题 26/600 + 副标题 + 2×2 建议卡（白卡 14 圆角，hover 浅灰）+ 居中 Composer；建议卡填标题并聚焦。
+- **设置**：左导航 216px 灰底 + 内容单列；Provider 行式（连接方式/凭证各一行，认证方式只出现一次）；六项功能与 IPC 不变。
+- **空态/加载/错误**：留白 + 线性图标 + 一句引导 + 主操作；骨架/细 spinner，不遮罩。
+- **状态**：圆点 + 柔和胶囊；running/success 用 accent，warning/danger 用对应软底；文案必备。
 
 ### 可访问性与响应式
 
-- 键盘：Tab 顺序与 DOM 一致；焦点可见 2px；Enter/Shift+Enter、Esc 关闭浮层；对话框/浮层焦点陷阱。
-- 对比度：正文/次要文本满足 WCAG AA；状态不只靠颜色（图标 + 文案）。
-- 响应式：1024–1279 右栏折叠；<1024 侧栏可收起；Composer 与消息区不横向破版。
-- 视觉验收：1280×800、1024×768、960×640 三档截图；UX checklist 0 CRITICAL/0 HIGH。
+- 键盘：Tab 顺序与 DOM 一致；焦点可见 2px；Enter/Shift+Enter、Esc 关闭浮层/覆盖树/预览；对话框/浮层焦点陷阱。
+- 对比度：正文/次要文本/占位态分层实测 WCAG AA；状态不只靠颜色。
+- 响应式：按上表；预览打开时会话 ≥640（视口 ≥1000）；无横向溢出。
+- 视觉验收：主页/会话/设置 1280×800、文件四栏 1920×1080、1280×800 预览降级态；UX checklist 0 CRITICAL/0 HIGH、MEDIUM ≤5。
 
 ## ADR 索引
 
@@ -204,6 +230,7 @@
 | ADR-007 | RAGFlow 集成：HTTP API 服务端适配 + MCP 检索 | 接受 | 2026-12-01 |
 | ADR-008 | 云工作空间拓扑：客户端直连云端 opencode | 接受 | 2026-12-01 |
 | ADR-009 | 文件访问通道与安全边界：本地 fs + 引擎 fs API 混合、只读 | 接受 | 2026-12-02 |
+| ADR-010 | 默认临时工作空间：按会话目录 + 独立索引 + 最近会话聚合 | 接受（门①待批） | 2026-12-02 |
 
 ## 变更记录
 
@@ -214,3 +241,4 @@
 | 2026-12-02 | 002-workspace-chat-core | 新增 §UI/UX 设计基线：Qoder Desktop 参照的暖纸浅色三栏工作台、tokens、组件规范、响应式与可访问性 | 门②修改意见：参照 Qoder 桌面版优化 UI/UX；用户确认全局视觉基线/暖纸浅色/三栏/riccon 品牌 |
 | 2026-12-02 | 003-model-and-usage | 模块表新增 main/models（目录聚合与脱敏、models:* IPC）；落实 renderer/models 与 renderer/insight 职责；本地持久化 Settings 增加 models.defaultModel | 003 plan：凭证/OAuth 仅主进程；默认模型客户端本地存（config 只读）；用量右栏展示 |
 | 2026-12-02 | 004-workspace-file-panel | 模块表新增 main/files（只读文件网关）；renderer/files 落实为右栏文件视图 + 中央画布预览；数据模型新增 FilePanelView（会话内内存）；UI/UX 基线新增文件面板与预览；ADR-009 | 004 plan：本地 fs/引擎 fs API 双后端、只读安全边界、Qoder 截图对齐 |
+| 2026-12-02 | 005-neutral-minimal-ui | UI/UX 基线整体替换为方案 A 中性极简（tokens/布局/四栏断点矩阵/主页/设置模态/组件规范）；renderer/app-shell 与 sessions 职责扩展（四栏、主页、scratch 聚合）；main/workspace 新增 scratch 工作空间创建/索引；数据模型新增 ScratchWorkspaces；ADR-010 | 005 立项（门①待批）：用户拍板方案 A + 默认临时工作空间（Q10-C/Q11-B/Q12-A） |

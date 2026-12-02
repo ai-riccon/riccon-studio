@@ -50,3 +50,11 @@
 - 安装：`~/.qoder-cn/agents` 与 `~/.qoder-cn/sdd-rules`（tools/templates）已更新；项目 `.sdd/templates` 9 份已同步 v2.1.9；未 commit/未 push。
 - 验证：state-lint PASS 0/0；doc-lint PASS 0/0；skill-audit PASS 24/24（重复匹配 0）；repo-audit PASS（WARN 2：author email / 文本 PII，私有仓库残余风险）。
 - 下一步：无活跃特性；下一特性按入口 A 启动（新会话 + 新 builder/auditor，R-SES-02）。
+
+## 2026-12-02 23:55 feature-start — 005-neutral-minimal-ui 立项（方案 A + 默认临时工作空间）
+- 用户拍板方案 A（中性极简/ChatGPT 式），不再对比 B/C；分支 `005-neutral-minimal-ui`（基于 master 3a15e17）。
+- grilling 两轮（Q1–Q12）：Q10-C 按会话创建临时工作空间 `<userData>/scratch/<date>/<scratchId>`、未选目录时聚合到侧栏「最近」；Q11-B 启动始终回主页、不恢复上次会话；Q12-A 切换器显示会话标题、可移除；Q2–Q8 按推荐（<1784 覆盖式文件树、<1000 禁预览、上下文默认态、设置入口侧栏底部、单复制路径、单停止按钮保留 queue/steer、原型建议卡）。
+- 事实源：requirements 新增 FR-036~041/SC-019~022/NFR-013/014（005 进行中）；architecture UI/UX 基线整体替换为方案 A + 四栏断点矩阵 + scratch 数据/模块；新增 ADR-010；design-decisions.md 落盘。
+- 范围扩张：main/workspace scratch 创建/索引与 workspaces:* 契约增补（ADR-010）；002 重启恢复断言需按 Q11-B 更新并声明非削弱。
+- 今日前置：004 审计裁决与 v2.1.9 模板同步已提交 `3a15e17`（纯文档）。
+- 下一步：提交门①材料请用户审批；批准后执行 `/speckit-specify`（G1 前）。
