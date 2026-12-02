@@ -169,3 +169,13 @@
 - 范围：T005–T010（Foundational：双后端/探针 P1–P5、files:* IPC、装配/菜单、AppShell、i18n/format）；T011–T028 禁止；报告 `.sdd/state/batches/004-workspace-file-panel/004-workspace-file-panel-builder-B2.md`。
 - 档位：L0 + L1 全量 + L2 闭包（files/ipc/menu/app-shell/format）+ 受影响 002 壳定向 E2E；真实引擎探针 P1–P5（隔离 XDG）；无 build。
 - 下一步：等待回调 → 核验报告/探针/数字 → 独立重跑 L2 → B3（US1 T011–T014）。
+
+## 2026-12-02 20:25 batch-verify — 004 B2 核验通过（探针闭环，独立复跑一致）
+- 会话 `74aa27d7` idle；报告/勾选/范围：22 文件，T005–T010 勾选，T011+ 未动；D2–D5 批准。
+- 独立复跑：L1 728/728（desktop 644 + shared 84）、单元闭包 82/82、L2 ipc-contract 7/7；与报告一致；无 flake。
+- E2E 证据（报告）：us1 4/4 + us7 1/1（真实引擎/隔离 XDG）；build 仅 E2E 前置；截图副作用已恢复。
+- 探针 P1–P5：list 单层/无 ignore/Windows 反斜杠+尾分隔符；find 大小写不敏感+limit 尊重（limit+1 判截断）；read 全量、目录/缺失同错误→list 探测区分；location 必传（省略回退 home）；只读不触发 permission。实现已适配并单测覆盖。
+- 偏差 D6（本地 list/find 跳过符号链接）批准为安全保守，记入 risk_watch（converge 必查）。
+- R-MCP-03：两处“操作未获得授权”（直启 server、git checkout --）由安全分类器拦截；builder 改用 Node 探针与 git show 恢复，无影响，已登记。
+- 上下文：builder 自报“已较长、建议新会话”→ 按 R-SES-04 轮换，新开 builder 会话派发 B3。
+- 下一步：B3（T011–T014，US1 浏览）新会话派发。
