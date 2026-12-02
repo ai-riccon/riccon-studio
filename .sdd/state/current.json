@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T18:02:00+08:00",
+  "updated_at": "2026-12-02T18:06:00+08:00",
   "active": {
     "kind": "feature",
     "id": "003-model-and-usage",
     "feature_dir": "specs/003-model-and-usage",
     "branch": "master",
     "phase": "delivered",
-    "gate": "门③通过（2026-12-02，用户批准；同时书面豁免 6 行历史 R-SKL-01 偏差；确认 squash 合并执行）",
-    "next": "003 已交付（squash 合并 master）；下一特性从 .sdd/requirements.md 路线图选择（FR-016 文件面板 / M2 增强），需新开会话并按 R-SES-02 新开 builder/auditor"
+    "gate": "门③通过（2026-12-02，用户批准；书面豁免 6 行历史 R-SKL-01 偏差；squash 合并已执行：master 5d89292）",
+    "next": "003 已交付（squash 合并 master 5d89292；特性分支已删除）。下一特性从 .sdd/requirements.md 路线图选择（FR-016 文件面板 / M2 增强），需新开会话并按 R-SES-02 新开 builder/auditor；启动前跑项目启动检测"
   },
-  "head": "TBD（squash 合并提交）",
-  "baseline": { "tier": "L3+L4+L5", "passed": 672, "total": 673, "at": "2026-12-02T17:35:00+08:00", "head": "805396b", "note": "003 终局：L3 672 passed + 1 skipped；L4 build+PASS（启动探针 805ms/pack smoke/产物探针 7840ms）；L5 全量 E2E 30/30（2.9m）；性能 667/578/26ms；验收矩阵 FR 3/3 SC 1/1（37 行 0 FAIL）；UX 0C/0H/2M/5L" },
+  "head": "5d89292",
+  "baseline": { "tier": "L3+L4+L5", "passed": 672, "total": 673, "at": "2026-12-02T17:35:00+08:00", "head": "805396b", "note": "003 终局（交付于 master 5d89292）：L3 672 passed + 1 skipped；L4 build+PASS（启动探针 805ms/pack smoke/产物探针 7840ms）；L5 全量 E2E 30/30（2.9m）；性能 667/578/26ms；验收矩阵 FR 3/3 SC 1/1（37 行 0 FAIL）；UX 0C/0H/2M/5L" },
   "sessions": [
     { "role": "builder", "sessionId": "2181c4d0-7c8d-5a52-a569-254a711c1ba3", "ref": null, "feature": "003-model-and-usage", "phase": "delivered", "batches": 15, "status": "stopped", "last_batch": "003-B15" },
     { "role": "auditor", "sessionId": "f3efd7d9-291b-5297-ac92-09ea4b91395a", "ref": null, "feature": "003-model-and-usage", "phase": "delivered", "batches": 4, "status": "stopped", "last_batch": "converge-R4+处置复核" }

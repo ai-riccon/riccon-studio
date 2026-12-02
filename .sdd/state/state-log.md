@@ -62,3 +62,9 @@
 - 执行：特性分支 `003-model-and-usage` squash 合并至 master（master 历史不含 PII 提交）；特性分支删除；批次报告归档 `.sdd/state/archive/003-model-and-usage/`；skill-runs 保留。
 - decision-archive：003 特性级裁决 22 条（入口A 范围 / grilling R1–R3 15 项设计 / 门② / G1–G3 / B1–B15 核验 / converge R1–R4 / 安全裁决）已归档，详见本日志 2026-12-02 12:18–17:56 段及 `state-log-archive.md`。
 - 下一步：下一特性（FR-016 文件面板 / M2 增强）需新开会话（R-SES-02 新开 builder/auditor）并按入口 A 启动。
+
+## 2026-12-02 18:06 merged — 003 squash 合并 master 完成
+- 执行：`git merge --squash 003-model-and-usage` → master 提交 `5d89292`（196 文件，+16208/−180；master 历史不含 PII 提交）；特性分支按裁决删除。
+- 状态：current.json phase=delivered、branch=master、head=5d89292、baseline 终局。
+- 说明：master 历史含 003 早期文档提交（5ab6128/0db194b/3d2282c，无 PII）；PII 截图提交（c2ae127 起）仅存在于已删除特性分支与其对象（git gc --prune=now 可清理，建议用户择机）。
+- 下一步：下一特性（004/005）新会话启动。
