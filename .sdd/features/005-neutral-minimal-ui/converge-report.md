@@ -70,3 +70,48 @@
 - 未夸大：是（①–⑤ 与瞬时溢出均按规格边界判定，不追加任务）
 - process-audit / L3 / L4 / L5：本轮不适用（未到终局）
 - 下一轮（R2）触发条件：T044–T047 修复批完成后，接续本会话重新调用 `/speckit-converge`，复核 4 项修复与全量行为后判定 Converged
+
+---
+
+# R2 审计段（converge-R2，接续同一审计会话）
+
+- 执行 HEAD：`00ef5fe`（开工记录；写报告前复核一致：是；B9 修复 + 状态提交，产品/测试最终代码）
+- skill 真实执行：**是**（重新调用 `/speckit-converge`；round=converge-R2；hooks `{}` no-op；check-prerequisites ok）
+- 终态：**Tasks appended（3 项：T048–T050）** → 按协议停止，未执行 L3/L4/L5 与终局验收
+- speckit_version：`1.4.7`（未变更）；本轮未修改任何产品/测试/事实源/spec/plan
+
+## 1. T044–T047 修复复核（真实 Electron + 真实引擎，隔离 XDG/userData）
+
+| 任务 | 结论 | 证据 |
+|---|---|---|
+| T044 设置 Esc/焦点 | **PASS** | 齿轮/菜单打开后焦点均进入对话框导航（`inSettings=true/inNav=true`）；直接 Esc 关闭；关闭后焦点回齿轮（aria-label=设置）；单一 `role=dialog`「设置」保持；1280 与 960 均成立（`r2-fix-B.json`；B9 E2E 9/9 独立证据） |
+| T045 scratch 新建独立目录 | **PASS** | 首启主页发送 → 1 条索引/1 会话；scratch 内「新建会话」→ 索引 2 条（distinct 2）、旧目录仍 1 会话、新目录 1 会话、active=新目录；重启回主页且侧栏聚合 2 条/切换器 2 条（`r2-fix-A.json`） |
+| T046 预览态展开护栏 | **PASS** | 1280 rail 展开按钮 `disabled` + 原因 title，强制点击后仍 rail、`scrollWidth=1280`、会话 672≥640；1024 顶栏展开 `disabled`，`scrollWidth=1024`、会话 640、预览 384；1560 收起→展开允许（full，736/560，无溢出）；1560 手动 full 后缩 1280 → 自动回退 rail 无溢出（`r2-fix-B.json`） |
+| T047 无工作空间新建禁用 | **PASS** | 首启按钮 `disabled` + `aria-disabled=true` + title「请先打开工作空间，或从主页发送消息创建临时空间」；强制点击无弹窗、无动作；主页发送建 scratch 后按钮恢复可用（`r2-fix-A.json`） |
+
+## 2. 回归抽查（R1 已通过关键域）
+
+- 四栏/断点：1920=264/776/560/320；1560=264/736/560；1464=264/640/560；1248=48/640/560；1024=0/640/384；均 `scrollWidth=视口`（`r2-fix-B.json`、`acceptance-run.json`）
+- 覆盖树 Esc 关闭且焦点返回「切换文件树」；<1000 缩窗自动关闭提示、打开被拦截（960）
+- 设置：单一 dialog、六项导航、Provider 行式（连接方式每行 1 次；method 标签总在行内）；960 高度 544≤545、内部滚动、无横向溢出；菜单入口可用
+- Composer：计时「运行中 · 0m00s」、busy 仅停止（send 计数 0）、排队/插话可见、Enter 排队 chips；720 列 max-width 实测
+- 视觉合规：`prefers-reduced-motion` → `--ric-motion: 0ms`；`nativeTheme=dark` 下 body 仍白（仅浅色）；无 @font-face/字体资源、无 Qoder 字样（`acceptance-run.json`）
+- 契约：`git diff merge-base..HEAD -- packages/shared` 仅 scratch 增补（workspaces:createScratch/错误码/WorkspaceStateView）；聊天/权限/文件/模型通道未变；tasks 47/47（本轮追加后 50）
+- 事实源/派生 spec 无矛盾（requirements/architecture/ADR-010/testing-standards v1.6.0）
+
+## 3. R2 新发现（→ Phase 10）
+
+| # | severity | 发现 | 证据（文件:行 / 实测输出） | 追加任务 |
+|---|---|---|---|---|
+| 1 | HIGH | **SC-019/NFR-013 全量文本 AA 未达标**：承载可读信息的 tertiary 文本 3.02:1（侧栏底 ~2.9）。实测 11 处：`.ric-message__meta` 用量文本/用户作者「你」、`.ric-context__section-count`（11px）、`.ric-context__chip--muted`「空闲」、`.ric-tool__ellipsis`、Composer 模型/Agent AntD secondary（`colorTextDescription`→#93949B）、`.ric-workspaces__empty`「尚无工作空间」等 | `probe4-aa-sweep.json`（全量可见文本扫描）；CSS：`styles.css:2843`（meta tertiary）、`2889`（user author tertiary）、`3150/658`（count）、`3187`（chip muted）、`1289`（ellipsis）、`theme.ts`（colorTextDescription 未设）；截图 `chat-1280.png`/`scratch-recent-1280.png` 目视一致 | T048 |
+| 2 | HIGH | **scratch 切换器标题在真实工作空间激活时退化**：两条临时空间显示相同「临时工作空间 · 12-03 03:18」，而引擎实际标题为「诊断临时甲/乙」（聚合仅 scratch 模式激活） | `probe4-aa-sweep.json` `switcher.labels` vs `engineTitles`；`acceptance-run.json`（切换器回退）；截图 `files-1920.png`/`files-1024.png` 侧栏底部；代码 `App.tsx`（scratchMergedSessions 在非 scratch 模式为空） | T049 |
+| 3 | MEDIUM | **1024 非预览 + 文件面板打开（聊天 440）Composer 工具栏叠压**：`.ric-composer__selectors` 内容溢出（scrollWidth 274 > clientWidth 199），第二个选择器伸入 hint 文本区域；截图可见叠压 | `probe5-composer-1024.json`；截图 `files-1024.png`；CSS `.ric-composer` 工具栏不换行 | T050 |
+
+- 说明：R1 关注项 ①（files-1024 聊天 440）本轮经真实截图/度量判定为**视觉破版缺陷**（并非仅窄），已转为 T050；其余关注项 ②–⑤ 判定不变（② 验收用非用户目录；③ 产品决策；④ 旧数据规则合规；⑤ 未入库）。
+
+## 4. 证据与停止说明
+
+- 本轮在 R2 复核后运行了独立验收探针（真实 Electron+真实引擎，非用户目录 `D:\riccon-acceptance-tmp`，`scale:'css'`）并生成 11 张修复前截图与 `acceptance-run.json`（home/chat/chat-context/settings/files-1920/1280/overlay/blocked/1024/960/scratch-recent）——这些是**发现证据**，不是最终验收；待 T048–T050 修复后 R3 重拍。
+- 因发现新差距，按协议停止：**未执行 L3/L4/L5，未写 acceptance-matrix/ux-review/process-audit**（终局阶段）。
+- 自检：未修改产品/测试/构建/事实源/spec/plan：是（仅 tasks.md 追加 + `.sdd` 证据）；未执行修复：是；结论均实测（探针原始 JSON 落盘）；未夸大（关注项非违规项均不追加任务）。
+- 下一轮（R3）：T048–T050 修复批完成后接续本会话重新调用 `/speckit-converge`，复核 3 项与全量行为；Converged 后按同 HEAD 执行 L3/L4/L5 各一次与终局验收。

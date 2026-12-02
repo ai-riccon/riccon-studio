@@ -14,3 +14,14 @@
   - `probe2-layout-settings.json`：四栏/断点实测（1920/1560/1464/1024 精确；1248 过渡期瞬时 1257 后稳态 1248）、计时 `运行中 · 0m00s`、单停止/queue/steer、720 列、设置唯一 dialog/六项/Provider 行、960 设置滚动、AA 采样 ≥4.5、深色系统主题仍白底
   - `probe3-settings-esc-overflow.json`：齿轮/菜单打开设置后焦点停留触发按钮、直接 Esc 不关闭；预览态展开侧栏横向溢出（1280→1464、1024→1288）
 - 说明：本目录仅 converge 阶段证据；Converged 后的正式验收证据另行生成于 `acceptance/audit/`（本轮因追加任务而停止）。
+
+## converge-R2（2026-12-03，HEAD 00ef5fe）
+
+- T044–T047 修复复核（真实 Electron+真实引擎）：
+  - `r2-fix-A.json`：T047 首启新建按钮 disabled+原因、scratch 后恢复；T045 scratch 内新建 → 独立目录（1→2 条索引、每目录 1 会话、重启聚合 2 条）
+  - `r2-fix-B.json`：T044 两入口焦点入对话框、直接 Esc 关闭、焦点回齿轮（1280/960）；T046 1280/1024 展开入口 disabled+强制点击无溢出（scrollWidth=视口、会话 ≥640）、1560 收起/展开正常、stale manual 回退 rail；回归抽查（计时/单停止 queue·steer/720/四栏 1920=264·776·560·320、1560=736、1464=640、1248=48、1024=384；覆盖树 Esc 焦点；<1000 自动关闭/拦截；设置六项/Provider 行/单一 dialog；AA 采样）
+- R2 新发现（→ T048–T050）：
+  - `probe4-aa-sweep.json`：全量可见文本 AA 扫描——message meta/usage、用户作者、上下文计数/状态 chip、Composer 模型/Agent 标签、tool 省略号等 11 处 3.02:1（tertiary #93949B）
+  - `probe5-composer-1024.json`：1024 非预览 + 文件面板（聊天 440）Composer 工具栏 selectors `scrollWidth 274 > clientWidth 199`（第二选择器伸入 hint 区域）；上下文工具状态实测为正文色 18.86（无问题）
+  - `../acceptance-run.json` 与 `../scratch-recent-1280.png`/`files-1024.png`：真实工作空间激活时切换器临时空间条目回退为「临时工作空间 · 12-03 03:18」×2，而引擎标题存在（FR-040(c)）
+- 结论：R2 = Tasks appended（T048–T050），未进入终局 L3/L4/L5；本目录截图/run.json 为修复前证据，R3 将重拍最终验收。

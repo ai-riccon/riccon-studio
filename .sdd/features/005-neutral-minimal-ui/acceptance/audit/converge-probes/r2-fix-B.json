@@ -1,0 +1,259 @@
+{
+  "t044": {
+    "gearFocus": {
+      "tag": "BUTTON",
+      "label": null,
+      "inSettings": true,
+      "inNav": true
+    },
+    "gearDirectEsc": true,
+    "gearFocusAfterClose": {
+      "tag": "BUTTON",
+      "label": "设置",
+      "inSettings": false,
+      "inNav": false
+    },
+    "menuFocus": {
+      "tag": "BUTTON",
+      "label": null,
+      "inSettings": true,
+      "inNav": true
+    },
+    "menuDirectEsc": true,
+    "dialogCountWhenOpen": 1
+  },
+  "regression": {
+    "timer": "运行中 · 0m00s",
+    "stopVisible": true,
+    "sendCount": 0,
+    "queueVisible": true,
+    "steerVisible": true,
+    "column": {
+      "messageMax": "720px",
+      "composerMax": "720px"
+    }
+  },
+  "fourColumn": {
+    "sidebar": {
+      "width": 264
+    },
+    "chat": {
+      "width": 776
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": {
+      "width": 320
+    },
+    "sidebarMode": "full",
+    "treeMode": "column",
+    "previewWidth": "560",
+    "scrollWidth": 1920,
+    "innerWidth": 1920
+  },
+  "at1560": {
+    "sidebar": {
+      "width": 264
+    },
+    "chat": {
+      "width": 736
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": null,
+    "sidebarMode": "full",
+    "treeMode": "hidden",
+    "previewWidth": "560",
+    "scrollWidth": 1560,
+    "innerWidth": 1560
+  },
+  "at1464": {
+    "sidebar": {
+      "width": 264
+    },
+    "chat": {
+      "width": 640
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": null,
+    "sidebarMode": "full",
+    "treeMode": "hidden",
+    "previewWidth": "560",
+    "scrollWidth": 1464,
+    "innerWidth": 1464
+  },
+  "at1248": {
+    "sidebar": {
+      "width": 48
+    },
+    "chat": {
+      "width": 640
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": null,
+    "sidebarMode": "rail",
+    "treeMode": "hidden",
+    "previewWidth": "560",
+    "scrollWidth": 1248,
+    "innerWidth": 1248
+  },
+  "at1024": {
+    "sidebar": {
+      "width": 0
+    },
+    "chat": {
+      "width": 640
+    },
+    "preview": {
+      "width": 384
+    },
+    "tree": null,
+    "sidebarMode": "hidden",
+    "treeMode": "hidden",
+    "previewWidth": "384",
+    "scrollWidth": 1024,
+    "innerWidth": 1024
+  },
+  "t046": {
+    "railExpandDisabled": true,
+    "railExpandTitle": "预览打开时窗口宽度不足，请先关闭预览再展开侧栏",
+    "afterForce1280": {
+      "sidebar": {
+        "width": 48
+      },
+      "chat": {
+        "width": 672
+      },
+      "preview": {
+        "width": 560
+      },
+      "tree": null,
+      "sidebarMode": "rail",
+      "treeMode": "hidden",
+      "previewWidth": "560",
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    "topExpandDisabled": true,
+    "afterForce1024": {
+      "sidebar": {
+        "width": 0
+      },
+      "chat": {
+        "width": 640
+      },
+      "preview": {
+        "width": 384
+      },
+      "tree": null,
+      "sidebarMode": "hidden",
+      "treeMode": "hidden",
+      "previewWidth": "384",
+      "scrollWidth": 1024,
+      "innerWidth": 1024
+    },
+    "at1560Collapsed": {
+      "sidebar": {
+        "width": 0
+      },
+      "chat": {
+        "width": 1000
+      },
+      "preview": {
+        "width": 560
+      },
+      "tree": null,
+      "sidebarMode": "hidden",
+      "treeMode": "hidden",
+      "previewWidth": "560",
+      "scrollWidth": 1560,
+      "innerWidth": 1560
+    },
+    "at1560ExpandEnabled": true,
+    "at1560Expanded": {
+      "sidebar": {
+        "width": 264
+      },
+      "chat": {
+        "width": 736
+      },
+      "preview": {
+        "width": 560
+      },
+      "tree": null,
+      "sidebarMode": "full",
+      "treeMode": "hidden",
+      "previewWidth": "560",
+      "scrollWidth": 1560,
+      "innerWidth": 1560
+    },
+    "staleManualAt1280": {
+      "sidebar": {
+        "width": 48
+      },
+      "chat": {
+        "width": 672
+      },
+      "preview": {
+        "width": 560
+      },
+      "tree": null,
+      "sidebarMode": "rail",
+      "treeMode": "hidden",
+      "previewWidth": "560",
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    }
+  },
+  "overlayFocus": "切换文件树",
+  "blocked960": {
+    "previewCount": 0
+  },
+  "settings960": {
+    "focus": {
+      "tag": "BUTTON",
+      "label": null,
+      "inSettings": true,
+      "inNav": true
+    },
+    "dialogCount": 1,
+    "navCount": 6,
+    "providers": [
+      {
+        "id": "opencode",
+        "methodTags": 3,
+        "connectionLabels": 1
+      },
+      {
+        "id": "riccon-mock",
+        "methodTags": 0,
+        "connectionLabels": 1
+      }
+    ],
+    "escClosed": true
+  },
+  "contrast": [
+    {
+      "sel": ".ric-session-pill",
+      "ratio": 5.7
+    },
+    {
+      "sel": ".ric-topbar__breadcrumb-workspace",
+      "ratio": 6.27
+    },
+    {
+      "sel": ".ric-sessions__group-title",
+      "ratio": 5.85
+    },
+    {
+      "sel": ".ric-brand__name",
+      "ratio": 17.62
+    }
+  ]
+}

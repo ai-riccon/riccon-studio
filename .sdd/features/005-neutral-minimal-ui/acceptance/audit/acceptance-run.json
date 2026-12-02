@@ -1,0 +1,417 @@
+{
+  "screenshots": [
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\home-1280.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\scratch-recent-1280.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\chat-1280.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\chat-context-1280.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\settings-1280.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\files-1920.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\files-1280.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\files-overlay-1280.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\preview-blocked-960.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\files-1024.png",
+    "D:\\Development\\riccon-studio\\.sdd\\features\\005-neutral-minimal-ui\\acceptance\\audit\\files-960.png"
+  ],
+  "checks": {
+    "home": {
+      "suggestionCount": 4,
+      "greeting": "今天想让 Agent 做什么？",
+      "brandInSidebar": true,
+      "brandInTopbar": false,
+      "topbarText": "工作空间",
+      "contextOpen": "false",
+      "qoder": false,
+      "fontFaceRules": 0,
+      "fontResources": []
+    },
+    "homeContrast": [
+      {
+        "selector": ".ric-home__greeting",
+        "ratio": 18.86,
+        "color": "rgb(17, 17, 19)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 26
+      },
+      {
+        "selector": ".ric-home__subtitle",
+        "ratio": 6.27,
+        "color": "rgb(95, 96, 102)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 14
+      },
+      {
+        "selector": ".ric-home__suggestion-title",
+        "ratio": 18.86,
+        "color": "rgb(17, 17, 19)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 14
+      },
+      {
+        "selector": ".ric-home__suggestion-description",
+        "ratio": 6.27,
+        "color": "rgb(95, 96, 102)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 12
+      },
+      {
+        "selector": ".ric-home__model-chip",
+        "ratio": 5.7,
+        "color": "rgb(95, 96, 102)",
+        "bg": "rgb(244, 244, 245)",
+        "fontSize": 12
+      },
+      {
+        "selector": ".ric-composer__input::placeholder",
+        "ratio": 6.27,
+        "color": "rgb(95, 96, 102)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 14
+      },
+      {
+        "selector": "[data-testid=\"home-composer\"] .ric-composer__hint",
+        "ratio": 6.27,
+        "color": "rgb(95, 96, 102)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 12
+      }
+    ],
+    "suggestion": {
+      "value": "解释这个代码库",
+      "focus": {
+        "label": "消息输入",
+        "inSettings": false
+      }
+    },
+    "scratchAfterFirst": {
+      "sidebar": 1
+    },
+    "restartHome": true,
+    "scratchVisibleAfterRestart": true,
+    "scratchRecent": {
+      "sessions": [
+        "验收临时乙",
+        "验收临时甲"
+      ],
+      "switcher": [
+        "验收临时乙",
+        "验收临时甲"
+      ]
+    },
+    "busy": {
+      "pill": "运行中 · 0m00s"
+    },
+    "contextSource": "D:\\riccon-acceptance-tmp\\run-1796238992255",
+    "chatContrast": [
+      {
+        "selector": ".ric-topbar__breadcrumb-workspace",
+        "ratio": 6.27,
+        "color": "rgb(95, 96, 102)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 13
+      },
+      {
+        "selector": ".ric-session-pill",
+        "ratio": 5.7,
+        "color": "rgb(95, 96, 102)",
+        "bg": "rgb(244, 244, 245)",
+        "fontSize": 12
+      },
+      {
+        "selector": ".ric-message__meta",
+        "ratio": 3.02,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 11.5
+      },
+      {
+        "selector": ".ric-context__section-title",
+        "ratio": 6.27,
+        "color": "rgb(95, 96, 102)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 11.5
+      },
+      {
+        "selector": ".ric-context__row--empty",
+        "ratio": 6.27,
+        "color": "rgb(95, 96, 102)",
+        "bg": "rgb(255, 255, 255)",
+        "fontSize": 12
+      }
+    ],
+    "settings": {
+      "dialogCount": 1,
+      "nav": [
+        "引擎",
+        "更新",
+        "模型",
+        "隐私",
+        "权限规则",
+        "关于"
+      ],
+      "providers": [
+        {
+          "id": "opencode",
+          "methodTags": 3,
+          "methodsInRow": 3,
+          "connectionLabels": 1
+        },
+        {
+          "id": "riccon-mock",
+          "methodTags": 0,
+          "methodsInRow": 0,
+          "connectionLabels": 1
+        }
+      ],
+      "escClosed": true,
+      "focusAfterClose": {
+        "label": "设置",
+        "inSettings": false
+      },
+      "menuEntry": true
+    },
+    "files1920": {
+      "sidebar": {
+        "width": 264
+      },
+      "chat": {
+        "width": 776
+      },
+      "preview": {
+        "width": 560
+      },
+      "tree": {
+        "width": 320
+      },
+      "sidebarMode": "full",
+      "treeMode": "column",
+      "previewWidth": "560",
+      "statusbar": "Markdown · UTF-8 · LF · 只读",
+      "header": "工作空间›README.md43 B · 修改于 2026-12-03 03:16",
+      "scrollWidth": 1920,
+      "innerWidth": 1920
+    },
+    "breakpoints": {
+      "1024": {
+        "sidebar": {
+          "width": 0
+        },
+        "chat": {
+          "width": 640
+        },
+        "preview": {
+          "width": 384
+        },
+        "tree": null,
+        "sidebarMode": "hidden",
+        "treeMode": "hidden",
+        "previewWidth": "384",
+        "statusbar": "Markdown · UTF-8 · LF · 只读",
+        "header": "工作空间›README.md43 B · 修改于 2026-12-03 03:16",
+        "scrollWidth": 1024,
+        "innerWidth": 1024
+      },
+      "1248": {
+        "sidebar": {
+          "width": 48
+        },
+        "chat": {
+          "width": 640
+        },
+        "preview": {
+          "width": 560
+        },
+        "tree": null,
+        "sidebarMode": "rail",
+        "treeMode": "hidden",
+        "previewWidth": "560",
+        "statusbar": "Markdown · UTF-8 · LF · 只读",
+        "header": "工作空间›README.md43 B · 修改于 2026-12-03 03:16",
+        "scrollWidth": 1248,
+        "innerWidth": 1248
+      },
+      "1464": {
+        "sidebar": {
+          "width": 264
+        },
+        "chat": {
+          "width": 640
+        },
+        "preview": {
+          "width": 560
+        },
+        "tree": null,
+        "sidebarMode": "full",
+        "treeMode": "hidden",
+        "previewWidth": "560",
+        "statusbar": "Markdown · UTF-8 · LF · 只读",
+        "header": "工作空间›README.md43 B · 修改于 2026-12-03 03:16",
+        "scrollWidth": 1464,
+        "innerWidth": 1464
+      },
+      "1560": {
+        "sidebar": {
+          "width": 264
+        },
+        "chat": {
+          "width": 736
+        },
+        "preview": {
+          "width": 560
+        },
+        "tree": null,
+        "sidebarMode": "full",
+        "treeMode": "hidden",
+        "previewWidth": "560",
+        "statusbar": "Markdown · UTF-8 · LF · 只读",
+        "header": "工作空间›README.md43 B · 修改于 2026-12-03 03:16",
+        "scrollWidth": 1560,
+        "innerWidth": 1560
+      }
+    },
+    "files1280": {
+      "sidebar": {
+        "width": 48
+      },
+      "chat": {
+        "width": 672
+      },
+      "preview": {
+        "width": 560
+      },
+      "tree": null,
+      "sidebarMode": "rail",
+      "treeMode": "hidden",
+      "previewWidth": "560",
+      "statusbar": "Markdown · UTF-8 · LF · 只读",
+      "header": "工作空间›README.md43 B · 修改于 2026-12-03 03:16",
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    "overlayFocus": "切换文件树",
+    "blocked960": {
+      "previewCount": 0
+    },
+    "files1024": {
+      "sidebar": {
+        "width": 264
+      },
+      "chat": {
+        "width": 440
+      },
+      "preview": null,
+      "tree": null,
+      "sidebarMode": "full",
+      "treeMode": "hidden",
+      "previewWidth": "0",
+      "statusbar": null,
+      "header": null,
+      "scrollWidth": 1024,
+      "innerWidth": 1024
+    },
+    "files960": {
+      "sidebar": {
+        "width": 0
+      },
+      "chat": {
+        "width": 640
+      },
+      "preview": null,
+      "tree": null,
+      "sidebarMode": "hidden",
+      "treeMode": "hidden",
+      "previewWidth": "0",
+      "statusbar": null,
+      "header": null,
+      "scrollWidth": 960,
+      "innerWidth": 960
+    },
+    "reducedMotion": "0ms",
+    "darkTheme": true,
+    "darkBodyBg": "rgb(255, 255, 255)",
+    "layoutPerf": {
+      "iterations": 1000,
+      "totalMs": 1.242,
+      "avgMs": 0.0012,
+      "targetMs": 16,
+      "pass": true
+    },
+    "scratchAggregationMs": {
+      "dirs": 2,
+      "ms": 14.3
+    },
+    "pii": {
+      "homePath": false,
+      "email": false,
+      "scratchLeak": false,
+      "allowedPathPresent": true
+    }
+  },
+  "screenshotManifest": [
+    {
+      "file": "home-1280.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 67365
+    },
+    {
+      "file": "scratch-recent-1280.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 64783
+    },
+    {
+      "file": "chat-1280.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 65011
+    },
+    {
+      "file": "chat-context-1280.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 71343
+    },
+    {
+      "file": "settings-1280.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 106952
+    },
+    {
+      "file": "files-1920.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 71767
+    },
+    {
+      "file": "files-1280.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 42610
+    },
+    {
+      "file": "files-overlay-1280.png",
+      "width": 1280,
+      "height": 800,
+      "bytes": 49897
+    },
+    {
+      "file": "preview-blocked-960.png",
+      "width": 960,
+      "height": 640,
+      "bytes": 43976
+    },
+    {
+      "file": "files-1024.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 57550
+    },
+    {
+      "file": "files-960.png",
+      "width": 960,
+      "height": 640,
+      "bytes": 37768
+    }
+  ]
+}
