@@ -43,3 +43,8 @@
 - `state-lint` 在本次更正后为 **PASS（0 fail / 0 warn）**；002 交付后状态（current.json/baseline/state-log）已同步。
 
 > 本文件是交付后审计与更正记录，不改变 `bcee4bb` 的验收/L3 结论，也不使 002 门③失效。
+
+## 附：doc-lint（v2.1.6）
+
+- `doc-lint.mjs`：**PASS**——002 引用的 16 个全局 FR 均已回写为“已交付”；001 引用的 6 个全局 FR 同样通过（2 特性 / 22 FR）。
+- 输出：`../../state/doc-lint-2026-12-02.txt`。本检查用于防止“交付了但 requirements 状态未回写”；001 的 spec-local FR-021/022 不在全局引用行，不参与本检查。

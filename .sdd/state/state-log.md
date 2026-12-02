@@ -28,3 +28,8 @@
 - 证据：`.sdd/requirements.md` 回写 22 个全局 FR（001: FR-001~004/019/020；002: FR-005~013/018/030~035）来源/状态为已交付；001 spec/验收矩阵追加 spec-local FR-021/022 澄清；L016 入 lessons。
 - 规则：v2.1.5 G3 校验 spec FR 编号语义一致（spec-local 用 LOCAL-*）；门③回写 FR 来源/状态。
 - 下一步：state-lint 复核 → 新特性 003/004/005。
+
+## 2026-12-02 10:14 doc-lint — FR 状态机检通过
+- 证据：`.sdd/state/doc-lint-2026-12-02.txt`（PASS：001 6 + 002 16 = 22 全局 FR，0 fail/0 warn）；`process-audit.md` 附 doc-lint 段。
+- 规则：v2.1.6 doc-lint；G3/门③运行并留证。
+- 下一步：新特性 003/004/005 按 v2.1.6 执行。
