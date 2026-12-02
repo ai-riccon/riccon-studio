@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T21:23:00+08:00",
+  "updated_at": "2026-12-02T21:43:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
     "feature_dir": "specs/004-workspace-file-panel",
     "branch": "004-workspace-file-panel",
-    "phase": "implement",
-    "gate": "B6 独立核验通过（L1 803/803、闭包 102/102、L2 7/7、E2E US4 1/1；交互缺陷修复已验证）",
-    "next": "B7 已派发（新 builder 会话 e1ff7566，T025–T028）；等待回调后核验报告/L1/闭包/L2/E2E/L4，独立复跑后委派 spec-auditor converge/终局/E2E 验收"
+    "phase": "converge",
+    "gate": "实现完成 28/28；B7 独立核验通过（L1 827/827、闭包 176/176、L2 7/7、本特性 E2E 11/11、L4 PASS、性能 pass）",
+    "next": "委派 spec-auditor（新会话）：converge 审计 → 终局 L3/L4/L5（最终 HEAD 92eb4ce）→ E2E 验收/UX → process-audit/state-lint/doc-lint；审计窗口内 lead 不提交"
   },
-  "head": "936043b",
+  "head": "92eb4ce",
   "baseline": { "tier": "L0+L1+L2+build", "passed": 651, "total": 651, "at": "2026-12-02T19:52:00+08:00", "head": "6815740", "note": "004 首批基线：typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）；日志 .sdd/state/baseline-004-2026-12-02.log" },
   "sessions": [
     { "role": "builder", "sessionId": "e1ff7566-57c7-502e-a5eb-96df0b939e00", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 7, "status": "running", "last_batch": "004-B7" },
@@ -32,6 +32,7 @@
     "004 AppShell 顶栏新增「工作区文件」入口（Tab 序/焦点变化）——converge 必查 002 us7 键盘/焦点定向 E2E（报告已建议）",
     "004 预览文本逐行 DOM（无虚拟化）与长 MIME 省略——converge/UX 复核（T026/T027）",
     "004 搜索 file.find 可能返回目录条目（本地仅文件）；结果点击目录无预览——converge 复核是否限定 type=file",
-    "004 files:open 对目录未在 IPC 层拦截（UI 已隐藏；外壳动作仅本地）——B7 T025 或 converge 评估补 guard"
+    "004 files:open 目录 guard 已在 B7 落地（statPath→FILE_UNSUPPORTED）；converge 复核",
+    "004 外部 server 模式仅 fake engine 单测（无真实外部 E2E）；tertiary 元信息对比度未纳入 AA 断言——converge/UX 复核"
   ]
 }

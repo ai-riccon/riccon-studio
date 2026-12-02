@@ -95,3 +95,5 @@
 - B5 观察（converge 必查）：外部引擎 `file.find` 可能返回目录条目（本地仅文件），结果点击目录不打开预览；需裁决是否在搜索请求/结果中限定 `type='file'`。已记 risk_watch。
 - B6 新增批准：最小接线（FileTree/FilePanel/App）、T023 源码零改动（D3 已实现，仅补测试）、既有测试扩展（不删除/弱化）、`.tsx` SSR 用例以 createElement 编写、开发期修复 2 处真实交互缺陷、E2E 关闭过渡同步点。B6 独立核验：L1 803/803、闭包 102/102、L2 7/7、E2E US4 1/1。
 - B6 观察（converge 必查）：`files:open` 对目录未在 IPC 层拦截（UI 已隐藏；外壳动作仅本地）——B7 T025 或 converge 评估补 guard。已记 risk_watch。
+- B7 新增批准：D13 `files:open` 目录 guard（`statPath` 注入；目录 `FILE_UNSUPPORTED`）、FileTree 文件打开由 onClick→onSelect（鼠标/键盘同一路径）、Esc 接线移至 App 容器（判定纯函数 `a11y.ts`）、容器查询 ≤560px 隐藏次级 meta、既有测试注入 `statPath`（签名适配，非削弱）、E2E 截图按 HEAD 恢复仅新增 us5。B7 独立核验：L1 827/827、闭包 176/176、L2 7/7、本特性 E2E 11/11、L4 build/启动探针 PASS、performance.json pass=true。
+- B7 观察（converge 必查）：外部 server 模式仅 fake engine 单测（无真实外部 E2E）；`--ric-text-tertiary` 元信息对比度未纳入 AA 断言；1024 隐藏次级 meta 为响应式取舍。

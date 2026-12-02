@@ -249,3 +249,12 @@
 - 范围：T025–T028（Polish：边界加固含 files:open 目录 guard、响应式/可访问性、性能证据、L4 构建+启动探针）。
 - 档位：L0 + L1 全量（803）+ renderer/main 闭包 + L2 ipc-contract + 本特性完整 `file-panel.spec.ts`（US1–US4）+ L4；不跑全套 E2E。
 - 下一步：等待 B7 回调 → 核验 → 委派 spec-auditor（converge + 终局 L3/L4/L5 + 验收/process-audit）。
+
+## 2026-12-02 21:43 batch-verify — 004 B7 核验通过（实现 28/28 完成）
+- 会话 `e1ff7566` idle；报告/勾选：20 文件，T025–T028 勾选，tasks **28/28**（0 未勾选）。
+- 独立复跑：L1 827/827（desktop 743 + shared 84）、闭包 176/176、L2 7/7、本特性 E2E `file-panel.spec.ts` 11/11（27.9s）；与报告一致；无 flake。
+- L4 证据（报告）：build PASS（~10s）+ 启动探针 PASS（首窗 449ms/引擎就绪 823ms）；T027 performance.json pass=true（search 最慢 340ms ≤1000ms）。
+- 偏差批准：D13 files:open 目录 guard、FileTree onSelect、Esc 容器接线+a11y 纯函数、容器查询 1024 取舍、测试 statPath 注入（非削弱）、截图 HEAD 恢复仅新增 us5。
+- 截图：US5 2 张（键盘/1024）入库；人工查看 1024 不破版、面包屑完整。
+- 观察：外部模式仅 fake 单测；tertiary 对比度未入 AA；1024 隐藏次级 meta——converge 复核。
+- 下一步：委派 spec-auditor（最终 HEAD `92eb4ce`）执行 converge+终局+验收+process-audit；审计窗口内 lead 不提交。
