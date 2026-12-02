@@ -33,3 +33,11 @@
 - lessons：L023（跨特性键盘断言实测口径）/L024（上游 API 探针闭环）/L025（验收截图治理内置）/L026（门③两段式签署）追加。
 - 无豁免、无 incident；产品/测试/构建自 `81e6851` 零变更（`git diff 81e6851..HEAD -- ':!.sdd'` 空）。
 - 下一步：**等待用户门③审批**（材料见 `.sdd/features/004-workspace-file-panel/`）；批准后本地合并 master（不 push/deleted 分支）、state 置 delivered。
+
+## 2026-12-02 23:00 delivered — 004-workspace-file-panel 门③通过并交付
+- 用户批准门③（2026-12-02，回复「通过」）。
+- 交付：Converged R2；L3 852 passed +1 skipped（HEAD 088d3ff）、L4 PASS（945ms）、L5 41 passed（3.6m）；验收 FR-016 a–l 12/12 + SC-008 7/7（23/0/0）；UX 0C/0H/1M/4L；process-audit PASS（doc-lint/state-lint/skill-audit 全 PASS，auditor 与 lead 逐字节一致）；无豁免、无 incident。
+- 执行：`git merge --no-ff 004-workspace-file-panel` → master `48c1c84`（155 文件，+12955/−160）；沿用 001/002 普通 merge 风格（004 分支历史无 PII，无需 squash）；特性分支删除；不 push。
+- 归档：批次报告 B1–B8 `.sdd/state/batches/004-workspace-file-panel/` → `.sdd/state/archive/004-workspace-file-panel/`；sessions 台账清空（新特性新会话，R-SES-02）；004 特性级裁决以本日志 19:31–22:50 段为准，current.json 仅保留 standing（新增 004 delivered）。
+- 事实源：FR-016/SC-008 已交付（来源 004）；requirements 变更记录门③行；doc-lint PASS（4 特性/28 FR/16 SC/19 NFR）。
+- 下一步：无活跃特性；下一特性（P1 剩余建议 FR-021 终端面板 → 005，或用户指定）需新开会话按入口 A 启动。
