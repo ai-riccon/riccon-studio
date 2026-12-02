@@ -17,20 +17,21 @@
 | FR-019 | spec | UI | 设置→更新：切换更新通道（已禁用/官方）→保存→检查；观察 dev 提示；模拟下载完成事件→点击「立即重启并安装」 | 通道可配置；disabled 提示「更新已禁用」；dev 提示「仅安装包版本支持自动更新」；下载完成出现安装按钮，点击走 update:apply（dev 返回可读错误） | screenshots/FR-019-1-update-settings.png、FR-019-2-update-disabled.png、FR-019-3-app-check-dev.png、FR-019-4-apply-button.png、FR-019-5-apply-dev-error.png；acceptance-run-log.txt（applyDevError=true）；r2-unit-targeted.txt（app-update 18 用例：quitAndInstall(false,true)、disabled/dev 守卫） | PASS（注：真实安装包安装属打包环境；dev 以按钮状态+IPC 单测覆盖，见风险） |
 | FR-019（official） | spec | 命令 | `RICCON_UPDATE_URL=<mock>` 启动→official 通道检查；未配置时检查 | 配置后返回可用版本（引擎清单 `<base>/opencode/manifest.json`）；未配置返回可读提示且不联网 | converge-evidence/r2-audit-all.txt 场景 C（available=true，latest=2.4.5）与场景 A（未配置提示）；r2-unit-targeted.txt | PASS |
 | FR-020 | spec | UI | 新装 userData 打开隐私页；切换遥测/崩溃开关 | 默认均 false；开关可见、可改并持久化；本地日志说明可见 | screenshots/FR-020-1-privacy-defaults.png、FR-020-2-privacy-toggled.png、SC-005-1-privacy-defaults.png；acceptance-run-log.txt（defaults false/false）；r2-e2e-us3.txt（场景 10） | PASS |
-| FR-021 | spec | UI | 缺失引擎启动；外部身份/兼容失败；坏哈希安装 | 用户可读中文错误 + 下一步（重试/设置/日志）；不以堆栈为主内容 | screenshots/FR-021-1-error-card.png、FR-002-3-missing-engine.png、FR-004-5-identity-error.png、FR-004-6-incompatible-error.png、FR-003-6-hash-mismatch.png | PASS（长哈希细节见 UX 评审 LOW） |
-| FR-022 | spec | UI | 启动/失败/更新进度/切换状态观察 | loading/ready/failed/disabled 可见且界面可响应 | screenshots/FR-022-1-ready-state.png、FR-022-2-failure-state.png、FR-022-3-progress-state.png、FR-004-4-update-disabled.png；r2-e2e-us1.txt（starting→ready） | PASS |
+| FR-021（spec-local） | spec | UI | 缺失引擎启动；外部身份/兼容失败；坏哈希安装 | 用户可读中文错误 + 下一步（重试/设置/日志）；不以堆栈为主内容 | screenshots/FR-021-1-error-card.png、FR-002-3-missing-engine.png、FR-004-5-identity-error.png、FR-004-6-incompatible-error.png、FR-003-6-hash-mismatch.png | PASS（长哈希细节见 UX 评审 LOW） |
+| FR-022（spec-local） | spec | UI | 启动/失败/更新进度/切换状态观察 | loading/ready/failed/disabled 可见且界面可响应 | screenshots/FR-022-1-ready-state.png、FR-022-2-failure-state.png、FR-022-3-progress-state.png、FR-004-4-update-disabled.png；r2-e2e-us1.txt（starting→ready） | PASS |
 | SC-001 | spec | UI | 冷启动：应用 spawn → 工作空间入口可见且引擎非 starting | ≤3s | screenshots/SC-001-1-cold-start.png；acceptance-run-log.txt（coldStartMs=781） | PASS |
 | SC-002 | spec | UI/命令 | 杀引擎进程→观察自动重启与界面恢复 | 一次自动重启内恢复，无数据丢失 | screenshots/SC-002-1-before-kill.png、SC-002-2-after-recovery.png、FR-002-2-kill-recovery.png；acceptance-run-log.txt（recovered=true，PID 变化）；r2-e2e-us1.txt 场景 3 | PASS |
 | SC-003 | spec | UI | 检查→安装→回滚；坏哈希失败路径 | 正常网络秒级完成（≤2min）；失败不导致不可用（旧版本保留） | screenshots/SC-003-1-update-check.png、SC-003-2-update-installed.png、SC-003-3-rollback.png、FR-003-6-hash-mismatch.png；r2-e2e-us2.txt（场景 6 用时 3.1s）；r2-l2.txt | PASS |
-| SC-004 | spec | 命令 | 同 userData 重复启动应用 10 次 | 10/10 聚焦已有窗口，无第二实例 | acceptance-run-log.txt（10/10 exitCode=0、focused=true、windowCount=1）；r2-e2e-us1.txt 场景 2 | PASS |
-| SC-005 | spec | UI | 全新 userData 检查隐私默认值 | 遥测/崩溃上报均关闭（100% 检查通过） | screenshots/SC-005-1-privacy-defaults.png；acceptance-run-log.txt（false/false）；r2-e2e-us3.txt 场景 10 | PASS |
-| SC-006 | spec | UI | 有效外部 server 一次连通；不可达/凭据错误/非 opencode/不兼容配置测试 | 有效一次成功；无效 100% 可读失败原因 | screenshots/SC-006-1-external-connect.png、SC-006-2-invalid-reason.png、FR-004-5-identity-error.png、FR-004-6-incompatible-error.png；r2-l2.txt（external-server 4 用例） | PASS |
+| SC-010 | spec | UI | 设置更新通道（可禁用/可配置）→ 检查更新；全新 userData 检查隐私默认值 | 更新源可配置/禁用；遥测与崩溃上报默认关闭且设置页可见 | screenshots/FR-019-2-update-disabled.png、FR-020-1-privacy-defaults.png、SC-005-1-privacy-defaults.png；acceptance-run-log.txt | PASS |
+| SC-004（spec-local） | spec | 命令 | 同 userData 重复启动应用 10 次 | 10/10 聚焦已有窗口，无第二实例 | acceptance-run-log.txt（10/10 exitCode=0、focused=true、windowCount=1）；r2-e2e-us1.txt 场景 2 | PASS |
+| SC-005（spec-local） | spec | UI | 全新 userData 检查隐私默认值 | 遥测/崩溃上报均关闭（100% 检查通过） | screenshots/SC-005-1-privacy-defaults.png；acceptance-run-log.txt（false/false）；r2-e2e-us3.txt 场景 10 | PASS |
+| SC-006（spec-local） | spec | UI | 有效外部 server 一次连通；不可达/凭据错误/非 opencode/不兼容配置测试 | 有效一次成功；无效 100% 可读失败原因 | screenshots/SC-006-1-external-connect.png、SC-006-2-invalid-reason.png、FR-004-5-identity-error.png、FR-004-6-incompatible-error.png；r2-l2.txt（external-server 4 用例） | PASS |
 
 ## 汇总
 
-- FR 覆盖：**全局 6/6**（FR-001、FR-002、FR-003、FR-004、FR-019、FR-020）＋ **spec-local 横切 2 项**（本矩阵的 FR-021/022：错误可读性/三态响应；**不是** `.sdd` 全局 FR-021/022 终端/分叉）｜ SC 覆盖：6/6（SC-001~006；空行 0）
-- **编号澄清（2026-12-02 交付后）**：001 spec 的 FR-021/022 为 spec-local，不占全局编号；全局 FR-021/022 仍为规划。G3 未捕获该编号冲突，已入 L016 与 v2.1.5 规则补丁。
-- PASS / FAIL / BLOCKED：22 行 / 0 / 0
+- FR 覆盖：**全局 6/6**（FR-001~004/019/020）＋ **spec-local 横切 2 项**（FR-021/022：错误可读性/三态响应；**不是** `.sdd` 全局 FR-021/022 终端/分叉）｜ SC 覆盖：**全局 4/4**（SC-001~003/010）＋ **spec-local 3 项**（SC-004~006：单实例/隐私默认/外部 server；**不是** `.sdd` 全局 SC-004~006 工作空间/流式/权限）
+- **编号澄清（2026-12-02 交付后）**：001 spec 的 FR-021/022 与 SC-004~006 均为 spec-local，不占全局编号；全局 FR-021/022、SC-004~006 分属后续/002，仍按全局状态。G3 未捕获该编号冲突，已入 L016 与 v2.1.5 规则补丁。
+- PASS / FAIL / BLOCKED：23 行 / 0 / 0
 - 截图：40 张（`screenshots/`，单图 1280×745，总量 3.4MB；R-E2E-08 预算内）
 - 备注：
   - 引擎更新采用 localhost mock 清单 + 可运行假引擎包（2.4.8）验证自动重启与版本切换；生产清单为 HTTPS（L2/单测覆盖）。

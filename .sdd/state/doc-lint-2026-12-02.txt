@@ -1,4 +1,4 @@
-DOC-LINT PASS — 2 个已交付特性 / 22 个全局 FR 引用 ｜ 0 fail, 0 warn  (@D:\Development\riccon-studio)
-- 001-desktop-shell: 引用 6 FR，未交付 0，缺失 0
-- 002-workspace-chat-core: 引用 16 FR，未交付 0，缺失 0
+DOC-LINT PASS — 2 个已交付特性 / 22 个全局 FR 引用 / 14 个 SC 引用 ｜ 0 fail, 0 warn  (@D:\Development\riccon-studio)
+- 001-desktop-shell: FR 引用 6（未交付 0，缺失 0，本地占用 0）｜ SC 引用 4（缺失 0，未定义 0，本地占用 0）
+- 002-workspace-chat-core: FR 引用 16（未交付 0，缺失 0，本地占用 0）｜ SC 引用 10（缺失 0，未定义 0，本地占用 0）
 - 所有检查通过

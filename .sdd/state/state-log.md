@@ -37,3 +37,8 @@
 ## 2026-12-02 11:14 state-lint — updated_at 修正后复核
 - 证据：`state-lint-2026-12-02.txt`（PASS）；current.json updated_at 同步到 11:14。
 - 下一步：新特性 003/004/005 按 v2.1.6 执行。
+
+## 2026-12-02 11:20 doc-lint FR/SC — SC 编号与定义复核通过
+- 证据：`.sdd/state/doc-lint-2026-12-02.txt`（PASS：22 FR + 14 SC，0 fail/0 warn）；001 spec-local SC-004~006 已标注，全局 SC-010 验收行已补；002 补 SC-006 定义。
+- 规则：v2.1.6 doc-lint 扩展 FR/SC；L017。
+- 下一步：新特性 003/004/005 按 v2.1.6 执行。

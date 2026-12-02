@@ -85,3 +85,8 @@
 - **现象**：001 spec 将“错误可读性/三态响应”定义为 FR-021/022，但 `.sdd` 全局 FR-021/022 是“终端面板/会话分叉”；G3 R-GAT-08 未校验语义一致，001 验收矩阵按本地编号报 FR 8/8，掩盖了全局覆盖实际为 6/6。002 的 G1 曾修正过同类编号冲突（FR-023~025→FR-030~032），但 001 的存量冲突未回扫。
 - **证据**：`specs/001-desktop-shell/spec.md` L94–95 与 Addendum；`.sdd/requirements.md` FR-021/022 行；`acceptance/acceptance-matrix.md` 编号澄清段。
 - **建议**：v2.1.5 起 G3 必须校验 spec 每个 FR 编号在 `.sdd` 中存在且语义一致；spec-local 横切项用 `LOCAL-*` 或明确标注，不得占用全局 FR 编号；门③回写 FR 来源特性/状态（规划/进行中/已交付）。
+
+### L017 · SC 编号与定义同样必须与 .sdd 全局语义一致
+- **现象**：001 spec 将“单实例/隐私默认/外部 server”定义为 SC-004~006，但 `.sdd` 全局 SC-004~006 是“工作空间隔离/对话流式/权限审批”（002）；001 验收矩阵按本地 SC 报 6/6，掩盖全局 SC-010（更新源/遥测）缺行；002 spec 引用了 SC-006 但未定义（SC 段定义 9/10）。
+- **证据**：`specs/001-desktop-shell/spec.md` SC 段与 Addendum；`.sdd/features/001-desktop-shell/acceptance/acceptance-matrix.md` SC 行/汇总；`specs/002-workspace-chat-core/spec.md` SC 段。
+- **建议**：G3 的编号语义校验同时覆盖 SC（不只 FR）；SC 表增加“来源特性/状态”列后，doc-lint 扩展到 SC；spec 的 SC 定义必须与“事实源引用”一致。
