@@ -88,3 +88,15 @@
 - 说明：reflog 过期是让 gc 真正移除 unreachable PII 对象的前置步骤；仅影响 reflog，不影响 master 历史/工作树。
 - 剩余：真实 opencode 数据污染仍需用户手动清理（不删除用户数据）。
 - 下一步：下一特性（FR-016/M2）新会话启动。
+
+## 2026-12-02 19:31 feature-start — 004-workspace-file-panel 启动（入口 A）
+- 裁决：用户选择下一特性=004 文件面板（FR-016/SC-008）；依据 `.sdd/requirements.md` L63/L144 与 002 spec「文件浏览留 004」（specs/002-workspace-chat-core/spec.md L202/205）。
+- 动作：特性分支 `004-workspace-file-panel` 自 master `b967951` 创建；current.json active=004/clarify；003 builder/auditor 会话（2181c4d0…/f3efd7d9…）已 stopped 并从台账轮换。
+- decision-archive：003 交付/安全裁决 4 条（门③交付、门①/②补记、PII squash、PII purge）以本日志 18:06/19:05/19:30 段为准，current.json 只留 standing。
+- 下一步：grilling（布局/预览/搜索/安全边界）→ 回写 .sdd → 门①。
+
+## 2026-12-02 19:33 gate1-submit — 004 门①材料提交（等待用户批准）
+- 材料：`.sdd/features/004-workspace-file-panel/design-decisions.md`（R1–R2 共 14 项，用户两轮「全部按推荐」）；`sdk-facts.md`（file.list/read/find 类型与 /api/fs/* 路由、read 全量无 size/mtime、filesystem.changed KNOWN_IGNORED 证据）；requirements FR-016/SC-008 回写（来源 004、进行中）+ 变更记录。
+- 机检：state-lint PASS（0/0）；doc-lint PASS（3 特性/25 FR/15 SC/15 NFR，0 fail/0 warn）。
+- 风险点：外部 server 模式 read 全量字节限制、跨编码文本、Qoder 文件面板截图未提供（按现有 tokens）。
+- 下一步：等待用户门①批准；通过后 `/speckit-specify` → G1 clarify。

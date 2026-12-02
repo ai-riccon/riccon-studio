@@ -1,0 +1,7 @@
+# Skill Runs — 004-workspace-file-panel
+
+> 通道：Skill工具 | degraded(<原因简述>) | Powershell脚本；dispatch_path=MCP|AgentSubagent（lead 自执行为 —）；skill_invoked=yes|no。无记录=未执行。
+
+| ts | role | skill | dispatch_path | skill_invoked | args 摘要 | 结果/通道 | 产物路径 |
+| 2026-12-02 19:32 | lead | grilling | — | yes | feature=specs/004-workspace-file-panel（待建）；FR-016/SC-008；焦点=面板位置/浏览/预览/搜索/安全边界/视觉参照 | ok（通道 Skill工具；R1 8 问，用户全部按推荐） | current.json |
+| 2026-12-02 19:29 | lead | grilling | — | yes | 同上；R2 验收/树默认/预览头部/搜索交互/错误态/视觉细节 6 问 | ok（通道 Skill工具；用户全部按推荐；grilling 收敛） | .sdd/features/004-workspace-file-panel/design-decisions.md；sdk-facts.md |
