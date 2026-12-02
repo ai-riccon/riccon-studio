@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T00:44:00+08:00",
+  "updated_at": "2026-12-03T01:02:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
     "phase": "implement",
-    "gate": "门①通过；门②通过；G3 通过；B1/B2/B3 核验通过（B3：L0 PASS / L1 900/900 / E2E US1+us7 2/2；视觉发现 F1 顶栏横跨侧栏→T041）",
-    "next": "派发 builder B4（T016–T020 + T041；批次幂等号 005-B4；开工 HEAD 以派发时 HEAD 为准）；组件视觉 + 壳层结构/文案修正"
+    "gate": "门①通过；门②通过；G3 通过；B1–B4 核验通过（B4：L0 PASS / L1 895/895 / E2E 3/3；视觉发现 F1 已由 T041 修复，F2 计时/F3 720 列→T042）",
+    "next": "派发 builder B5（T021–T025 + T042；批次幂等号 005-B5；开工 HEAD 以派发时 HEAD 为准）；四栏/预览/断点 + 计时/720 列"
   },
-  "head": "4e79ef1",
+  "head": "3fd5a9a",
   "speckit_version": "1.4.7",
-  "baseline": { "tier": "L0+L1（B3 核验）", "passed": 900, "total": 900, "at": "2026-12-03T00:43:00+08:00", "head": "4e79ef1", "note": "B3 后 L1 desktop 813/813 + shared 87/87 = 900/900；L0 PASS；E2E neutral-ui US1 1/1 + us7 1/1（lead 独立复跑）；B2 基线 884" },
+  "baseline": { "tier": "L0+L1（B4 核验）", "passed": 895, "total": 895, "at": "2026-12-03T01:01:00+08:00", "head": "3fd5a9a", "note": "B4 后 L1 desktop 808/808 + shared 87/87 = 895/895（ChatHeader 清理净 −5）；L0 PASS；E2E neutral-ui US1|US2 2/2 + us7 1/1（lead 独立复跑）；B3 基线 900" },
   "gate3": { "approved_at": "2026-12-02T22:44:40+08:00", "approved_by": "user" },
   "delivery": { "merged_at": "2026-12-02T22:45:02+08:00", "merge_commit": "48c1c84" },
   "remote": { "name": "origin", "url": "https://github.com/ai-riccon/riccon-studio.git", "visibility": "private", "pushed_at": "2026-12-02T22:49:19+08:00", "push_authorized_by": "user" },
   "sessions": [
-    { "role": "builder", "sessionId": "d2d45df3-bfee-5700-a3d2-29a8a8ea33c0", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "implement", "batches": 4, "status": "running", "last_batch": "B4" },
+    { "role": "builder", "sessionId": "d2d45df3-bfee-5700-a3d2-29a8a8ea33c0", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "implement", "batches": 5, "status": "running", "last_batch": "B5" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
@@ -49,6 +49,8 @@
     "005 B2 风险：D1 scratch 目录缺失索引清理归 T028；D3 ChatHeader 组件暂留（无引用）待 T020 决定去留；D4 顶栏计时接线归 T015/T017；D5 运行期工作空间选中仍沿用 002（仅启动不自动开会话）",
     "005 B2 风险：E2E 加载 out/ 构建产物，运行 E2E 前必须 `npm run build -w @riccon/desktop`；us7 会写 002 acceptance 截图，运行后须 git restore",
     "005 B3 视觉发现 F1：顶栏当前横跨侧栏（品牌不在最顶）→ T041 修正为侧栏全高 + 主区列；主页副标题/建议卡描述需对齐 A-home 原型（T041）",
-    "005 B3 风险：ContextPanel scratch 来源绝对路径 PII → T019；scratch 搜索/归档语义 → T027；主页模型 chip 依赖 models:invalidate → T031/T035；ChatHeader 组件无引用 → T020 决定去留"
+    "005 B3 风险：ContextPanel scratch 来源绝对路径 PII → T019；scratch 搜索/归档语义 → T027；主页模型 chip 依赖 models:invalidate → T031/T035；ChatHeader 组件无引用 → T020 决定去留",
+    "005 B4 视觉发现 F2/F3：顶栏运行计时暂缺、聊天内容列未限 720 → T042（B5）；chat-1280 截图因真实工作空间绝对路径 PII 收起上下文面板，最终验收需非用户目录工作空间 + 上下文展开版",
+    "005 B4 风险：真实工作空间「来源」仍显示绝对路径（002 语义）；T039 验收截图须用非用户目录；ChatHeader 已删除，formatElapsed/workspaceLabel 随删，计时需 T042 重建"
   ]
 }

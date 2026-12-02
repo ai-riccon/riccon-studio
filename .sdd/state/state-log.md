@@ -146,3 +146,10 @@
 - 范围：T016–T020 + T041（组件视觉/Composer 单停止/上下文 PII/chat 截图/ChatHeader 去留/壳层结构+主页文案修正）。
 - 验证：L0 + L1 全量（基线 900）+ E2E neutral-ui US1/US2 + us7 定向；构建先行；不跑全套。
 - 下一步：等待回调 → lead 核验（视觉/截图/PII/L1/E2E/勾选）→ B5（四栏/预览）。
+
+## 2026-12-03 01:02 verify — B4 核验通过（视觉发现 F2/F3）
+- 证据：B4 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B4.md`；commit `3b15126`（代码/测试/截图/tasks）+ `3fd5a9a`（报告/skill-runs）；工作树干净。
+- Lead 独立复跑：L0 PASS；L1 **895/895**（desktop 808 + shared 87；日志 `.sdd/state/verify-005-B4.log`）；E2E neutral-ui US1|US2 2/2 + us7 1/1（日志 `.sdd/state/verify-005-B4-e2e.log`；002 截图 restore）。
+- 截图：home-1280/chat-1280 均 1280×800、无 PII；目视确认 T041 修复（侧栏全高/品牌 R mark/文案对齐）。
+- 新发现：F2 顶栏运行计时缺失；F3 聊天内容列未限 720（卡片/Composer 过宽）→ 追加 T042（B5）。
+- 下一步：派发 B5（T021–T025 + T042；幂等号 005-B5）。
