@@ -115,3 +115,9 @@
 - 范围：tasks 仅 T001–T005 勾选（5/40）；`.sdd` 事实源/spec/plan/data-model/contracts 零修改；无 E2E 越权。
 - 观察：D2 三处全通道断言暂排除 createScratch → B2/T007 恢复；D4/D5 已入 risk_watch。
 - 下一步：派发 B2（T006–T010；幂等号 005-B2）。
+
+## 2026-12-03 00:15 implement-dispatch — B2 派发（接续同一 builder 会话）
+- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`（R-SES-03 接续；上一轮 idle）；批次幂等号 `005-B2`；开工 HEAD `4f4369f`。
+- 范围：T006–T010（scratch 服务/IPC+preload/D2 恢复/AppShell 顶栏骨架/启动回主页/scratch 聚合 hook）。
+- 档位：L0 + L1 全量（基线 854）+ L2 ipc-contract+workspace-session + E2E us7/us1 重启定向；不跑全套。
+- 下一步：等待回调 → lead 核验（D2 恢复、L1/L2/E2E、勾选、范围）→ B3。
