@@ -1,0 +1,19 @@
+
+Running 8 tests using 1 worker
+
+  ok 1 e2e\neutral-ui.spec.ts:139:1 › US2：会话视觉（权限卡/工具卡/流式 Composer）与 chat-1280 截图 (3.9s)
+  ok 2 e2e\neutral-ui.spec.ts:225:1 › US1：启动回主页/建议卡填标题/发送创建临时会话/重启仍主页 (5.2s)
+  ok 3 e2e\neutral-ui.spec.ts:364:1 › US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图 (8.6s)
+  ok 4 e2e\neutral-ui.spec.ts:604:1 › US4：临时空间聚合/切换器标题/移除重建/重启/真实目录分离 (12.7s)
+  ok 5 e2e\neutral-ui.spec.ts:816:1 › US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + settings-1280 (4.5s)
+  ok 6 e2e\neutral-ui.spec.ts:1024:1 › T037：1024/960 三栏与折叠态/省略/无横向溢出 (3.6s)
+  ok 7 e2e\neutral-ui.spec.ts:1163:1 › T038：性能证据（布局重算 ≤16ms / scratch 聚合 ≤2s） (1.9s)
+  ok 8 e2e\neutral-ui.spec.ts:1242:1 › T039：chat 上下文展开版截图（非用户目录） (3.2s)
+
+  8 passed (44.2s)
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\us7-ui-ux.spec.ts:198:1 › US7：三档截图/关键状态/键盘焦点/Esc/对比度 (22.3s)
+
+  1 passed (22.8s)

@@ -148,3 +148,9 @@
 - 范围：T044 设置焦点/Esc、T045 scratch 新建独立目录、T046 预览态展开溢出、T047 无工作空间新建禁用。
 - 验证：L0 + L1 全量（基线 925）+ L2 ipc-contract/workspace-session + E2E neutral-ui 8 + us7 定向；构建先行；不跑全套。
 - 下一步：等待回调 → lead 核验 → 接续 auditor `6e4f9985` 执行 R2。
+
+## 2026-12-03 03:10 verify — B9 修复核验通过（47/47）
+- 证据：B9 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B9.md`；commit `9a643b9` + `587c675`；工作树干净（仅 `.qoder` 临时目录）。
+- Lead 独立复跑：L0 PASS；L1 **939/939**（desktop 852 + shared 87）；L2 **13/13**；E2E neutral-ui **8/8** + us7 **1/1**（日志 `.sdd/state/verify-005-B9*.log`）；002/005 证据副作用已恢复。
+- 修复：T044 设置焦点/Esc、T045 scratch 新建独立目录、T046 预览态 <1464 展开禁用+护栏、T047 无工作空间新建禁用；47/47 任务。
+- 下一步：接续 auditor `6e4f9985` R2（审计窗口 lead 零提交）。
