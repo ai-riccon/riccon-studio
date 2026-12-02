@@ -199,3 +199,10 @@
 - 范围：T036–T040 + T043（a11y/对比度、响应式收尾、性能证据、最终截图/PII、L4+文档、菜单独立设置入口）。
 - 验证：L0 + L1 全量（基线 924）+ E2E neutral-ui 全 + us7/us8/file-panel 定向 + L4；构建先行；不跑全套。
 - 下一步：等待回调 → lead 核验（a11y/截图/PII/performance/L4/菜单设置）→ 全部任务完成后新开 auditor 执行 converge。
+
+## 2026-12-03 02:40 verify — B8 核验通过（实现完成，43/43）
+- 证据：B8 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B8.md`；commit `23264d4` + `fd3f0de`；L4 日志 `.sdd/state/verify-005-B8-L4.log`。
+- Lead 独立复跑：L0 PASS；L1 **925/925**（desktop 838 + shared 87）；E2E neutral-ui **8/8**（US1–US5 + T037/T038/T039）+ us7 **1/1**（日志 `.sdd/state/verify-005-B8*.log`）；002/005 证据副作用已按 HEAD 恢复。
+- 证据：11 张截图（含 chat-context 非用户目录、files-1920/1024/960）、performance.json（布局 0.0004ms / scratch 724.3ms）、manifest；settings 目视 Modal/Provider 行式；菜单独立「设置」已实现；单一 dialog。
+- 43/43 任务完成；工作树干净（仅 `.qoder` 主机临时目录）。
+- 下一步：新开 spec-auditor 会话执行 converge R1（审计窗口 lead 零提交）。

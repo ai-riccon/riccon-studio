@@ -1,24 +1,24 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T02:22:00+08:00",
+  "updated_at": "2026-12-03T02:40:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
-    "phase": "implement",
-    "gate": "门①通过；门②通过；G3 通过；B1–B7 核验通过（B7：L0 PASS / L1 924/924 / E2E US5 1/1 + us8 9/9 + us7 1/1；设置模态落地，菜单设置项缺口→T043）",
-    "next": "派发 builder B8（T036–T040 + T043；批次幂等号 005-B8；开工 HEAD 以派发时 HEAD 为准）；Polish + 菜单设置入口"
+    "phase": "converge",
+    "gate": "门①通过；门②通过；G3 通过；B1–B8 全部核验通过（B8：L0 PASS / L1 925/925 / neutral-ui 8/8 + us7 1/1 / L4 268ms+833ms）；43/43 任务完成",
+    "next": "新开 spec-auditor 执行 converge R1（行为审计；Converged 后终局 L3/L4/L5 一次 + 验收/UX + process-audit/三机检）；审计窗口 lead 零提交"
   },
-  "head": "ade1dd4",
+  "head": "fd3f0de",
   "speckit_version": "1.4.7",
-  "baseline": { "tier": "L0+L1（B7 核验）", "passed": 924, "total": 924, "at": "2026-12-03T02:21:00+08:00", "head": "ade1dd4", "note": "B7 后 L1 desktop 837/837 + shared 87/87 = 924/924；L0 PASS；E2E neutral-ui US5 1/1、us8 9/9、us7 1/1（lead 独立复跑）；B6 基线 923" },
+  "baseline": { "tier": "L0+L1（B8 核验）", "passed": 925, "total": 925, "at": "2026-12-03T02:39:00+08:00", "head": "fd3f0de", "note": "B8 后 L1 desktop 838/838 + shared 87/87 = 925/925；L0 PASS；E2E neutral-ui 8/8 + us7 1/1（lead 独立复跑）；L4 build PASS + 启动探针 268ms/引擎就绪 833ms；B7 基线 924" },
   "gate3": { "approved_at": "2026-12-02T22:44:40+08:00", "approved_by": "user" },
   "delivery": { "merged_at": "2026-12-02T22:45:02+08:00", "merge_commit": "48c1c84" },
   "remote": { "name": "origin", "url": "https://github.com/ai-riccon/riccon-studio.git", "visibility": "private", "pushed_at": "2026-12-02T22:49:19+08:00", "push_authorized_by": "user" },
   "sessions": [
-    { "role": "builder", "sessionId": "d2d45df3-bfee-5700-a3d2-29a8a8ea33c0", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "implement", "batches": 8, "status": "running", "last_batch": "B8" },
-    { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
+    { "role": "builder", "sessionId": "d2d45df3-bfee-5700-a3d2-29a8a8ea33c0", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "implement", "batches": 8, "status": "idle", "last_batch": "B8" },
+    { "role": "auditor", "sessionId": null, "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge", "batches": 1, "status": "running", "last_batch": "R1" }
   ],
   "decisions": [
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）" },
@@ -56,6 +56,9 @@
     "005 宿主临时目录 `.qoder/repowiki/knowledge/.zh.tmp-*` 未入库（非特性产物）；门③ repo-audit 前确认不影响 PII/跟踪文件",
     "005 B6 风险：主页无显式「回主页」入口（仅启动/移除当前 scratch；E2E 用重启绕行）——属产品决策，005 范围未定义；遗留同目录多会话数据（旧数据每目录取最新，新行为不再产生）；设置模态未实现 → B7",
     "005 B7 风险：应用菜单无独立「设置」项（暂用「关于」入口，与用户「应用菜单设置仍可用」不符）→ T043；设置模态嵌套 role=dialog（AntD 外层 + 内层）→ T036 a11y 复核",
-    "005 B7 权限拒绝记录：批量删除 003 验收截图被宿主安全策略拒绝（R-MCP-03），改用移出仓库临时目录 `%TEMP%/riccon-b7-003-evidence`；无产品影响、未改证据基线"
+    "005 B7 权限拒绝记录：批量删除 003 验收截图被宿主安全策略拒绝（R-MCP-03），改用移出仓库临时目录 `%TEMP%/riccon-b7-003-evidence`；无产品影响、未改证据基线",
+    "005 B8 已完成：设置菜单独立入口（T043）、单一 dialog、AA 色阶、rail 入口、1024/960 截图、performance.json（布局 0.0004ms/scratch 724.3ms）、L4 268/833ms、11 张截图 + manifest",
+    "005 converge 关注：files-1024 非预览文件面板打开时聊天 440px（002 曾定义 chat min 640；005 仅预览态要求 ≥640）→ auditor UX 判定；真实工作空间「来源」路径 PII（验收用非用户目录）；无显式回主页入口；遗留同目录多会话；`.qoder` 主机临时目录未入库",
+    "005 B8 风险：设置模态可访问名依赖视觉隐藏标题（axe/焦点陷阱复核）；README 不存在；003/004 截图移至仓库外临时目录（未改基线）"
   ]
 }
