@@ -16,7 +16,10 @@
   "gate3": { "approved_at": "2026-12-02T22:44:40+08:00", "approved_by": "user" },
   "delivery": { "merged_at": "2026-12-02T22:45:02+08:00", "merge_commit": "48c1c84" },
   "remote": { "name": "origin", "url": "https://github.com/ai-riccon/riccon-studio.git", "visibility": "private", "pushed_at": "2026-12-02T22:49:19+08:00", "push_authorized_by": "user" },
-  "sessions": [],
+  "sessions": [
+    { "role": "builder", "sessionId": "d2d45df3-bfee-5700-a3d2-29a8a8ea33c0", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "implement", "batches": 1, "status": "running", "last_batch": "B1" },
+    { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
+  ],
   "decisions": [
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）" },
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "002-workspace-chat-core 交付完成（Converged R2，审计 HEAD bcee4bb，合并 de0128f）；后续特性需新开会话与新 builder（R-SES-02）" },

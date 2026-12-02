@@ -102,3 +102,9 @@
 - L0：`npm run typecheck` PASS、`npm run lint` PASS（head 9b8c913）。
 - L1：desktop 746/746 + shared 84/84 = **830/830**（89 test files）；原始输出 `.sdd/state/baseline-005-2026-12-02.log`。
 - 下一步：MCP 新开 spec-builder 派发 B1（T001–T005，幂等号 005-B1）。
+
+## 2026-12-03 00:03 implement-dispatch — 005 B1 派发（新开 spec-builder 会话）
+- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`（agent spec-builder `24da72bd-b6f1-4447-b9af-9c2f93c7107b`，MCP 新开，supervise 回调）；批次幂等号 `005-B1`；开工 HEAD `13cb350`。
+- 范围：T001–T005（shared scratch 类型/IPC 契约/theme tokens/layout 纯函数/文案与建议卡）；禁止 T006–T040。
+- 档位：L0 + L1 全量（baseline 830/830）+ L2 ipc-contract 定向；不跑 E2E。
+- 下一步：等待回调/报告 → lead 独立核验（L2 复跑、数字、勾选、范围）→ B2。
