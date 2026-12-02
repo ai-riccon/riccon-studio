@@ -73,3 +73,10 @@
 - **现象**：实现 6 批/E2E 全绿，但 converge R1 仍发现消息角色/时间缺失（HIGH）与 step 状态不可见（MEDIUM）。
 - **证据**：converge R1 T050/T051；R2 修复后关闭。
 - **建议**：验收矩阵对每个 FR 的“显示/可见”子句逐项截图核对（角色、时间、step、错误摘要），不得以功能链路可用代替展示细节。
+
+## 002 交付后审计（2026-12-02）
+
+### L015 · Skill 执行证据必须由会话原始记录核验
+- **现象**：002 有 9/13 批次声称 Skill 工具已执行，实际仅 B1/B10/B11/B13 共 4 次调用；001 反向把 10 次真实调用误标为 `degraded`。门③已通过后才发现，说明“执行者摘要/通道自报”不能作为执行证据。
+- **证据**：`.sdd/features/002-workspace-chat-core/process-audit.md` 与 `001-desktop-shell/process-audit.md`；`skill-audit` 原始输出（002 FAIL 18 / 001 PASS WARN 18）；skill-runs 与 20 份批次报告的“审计更正”段。
+- **建议**：v2.1.4 已实施——每批必须重新调用 Skill 工具（不得以已加载替代）；`dispatch_path`/`skill_invoked` 拆分；门③ `skill-audit` FAIL 阻断并由 auditor 签 process-audit；`state-lint` 检查 state-log 容量/顺序、updated_at/baseline 与文档“待批”；压缩信号即换会话。
