@@ -120,3 +120,8 @@
 - 问答：语法高亮（否）/Markdown 渲染（否，原样）/树行元数据（名称+图标）/搜索超 50 提示（显示提示）/外部模式大文件（读取后判定，风险登记）。依据 design-decisions + sdk-facts；无关键业务取舍上升用户。
 - 回写：spec Clarifications 5 条 + FR-016(b/d/f/j) + Edge Cases + SC-008 + Assumptions；requirements checklist 17/17 保持。
 - 下一步：`/speckit-plan`（architecture/testing-standards 同步、Constitution Check、research/data-model/contracts/quickstart）。
+
+## 2026-12-02 19:45 plan — 004 实施计划与设计产出完成
+- 产出：plan.md（Technical Context/Constitution Check 10/10/架构设计/Structure/Complexity）；research.md（R1–R11 + B1 探针 P1–P5）；data-model.md（FileEntryView/FilePreviewView/错误码/内存状态）；contracts/ipc-contract.md（files:* 5 通道 + app:navigateFiles）；quickstart.md。
+- 事实源同步：architecture（main/files、renderer/files、FilePanelView、UI 基线、ADR-009 索引、变更记录）；ADR-009 新增；testing-standards v1.5.0（004 映射 + 横切声明）。
+- 下一步：G2 `/speckit-checklist`（焦点=截断/搜索/安全/外部模式/错误态/验收），处置后提交门②。

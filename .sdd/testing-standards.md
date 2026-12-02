@@ -1,7 +1,7 @@
-# riccon-studio 分层测试标准（v1.4.0）
+# riccon-studio 分层测试标准（v1.5.0）
 
 > 由 spec-lead 依模板建立，经用户确认后生效。硬性不变式（不可豁免）：**批次 = L1 全量 + L2 闭包定向；终局 = L3 全量一次 + E2E**。任何档位豁免须用户书面批准并记录。
-> **E2E 预算（v1.4.0）**：实现期只跑受影响 spec/旅程；**跨特性闭包只跑受影响旧特性的定向 spec 文件/用例，不跑全套**；全套 E2E 只在 converge 终局执行一次；连续两轮全套仅用于 flake 判定或用户书面批准；**tasks 不得写“全量 E2E/全套两轮”**，全量复跑须用户批准并记录 state-log。
+> **E2E 预算（v1.5.0）**：实现期只跑受影响 spec/旅程；**跨特性闭包只跑受影响旧特性的定向 spec 文件/用例，不跑全套**；全套 E2E 只在 converge 终局执行一次；连续两轮全套仅用于 flake 判定或用户书面批准；**tasks 不得写“全量 E2E/全套两轮”**，全量复跑须用户批准并记录 state-log。
 
 ## 0. 档位定义
 
@@ -54,6 +54,9 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | `apps/desktop/src/renderer/models/**`（003） | 组件/store 单测 | `renderer/events/**` 测试 + chat E2E 冒烟（切换/默认模型） |
 | `apps/desktop/src/main/settings/**`（003 扩展） | settings store 单测（normalize/迁移/默认模型） | 设置 IPC 契约 + 002 设置抽屉组件测试 |
 | `apps/desktop/src/main/workspace/**` | workspace service 单测 | IPC 契约（`workspaces:*`）+ 受影响 chat E2E |
+| `apps/desktop/src/main/files/**`（004） | file-service/path-guard/mime/local-backend/engine-backend 单测（fake client） | IPC 契约全集（`files:*`）+ `renderer/files/**` 测试 + file-panel E2E 定向 |
+| `apps/desktop/src/renderer/files/**`（004） | 树/预览/搜索/错误态组件与 store 单测 | `app-shell` 测试 + file-panel E2E 定向 + 1280/1024 截图 |
+| `apps/desktop/src/main/menu/**`（004 扩展） | 菜单模板单测（打开工作区文件/快捷键） | `app-shell` 测试（导航事件）+ IPC 事件契约 |
 | `apps/desktop/src/preload/**` | preload 契约测试 | IPC 契约测试全集 + typecheck |
 | `apps/desktop/src/renderer/**` | `vitest related <files>` | 事件流全局 store/Provider 变更时 → 冒烟 E2E |
 | `apps/desktop/src/renderer/events/**` | 事件映射/归并 reducer 单测全部 | 所有消费该事件族的组件/store 测试 + chat E2E 冒烟 |
@@ -109,3 +112,4 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | 2026-12-02 | v1.2.0 | 002 交付后复盘：E2E 预算（实现期仅受影响 spec；全套仅终局一次；两轮仅 flake/用户批准）；闭包增加“全局壳/主题/路由→既有特性 E2E”；L4 触发对齐构建配置/依赖/打包变更 | 用户 2026-12-02 批准（按审计建议优化） |
 | 2026-12-02 | v1.3.0 | 003 增补：main/models、renderer/models、settings（默认模型）的 L2 闭包映射；IPC 事件映射/settings schema 变更命中横切清单（converge 必查 002 E2E） | 门②通过（2026-12-02） |
 | 2026-12-02 | v1.4.0 | 003 交付后复盘：E2E 预算细化——跨特性闭包只跑受影响旧特性定向 spec，全套仅终局一次；tasks 不得写“全量 E2E/两轮”；全量复跑须用户批准并记录；文件标题版本对齐 v1.3.0→v1.4.0 | 用户 2026-12-02 批准（按 003 审计建议） |
+| 2026-12-02 | v1.5.0 | 004 增补：`main/files/**`、`renderer/files/**`、`main/menu/**`（打开工作区文件）的 L2 闭包映射；IPC `files:*` 契约与 AppShell 视图变更命中横切清单（converge 必查 002 壳/会话定向 E2E） | 门②评审中（2026-12-02） |
