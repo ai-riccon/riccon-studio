@@ -2,16 +2,21 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import {
   isRError,
   type FileEntryView,
+  type FileImageMime,
   type FileListResult,
+  type FilePreviewView,
+  type FileTarget,
   type RError
 } from '@riccon/shared'
 import { filterVisibleEntries } from './FileTree'
 
 /**
- * 004 T013 文件面板加载编排（FR-016；data-model §3 FilePanelState；research R1/R8）：
+ * 004 T013/T016 文件面板与预览编排（FR-016；data-model §3）：
  * - 目录懒加载 + 客户端缓存（childrenByPath）；折叠/展开不重拉
  * - 请求代际（generation，工作空间切换/刷新）+ 每目录请求序号：过期响应丢弃
  * - 工作空间切换重置（清空缓存/展开/选中/错误）；手动刷新重载根目录
+ * - T016 预览生命周期：status/target/preview/error/requestSeq；打开/刷新/关闭；
+ *   过期响应丢弃；图片 Blob URL 在关闭/切换/刷新/工作空间变化时回收
  * - 会话内内存状态，不持久化
  * 控制器与 React 解耦（createFilesController），供 node 环境单测；useFiles 仅为订阅壳。
  */
@@ -51,6 +56,35 @@ export function createInitialFilePanelState(): FilePanelState {
   }
 }
 
+/** 预览生命周期状态（data-model §3 FilePreviewState）。 */
+export interface FilePreviewState {
+  status: 'idle' | 'loading' | 'ready' | 'error'
+  /** 当前预览目标（活动工作空间 + 相对路径）。 */
+  target: FileTarget | null
+  /** 成功载荷。 */
+  preview: FilePreviewView | null
+  /** 失败载荷。 */
+  error: RError | null
+  /** 递增序号（丢弃过期响应）。 */
+  requestSeq: number
+  /**
+   * 派生字段：kind='image' 时 renderer 生成的 Blob URL；
+   * 关闭/切换/刷新/工作空间变化时由控制器 revoke。
+   */
+  imageUrl: string | null
+}
+
+export function createInitialFilePreviewState(): FilePreviewState {
+  return {
+    status: 'idle',
+    target: null,
+    preview: null,
+    error: null,
+    requestSeq: 0,
+    imageUrl: null
+  }
+}
+
 export interface FilesListInput {
   directory: string
   path?: string
@@ -61,30 +95,76 @@ export interface FilesListApi {
   list(input: FilesListInput): Promise<FileListResult | RError>
 }
 
+export interface FilesReadInput {
+  directory: string
+  path: string
+}
+
+/** files:read 的最小依赖面（preload 桥或测试 fake）。 */
+export interface FilesReadApi {
+  read(input: FilesReadInput): Promise<FilePreviewView | RError>
+}
+
+export type CreateObjectUrl = (bytes: Uint8Array, mime: FileImageMime) => string
+export type RevokeObjectUrl = (url: string) => void
+
+/** 缺省 Blob URL 工厂：结构类型访问，测试 tsconfig 无 DOM lib 也可编译。 */
+function defaultObjectUrlApi(): {
+  create: CreateObjectUrl | null
+  revoke: RevokeObjectUrl | null
+} {
+  const scope = globalThis as unknown as {
+    URL?: {
+      createObjectURL?: (blob: unknown) => string
+      revokeObjectURL?: (url: string) => void
+    }
+    Blob?: new (parts: Uint8Array[], options: { type: string }) => unknown
+  }
+  if (typeof scope.URL?.createObjectURL !== 'function' || typeof scope.Blob !== 'function') {
+    return { create: null, revoke: null }
+  }
+  return {
+    create: (bytes, mime) => scope.URL!.createObjectURL!(new scope.Blob!([bytes], { type: mime })),
+    revoke: (url) => scope.URL?.revokeObjectURL?.(url)
+  }
+}
+
 export interface FilesControllerOptions {
   list: FilesListApi['list']
+  read?: FilesReadApi['read']
   /** 初始工作空间绝对路径（null=无活动工作空间）。 */
   directory?: string | null
+  /** 测试注入 Blob URL 工厂（缺省使用 globalThis.URL/Blob）。 */
+  createObjectUrl?: CreateObjectUrl
+  revokeObjectUrl?: RevokeObjectUrl
 }
 
 export interface FilesController {
   getState(): FilePanelState
+  getPreviewState(): FilePreviewState
   subscribe(listener: () => void): () => void
-  /** 切换工作空间：重置全部会话内状态（US1 边界）。 */
+  /** 切换工作空间：重置全部会话内状态（含预览与 Blob URL）。 */
   setDirectory(directory: string | null): void
   /** 面板可见性：首次可见时懒加载根目录（打开面板即加载）。 */
   setActive(active: boolean): void
-  /** 手动刷新：作废在途请求并重载根目录。 */
+  /** 手动刷新：作废在途请求并重载根目录（预览打开时同时重载）。 */
   refresh(): void
   /** 展开/折叠目录；首次展开触发懒加载。 */
   toggleExpand(path: string): void
-  /** 选中文件（B3 仅选中；预览由 T015+ 渲染编排）。 */
+  /** 选中文件（不打开预览）。 */
   select(entry: FileEntryView): void
+  /** 打开文件预览（仅 type=file；同时更新选中态）。 */
+  openFile(entry: FileEntryView): void
+  /** 关闭预览并回收 Blob URL。 */
+  closePreview(): void
+  /** 重载当前预览目标。 */
+  refreshPreview(): void
   /** 搜索词（US3 T019 接通请求；B3 仅保持输入受控）。 */
   setQuery(query: string): void
 }
 
 const LOAD_ERROR_FALLBACK: RError = { code: 'INTERNAL', message: '加载文件失败' }
+const PREVIEW_ERROR_FALLBACK: RError = { code: 'INTERNAL', message: '预览失败' }
 
 export function createFilesController(options: FilesControllerOptions): FilesController {
   let directory: string | null = options.directory ?? null
@@ -94,6 +174,10 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
   const requestSeq = new Map<string, number>()
   const listeners = new Set<() => void>()
   let state = createInitialFilePanelState()
+  let preview = createInitialFilePreviewState()
+  const defaults = defaultObjectUrlApi()
+  const createObjectUrl = options.createObjectUrl ?? defaults.create
+  const revokeObjectUrl = options.revokeObjectUrl ?? defaults.revoke
 
   const notify = (): void => {
     for (const listener of listeners) {
@@ -109,6 +193,107 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
   const reset = (): void => {
     state = createInitialFilePanelState()
     notify()
+  }
+
+  const revokePreviewUrl = (): void => {
+    if (preview.imageUrl !== null) {
+      revokeObjectUrl?.(preview.imageUrl)
+    }
+  }
+
+  const isPreviewCurrent = (seq: number, requestGeneration: number): boolean =>
+    requestGeneration === generation && preview.requestSeq === seq
+
+  const loadPreview = async (
+    target: FileTarget,
+    seq: number,
+    requestGeneration: number
+  ): Promise<void> => {
+    const read = options.read
+    if (read === undefined) {
+      preview = {
+        status: 'error',
+        target,
+        preview: null,
+        error: PREVIEW_ERROR_FALLBACK,
+        requestSeq: seq,
+        imageUrl: null
+      }
+      notify()
+      return
+    }
+    try {
+      const result = await read({ directory: target.directory, path: target.path })
+      if (!isPreviewCurrent(seq, requestGeneration)) {
+        return
+      }
+      if (isRError(result)) {
+        preview = {
+          status: 'error',
+          target,
+          preview: null,
+          error: result,
+          requestSeq: seq,
+          imageUrl: null
+        }
+        notify()
+        return
+      }
+      let imageUrl: string | null = null
+      if (result.kind === 'image' && createObjectUrl !== null) {
+        try {
+          imageUrl = createObjectUrl(result.bytes, result.mime)
+        } catch {
+          imageUrl = null
+        }
+      }
+      preview = {
+        status: 'ready',
+        target,
+        preview: result,
+        error: null,
+        requestSeq: seq,
+        imageUrl
+      }
+      notify()
+    } catch (caught) {
+      if (!isPreviewCurrent(seq, requestGeneration)) {
+        return
+      }
+      preview = {
+        status: 'error',
+        target,
+        preview: null,
+        error: isRError(caught) ? caught : PREVIEW_ERROR_FALLBACK,
+        requestSeq: seq,
+        imageUrl: null
+      }
+      notify()
+    }
+  }
+
+  const startPreview = (target: FileTarget): void => {
+    revokePreviewUrl()
+    const seq = preview.requestSeq + 1
+    const requestGeneration = generation
+    preview = {
+      status: 'loading',
+      target,
+      preview: null,
+      error: null,
+      requestSeq: seq,
+      imageUrl: null
+    }
+    notify()
+    void loadPreview(target, seq, requestGeneration)
+  }
+
+  const resetPreview = (): void => {
+    revokePreviewUrl()
+    preview = {
+      ...createInitialFilePreviewState(),
+      requestSeq: preview.requestSeq + 1
+    }
   }
 
   const loadDirectory = async (path: string): Promise<void> => {
@@ -165,6 +350,7 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
 
   return {
     getState: () => state,
+    getPreviewState: () => preview,
     subscribe: (listener) => {
       listeners.add(listener)
       return () => {
@@ -178,6 +364,7 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
       directory = next
       generation += 1
       requestSeq.clear()
+      resetPreview()
       reset()
       if (active && directory !== null) {
         loadRoot()
@@ -203,7 +390,25 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
         query: state.query,
         selectedPath: state.selectedPath
       }
-      notify()
+      const previewTarget = preview.target
+      if (previewTarget !== null) {
+        // Q18：刷新重载当前目录与预览（同一代际内重新发起，旧响应已被序号/代际丢弃）
+        revokePreviewUrl()
+        const seq = preview.requestSeq + 1
+        const requestGeneration = generation
+        preview = {
+          status: 'loading',
+          target: previewTarget,
+          preview: null,
+          error: null,
+          requestSeq: seq,
+          imageUrl: null
+        }
+        notify()
+        void loadPreview(previewTarget, seq, requestGeneration)
+      } else {
+        notify()
+      }
       loadRoot()
     },
     toggleExpand: (path) => {
@@ -222,6 +427,28 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
     select: (entry) => {
       patch({ selectedPath: entry.path })
     },
+    openFile: (entry) => {
+      if (entry.type !== 'file' || directory === null) {
+        return
+      }
+      patch({ selectedPath: entry.path })
+      startPreview({ directory, path: entry.path })
+    },
+    closePreview: () => {
+      revokePreviewUrl()
+      preview = {
+        ...createInitialFilePreviewState(),
+        requestSeq: preview.requestSeq + 1
+      }
+      notify()
+    },
+    refreshPreview: () => {
+      const target = preview.target
+      if (target === null) {
+        return
+      }
+      startPreview(target)
+    },
     setQuery: (query) => {
       // US3 T019 在此触发防抖搜索与 mode 切换；B3 仅保持输入受控。
       patch({ query })
@@ -238,16 +465,20 @@ export interface UseFilesOptions {
 
 export interface UseFilesResult {
   state: FilePanelState
+  previewState: FilePreviewState
   refresh: () => void
   toggleExpand: (path: string) => void
   select: (entry: FileEntryView) => void
+  openFile: (entry: FileEntryView) => void
+  closePreview: () => void
+  refreshPreview: () => void
   setQuery: (query: string) => void
 }
 
 /** preload 桥（renderer 唯一通信入口）；经 globalThis 取用以便测试 tsconfig 无 DOM lib。 */
-function bridgeFilesApi(): FilesListApi {
+function bridgeFilesApi(): FilesListApi & FilesReadApi {
   const holder = globalThis as unknown as {
-    riccon?: { files?: FilesListApi }
+    riccon?: { files?: FilesListApi & FilesReadApi }
   }
   const files = holder.riccon?.files
   if (files === undefined) {
@@ -262,6 +493,7 @@ export function useFiles(options: UseFilesOptions): UseFilesResult {
     () =>
       createFilesController({
         list: (input) => bridgeFilesApi().list(input),
+        read: (input) => bridgeFilesApi().read(input),
         directory: null
       }),
     // 控制器生命周期 = 组件生命周期；工作空间/可见性经 setDirectory/setActive 同步
@@ -271,6 +503,11 @@ export function useFiles(options: UseFilesOptions): UseFilesResult {
     controller.subscribe,
     controller.getState,
     controller.getState
+  )
+  const previewState = useSyncExternalStore(
+    controller.subscribe,
+    controller.getPreviewState,
+    controller.getPreviewState
   )
 
   useEffect(() => {
@@ -284,6 +521,7 @@ export function useFiles(options: UseFilesOptions): UseFilesResult {
   return useMemo(
     () => ({
       state,
+      previewState,
       refresh: () => {
         controller.refresh()
       },
@@ -293,10 +531,19 @@ export function useFiles(options: UseFilesOptions): UseFilesResult {
       select: (entry) => {
         controller.select(entry)
       },
+      openFile: (entry) => {
+        controller.openFile(entry)
+      },
+      closePreview: () => {
+        controller.closePreview()
+      },
+      refreshPreview: () => {
+        controller.refreshPreview()
+      },
       setQuery: (query) => {
         controller.setQuery(query)
       }
     }),
-    [controller, state]
+    [controller, state, previewState]
   )
 }

@@ -67,10 +67,10 @@
 
 **Independent Test**: fixture 文本/>256KB 文本/PNG/二进制逐一预览；返回后对话与滚动位置恢复
 
-- [ ] T015 [P] [US2] 实现 `FilePreview.tsx`：`apps/desktop/src/renderer/files/FilePreview.tsx`（面包屑/行号/等宽不折行；text/image/binary/too-large 四态；返回/刷新/复制路径/系统打开仅本地）；单测 `apps/desktop/src/renderer/files/__tests__/file-preview.test.tsx`（字段 `FilePreviewView.path`/`.name`/`.kind`/`.size`/`.modifiedAt`/`.text`/`.truncated`/`.encoding`/`.mime`/`.bytes`/`.reason`/`.mimeHint`）
-- [ ] T016 [P] [US2] 实现预览编排：`apps/desktop/src/renderer/files/useFiles.ts`（`FilePreviewState.status`/`.target`/`.preview`/`.error`/`.requestSeq`；过期响应丢弃、刷新、关闭回收 Blob URL）；单测 `apps/desktop/src/renderer/files/__tests__/use-files.test.ts`
-- [ ] T017 [US2] 集成预览视图：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 点击文件打开中央预览、返回恢复对话/滚动位置、树状态保留；测试 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`
-- [ ] T018 [US2] 预览 E2E：`apps/desktop/e2e/file-panel.spec.ts` 增加文本/截断/图片/二进制用例；仅跑 `--grep "US2"`，截图入库
+- [X] T015 [P] [US2] 实现 `FilePreview.tsx`：`apps/desktop/src/renderer/files/FilePreview.tsx`（面包屑/行号/等宽不折行；text/image/binary/too-large 四态；返回/刷新/复制路径/系统打开仅本地）；单测 `apps/desktop/src/renderer/files/__tests__/file-preview.test.tsx`（字段 `FilePreviewView.path`/`.name`/`.kind`/`.size`/`.modifiedAt`/`.text`/`.truncated`/`.encoding`/`.mime`/`.bytes`/`.reason`/`.mimeHint`）
+- [X] T016 [P] [US2] 实现预览编排：`apps/desktop/src/renderer/files/useFiles.ts`（`FilePreviewState.status`/`.target`/`.preview`/`.error`/`.requestSeq`；过期响应丢弃、刷新、关闭回收 Blob URL）；单测 `apps/desktop/src/renderer/files/__tests__/use-files.test.ts`
+- [X] T017 [US2] 集成预览视图：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 点击文件打开中央预览、返回恢复对话/滚动位置、树状态保留；测试 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`
+- [X] T018 [US2] 预览 E2E：`apps/desktop/e2e/file-panel.spec.ts` 增加文本/截断/图片/二进制用例；仅跑 `--grep "US2"`，截图入库
 
 **Checkpoint**: US2 可独立演示（预览与截断）
 

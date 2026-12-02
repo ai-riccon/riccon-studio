@@ -2,7 +2,9 @@ import { readFile } from 'node:fs/promises'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import type { EngineRuntimeState } from '@riccon/shared'
+import type { EngineRuntimeState, FileTextPreview } from '@riccon/shared'
+import FilePreview from '../../files/FilePreview'
+import { createInitialFilePreviewState } from '../../files/useFiles'
 import AppShell, { type AppShellProps } from '../AppShell'
 
 const STYLES_CSS = new URL('../../styles.css', import.meta.url)
@@ -120,7 +122,7 @@ describe('AppShell — three-pane skeleton', () => {
     expect(render()).not.toContain('aria-label="打开工作区文件"')
   })
 
-  it('keeps the chat mounted but hidden while a file preview is active (T009)', () => {
+  it('keeps the chat mounted but hidden while a file preview is active (T017)', () => {
     const html = render({
       chat: React.createElement('span', null, 'SLOT-CHAT'),
       previewActive: true,
@@ -129,9 +131,48 @@ describe('AppShell — three-pane skeleton', () => {
     expect(html).toContain('SLOT-CHAT')
     expect(html).toMatch(/class="ric-chat__body" hidden=""/)
     expect(html).toContain('SLOT-PREVIEW')
-    expect(html).toContain('文件预览')
-    expect(html).toContain('aria-label="返回对话"')
     expect(html).toContain('aria-label="文件预览"')
+    // T017：返回/面包屑等头部动作由 FilePreview 承载，容器不再渲染重复头部
+    expect(html).not.toContain('ric-chat__preview-header')
+  })
+
+  it('integrates the FilePreview header and actions in the central canvas (T017)', () => {
+    const preview: FileTextPreview = {
+      path: 'src/hello.ts',
+      name: 'hello.ts',
+      kind: 'text',
+      size: 21,
+      modifiedAt: 1_700_000_000_000,
+      text: 'export const hello = 1',
+      truncated: false,
+      encoding: 'utf-8'
+    }
+    const html = render({
+      chat: React.createElement('span', null, 'SLOT-CHAT'),
+      previewActive: true,
+      filePreview: React.createElement(FilePreview, {
+        state: {
+          ...createInitialFilePreviewState(),
+          status: 'ready',
+          target: { directory: 'D:/ws', path: preview.path },
+          preview,
+          requestSeq: 1
+        },
+        localActions: true,
+        onBack: () => undefined,
+        onRefresh: () => undefined,
+        onCopyPath: () => undefined,
+        onCopyRelativePath: () => undefined,
+        onOpenWithSystem: () => undefined
+      })
+    })
+    expect(html).toMatch(/class="ric-chat__body" hidden=""/)
+    expect(html).toContain('ric-file-preview')
+    expect(html).toContain('aria-label="返回对话"')
+    expect(html).toContain('aria-label="复制路径"')
+    expect(html).toContain('src')
+    expect(html).toContain('hello.ts')
+    expect(html).toContain('export const hello = 1')
   })
 
   it('does not render the preview container when the preview is inactive', () => {

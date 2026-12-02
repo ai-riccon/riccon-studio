@@ -68,8 +68,14 @@ async function resizeWindow(
 }
 
 async function screenshot(window: Page, name: string): Promise<void> {
-  // 移开鼠标，避免 tooltip/悬停态进入验收截图
+  // 移开鼠标并清除焦点，避免 tooltip/悬停态进入验收截图
   await window.mouse.move(8, 8)
+  await window.evaluate(() => {
+    const active = (
+      globalThis as unknown as { document?: { activeElement?: { blur?: () => void } | null } }
+    ).document?.activeElement
+    active?.blur?.()
+  })
   await window.waitForTimeout(150)
   await window.screenshot({ path: path.join(acceptanceDir, name) })
 }
@@ -194,6 +200,106 @@ test('US1：空工作空间显示空态', async ({ app, window }) => {
     await expect(window.getByText('暂无文件')).toBeVisible()
     await expect(window.getByText('工作空间为空或尚未加载')).toBeVisible()
     await screenshot(window, 'us1-empty-workspace-1280.png')
+  } finally {
+    await workspace.cleanup()
+  }
+})
+
+/**
+ * 004 US2 E2E（T018，FR-016 / SC-008 预览部分）：
+ * 点击文件 → 中央画布预览（面包屑/行号/截断/图片/二进制说明）；
+ * 返回恢复对话（对话画布保持挂载），树展开状态保留。
+ */
+
+test('US2：文本预览（面包屑/行号）→ 返回对话并保留树状态', async ({ app, window }) => {
+  await waitEngineReady(window)
+  await resizeWindow(app, window, 1280, 800)
+
+  const workspace = await createTempWorkspace({})
+  try {
+    await seedFilesWorkspace(workspace)
+    await openWorkspace(window, workspace.path)
+    await openFilesPanel(window)
+
+    const tree = window.locator('.ric-file-tree')
+    await tree.locator('[data-path="src"]').click()
+    await tree.locator('[data-path="src/nested"]').click()
+    await tree.locator('[data-path="src/nested/deep"]').click()
+    await expect(tree.locator('[data-path="src/nested/deep/deep.txt"]')).toBeVisible()
+
+    await tree.locator('[data-path="src/nested/deep/deep.txt"]').click()
+
+    const preview = window.locator('.ric-file-preview')
+    await expect(preview).toBeVisible()
+    await expect(preview).toHaveAttribute('data-kind', 'text')
+    const breadcrumb = preview.locator('.ric-file-preview__breadcrumb')
+    for (const segment of ['工作空间', 'src', 'nested', 'deep', 'deep.txt']) {
+      await expect(breadcrumb).toContainText(segment)
+    }
+    await expect(preview.locator('.ric-file-preview__line-number').first()).toHaveText('1')
+    await expect(preview.locator('.ric-file-preview__line-text').first()).toHaveText('deep file')
+    await expect(preview.locator('.ric-file-preview__meta')).toContainText('UTF-8')
+    // 对话画布保持挂载但隐藏 → 返回后滚动位置自然保留
+    await expect(window.locator('.ric-chat__body')).toBeHidden()
+    await screenshot(window, 'us2-text-preview-1280.png')
+
+    await window.getByLabel('返回对话').click()
+    await expect(window.locator('.ric-chat__preview')).toHaveCount(0)
+    await expect(window.locator('.ric-chat__body')).toBeVisible()
+    // 树展开状态保留（面板未卸载）
+    await expect(tree.locator('[data-path="src/nested"]')).toBeVisible()
+    await expect(tree.locator('[data-path="src/nested/deep/deep.txt"]')).toBeVisible()
+  } finally {
+    await workspace.cleanup()
+  }
+})
+
+test('US2：大文本截断提示、图片内嵌与二进制说明', async ({ app, window }) => {
+  await waitEngineReady(window)
+  await resizeWindow(app, window, 1280, 800)
+
+  const workspace = await createTempWorkspace({})
+  try {
+    await seedFilesWorkspace(workspace)
+    await openWorkspace(window, workspace.path)
+    await openFilesPanel(window)
+
+    const tree = window.locator('.ric-file-tree')
+    const preview = window.locator('.ric-file-preview')
+
+    // >256KB 文本：本地模式显示总量
+    await tree.locator('[data-path="big.txt"]').click()
+    await expect(preview).toHaveAttribute('data-kind', 'text')
+    await expect(preview.locator('.ric-file-preview__notice')).toContainText(
+      '已截断：仅显示前 256KB / 共 300 KB'
+    )
+    await screenshot(window, 'us2-truncated-1280.png')
+
+    // PNG：Blob URL 内嵌显示
+    await tree.locator('[data-path="image.png"]').click()
+    await expect(preview).toHaveAttribute('data-kind', 'image')
+    const image = preview.locator('img.ric-file-preview__image')
+    await expect(image).toBeVisible()
+    await expect(image).toHaveAttribute('src', /^blob:/)
+    await expect
+      .poll(async () =>
+        await image.evaluate((node) => (node as unknown as { naturalWidth: number }).naturalWidth)
+      )
+      .toBeGreaterThan(0)
+    await expect(preview.locator('.ric-file-preview__meta')).toContainText('image/png')
+    await screenshot(window, 'us2-image-preview-1280.png')
+
+    // 二进制：说明 + MIME 提示；本地模式提供「用系统应用打开」（不实际触发）
+    await tree.locator('[data-path="tool.exe"]').click()
+    await expect(preview).toHaveAttribute('data-kind', 'binary')
+    await expect(preview.locator('.ric-file-preview__reason')).toContainText(
+      '二进制文件，暂不支持预览'
+    )
+    await expect(preview.locator('.ric-file-preview__meta')).toContainText(
+      'application/octet-stream'
+    )
+    await expect(window.getByLabel('用系统应用打开')).toBeVisible()
+    await screenshot(window, 'us2-binary-preview-1280.png')
   } finally {
     await workspace.cleanup()
   }

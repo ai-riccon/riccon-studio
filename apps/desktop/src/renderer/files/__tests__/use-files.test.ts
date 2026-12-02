@@ -1,8 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { FileEntryView, FileListResult, RError } from '@riccon/shared'
+import type {
+  FileEntryView,
+  FileImageMime,
+  FileImagePreview,
+  FileListResult,
+  FileTextPreview,
+  RError
+} from '@riccon/shared'
 import {
   createFilesController,
   createInitialFilePanelState,
+  createInitialFilePreviewState,
   type FilesListInput
 } from '../useFiles'
 
@@ -212,5 +220,265 @@ describe('files controller — query input (search wired in T019)', () => {
     controller.setQuery('needle')
     expect(controller.getState().query).toBe('needle')
     expect(controller.getState().mode).toBe('tree')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// 004 T016：预览编排（data-model §3 FilePreviewState；research R4/R8）
+// ---------------------------------------------------------------------------
+
+function textPreview(path: string, overrides: Partial<FileTextPreview> = {}): FileTextPreview {
+  return {
+    path,
+    name: path.split('/').at(-1) ?? path,
+    kind: 'text',
+    size: 12,
+    modifiedAt: 1_700_000_000_000,
+    text: 'hello',
+    truncated: false,
+    encoding: 'utf-8',
+    ...overrides
+  }
+}
+
+function imagePreview(path: string): FileImagePreview {
+  return {
+    path,
+    name: path.split('/').at(-1) ?? path,
+    kind: 'image',
+    size: 4,
+    modifiedAt: 1_700_000_000_000,
+    mime: 'image/png',
+    bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47])
+  }
+}
+
+function emptyList(): (input: FilesListInput) => Promise<FileListResult> {
+  return vi.fn(async (input: FilesListInput) => listResult(input, []))
+}
+
+describe('files controller — open file preview', () => {
+  it('starts from the data-model initial preview state', () => {
+    const controller = createFilesController({ list: emptyList(), directory: 'D:/ws' })
+    expect(controller.getPreviewState()).toEqual(createInitialFilePreviewState())
+  })
+
+  it('loads a text preview, selects the file and records the target', async () => {
+    const read = vi.fn(async () => textPreview('src/hello.ts'))
+    const controller = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws'
+    })
+
+    controller.openFile(file('src/hello.ts'))
+    expect(controller.getState().selectedPath).toBe('src/hello.ts')
+    expect(controller.getPreviewState()).toMatchObject({
+      status: 'loading',
+      target: { directory: 'D:/ws', path: 'src/hello.ts' },
+      preview: null,
+      error: null
+    })
+
+    await flush()
+    expect(read).toHaveBeenCalledWith({ directory: 'D:/ws', path: 'src/hello.ts' })
+    expect(controller.getPreviewState().status).toBe('ready')
+    expect(controller.getPreviewState().preview).toEqual(textPreview('src/hello.ts'))
+  })
+
+  it('ignores directory entries and requests without an active workspace', async () => {
+    const read = vi.fn(async () => textPreview('src/hello.ts'))
+    const withWorkspace = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws'
+    })
+    withWorkspace.openFile(directory('src'))
+    await flush()
+    expect(read).not.toHaveBeenCalled()
+    expect(withWorkspace.getPreviewState().status).toBe('idle')
+
+    const withoutWorkspace = createFilesController({ list: emptyList(), read, directory: null })
+    withoutWorkspace.openFile(file('a.txt'))
+    await flush()
+    expect(read).not.toHaveBeenCalled()
+    expect(withoutWorkspace.getPreviewState().status).toBe('idle')
+  })
+
+  it('keeps only the latest response when files are opened rapidly', async () => {
+    const first = deferred<FileTextPreview | RError>()
+    const second = deferred<FileTextPreview | RError>()
+    const read = vi
+      .fn<() => Promise<FileTextPreview | RError>>()
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+    const controller = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws'
+    })
+
+    controller.openFile(file('a.txt'))
+    controller.openFile(file('b.txt'))
+    second.resolve(textPreview('b.txt'))
+    await flush()
+    expect(controller.getPreviewState().preview?.path).toBe('b.txt')
+
+    first.resolve(textPreview('a.txt'))
+    await flush()
+    expect(controller.getPreviewState().preview?.path).toBe('b.txt')
+  })
+
+  it('surfaces RError results and recovers through refreshPreview', async () => {
+    const read = vi
+      .fn<() => Promise<FileTextPreview | RError>>()
+      .mockResolvedValueOnce({ code: 'FILE_NOT_FOUND', message: '文件不存在' })
+      .mockResolvedValueOnce(textPreview('missing.txt'))
+    const controller = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws'
+    })
+
+    controller.openFile(file('missing.txt'))
+    await flush()
+    expect(controller.getPreviewState().status).toBe('error')
+    expect(controller.getPreviewState().error).toEqual({
+      code: 'FILE_NOT_FOUND',
+      message: '文件不存在'
+    })
+
+    controller.refreshPreview()
+    expect(controller.getPreviewState().status).toBe('loading')
+    await flush()
+    expect(controller.getPreviewState().status).toBe('ready')
+    expect(read).toHaveBeenCalledTimes(2)
+    expect(read).toHaveBeenLastCalledWith({ directory: 'D:/ws', path: 'missing.txt' })
+  })
+
+  it('normalizes thrown failures into an INTERNAL preview error', async () => {
+    const read = vi.fn<() => Promise<FileTextPreview | RError>>().mockRejectedValueOnce(new Error('通道异常'))
+    const controller = createFilesController({ list: emptyList(), read, directory: 'D:/ws' })
+    controller.openFile(file('a.txt'))
+    await flush()
+    expect(controller.getPreviewState().status).toBe('error')
+    expect(controller.getPreviewState().error?.code).toBe('INTERNAL')
+  })
+
+  it('refreshPreview re-reads the current target and keeps it', async () => {
+    const read = vi
+      .fn<() => Promise<FileTextPreview | RError>>()
+      .mockResolvedValueOnce(textPreview('big.txt', { text: 'first', truncated: false }))
+      .mockResolvedValueOnce(textPreview('big.txt', { text: 'second', truncated: true }))
+    const controller = createFilesController({ list: emptyList(), read, directory: 'D:/ws' })
+
+    controller.openFile(file('big.txt'))
+    await flush()
+    controller.refreshPreview()
+    expect(controller.getPreviewState().status).toBe('loading')
+    expect(controller.getPreviewState().target).toEqual({ directory: 'D:/ws', path: 'big.txt' })
+    await flush()
+    expect(controller.getPreviewState().preview).toMatchObject({ text: 'second', truncated: true })
+  })
+
+  it('refreshPreview is a no-op without an open target', () => {
+    const read = vi.fn(async () => textPreview('a.txt'))
+    const controller = createFilesController({ list: emptyList(), read, directory: 'D:/ws' })
+    controller.refreshPreview()
+    expect(read).not.toHaveBeenCalled()
+    expect(controller.getPreviewState().status).toBe('idle')
+  })
+})
+
+describe('files controller — blob URL lifecycle', () => {
+  it('creates a blob URL for images and revokes it on close', async () => {
+    const createObjectUrl = vi.fn(() => 'blob:test-1')
+    const revokeObjectUrl = vi.fn()
+    const read = vi.fn(async () => imagePreview('logo.png'))
+    const controller = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws',
+      createObjectUrl,
+      revokeObjectUrl
+    })
+
+    controller.openFile(file('logo.png'))
+    await flush()
+    expect(createObjectUrl).toHaveBeenCalledWith(expect.any(Uint8Array), 'image/png')
+    expect(controller.getPreviewState().imageUrl).toBe('blob:test-1')
+
+    controller.closePreview()
+    expect(revokeObjectUrl).toHaveBeenCalledWith('blob:test-1')
+    expect(controller.getPreviewState()).toMatchObject({ status: 'idle', target: null, preview: null })
+  })
+
+  it('revokes the previous blob URL when switching files and on workspace change', async () => {
+    const createObjectUrl = vi
+      .fn<(bytes: Uint8Array, mime: FileImageMime) => string>()
+      .mockReturnValueOnce('blob:img-1')
+      .mockReturnValueOnce('blob:img-2')
+    const revokeObjectUrl = vi.fn()
+    const read = vi
+      .fn<() => Promise<FileImagePreview | FileTextPreview | RError>>()
+      .mockResolvedValueOnce(imagePreview('one.png'))
+      .mockResolvedValueOnce(imagePreview('two.png'))
+    const controller = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws',
+      createObjectUrl,
+      revokeObjectUrl
+    })
+
+    controller.openFile(file('one.png'))
+    await flush()
+    controller.openFile(file('two.png'))
+    await flush()
+    expect(revokeObjectUrl).toHaveBeenCalledWith('blob:img-1')
+    expect(controller.getPreviewState().imageUrl).toBe('blob:img-2')
+
+    controller.setDirectory('D:/other')
+    expect(revokeObjectUrl).toHaveBeenCalledWith('blob:img-2')
+    expect(controller.getPreviewState()).toMatchObject({ status: 'idle', target: null })
+  })
+
+  it('drops a late image response after close without creating a blob URL', async () => {
+    const pending = deferred<FileImagePreview | RError>()
+    const createObjectUrl = vi.fn(() => 'blob:late')
+    const read = vi.fn<() => Promise<FileImagePreview | RError>>().mockReturnValueOnce(pending.promise)
+    const controller = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws',
+      createObjectUrl
+    })
+
+    controller.openFile(file('late.png'))
+    controller.closePreview()
+    pending.resolve(imagePreview('late.png'))
+    await flush()
+
+    expect(controller.getPreviewState().status).toBe('idle')
+    expect(createObjectUrl).not.toHaveBeenCalled()
+  })
+})
+
+describe('files controller — refresh reloads the open preview', () => {
+  it('re-reads the preview target when the panel refresh runs', async () => {
+    const read = vi
+      .fn<() => Promise<FileTextPreview | RError>>()
+      .mockResolvedValueOnce(textPreview('README.md'))
+      .mockResolvedValueOnce(textPreview('README.md', { text: 'refreshed' }))
+    const list = emptyList()
+    const controller = createFilesController({ list, read, directory: 'D:/ws' })
+
+    controller.openFile(file('README.md'))
+    await flush()
+    controller.refresh()
+    expect(controller.getPreviewState().status).toBe('loading')
+    await flush()
+    expect(read).toHaveBeenCalledTimes(2)
+    expect(controller.getPreviewState().preview).toMatchObject({ text: 'refreshed' })
   })
 })

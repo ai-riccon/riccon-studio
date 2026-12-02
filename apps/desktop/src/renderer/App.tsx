@@ -24,6 +24,8 @@ import AppShell, { type SidePanelView } from './app-shell/AppShell'
 import { useEngine } from './app-shell/useEngine'
 import ContextPanel from './context-panel/ContextPanel'
 import FilePanel from './files/FilePanel'
+import FilePreview from './files/FilePreview'
+import { joinAbsolutePath } from './files/format'
 import { useFiles } from './files/useFiles'
 import { overlayToMessage } from './events/apply'
 import { createChatStore } from './events/store'
@@ -108,6 +110,54 @@ export default function App(): JSX.Element {
     directory: workspacePath,
     active: sidePanelView === 'files'
   })
+  /** 004 T017：预览状态驱动中央画布主视图；关闭后对话画布恢复（保持挂载 → 滚动位置保留）。 */
+  const filePreviewState = filesView.previewState
+  const filePreviewActive = filePreviewState.status !== 'idle'
+  const previewTarget = filePreviewState.target
+  /** 本地（bundled）工作空间才展示「用系统应用打开」；外部模式由 main 拒绝。 */
+  const localFileActions = engineState?.mode === 'bundled'
+
+  const copyPreviewPath = async (relative: boolean): Promise<void> => {
+    if (previewTarget === null) {
+      return
+    }
+    const text = relative
+      ? previewTarget.path
+      : joinAbsolutePath(previewTarget.directory, previewTarget.path)
+    try {
+      const clipboard = (
+        globalThis as {
+          navigator?: { clipboard?: { writeText?: (value: string) => Promise<void> } }
+        }
+      ).navigator?.clipboard
+      if (clipboard?.writeText === undefined) {
+        throw new Error('clipboard unavailable')
+      }
+      await clipboard.writeText(text)
+      void message.success(zhCN.files.copied)
+    } catch {
+      void message.error(zhCN.files.copyFailed)
+    }
+  }
+
+  const openPreviewWithSystem = async (): Promise<void> => {
+    if (previewTarget === null) {
+      return
+    }
+    try {
+      const result = await window.riccon.files.open({
+        directory: previewTarget.directory,
+        path: previewTarget.path
+      })
+      if (isRError(result)) {
+        void message.error(result.message)
+      }
+    } catch (caught) {
+      if (isRError(caught)) {
+        void message.error(caught.message)
+      }
+    }
+  }
 
   const handleChatError = useCallback((caught: unknown) => {
     if (isRError(caught)) {
@@ -654,13 +704,33 @@ export default function App(): JSX.Element {
         onToggleFiles={() => {
           setSidePanelView((view) => (view === 'files' ? 'context' : 'files'))
         }}
+        previewActive={filePreviewActive}
+        filePreview={
+          filePreviewActive ? (
+            <FilePreview
+              state={filePreviewState}
+              localActions={localFileActions}
+              onBack={filesView.closePreview}
+              onRefresh={filesView.refreshPreview}
+              onCopyPath={() => {
+                void copyPreviewPath(false)
+              }}
+              onCopyRelativePath={() => {
+                void copyPreviewPath(true)
+              }}
+              onOpenWithSystem={() => {
+                void openPreviewWithSystem()
+              }}
+            />
+          ) : undefined
+        }
         files={
           <FilePanel
             view={filesView.state}
             workspacePath={workspacePath}
             onRefresh={filesView.refresh}
             onToggleExpand={filesView.toggleExpand}
-            onSelect={filesView.select}
+            onSelect={filesView.openFile}
             onQueryChange={filesView.setQuery}
           />
         }

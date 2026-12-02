@@ -1,6 +1,5 @@
 import {
   AppstoreOutlined,
-  ArrowLeftOutlined,
   FolderOpenOutlined,
   LeftOutlined,
   MenuFoldOutlined,
@@ -19,8 +18,8 @@ import EmptyState from '../sessions/EmptyState'
  *   + 中栏（对话画布）+ 右栏（上下文面板占位：概览/权限/工具活动/附件/来源）
  * - 1024–1279 右栏折叠、<1024 侧栏可收起（初始折叠由装配层按视口决定；T039 完善交互记忆）
  * - 纯展示组件（SSR 可测）；不展示未实现能力入口；不使用 Qoder 素材
- * - 004 T009：右栏视图 context|files（width 380，360–400）；中央画布文件预览主视图
- *   （对话画布保持挂载并隐藏 → 返回时滚动位置自然保留）；返回按钮交由容器触发
+ * - 004 T009/T017：右栏视图 context|files（width 380，360–400）；中央画布文件预览主视图
+ *   （对话画布保持挂载并隐藏 → 返回时滚动位置自然保留）；预览头部/返回动作由 FilePreview 承载
  */
 
 export type SidePanelView = 'context' | 'files'
@@ -39,12 +38,10 @@ export interface AppShellProps {
   sidePanelView?: SidePanelView
   /** 004：右栏「工作区文件」内容（FilePanel）。 */
   files?: ReactNode
-  /** 004：中央画布文件预览内容（FilePreview）。 */
+  /** 004：中央画布文件预览内容（FilePreview；头部/返回动作由预览组件承载）。 */
   filePreview?: ReactNode
   /** 004：预览是否占据中央画布（对话画布隐藏但保持挂载）。 */
   previewActive?: boolean
-  /** 004：关闭预览返回对话。 */
-  onCloseFilePreview?: () => void
   /** 004 T013：应用头部「工作区文件」入口（无工作空间也可切换查看引导）。 */
   onToggleFiles?: () => void
 }
@@ -322,18 +319,6 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
           </div>
           {previewOpen ? (
             <section className="ric-chat__preview" aria-label="文件预览">
-              <header className="ric-chat__preview-header">
-                <button
-                  type="button"
-                  className="ric-icon-button"
-                  aria-label="返回对话"
-                  title="返回对话"
-                  onClick={props.onCloseFilePreview}
-                >
-                  <ArrowLeftOutlined />
-                </button>
-                <span className="ric-chat__preview-title">文件预览</span>
-              </header>
               <div className="ric-chat__preview-body">{props.filePreview}</div>
             </section>
           ) : null}
