@@ -167,3 +167,10 @@
 - MVP 优先：B1→B2→B3（US1 浏览）即可独立演示；随后 B4（预览）→B5（搜索）→B6（操作）→B7（Polish）。
 - 每批收尾：L1 全量 + L2 闭包定向 + 批次报告落盘；批次核验由 spec-lead 独立重跑 L2。
 - 横切：IPC 契约/共享类型/AppShell 变更 → 批次闭包加宽并标记 converge 必查；不触发中途 L3。
+
+## Phase 8: Convergence
+
+- [ ] T029 修复 002 us7 键盘验收与 004 顶栏入口的集成回归：更新 `apps/desktop/e2e/us7-ui-ux.spec.ts` 的 Tab 序列——首 Tab 仍为「收起侧栏」并断言 2px 焦点环；第二 Tab 命中新增「打开工作区文件」按钮（断言 aria-label 与焦点环）；第三 Tab 命中「设置」并保留 Esc 关闭设置抽屉断言；不得删除/弱化既有焦点环、Esc、对比度断言；运行 `npx playwright test --config e2e/playwright.config.ts us7-ui-ux.spec.ts`（真实 Electron+真实引擎）与 `e2e/file-panel.spec.ts --grep "US5"` 通过 per plan §测试与证据（横切 002 壳定向 E2E）/SC-008 测试档位 (partial)
+- [ ] T030 外部模式搜索与本地语义对齐：`apps/desktop/src/main/files/engine-backend.ts` 的 `find` 向 `client.file.find` 传 `type: 'file'`，并对返回条目防御性过滤 `type !== 'file'`（`truncated` 以过滤后条目计算）；扩展 `apps/desktop/src/main/files/__tests__/engine-backend.test.ts` 断言请求含 `type:'file'` 且目录条目不进入结果；如可行用真实引擎探针复核 `type` 参数语义；运行 `npx vitest run --config vitest.config.ts src/main/files` per FR-016(f)/(j)、US3 搜索结果可打开预览 (partial)
+- [ ] T031 文件面板 WCAG AA 对比度修正：调整 `apps/desktop/src/renderer/styles.css` 中 `.ric-file-preview__meta`、`.ric-file-preview__crumb-root`、`.ric-file-preview__line-number`、`.ric-file-preview__details`、`.ric-file-preview__path`、`.ric-file-preview__notice`、`.ric-file-search__notice` 的前景/背景组合至 ≥4.5:1（按各自底色实测；保持 `--ric-text-tertiary`=占位/禁用语义，必要时新增局部 token）；扩展 `apps/desktop/e2e/file-panel.spec.ts` US5 对比度断言覆盖上述元素并重拍受影响检查点截图；运行 `e2e/file-panel.spec.ts` 全套通过 per FR-016(k)、SC-008 可访问性 (partial)
+- [ ] T032 文件消失自动刷新当前目录：`apps/desktop/src/renderer/files/useFiles.ts` 在预览读取返回 `FILE_NOT_FOUND` 时自动重载该文件所在目录（根层为根目录），保留错误提示与重试且无循环请求；`apps/desktop/src/renderer/files/__tests__/use-files.test.ts` 增加「文件被删除 → 提示 + 目录自动刷新移除条目」用例（含竞态/无循环）；运行 `npx vitest run --config vitest.config.ts src/renderer/files` per Edge Cases（文件在列表与读取之间被删除/修改）、design-decisions Q19 (partial)
