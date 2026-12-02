@@ -186,3 +186,11 @@
 - 范围：T011–T014（US1 浏览：FileTree/FilePanel/入口接线/E2E 基座）；T015–T028 禁止。
 - 档位：L0 + L1 全量 + renderer 单元闭包 + `file-panel.spec.ts --grep US1`（真实引擎/隔离 XDG）；无 build/L2。
 - 下一步：等待 B3 回调 → 核验报告/数字/E2E → B4（T015–T018）。
+
+## 2026-12-02 20:38 batch-verify — 004 B3 核验通过（含 E2E 独立复跑）
+- 会话 `c1846860` idle；报告/勾选/范围：17 文件，T011–T014 勾选，T015+ 未动；偏差（App.tsx 装配/头部图标/styles/i18n loading/截图移鼠标）均为任务直接必需，批准。
+- 独立复跑：L1 753/753（desktop 669 + shared 84）、单元闭包 46/46、E2E `file-panel.spec.ts --grep US1` 3/3（6.2s）；与报告一致；无 flake。
+- 截图：3 张入库（us1-browse-expanded-1280 / us1-empty-workspace-1280 / us1-no-workspace-1280）；人工查看树/排序/隐藏/空态正常，无 Qoder 素材。
+- 风险：AppShell 顶栏新增「工作区文件」入口 → converge 必查 002 us7 键盘/焦点定向 E2E（已记 risk_watch）。
+- 上下文：builder 自报“未压缩、使用中等、建议例行轮换”→ 按 R-SES-04 新开 B4 会话。
+- 下一步：B4（T015–T018，US2 预览）新会话派发。
