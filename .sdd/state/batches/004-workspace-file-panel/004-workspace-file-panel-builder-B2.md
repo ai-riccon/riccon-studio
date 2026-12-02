@@ -112,7 +112,7 @@
 - 通道（由 dispatch_path+skill_invoked 推导）：`Skill工具`
 - 每批重新调用确认：是（本批为新会话独立真实调用）
 - 降级（如有）：无（宿主 Skill 工具正常可用）
-- skill-runs 记录：`.sdd/state/skill-runs/004-workspace-file-panel.md`（2026-12-02 20:24 行）
+- skill-runs 记录：`.sdd/state/skill-runs/004-workspace-file-panel.md`（2026-12-02 20:22 行）
 - hook 检查：`.specify/extensions.yml` `hooks` 为空 → **hooks no-op**（已记录 skill-runs）
 - 关键脚本输出摘要：
   - `check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks`（钉住 `SPECIFY_FEATURE_DIRECTORY`、`NO_PERSIST=1`）→ `FEATURE_DIR=...\specs\004-workspace-file-panel`；`AVAILABLE_DOCS=[research.md, data-model.md, contracts/, quickstart.md, tasks.md]`
