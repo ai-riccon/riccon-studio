@@ -140,3 +140,9 @@
 - 新发现：T048 HIGH 全量可读文本 AA 3.02:1（11 处）；T049 HIGH scratch 切换器在真实目录激活时标题退化为时间戳；T050 MEDIUM 1024 文件面板打开时 Composer 工具栏叠压。
 - 判定接受；R1 关注项①升级为 T050；R2 为第 2 轮，R3 为第 3 轮（未收敛则上升用户）。
 - 下一步：新开 builder B10 修复 T048–T050（幂等号 005-B10）→ 接续 auditor R3。
+
+## 2026-12-03 03:28 implement-dispatch — B10 派发（新开 builder 会话）
+- 会话：`0e49d6c7-b93c-55ec-a8c1-172ff7d6f233`（spec-builder，MCP 新开，supervise）；幂等号 `005-B10`；开工 HEAD `a78430d`。
+- 范围：T048 全量文本 AA、T049 scratch 切换器标题、T050 1024 文件面板 Composer 叠压。
+- 验证：L0 + L1 全量（基线 939）+ L2 ipc-contract/workspace-session + E2E neutral-ui 8 + us7 + us8 定向；不跑全套。
+- 下一步：等待回调 → lead 核验 → 接续 auditor `6e4f9985` 执行 R3（第 3 轮；若仍未收敛按协议上升用户）。

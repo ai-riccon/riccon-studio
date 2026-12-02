@@ -17,7 +17,7 @@
   "delivery": { "merged_at": "2026-12-02T22:45:02+08:00", "merge_commit": "48c1c84" },
   "remote": { "name": "origin", "url": "https://github.com/ai-riccon/riccon-studio.git", "visibility": "private", "pushed_at": "2026-12-02T22:49:19+08:00", "push_authorized_by": "user" },
   "sessions": [
-    { "role": "builder", "sessionId": null, "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge-fix", "batches": 10, "status": "dispatching", "last_batch": "B10" },
+    { "role": "builder", "sessionId": "0e49d6c7-b93c-55ec-a8c1-172ff7d6f233", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge-fix", "batches": 10, "status": "running", "last_batch": "B10" },
     { "role": "auditor", "sessionId": "6e4f9985-c10e-50f0-ac22-7d4a92068dcf", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge", "batches": 2, "status": "idle", "last_batch": "R2" }
   ],
   "decisions": [
