@@ -3443,3 +3443,81 @@ body {
 .ric-topbar__breadcrumb-session {
   min-width: 0;
 }
+
+/* ------------------------------------------------------------------ */
+/* 005 T048：全量可读文本 WCAG AA（tertiary 仅保留 aria-hidden 装饰/图标） */
+/* ------------------------------------------------------------------ */
+.ric-message__meta,
+.ric-message__meta--system,
+.ric-message__meta--user .ric-message__author,
+.ric-message__usage,
+.ric-message-status__role,
+.ric-reasoning__summary,
+.ric-tool__ellipsis,
+.ric-system-note__label,
+.ric-composer__queue-tag,
+.ric-attach__size,
+.ric-saved-permissions__time,
+.ric-permission__message,
+.ric-context__section-count,
+.ric-context__chip--muted,
+.ric-context__rail-label,
+.ric-workspaces__empty,
+.ric-chat-pane__idle,
+.ric-messages__older,
+.ric-chat-header__separator,
+.ric-file-preview__crumb-sep,
+.ric-files__search-spinner,
+.ric-file-tree__spinner {
+  color: var(--ric-text-secondary);
+}
+
+/* 可交互图标需 ≥3:1（subtle 底上 tertiary 不足） */
+.ric-attach__remove {
+  color: var(--ric-text-secondary);
+}
+
+/* accent 仅用于圆点/底色/焦点；承载状态的文字用 accent-ink（白底 5.86:1） */
+.ric-markdown a,
+.ric-chat-pane__running,
+.ric-tool__status--running,
+.ric-tool__status--completed,
+.ric-context__tool-status--running,
+.ric-context__tool-status--completed {
+  color: var(--ric-accent-ink);
+}
+
+/* warning 文字用深色变体（白底 4.49:1 → 5.61:1） */
+.ric-message-status,
+.ric-context__chip--warn {
+  color: var(--ric-warning-text);
+}
+
+/* AntD 预设色标签/选中单选的文字色（预设绿 #389e0d 3.24:1、accent 3.26:1） */
+.ant-tag.ant-tag-green {
+  color: var(--ric-accent-ink);
+}
+
+.ric-settings-modal
+  .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  color: var(--ric-accent-ink);
+}
+
+/* ------------------------------------------------------------------ */
+/* 005 T050：窄聊天列 Composer 工具栏（容器查询；1024 文件面板 440 列） */
+/* ------------------------------------------------------------------ */
+.ric-composer {
+  container-type: inline-size;
+}
+
+@container (max-width: 560px) {
+  .ric-composer__toolbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  /* 隐藏按键提示，把空间留给模型/Agent 选择器与发送按钮（T050 允许项） */
+  .ric-composer__hint {
+    display: none;
+  }
+}

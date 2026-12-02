@@ -14,6 +14,7 @@ import {
 } from '../session-actions'
 import {
   buildScratchSwitcherItems,
+  mergeScratchSessionSources,
   scratchDisplayTitle
 } from '../scratch-mode'
 
@@ -136,6 +137,35 @@ describe('scratch display title (T026/T028)', () => {
     for (const item of items) {
       expect(item.title).not.toContain('C:/')
     }
+  })
+
+  it('T049: keeps engine titles when a real-workspace session is present in the source list', () => {
+    const items = buildScratchSwitcherItems(
+      [SCRATCH_A, SCRATCH_B],
+      [
+        session('D:/ws/alpha', 'real', { title: '真实目录会话', updatedAt: 9 }),
+        session(SCRATCH_A.path, 'a', { title: '诊断临时甲', updatedAt: 5 }),
+        session(SCRATCH_B.path, 'b', { title: '诊断临时乙', updatedAt: 6 })
+      ]
+    )
+    expect(items.map((item) => item.title)).toEqual(['诊断临时甲', '诊断临时乙'])
+  })
+
+  it('T049: merges background aggregation with known scratch sessions (new/renamed)', () => {
+    const merged = mergeScratchSessionSources({
+      aggregated: [
+        session(SCRATCH_A.path, 'a', { title: '旧标题', updatedAt: 1 }),
+        session('D:/ws/alpha', 'real', { title: '真实目录会话', updatedAt: 9 })
+      ],
+      sessionsByWorkspace: {
+        [SCRATCH_A.path]: [session(SCRATCH_A.path, 'a', { title: '重命名后', updatedAt: 3 })],
+        [SCRATCH_B.path]: [session(SCRATCH_B.path, 'b', { title: '新建临时乙', updatedAt: 4 })],
+        'D:/ws/alpha': [session('D:/ws/alpha', 'real', { title: '真实目录会话', updatedAt: 9 })]
+      },
+      workspaces: [SCRATCH_A, SCRATCH_B]
+    })
+    const items = buildScratchSwitcherItems([SCRATCH_A, SCRATCH_B], merged)
+    expect(items.map((item) => item.title)).toEqual(['重命名后', '新建临时乙'])
   })
 })
 

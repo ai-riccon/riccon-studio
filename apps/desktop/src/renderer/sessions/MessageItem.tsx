@@ -273,7 +273,7 @@ export default function MessageItem(props: MessageItemProps): React.JSX.Element 
         <div
           className="ric-message__usage"
           data-testid="message-usage"
-          style={{ fontSize: 12, color: 'var(--ric-text-tertiary)', marginTop: 4 }}
+          style={{ fontSize: 12, color: 'var(--ric-text-secondary)', marginTop: 4 }}
         >
           {usageText}
         </div>

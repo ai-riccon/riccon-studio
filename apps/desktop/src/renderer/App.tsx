@@ -56,7 +56,8 @@ import * as actions from './sessions/session-actions'
 import type { WorkspaceLoadResult, WorkspaceSessionApi } from './sessions/session-actions'
 import {
   buildScratchSwitcherItems,
-  filterScratchSessions
+  filterScratchSessions,
+  mergeScratchSessionSources
 } from './sessions/scratch-mode'
 
 /**
@@ -156,12 +157,22 @@ export default function App(): JSX.Element {
   /** 本地（bundled）工作空间才展示「用系统应用打开」；外部模式由 main 拒绝。 */
   const localFileActions = engineState?.mode === 'bundled'
 
-  /** 005 T012/T027：scratch 模式聚合全部临时会话（重启后侧栏「最近」；≤20 并行；归档视图按引擎过滤）。 */
-  const scratchSessionsState = useScratchSessions({
+  /**
+   * 005 T049：切换器标题源独立于当前模式——只要存在 scratch 索引且引擎就绪，
+   * 即后台并行（≤20 目录）聚合每目录最新会话标题；真实工作空间激活时同样生效。
+   */
+  const scratchTitleState = useScratchSessions({
     workspaces: workspaceState?.scratchWorkspaces ?? [],
-    active: engineReady === true && scratchActive,
-    archived: scratchActive ? showArchived : undefined
+    active: engineReady === true && (workspaceState?.scratchWorkspaces.length ?? 0) > 0,
+    archived: false
   })
+  /** 005 T027：归档视图聚合（仅 scratch 模式且查看已归档时）。 */
+  const scratchArchivedState = useScratchSessions({
+    workspaces: workspaceState?.scratchWorkspaces ?? [],
+    active: engineReady === true && scratchActive && showArchived,
+    archived: true
+  })
+  const scratchSessionsState = showArchived ? scratchArchivedState : scratchTitleState
   /**
    * 005：scratch 模式下侧栏聚合全部临时会话；当前活动目录的 store 会话优先覆盖
    * （主页首次发送后立即可见，无需等待聚合刷新）。
@@ -192,14 +203,25 @@ export default function App(): JSX.Element {
         : scratchMergedSessions,
     [scratchActive, scratchMergedSessions, search, showArchived]
   )
-  /** 005 T026：切换器临时空间条目（标题优先，时间戳兜底；不含路径展示）。 */
+  /**
+   * 005 T026/T049：切换器临时空间条目——后台聚合（≤20 目录）∪ 当前已知 scratch 会话；
+   * 与当前模式无关；时间戳仅在该目录尚无会话标题时兜底；不携带路径展示。
+   */
   const scratchSwitcherItems = useMemo(
     () =>
       buildScratchSwitcherItems(
         workspaceState?.scratchWorkspaces ?? [],
-        scratchMergedSessions
+        mergeScratchSessionSources({
+          aggregated: scratchTitleState.sessions,
+          sessionsByWorkspace: chatState.sessionsByWorkspace,
+          workspaces: workspaceState?.scratchWorkspaces ?? []
+        })
       ),
-    [workspaceState?.scratchWorkspaces, scratchMergedSessions]
+    [
+      workspaceState?.scratchWorkspaces,
+      scratchTitleState.sessions,
+      chatState.sessionsByWorkspace
+    ]
   )
 
   /** 005 T028：聚合中单条临时空间失败（目录缺失/引擎不可用）→ 跳过并提示一次。 */

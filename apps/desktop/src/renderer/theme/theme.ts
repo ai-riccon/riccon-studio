@@ -54,6 +54,8 @@ export function createRicconTheme(): ThemeConfig {
       colorText: RICCON_TOKENS.text,
       colorTextSecondary: RICCON_TOKENS.textSecondary,
       colorTextTertiary: RICCON_TOKENS.textTertiary,
+      // 005 T048：Typography type="secondary" 使用 colorTextDescription（默认 #93949B 仅 3.02:1）
+      colorTextDescription: RICCON_TOKENS.textSecondary,
       // 005 T036：占位文案承载可读信息 → AA（tertiary 仅用于装饰/图标）
       colorTextPlaceholder: RICCON_TOKENS.textSecondary,
       fontFamily: RICCON_FONT_FAMILY,
@@ -79,6 +81,10 @@ export function createRicconTheme(): ThemeConfig {
         contentBg: RICCON_TOKENS.surface,
         headerBg: RICCON_TOKENS.surface,
         borderRadiusLG: 16
+      },
+      Descriptions: {
+        // 005 T048：默认 labelColor=colorTextTertiary（#93949B 仅 2.9:1）
+        labelColor: RICCON_TOKENS.textSecondary
       },
       Tabs: {
         itemSelectedColor: RICCON_TOKENS.accent,

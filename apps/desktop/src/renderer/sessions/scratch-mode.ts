@@ -67,6 +67,29 @@ export function buildScratchSwitcherItems(
 }
 
 /**
+ * 005 T049：切换器标题的会话源 = 后台聚合 ∪ renderer 当前已知的 scratch 目录会话。
+ * - 聚合负责未在本会话加载过的目录（真实工作空间激活/重启）；
+ * - store 覆盖聚合（同 id 取 store）：新建/重命名后无需等待下一次聚合即可显示标题；
+ * - 仅遍历 scratch 目录，真实目录会话不参与。
+ */
+export function mergeScratchSessionSources(input: {
+  aggregated: readonly SessionView[]
+  sessionsByWorkspace: Readonly<Record<string, readonly SessionView[]>>
+  workspaces: readonly ScratchWorkspaceRef[]
+}): SessionView[] {
+  const byId = new Map<string, SessionView>()
+  for (const session of input.aggregated) {
+    byId.set(session.id, session)
+  }
+  for (const workspace of input.workspaces) {
+    for (const session of input.sessionsByWorkspace[workspace.path] ?? []) {
+      byId.set(session.id, session)
+    }
+  }
+  return [...byId.values()]
+}
+
+/**
  * scratch 模式侧栏过滤：
  * - 已归档视图仅 archived；否则仅非归档
  * - 搜索按标题本地过滤（大小写不敏感；去空白）

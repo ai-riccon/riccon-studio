@@ -5,6 +5,7 @@ import { test, expect } from './fixtures/app'
 import { isProcessAlive, waitForEnginePid } from './fixtures/engine'
 import { createMockModelServer, type MockModelServer } from './fixtures/mock-model-server'
 import { createTempWorkspace } from './fixtures/workspace'
+import { collectTextContrastViolations, formatContrastViolations } from './fixtures/contrast'
 
 /**
  * US6 视觉与键盘验收（T041，SC-017/SC-018）：
@@ -428,6 +429,13 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
     for (const probe of infoContrasts) {
       expect(probe.ratio, `contrast ${probe.label}`).toBeGreaterThanOrEqual(4.5)
     }
+
+    // 005 T048：全量可见文本 AA 扫描（排除 aria-hidden/禁用控件；违规即失败）
+    const sweepViolations = await collectTextContrastViolations(window)
+    expect(
+      sweepViolations,
+      `US7 可见文本 AA 违规：\n${formatContrastViolations(sweepViolations)}`
+    ).toEqual([])
 
     // reduced-motion：动效 token 归零（代表性过渡时长 0s）
     await window.emulateMedia({ reducedMotion: 'reduce' })

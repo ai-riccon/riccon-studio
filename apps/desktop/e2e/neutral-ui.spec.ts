@@ -12,6 +12,7 @@ import {
 import { allocateFreePort } from './fixtures/engine'
 import { createMockModelServer, type MockModelServer } from './fixtures/mock-model-server'
 import { createTempWorkspace, type TempWorkspace } from './fixtures/workspace'
+import { collectTextContrastViolations, formatContrastViolations } from './fixtures/contrast'
 import { computeWorkbenchLayout } from '../src/renderer/app-shell/layout'
 
 /**
@@ -117,6 +118,38 @@ async function waitModelsLoaded(window: Page): Promise<void> {
 
 async function waitConnectionSettled(window: Page): Promise<void> {
   await expect(window.getByTestId('connection-banner')).toBeHidden({ timeout: 15_000 })
+}
+
+/** 005 T048：等待 CSS 动画/过渡结束（连续 3 次 50ms 无 running 动画）。 */
+async function waitForUiSettle(window: Page): Promise<void> {
+  let quietSamples = 0
+  await expect
+    .poll(
+      async () => {
+        const running = await window.evaluate(() => {
+          const view = globalThis as unknown as {
+            document: { getAnimations(): Array<{ playState: string }> }
+          }
+          return view.document
+            .getAnimations()
+            .filter((animation) => animation.playState === 'running').length
+        })
+        quietSamples = running === 0 ? quietSamples + 1 : 0
+        return quietSamples
+      },
+      { timeout: 5_000, intervals: [50] }
+    )
+    .toBeGreaterThanOrEqual(3)
+}
+
+/** 005 T048：全量可见文本 AA 扫描（排除 aria-hidden/禁用控件；违规即失败）。 */
+async function assertNoTextContrastViolations(window: Page, label: string): Promise<void> {
+  await waitForUiSettle(window)
+  const violations = await collectTextContrastViolations(window)
+  expect(
+    violations,
+    `${label} 可见文本 AA 违规（<4.5:1 小字 / <3:1 大字）：\n${formatContrastViolations(violations)}`
+  ).toEqual([])
 }
 
 function workspaceItem(window: Page, name: string) {
@@ -798,6 +831,19 @@ test('US4：临时空间聚合/切换器标题/移除重建/重启/真实目录�
           ).toHaveCount(0)
           // 切换器仍保留临时空间分组（真实 + 临时并存）
           await expect(third.getByTestId('scratch-workspace-group')).toBeVisible()
+          // 005 T049：真实工作空间激活时，临时空间条目仍显示引擎会话标题（不退化时间戳/不泄露路径）
+          const scratchItems = third.getByTestId('scratch-workspace-item')
+          await expect(
+            scratchItems.filter({ hasText: '临时会话乙' })
+          ).toBeVisible({ timeout: 20_000 })
+          await expect(scratchItems.filter({ hasText: '临时会话丙' })).toBeVisible()
+          const scratchLabels = await scratchItems.evaluateAll((nodes) =>
+            nodes.map(
+              (node) =>
+                (node as unknown as { textContent: string | null }).textContent ?? ''
+            )
+          )
+          expect(scratchLabels.join('|')).not.toContain(userDataDir)
         } finally {
           await workspace.cleanup()
         }
@@ -1021,6 +1067,118 @@ test('US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + se
   }
 })
 
+test('T048：全量可见文本 AA 扫描（主页/会话/上下文/设置/文件）', async ({ app, window }) => {
+  const mockServer = mock
+  expect(mockServer).not.toBeNull()
+  const workspace: TempWorkspace = await createTempWorkspace({
+    modelServer: { baseURL: mockServer?.baseURL ?? '' },
+    permissions: [{ action: 'shell', resource: '*', effect: 'allow' }]
+  })
+  await workspace.writeFile('README.md', '# AA\ncontrast line\n')
+  const workspaceName = path.basename(workspace.path)
+
+  try {
+    await waitEngineReady(window)
+    await resizeWindow(app, window, 1280, 800)
+    await waitConnectionSettled(window)
+    await expect(window.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+    await waitModelsLoaded(window)
+
+    // 1) 主页（无工作空间：含「尚无工作空间」空态 + 主页 Composer）
+    await assertNoTextContrastViolations(window, 'home')
+
+    // 2) 真实目录 + 会话：消息 meta/用量、上下文计数/空闲 chip、工具卡省略号
+    expect(
+      await window.evaluate(
+        async (targetPath) =>
+          await (
+            globalThis as unknown as {
+              riccon: { workspaces: { add(input: { path: string }): Promise<unknown> } }
+            }
+          ).riccon.workspaces.add({ path: targetPath }),
+        workspace.path
+      )
+    ).not.toHaveProperty('code')
+    await window.reload({ waitUntil: 'domcontentloaded' })
+    await waitEngineReady(window)
+    await selectWorkspace(window, workspaceName)
+    await waitConnectionSettled(window)
+    await expect(window.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+    await waitModelsLoaded(window)
+
+    await window.getByRole('button', { name: '新建会话' }).click()
+    await window.getByLabel('会话标题').fill('AA 扫描')
+    await window.getByRole('button', { name: /确\s*定/ }).click()
+    await expect(window.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+    await expect(window.locator('.ant-modal')).toBeHidden({ timeout: 10_000 })
+
+    mockServer?.enqueue({
+      kind: 'tool-call',
+      tool: 'shell',
+      input: { command: 'echo aa-sweep' }
+    })
+    mockServer?.enqueue({ kind: 'text', text: 'AA 扫描完成' })
+    const input = window.getByLabel('消息输入')
+    await input.fill('触发 AA 工具卡')
+    await input.press('Enter')
+    await expect(
+      window
+        .locator('[data-testid="message-item"][data-role="assistant"]')
+        .filter({ hasText: 'AA 扫描完成' })
+    ).toBeVisible({ timeout: 30_000 })
+    await expect(window.getByText('已处理 · 1 个工具活动')).toBeVisible({ timeout: 30_000 })
+    await window.locator('.ric-tool-activity__summary').click()
+    await expect(window.locator('.ric-tool__ellipsis').first()).toBeVisible()
+    await expect(window.locator('.ric-context')).toHaveAttribute('data-open', 'true')
+    await assertNoTextContrastViolations(window, 'chat+context')
+
+    // 3) 设置模态（引擎状态 Tag / AntD secondary 说明文本）
+    await window.getByRole('button', { name: '设置', exact: true }).click()
+    const modal = window.getByTestId('settings-modal')
+    await expect(modal).toBeVisible()
+    // Modal 入场动画（.ant-modal opacity 0 → 1）结束：连续 3 次 100ms 采样为 1 再扫描
+    let stableModalOpacity = 0
+    await expect
+      .poll(
+        async () => {
+          const opacity = await window.evaluate(() => {
+            const view = globalThis as unknown as {
+              document: { querySelector(selector: string): unknown }
+              getComputedStyle(element: unknown): { opacity: string }
+            }
+            const dialog = view.document.querySelector('.ant-modal')
+            return dialog === null
+              ? 0
+              : Number.parseFloat(view.getComputedStyle(dialog).opacity || '0')
+          })
+          stableModalOpacity = opacity >= 0.999 ? stableModalOpacity + 1 : 0
+          return stableModalOpacity
+        },
+        { timeout: 10_000, intervals: [100] }
+      )
+      .toBeGreaterThanOrEqual(3)
+    await expect(
+      window.getByTestId('settings-nav').getByRole('button', { name: '引擎' })
+    ).toBeVisible()
+    await assertNoTextContrastViolations(window, 'settings')
+    await window.keyboard.press('Escape')
+    await expect(modal).toBeHidden({ timeout: 10_000 })
+
+    // 4) 文件面板（树）与预览（头部 meta/状态栏/行号）
+    await window.getByRole('button', { name: '打开工作区文件' }).click()
+    const tree = window.locator('.ric-file-tree').first()
+    await expect(tree).toBeVisible({ timeout: 15_000 })
+    await assertNoTextContrastViolations(window, 'files-panel')
+    await tree.locator('[data-path="README.md"]').click()
+    await expect(window.getByTestId('preview-column')).toBeVisible()
+    await expect(window.getByTestId('preview-statusbar')).toBeVisible()
+    await assertNoTextContrastViolations(window, 'files-preview')
+  } finally {
+    mock?.reset()
+    await workspace.cleanup()
+  }
+})
+
 test('T037：1024/960 三栏与折叠态/省略/无横向溢出', async ({ app, window }) => {
   const mockServer = mock
   expect(mockServer).not.toBeNull()
@@ -1088,6 +1246,77 @@ test('T037：1024/960 三栏与折叠态/省略/无横向溢出', async ({ app, 
     await window.getByRole('button', { name: '打开工作区文件' }).click()
     const tree = window.locator('.ric-file-tree').first()
     await expect(tree).toBeVisible({ timeout: 15_000 })
+
+    // 005 T050：1024 文件面板打开（聊天 440）→ Composer 工具栏无叠压/无横向溢出
+    const composerToolbar = await window.evaluate(() => {
+      interface Box {
+        left: number
+        right: number
+        top: number
+        bottom: number
+      }
+      interface ElementLike {
+        getBoundingClientRect(): Box
+        getClientRects(): ArrayLike<unknown>
+        scrollWidth: number
+        clientWidth: number
+      }
+      const view = globalThis as unknown as {
+        document: { querySelector(selector: string): ElementLike | null }
+        getComputedStyle(element: unknown): { display: string; visibility: string }
+      }
+      const query = (selector: string): ElementLike | null =>
+        view.document.querySelector(selector)
+      const visible = (element: ElementLike | null): boolean => {
+        if (element === null || element.getClientRects().length === 0) {
+          return false
+        }
+        const style = view.getComputedStyle(element)
+        return style.display !== 'none' && style.visibility !== 'hidden'
+      }
+      const box = (element: ElementLike | null): Box | null => {
+        if (element === null || !visible(element)) {
+          return null
+        }
+        return element.getBoundingClientRect()
+      }
+      const intersects = (a: Box | null, b: Box | null): boolean => {
+        if (a === null || b === null) {
+          return false
+        }
+        return (
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+        )
+      }
+      const selectors = query('.ric-composer__selectors')
+      const hint = query('.ric-composer__hint')
+      const actions = query('.ric-composer__actions')
+      const selectorsBox = box(selectors)
+      const hintBox = box(hint)
+      const actionsBox = box(actions)
+      const overlaps: string[] = []
+      if (intersects(selectorsBox, hintBox)) {
+        overlaps.push('selectors-hint')
+      }
+      if (intersects(selectorsBox, actionsBox)) {
+        overlaps.push('selectors-actions')
+      }
+      if (intersects(hintBox, actionsBox)) {
+        overlaps.push('hint-actions')
+      }
+      return {
+        selectorsScrollWidth: selectors?.scrollWidth ?? 0,
+        selectorsClientWidth: selectors?.clientWidth ?? 0,
+        overlaps,
+        hintVisible: hintBox !== null
+      }
+    })
+    expect(composerToolbar.overlaps, 'composer toolbar overlap').toEqual([])
+    expect(composerToolbar.selectorsScrollWidth).toBeLessThanOrEqual(
+      composerToolbar.selectorsClientWidth + 1
+    )
+
     const overflow1024 = await window.evaluate(() => {
       const view = globalThis as unknown as {
         innerWidth: number

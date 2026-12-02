@@ -300,7 +300,7 @@ export default function ModelList(props: ModelListProps): React.JSX.Element {
                     </div>
                     {disabledReason !== null ? (
                       <div
-                        style={{ fontSize: 12, color: 'var(--ric-text-tertiary)', marginTop: 2 }}
+                        style={{ fontSize: 12, color: 'var(--ric-text-secondary)', marginTop: 2 }}
                         data-testid="model-disabled-reason"
                       >
                         {disabledReason}
