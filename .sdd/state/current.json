@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T22:45:00+08:00",
+  "updated_at": "2026-12-02T22:50:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
     "feature_dir": "specs/004-workspace-file-panel",
     "branch": "004-workspace-file-panel",
     "phase": "gate3",
-    "gate": "converge R2 Converged（0 findings）；L3 852+1s / L4 PASS 945ms / L5 41 passed（3.6m）；验收 12/12+7/7（23/0/0）；UX 0C/0H/1M/4L；process-audit FAIL（doc-lint 2，待回写复核）",
-    "next": "auditor 接续 2181efe2 复核门③回写（FR-016/SC-008=已交付）并复跑三机检、更新 process-audit 签署 PASS → lead 复跑机检 → 提交门③材料请用户审批（不自动合并/push）"
+    "gate": "门③材料就绪（等待用户审批）：Converged R2（0 findings）+ L3 852+1s/L4 PASS/L5 41 passed + 验收 12/12+7/7（23/0/0）+ UX 0C/0H/1M/4L + process-audit PASS（三机检全 PASS，auditor 与 lead 逐字节一致）+ FR/SC 回写已交付",
+    "next": "等待用户门③批准；批准后执行交付：本地合并 004 到 master（沿用项目风格，不 push）、删除特性分支、state 置 delivered 并归档 004 特性级裁决"
   },
-  "head": "fd1fbd6",
+  "head": "1f936d9",
   "baseline": { "tier": "L3+L4+L5（终局）", "passed": 893, "total": 894, "at": "2026-12-02T22:32:00+08:00", "head": "088d3ff", "note": "L3 852 passed +1 skipped（unit 830/830 + integration 22+1s）｜L4 build PASS + 启动探针 945ms｜L5 41 passed（001 13/002 8/003 9/004 11；3.6m，全套唯一一次）｜首批基线 651（head 6815740）" },
   "sessions": [
     { "role": "builder", "sessionId": "9f3ac4c3-9c21-5988-a4d5-6b2c030bea8d", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 8, "status": "idle", "last_batch": "004-B8" },

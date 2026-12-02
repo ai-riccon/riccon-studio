@@ -24,3 +24,12 @@
 - 独立性核验（lead）：提交 384f34e/fd1fbd6 均 `.sdd`-only；`git diff 81e6851..HEAD -- ':!.sdd'` 为空（产品/测试/构建零变更，L3 证据有效）；33 张截图宽 ≤1280（最大 1280×800，PNG IHDR 校验）；抽查 FR-016-a-2/k-1 无 PII、焦点环 accent 终值；l3/l5/acceptance 原始输出尾部计数与报告一致。
 - 门③回写（lead）：requirements FR-016/SC-008 进行中→已交付（来源 004）+ 变更记录门③行；lead 复跑三机检：doc-lint **PASS**（4 特性/28 FR/16 SC/19 NFR）、state-lint **PASS**、skill-audit **PASS**（24/24）→ 输出 `converge-evidence/{doc-lint,state-lint,skill-audit}-lead-final.txt`。
 - 下一步：auditor 接续 2181efe2 复核回写并更新 process-audit 签署 → lead 提交门③材料请用户审批（不自动合并/push）。
+
+## 2026-12-02 22:50 gate3-ready — 004 门③材料完成（Converged R2 + process-audit PASS）
+- 过程：auditor 接续 `2181efe2` 复核 `0440411`（docs-only 4 文件；工作树干净）；独立复跑三机检 **doc-lint PASS 0/0、state-lint PASS 0/0、skill-audit PASS 24/24**，与 lead 输出**逐字节一致**；process-audit 追加「门③回写复核」段并更新终判 **PASS**（提交 `1f936d9`，docs-only）。
+- 技术：Converged R2（0 findings；F1–F4 闭环）；L3 852 passed +1 skipped @088d3ff；L4 build PASS + 启动探针 945ms；L5 41 passed（3.6m；001 13/002 8/003 9/004 11；全套唯一一次）；验收 FR-016 a–l 12/12 + SC-008 7/7（PASS 23/0/0，NFR 4 补充）；UX 0C/0H/1M/4L；性能 pass=true（137/96.5/83.3/117.3/90/329ms）。
+- 事实源：FR-016/SC-008 = 已交付（来源 004）+ 变更记录门③行；doc-lint PASS（4 特性/28 FR/16 SC/19 NFR）。
+- 证据预算：33 张截图 1.94MB（19 FR + 14 suite，全部 ≤1280 宽，无 PII）；首轮 PII/瞬态焦点截图已重拍并披露。
+- lessons：L023（跨特性键盘断言实测口径）/L024（上游 API 探针闭环）/L025（验收截图治理内置）/L026（门③两段式签署）追加。
+- 无豁免、无 incident；产品/测试/构建自 `81e6851` 零变更（`git diff 81e6851..HEAD -- ':!.sdd'` 空）。
+- 下一步：**等待用户门③审批**（材料见 `.sdd/features/004-workspace-file-panel/`）；批准后本地合并 master（不 push/deleted 分支）、state 置 delivered。
