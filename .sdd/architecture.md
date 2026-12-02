@@ -107,7 +107,7 @@
 | Settings | updateChannel/updateSource, telemetryOptIn(false), externalServer{url,credential}, engineBaseline, models.defaultModel{providerID,id}（003，默认 null） | main/settings | JSON（userData/settings.json，原子写） |
 | Workspaces | list[{path, name, lastOpenedAt}]（≤10 去重） | main/workspace | JSON（userData/workspaces.json，原子写） |
 | UIState | activeWorkspacePath, activeSessionByWorkspace（002 新增） | main/workspace | JSON（userData/ui-state.json，原子写） |
-| FilePanelView | viewMode(context/files)、expandedPaths、previewTarget（004，仅内存） | renderer/files | 内存（不持久化；会话内） |
+| FilePanelView | mode(context/files)、expandedPaths、FilePreviewState.target（004，仅内存） | renderer/files | 内存（不持久化；会话内） |
 | 凭据 | 模型 Key 由 opencode credential API 存储（引擎托管）；客户端不落地明文 | main/engine | opencode server 存储 |
 
 会话/消息数据由 opencode server 自管（客户端不建本地库）。

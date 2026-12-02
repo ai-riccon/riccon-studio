@@ -141,3 +141,8 @@
 - 产出：`specs/004-workspace-file-panel/tasks.md`——Setup 4 / Foundational 6 / US1 4 / US2 4 / US3 3 / US4 3 / Polish 4；批次 B1–B7（≤8 任务/批）；依赖图/并行示例/Data Model Field Coverage 12 行。
 - 约束：每任务含文件路径与验证；E2E 仅定向 `file-panel.spec.ts`，全套留给 converge；不预置全量运行。
 - 下一步：G3 `/speckit-analyze`（0 CRITICAL/0 HIGH 后进入 implement）。
+
+## 2026-12-02 19:55 analyze — 004 G3 通过（0 CRITICAL / 0 HIGH）
+- 报告：`.sdd/features/004-workspace-file-panel/analyze-report.md`；覆盖 6/6 需求键、28 任务；Constitution 10/10 PASS。
+- 前置自检修复 F1–F8：FilePanelState 字段引用（T013/T019）、`FILE_TOO_LARGE` 冲突（移除，超限为成功载荷）、architecture 术语对齐、plan 源码树补 FileContextMenu/format、T005/T006 细化、T002/T007 错误码精确化、T025 外部模式成功路径、T015 字段引用。
+- 下一步：建立基线（typecheck/lint/L1/L2/build）→ 派发 builder B1（T001–T004，MCP）。

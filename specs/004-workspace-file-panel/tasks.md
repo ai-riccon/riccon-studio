@@ -25,7 +25,7 @@
 **Purpose**: 共享类型、IPC 契约、路径守卫与 preload 桥接
 
 - [ ] T001 [P] 新增共享文件视图类型与错误码常量（`FileEntryView`/`FileListResult`/`FileFindResult`/`FileTarget`/`FilePreviewView` 判别联合；`FILE_*` 常量）于 `packages/shared/src/files.ts`，单测 `packages/shared/src/__tests__/files.test.ts`；字段定义以 `data-model.md` §1/§2 为准（`FileEntryView.path`/`.name`/`.type`、`FileListResult.directory`/`.entries`、`FileFindResult.query`/`.entries`/`.truncated`、`FilePreviewView.path`/`.name`/`.kind`/`.size`/`.modifiedAt`、text 分支 `.text`/`.truncated`/`.encoding`、image 分支 `.mime`/`.bytes`、binary/too-large 分支 `.reason`/`.mimeHint`、`FileTarget.directory`/`.path`、`FileActionInput.action`）
-- [ ] T002 扩展 IPC 契约：`files:list`/`files:read`/`files:find`/`files:reveal`/`files:open` 与事件 `app:navigateFiles` 于 `packages/shared/src/ipc-contract.ts`（常量清单 + 编译期断言），更新 `packages/shared/src/__tests__/ipc-contract.test.ts`；错误码与 `data-model.md` §2 一致
+- [ ] T002 扩展 IPC 契约：`files:list`/`files:read`/`files:find`/`files:reveal`/`files:open` 与事件 `app:navigateFiles` 于 `packages/shared/src/ipc-contract.ts`（常量清单 + 编译期断言），更新 `packages/shared/src/__tests__/ipc-contract.test.ts`；错误码 `FILE_INVALID_INPUT`/`FILE_PATH_DENIED`/`FILE_NOT_FOUND`/`FILE_UNSUPPORTED`/`FILE_ENGINE_UNAVAILABLE` 与 `data-model.md` §2 一致
 - [ ] T003 [P] 实现路径守卫与 MIME/截断工具：`apps/desktop/src/main/files/path.ts`（拒绝绝对路径/盘符/UNC/`..`、根内校验、realpath 逃逸拒绝）与 `apps/desktop/src/main/files/mime.ts`（magic bytes png/jpeg/gif/webp、NUL/UTF-8 判定、256KB 截断元数据），单测 `apps/desktop/src/main/files/__tests__/path.test.ts`、`mime.test.ts`
 - [ ] T004 扩展 preload 桥：`apps/desktop/src/preload/bridge.ts` 新增 `files` 命名空间与 `app:navigateFiles` 订阅，类型补 `apps/desktop/src/preload/global.d.ts`，更新 `apps/desktop/src/preload/__tests__/` 契约测试
 
@@ -35,9 +35,9 @@
 
 **Purpose**: 文件服务双后端、IPC 注册与装配、AppShell 容器；完成前不得开始用户故事
 
-- [ ] T005 [P] 实现 `FileService` 与本地后端：`apps/desktop/src/main/files/service.ts`、`local-backend.ts`（readdir/stat/按上限读取/realpath；list/find/read 映射为 `FileListResult`/`FileFindResult`/`FilePreviewView`，字段见 `data-model.md` §1），单测 `apps/desktop/src/main/files/__tests__/local-backend.test.ts`、`service.test.ts`
-- [ ] T006 [P] 实现引擎后端：`apps/desktop/src/main/files/engine-backend.ts`（注入 `client.file.list/find/read`；外部模式 `size`/`modifiedAt`=null；读后截断/二进制/超限），fake client 单测 `apps/desktop/src/main/files/__tests__/engine-backend.test.ts`；执行 B1 探针 P1–P5 并记录到批次报告
-- [ ] T007 注册 `files:*` IPC：`apps/desktop/src/main/ipc/files.ts`（白名单/输入校验/活动工作空间校验/错误规范化；`reveal/open` 外部模式返回 `FILE_UNSUPPORTED`），契约测试 `apps/desktop/src/main/ipc/__tests__/files.test.ts` 与 registry 测试更新
+- [ ] T005 [P] 实现 `FileService` 与本地后端：`apps/desktop/src/main/files/service.ts`、`local-backend.ts`（readdir/stat/按上限读取/realpath；`directory=''` 根路径；`FileListResult.entries` 过滤 `.git`/`node_modules`；`FileFindResult.truncated`（>50）；读取目录返回 `FILE_UNSUPPORTED`；list/find/read 映射为 `FileListResult`/`FileFindResult`/`FilePreviewView`，字段见 `data-model.md` §1），单测 `apps/desktop/src/main/files/__tests__/local-backend.test.ts`、`service.test.ts`
+- [ ] T006 [P] 实现引擎后端：`apps/desktop/src/main/files/engine-backend.ts`（注入 `client.file.list/find/read`；`limit=50`；过滤 `.git`/`node_modules`；`FileFindResult.truncated`；`FilePreviewView.size`/`.modifiedAt`=null；读后截断/二进制/超限；读取目录返回 `FILE_UNSUPPORTED`），fake client 单测 `apps/desktop/src/main/files/__tests__/engine-backend.test.ts`；执行 B1 探针 P1–P5 并记录到批次报告
+- [ ] T007 注册 `files:*` IPC：`apps/desktop/src/main/ipc/files.ts`（白名单/输入校验/活动工作空间校验/错误规范化 `FILE_INVALID_INPUT`/`FILE_PATH_DENIED`/`FILE_NOT_FOUND`/`FILE_UNSUPPORTED`/`FILE_ENGINE_UNAVAILABLE`；`reveal/open` 外部模式返回 `FILE_UNSUPPORTED`），契约测试 `apps/desktop/src/main/ipc/__tests__/files.test.ts` 与 registry 测试更新
 - [ ] T008 主进程装配与菜单：`apps/desktop/src/main/index.ts` 注入 FileService（模式/连接/workspaceService）、注册 files IPC；`apps/desktop/src/main/menu/app-menu.ts` 新增「打开工作区文件」`CmdOrCtrl+Shift+E` 并发送 `app:navigateFiles`；菜单单测 `apps/desktop/src/main/menu/__tests__/app-menu.test.ts`
 - [ ] T009 AppShell 容器扩展：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 右栏视图 `'context' \| 'files'`、文件预览主视图状态（返回恢复对话/滚动位置）、面板宽度 360–400；更新 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`、`responsive.test.tsx`
 - [ ] T010 i18n 与渲染工具：`apps/desktop/src/renderer/i18n/zh-CN.ts` 文件面板文案；`apps/desktop/src/renderer/files/format.ts`（formatBytes/路径展示/复制路径组合）＋单测 `apps/desktop/src/renderer/files/__tests__/format.test.ts`
@@ -54,7 +54,7 @@
 
 - [ ] T011 [US1] 实现 `FileTree.tsx`：`apps/desktop/src/renderer/files/FileTree.tsx`（AntD Tree virtual、懒加载、目录优先/名称排序、隐藏 `.git`/`node_modules`、类型图标、选中态、键盘）；单测 `apps/desktop/src/renderer/files/__tests__/file-tree.test.tsx`（字段 `FileEntryView.path`/`.name`/`.type`）
 - [ ] T012 [US1] 实现 `FilePanel.tsx` 壳：`apps/desktop/src/renderer/files/FilePanel.tsx`（标题/「筛选文件…」输入/刷新/空态/错误+重试/工作空间切换重置）；单测 `apps/desktop/src/renderer/files/__tests__/file-panel.test.tsx`（状态 `FilePanelState.mode`/`.expandedPaths`/`.childrenByPath`/`.loadingPaths`/`.error`）
-- [ ] T013 [US1] 接通入口与容器：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 头部图标/菜单事件 `app:navigateFiles` 切换文件视图；`apps/desktop/src/renderer/files/useFiles.ts` 树加载编排（缓存/请求序号）；测试 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`、`__tests__/use-files.test.ts`
+- [ ] T013 [US1] 接通入口与容器：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 头部图标/菜单事件 `app:navigateFiles` 切换文件视图；`apps/desktop/src/renderer/files/useFiles.ts` 树加载编排（缓存/请求序号/`FilePanelState.selectedPath`）；测试 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`、`__tests__/use-files.test.ts`
 - [ ] T014 [US1] E2E 基座与浏览用例：`apps/desktop/e2e/fixtures/files.ts`（深层目录/大文本/PNG/二进制/搜索样本种子）与 `apps/desktop/e2e/file-panel.spec.ts`（打开面板/展开/隐藏/空态）；仅跑 `npx playwright test apps/desktop/e2e/file-panel.spec.ts --grep "US1"`，截图入库 `.sdd/features/004-workspace-file-panel/acceptance/screenshots/`
 
 **Checkpoint**: US1 可独立演示（打开面板、浏览树）
@@ -67,7 +67,7 @@
 
 **Independent Test**: fixture 文本/>256KB 文本/PNG/二进制逐一预览；返回后对话与滚动位置恢复
 
-- [ ] T015 [P] [US2] 实现 `FilePreview.tsx`：`apps/desktop/src/renderer/files/FilePreview.tsx`（面包屑/行号/等宽不折行；text/image/binary/too-large 四态；返回/刷新/复制路径/系统打开仅本地）；单测 `apps/desktop/src/renderer/files/__tests__/file-preview.test.tsx`（字段 `FilePreviewView.kind`/`.text`/`.truncated`/`.encoding`/`.mime`/`.bytes`/`.reason`/`.mimeHint`）
+- [ ] T015 [P] [US2] 实现 `FilePreview.tsx`：`apps/desktop/src/renderer/files/FilePreview.tsx`（面包屑/行号/等宽不折行；text/image/binary/too-large 四态；返回/刷新/复制路径/系统打开仅本地）；单测 `apps/desktop/src/renderer/files/__tests__/file-preview.test.tsx`（字段 `FilePreviewView.path`/`.name`/`.kind`/`.size`/`.modifiedAt`/`.text`/`.truncated`/`.encoding`/`.mime`/`.bytes`/`.reason`/`.mimeHint`）
 - [ ] T016 [P] [US2] 实现预览编排：`apps/desktop/src/renderer/files/useFiles.ts`（`FilePreviewState.status`/`.target`/`.preview`/`.error`/`.requestSeq`；过期响应丢弃、刷新、关闭回收 Blob URL）；单测 `apps/desktop/src/renderer/files/__tests__/use-files.test.ts`
 - [ ] T017 [US2] 集成预览视图：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 点击文件打开中央预览、返回恢复对话/滚动位置、树状态保留；测试 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`
 - [ ] T018 [US2] 预览 E2E：`apps/desktop/e2e/file-panel.spec.ts` 增加文本/截断/图片/二进制用例；仅跑 `--grep "US2"`，截图入库
@@ -82,7 +82,7 @@
 
 **Independent Test**: 输入唯一文件名样本查看结果/超限提示/清空恢复/失败重试
 
-- [ ] T019 [US3] 实现搜索编排：`apps/desktop/src/renderer/files/useFiles.ts`（300ms 防抖、≥1 字符、结果替换树、`truncated` 提示、错误+重试、请求序号）；单测 `apps/desktop/src/renderer/files/__tests__/use-files.test.ts`（字段 `FileFindResult.query`/`.entries`/`.truncated`）
+- [ ] T019 [US3] 实现搜索编排：`apps/desktop/src/renderer/files/useFiles.ts`（300ms 防抖、≥1 字符、结果替换树、`truncated` 提示、错误+重试、请求序号；`FilePanelState.query`/`.searchResults`/`.searchTruncated`/`.selectedPath`）；单测 `apps/desktop/src/renderer/files/__tests__/use-files.test.ts`（字段 `FileFindResult.query`/`.entries`/`.truncated`）
 - [ ] T020 [US3] 接通搜索 UI：`apps/desktop/src/renderer/files/FilePanel.tsx`（输入/清空/空结果/超 50 提示/失败重试）；测试 `apps/desktop/src/renderer/files/__tests__/file-panel.test.tsx`
 - [ ] T021 [US3] 搜索 E2E：`apps/desktop/e2e/file-panel.spec.ts` 增加唯一文件名/空结果/超限提示用例；仅跑 `--grep "US3"`，截图入库
 
@@ -108,7 +108,7 @@
 
 **Purpose**: 边界加固、响应式/可访问性、性能证据、构建探针
 
-- [ ] T025 边界加固：大目录/深层目录、快速切换文件（过期响应）、文件消失、外部模式引擎错误；补充 `apps/desktop/src/renderer/files/__tests__/` 与 `apps/desktop/src/main/files/__tests__/` 用例
+- [ ] T025 边界加固：大目录/深层目录、快速切换文件（过期响应）、文件消失、外部模式（fake engine backend）浏览/预览/搜索与 `size`/`modifiedAt`=null、引擎不可用错误+重试；断言无写通道且未调用 `fs.write`；补充 `apps/desktop/src/renderer/files/__tests__/` 与 `apps/desktop/src/main/files/__tests__/` 用例
 - [ ] T026 响应式与可访问性：`apps/desktop/src/renderer/files/` 键盘/Esc/焦点/对比度；1280×800 与 1024×768 截图入库 + `apps/desktop/e2e/file-panel.spec.ts` 相应断言
 - [ ] T027 性能证据：浏览/展开/预览/搜索时延测量（本地引擎基线），记录至 `.sdd/features/004-workspace-file-panel/acceptance/performance.json`（converge 前由 builder 提供初测）
 - [ ] T028 L4 构建与启动探针：`npm run build -w @riccon/desktop` + 启动探针（隔离 userData/XDG），记录原始输出；回归 `typecheck`/`lint`

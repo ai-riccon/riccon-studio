@@ -123,6 +123,8 @@ apps/desktop/src/
     │   ├── FilePanel.tsx
     │   ├── FileTree.tsx
     │   ├── FilePreview.tsx
+    │   ├── FileContextMenu.tsx
+    │   ├── format.ts
     │   ├── useFiles.ts
     │   └── __tests__/
     ├── app-shell/AppShell.tsx  # 右栏视图切换 + 文件预览视图

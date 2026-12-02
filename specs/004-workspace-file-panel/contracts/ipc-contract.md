@@ -57,7 +57,7 @@ type FilePreviewView =
       reason: string; mimeHint: string | null }
 ```
 
-错误码：`FILE_INVALID_INPUT`、`FILE_PATH_DENIED`、`FILE_NOT_FOUND`、`FILE_TOO_LARGE`、`FILE_UNSUPPORTED`、`FILE_ENGINE_UNAVAILABLE`（定义见 `data-model.md` §2）。
+错误码：`FILE_INVALID_INPUT`、`FILE_PATH_DENIED`、`FILE_NOT_FOUND`、`FILE_UNSUPPORTED`、`FILE_ENGINE_UNAVAILABLE`（定义见 `data-model.md` §2；超限预览为成功载荷 `kind='too-large'`，不是错误）。
 
 ## 契约测试要求（L2）
 

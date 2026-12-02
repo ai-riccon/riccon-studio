@@ -92,8 +92,7 @@
 | `FILE_INVALID_INPUT` | 参数缺失/非法 | 错误提示（不重试） |
 | `FILE_PATH_DENIED` | 绝对路径/`..`/符号链接逃逸/非活动工作空间 | 拒绝访问提示 |
 | `FILE_NOT_FOUND` | 文件/目录不存在 | 提示并刷新当前目录 |
-| `FILE_TOO_LARGE` | 超出预览上限（本地预检/外部读后） | 超限说明 + 本地系统打开 |
-| `FILE_UNSUPPORTED` | 仅本地动作在外部模式/不支持的预览 | 说明（隐藏不可用动作） |
+| `FILE_UNSUPPORTED` | 仅本地动作在外部模式/读取目录/不支持的预览 | 说明（隐藏不可用动作） |
 | `FILE_ENGINE_UNAVAILABLE` | 外部模式引擎不可用 | 错误 + 重试 |
 
 ## 3. Renderer 内存状态
