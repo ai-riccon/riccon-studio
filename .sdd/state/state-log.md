@@ -321,6 +321,13 @@
 - 门③材料：spec/plan/tasks/analyze/converge R2/l3-evidence/acceptance（矩阵/UX/截图）/quickstart-evidence/lessons；README 不存在（N/A）
 - 下一步：等待用户门③裁决
 
+## 2026-12-02 09:38 gate3-pass — 002 门③通过并交付（合并 de0128f）
+- 证据：用户明确「通过，后续我新开会话处理新特性」；`git merge --no-ff` → de0128f；特性分支已删除；batches 归档 `.sdd/state/archive/002-workspace-chat-core/`；current.json decisions 仅留 001/002 standing
+- decision-archive: 002-workspace-chat-core 6 条（G1/G2/门②修改/门②/R2/交付）已清理，摘要见本段；current.json 仅留 standing
+- 交付基线：Converged R2 @bcee4bb；L3 516/517（1 skipped）、L4 build+probe 813ms+pack --dir 674MB+产物运行 1952ms、L5 001+002 21/21；验收 FR16/16+SC9/9=25/25；UX 0C/0H/1M/3L；截图 36/2.62MB
+- 已知非阻断 backlog：右栏消息计数不一致（MEDIUM）；错误提示重复/重连横幅文案/工具错误需滚动（LOW）；NSIS 未构建（投产/签名前补）
+- 当前：master @de0128f；无活动会话；下一步由用户新开会话选择下一特性（003/004/005），新 builder 会话（R-SES-02）
+
 ## 2026-12-02 04:06 b10-dispatch — B10 派发（T042–T044 + T048）
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B10
 - 范围：mock provider 场景、1000 条长会话种子/E2E、002 E2E 全套整合、B9 UX 修复（右栏展开/长 system 折叠/横幅文案/滚动条）
