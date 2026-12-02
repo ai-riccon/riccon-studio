@@ -23,3 +23,8 @@
 ## 2026-12-02 10:10 lesson — L015 落地
 - 证据：`.sdd/lessons.md` L015（Skill 执行证据必须由会话原始记录核验）；process-audit + v2.1.4 机检。
 - 下一步：新特性 003/004/005 按 v2.1.4 执行。
+
+## 2026-12-02 10:12 requirement-status — FR 来源/状态回写 + 001 编号冲突澄清
+- 证据：`.sdd/requirements.md` 回写 22 个全局 FR（001: FR-001~004/019/020；002: FR-005~013/018/030~035）来源/状态为已交付；001 spec/验收矩阵追加 spec-local FR-021/022 澄清；L016 入 lessons。
+- 规则：v2.1.5 G3 校验 spec FR 编号语义一致（spec-local 用 LOCAL-*）；门③回写 FR 来源/状态。
+- 下一步：state-lint 复核 → 新特性 003/004/005。

@@ -80,3 +80,8 @@
 - **现象**：002 有 9/13 批次声称 Skill 工具已执行，实际仅 B1/B10/B11/B13 共 4 次调用；001 反向把 10 次真实调用误标为 `degraded`。门③已通过后才发现，说明“执行者摘要/通道自报”不能作为执行证据。
 - **证据**：`.sdd/features/002-workspace-chat-core/process-audit.md` 与 `001-desktop-shell/process-audit.md`；`skill-audit` 原始输出（002 FAIL 18 / 001 PASS WARN 18）；skill-runs 与 20 份批次报告的“审计更正”段。
 - **建议**：v2.1.4 已实施——每批必须重新调用 Skill 工具（不得以已加载替代）；`dispatch_path`/`skill_invoked` 拆分；门③ `skill-audit` FAIL 阻断并由 auditor 签 process-audit；`state-lint` 检查 state-log 容量/顺序、updated_at/baseline 与文档“待批”；压缩信号即换会话。
+
+### L016 · spec 的 FR 编号必须与 .sdd 全局编号语义一致
+- **现象**：001 spec 将“错误可读性/三态响应”定义为 FR-021/022，但 `.sdd` 全局 FR-021/022 是“终端面板/会话分叉”；G3 R-GAT-08 未校验语义一致，001 验收矩阵按本地编号报 FR 8/8，掩盖了全局覆盖实际为 6/6。002 的 G1 曾修正过同类编号冲突（FR-023~025→FR-030~032），但 001 的存量冲突未回扫。
+- **证据**：`specs/001-desktop-shell/spec.md` L94–95 与 Addendum；`.sdd/requirements.md` FR-021/022 行；`acceptance/acceptance-matrix.md` 编号澄清段。
+- **建议**：v2.1.5 起 G3 必须校验 spec 每个 FR 编号在 `.sdd` 中存在且语义一致；spec-local 横切项用 `LOCAL-*` 或明确标注，不得占用全局 FR 编号；门③回写 FR 来源特性/状态（规划/进行中/已交付）。
