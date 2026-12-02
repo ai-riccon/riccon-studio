@@ -22,7 +22,7 @@
 
 **Project Type**: desktop-app monorepo（`apps/desktop` + `packages/shared`）
 
-**Performance Goals**: 布局重算 O(1) 且 resize 不卡顿；scratch 会话聚合 ≤20 并行、可感知加载 ≤2s；主题切换 0 运行时开销；既有 002 性能基线不回归
+**Performance Goals**: 布局重算单次 ≤16ms 且 resize 不卡顿；scratch 会话聚合 ≤2s（≤20 并行，本地引擎基线）；主题切换 0 运行时开销；既有 002 性能基线不回归
 
 **Constraints**: 不新增聊天/权限/文件/模型契约；仅 workspace scratch IPC 增补；scratch 目录仅 `<userData>/scratch/**`；预览打开会话 ≥640（视口 ≥1000）；PII 路径不展示；E2E 全套仅终局一次
 

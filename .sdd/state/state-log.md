@@ -78,3 +78,9 @@
 - 关键设计：computeWorkbenchLayout 六档纯函数；scratch-workspaces.json + `workspaces:createScratch` + WorkspaceStateView.scratchWorkspaces；启动回主页不选会话；SettingsModal 替代 Drawer；预览中栏 + 覆盖树 + <1000 守门；tokens 保留旧名改值。
 - 测试标准：v1.6.0（workspace/app-shell/settings/home/files 映射；neutral-ui E2E；us1 重启断言按 Q11-B 更新并声明非削弱）。
 - 下一步：G2 `/speckit-checklist`（门②前逐项处置）。
+
+## 2026-12-02 23:53 gate2-ready — G2 checklist 53/53 处置完成
+- 真实 Skill 调用 `/speckit-checklist`（hooks no-op；check-prerequisites -Template ok）；生成 `checklists/ui-refactor.md` CHK001–053（8 类：完整性/清晰/一致/验收/场景/边界/NFR/假设/歧义）。
+- 逐项复核 53/53 通过；无豁免。回源修正：主页 Composer 附件/模型行为、scratch 无标题兜底、图片/二进制状态栏、scratch 聚合/布局性能量化、模型/Agent 徽标移除、切换器位置（spec FR-036/037/039/040 + SC-022 + plan）。
+- 门②材料就绪：spec/plan/research/data-model/contracts/quickstart + testing-standards v1.6.0 + 两份 checklist；state-lint/doc-lint 待复跑。
+- 下一步：提交门②材料请用户审批；批准后 `/speckit-tasks` → G3 `/speckit-analyze` → 分批实现。
