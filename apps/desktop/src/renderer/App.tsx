@@ -20,9 +20,11 @@ import {
   type SettingsTab,
   type WorkspaceStateView
 } from '@riccon/shared'
-import AppShell from './app-shell/AppShell'
+import AppShell, { type SidePanelView } from './app-shell/AppShell'
 import { useEngine } from './app-shell/useEngine'
 import ContextPanel from './context-panel/ContextPanel'
+import FilePanel from './files/FilePanel'
+import { useFiles } from './files/useFiles'
 import { overlayToMessage } from './events/apply'
 import { createChatStore } from './events/store'
 import {
@@ -84,6 +86,8 @@ export default function App(): JSX.Element {
   const [createModelOptions, setCreateModelOptions] = useState<ModelView[]>([])
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('engine')
+  /** 004 T013：右栏视图（上下文/工作区文件）；打开文件视图时懒加载根目录。 */
+  const [sidePanelView, setSidePanelView] = useState<SidePanelView>('context')
   /** 消息落盘/生成终态触发 chat:refresh 后 +1 → ChatPane 合并最新一页（工具名/终态补齐）。 */
   const [chatRefreshToken, setChatRefreshToken] = useState(0)
   const [composerAttachments, setComposerAttachments] = useState<AttachmentRef[]>([])
@@ -99,6 +103,11 @@ export default function App(): JSX.Element {
   const workspacePathsRef = useRef<string[]>([])
   workspacePathsRef.current = workspacePaths
   const previousConnectionStatusRef = useRef<string | null>(null)
+  /** 004 T013：文件面板树加载编排（仅文件视图可见时加载；工作空间切换重置）。 */
+  const filesView = useFiles({
+    directory: workspacePath,
+    active: sidePanelView === 'files'
+  })
 
   const handleChatError = useCallback((caught: unknown) => {
     if (isRError(caught)) {
@@ -333,6 +342,14 @@ export default function App(): JSX.Element {
     const off = window.riccon.onNavigateSettings((payload) => {
       setSettingsTab(payload.tab)
       setSettingsOpen(true)
+    })
+    return off
+  }, [])
+
+  // 004 T013：应用菜单「打开工作区文件」/CmdOrCtrl+Shift+E → 切换到文件视图（AppShell 负责展开右栏）
+  useEffect(() => {
+    const off = window.riccon.onNavigateFiles(() => {
+      setSidePanelView('files')
     })
     return off
   }, [])
@@ -633,6 +650,20 @@ export default function App(): JSX.Element {
           void restart()
         }}
         onOpenSettings={() => setSettingsOpen(true)}
+        sidePanelView={sidePanelView}
+        onToggleFiles={() => {
+          setSidePanelView((view) => (view === 'files' ? 'context' : 'files'))
+        }}
+        files={
+          <FilePanel
+            view={filesView.state}
+            workspacePath={workspacePath}
+            onRefresh={filesView.refresh}
+            onToggleExpand={filesView.toggleExpand}
+            onSelect={filesView.select}
+            onQueryChange={filesView.setQuery}
+          />
+        }
         sidebar={sidebar}
         context={
           <ContextPanel

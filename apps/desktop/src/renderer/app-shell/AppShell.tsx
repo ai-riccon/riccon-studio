@@ -1,6 +1,7 @@
 import {
   AppstoreOutlined,
   ArrowLeftOutlined,
+  FolderOpenOutlined,
   LeftOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -44,6 +45,8 @@ export interface AppShellProps {
   previewActive?: boolean
   /** 004：关闭预览返回对话。 */
   onCloseFilePreview?: () => void
+  /** 004 T013：应用头部「工作区文件」入口（无工作空间也可切换查看引导）。 */
+  onToggleFiles?: () => void
 }
 
 type EngineTone = 'ready' | 'processing' | 'error' | 'default'
@@ -191,6 +194,19 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
     props.previewActive === true && props.filePreview !== undefined && props.filePreview !== null
   const panelLabel = sidePanelView === 'files' ? '工作区文件' : '上下文'
 
+  // 004 T013：菜单事件/外部切换到文件视图时确保右栏展开（用户手动折叠仍生效）
+  const previousSidePanelViewRef = useRef(sidePanelView)
+  useEffect(() => {
+    if (previousSidePanelViewRef.current === sidePanelView) {
+      return
+    }
+    previousSidePanelViewRef.current = sidePanelView
+    if (sidePanelView === 'files') {
+      contextManualRef.current = true
+      setContextOpen(true)
+    }
+  }, [sidePanelView])
+
   let chatBody: ReactNode
   if (props.engineLoading === true) {
     chatBody = (
@@ -271,6 +287,20 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
           <span className={`ric-status ric-status--${engine.tone}`} role="status">
             {engine.text}
           </span>
+          {props.onToggleFiles !== undefined ? (
+            <Tooltip
+              title={sidePanelView === 'files' ? '切换到上下文面板' : '打开工作区文件'}
+            >
+              <Button
+                size="small"
+                type="text"
+                icon={<FolderOpenOutlined />}
+                aria-label={sidePanelView === 'files' ? '切换到上下文面板' : '打开工作区文件'}
+                aria-pressed={sidePanelView === 'files'}
+                onClick={props.onToggleFiles}
+              />
+            </Tooltip>
+          ) : null}
           <Button size="small" icon={<SettingOutlined />} onClick={props.onOpenSettings}>
             设置
           </Button>

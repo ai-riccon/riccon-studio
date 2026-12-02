@@ -52,10 +52,10 @@
 
 **Independent Test**: fixture 工作空间打开面板，逐层展开并核对条目/排序/隐藏规则；无工作空间与引擎错误态可见
 
-- [ ] T011 [US1] 实现 `FileTree.tsx`：`apps/desktop/src/renderer/files/FileTree.tsx`（AntD Tree virtual、懒加载、目录优先/名称排序、隐藏 `.git`/`node_modules`、类型图标、选中态、键盘）；单测 `apps/desktop/src/renderer/files/__tests__/file-tree.test.tsx`（字段 `FileEntryView.path`/`.name`/`.type`）
-- [ ] T012 [US1] 实现 `FilePanel.tsx` 壳：`apps/desktop/src/renderer/files/FilePanel.tsx`（标题/「筛选文件…」输入/刷新/空态/错误+重试/工作空间切换重置）；单测 `apps/desktop/src/renderer/files/__tests__/file-panel.test.tsx`（状态 `FilePanelState.mode`/`.expandedPaths`/`.childrenByPath`/`.loadingPaths`/`.error`）
-- [ ] T013 [US1] 接通入口与容器：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 头部图标/菜单事件 `app:navigateFiles` 切换文件视图；`apps/desktop/src/renderer/files/useFiles.ts` 树加载编排（缓存/请求序号/`FilePanelState.selectedPath`）；测试 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`、`__tests__/use-files.test.ts`
-- [ ] T014 [US1] E2E 基座与浏览用例：`apps/desktop/e2e/fixtures/files.ts`（深层目录/大文本/PNG/二进制/搜索样本种子）与 `apps/desktop/e2e/file-panel.spec.ts`（打开面板/展开/隐藏/空态）；仅跑 `npx playwright test apps/desktop/e2e/file-panel.spec.ts --grep "US1"`，截图入库 `.sdd/features/004-workspace-file-panel/acceptance/screenshots/`
+- [X] T011 [US1] 实现 `FileTree.tsx`：`apps/desktop/src/renderer/files/FileTree.tsx`（AntD Tree virtual、懒加载、目录优先/名称排序、隐藏 `.git`/`node_modules`、类型图标、选中态、键盘）；单测 `apps/desktop/src/renderer/files/__tests__/file-tree.test.tsx`（字段 `FileEntryView.path`/`.name`/`.type`）
+- [X] T012 [US1] 实现 `FilePanel.tsx` 壳：`apps/desktop/src/renderer/files/FilePanel.tsx`（标题/「筛选文件…」输入/刷新/空态/错误+重试/工作空间切换重置）；单测 `apps/desktop/src/renderer/files/__tests__/file-panel.test.tsx`（状态 `FilePanelState.mode`/`.expandedPaths`/`.childrenByPath`/`.loadingPaths`/`.error`）
+- [X] T013 [US1] 接通入口与容器：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 头部图标/菜单事件 `app:navigateFiles` 切换文件视图；`apps/desktop/src/renderer/files/useFiles.ts` 树加载编排（缓存/请求序号/`FilePanelState.selectedPath`）；测试 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`、`__tests__/use-files.test.ts`
+- [X] T014 [US1] E2E 基座与浏览用例：`apps/desktop/e2e/fixtures/files.ts`（深层目录/大文本/PNG/二进制/搜索样本种子）与 `apps/desktop/e2e/file-panel.spec.ts`（打开面板/展开/隐藏/空态）；仅跑 `npx playwright test apps/desktop/e2e/file-panel.spec.ts --grep "US1"`，截图入库 `.sdd/features/004-workspace-file-panel/acceptance/screenshots/`
 
 **Checkpoint**: US1 可独立演示（打开面板、浏览树）
 

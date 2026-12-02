@@ -177,6 +177,7 @@ export const zhCN = {
     panelTitle: '工作区文件',
     filterPlaceholder: '筛选文件…',
     refresh: '刷新',
+    loading: '正在加载文件…',
     empty: '暂无文件',
     emptyHint: '工作空间为空或尚未加载',
     noWorkspace: '尚未打开工作空间',

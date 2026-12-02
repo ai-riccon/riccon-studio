@@ -106,6 +106,20 @@ describe('AppShell — three-pane skeleton', () => {
     expect(html).toContain('打开工作空间后浏览与预览文件')
   })
 
+  it('exposes the workspace files entry in the header (T013)', () => {
+    const inactive = render({ onToggleFiles: () => undefined })
+    expect(inactive).toContain('aria-label="打开工作区文件"')
+    expect(inactive).toContain('aria-pressed="false"')
+
+    const active = render({ sidePanelView: 'files', onToggleFiles: () => undefined })
+    expect(active).toContain('aria-label="切换到上下文面板"')
+    expect(active).toContain('aria-pressed="true"')
+  })
+
+  it('omits the files entry when no toggle handler is wired', () => {
+    expect(render()).not.toContain('aria-label="打开工作区文件"')
+  })
+
   it('keeps the chat mounted but hidden while a file preview is active (T009)', () => {
     const html = render({
       chat: React.createElement('span', null, 'SLOT-CHAT'),
