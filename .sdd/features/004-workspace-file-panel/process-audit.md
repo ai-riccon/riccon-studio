@@ -6,7 +6,7 @@
   - `node ~/.qoder-cn/sdd-rules/rules/tools/skill-audit.mjs --root . --feature 004-workspace-file-panel --out …/skill-audit-raw.txt` → `skill-audit-raw.txt`、`skill-audit-stdout.txt`
   - `node ~/.qoder-cn/sdd-rules/rules/tools/state-lint.mjs --root .` → `state-lint-raw.txt`
   - `node ~/.qoder-cn/sdd-rules/rules/tools/doc-lint.mjs --root .` → `doc-lint-raw.txt`
-- **总判定：FAIL**（skill-audit PASS ｜ state-lint PASS ｜ doc-lint **FAIL 2**）→ **阻断门③**，唯一阻断项为 `.sdd/requirements.md` 的 FR-016/SC-008 未回写「已交付」（lead 门③职责，非功能缺陷；回写后复跑 doc-lint 预期 PASS）。
+- **总判定：FAIL（初判，回写前）→ 复核后 PASS（终判，见文末「门③回写复核」）**（skill-audit PASS ｜ state-lint PASS ｜ doc-lint 初判 **FAIL 2**，唯一阻断项为 `.sdd/requirements.md` 的 FR-016/SC-008 未回写「已交付」；lead 提交 `0440411` 回写后 auditor 独立复跑三机检全 PASS）。
 - 功能/验收侧：**Converged**（R2）、L3/L4/L5 全绿、验收矩阵 23/0/0、UX 0C/0H——技术证据不因上述过程项改变。
 
 ## 1. skill-audit（PASS：FAIL 0 / WARN 0 / PASS 24 / UNVERIFIED 0）
@@ -61,4 +61,40 @@ DOC-LINT FAIL — 4 个已交付特性 / 28 FR / 16 SC / 19 NFR 引用 ｜ 2 fai
 - **skill-audit：PASS**（24/24；R1 行匹配口径已人工核验并披露）。
 - **state-lint：PASS**（0 fail / 0 warn）。
 - **doc-lint：FAIL 2**（FR-016/SC-008 门③状态回写缺失；lead 回写后复跑预期 PASS）。
-- **process-audit 总判定：FAIL** → 阻断门③，唯一前置为上述回写 + doc-lint 复跑；功能/验收结论（Converged、L3/L4/L5、矩阵、UX）不受影响。
+- **process-audit 总判定：FAIL（回写前初判；已由文末「门③回写复核」更新为 PASS）** → 当时阻断门③，唯一前置为上述回写 + doc-lint 复跑；功能/验收结论（Converged、L3/L4/L5、矩阵、UX）不受影响。
+
+---
+
+# 门③回写复核（R2 收尾，2026-12-02）
+
+> 本节为 lead 门③回写后的独立复核；上方 §5 的 FAIL 为回写前初判，保留不改写。
+
+- 复核 HEAD：`0440411cfd6f52e86f8dcd9943243eda9ecaffbb`（`git rev-parse HEAD` 复核一致；工作树复核时干净）
+- 复核方式：独立执行提交范围核验 + 三机检复跑（本收尾未调用 speckit skill，故未追加 skill-runs 行；复核方式在此记录，不伪造调用）
+
+## 1. 提交 `0440411` 范围核验
+
+- `git show 0440411 --stat`：7 文件、+115/−15，全部为 `.sdd`：
+  - `.sdd/requirements.md`（5 行变更）
+  - `.sdd/state/current.json`、`.sdd/state/state-log.md`
+  - `converge-evidence/{doc-lint,state-lint,skill-audit}-lead-final.txt`、`skill-audit-lead-stdout.txt`
+- `git show 0440411 --name-only | grep -v '^\.sdd/'` → **空**（无产品/测试/构建文件）。
+- `git diff --name-only 088d3ff..HEAD | grep -v '^\.sdd/'` → **空**（产品/测试/构建自 `81e6851` 零变更；不重跑 L3/L4/L5，既有证据有效）。
+- `.sdd/requirements.md` diff 恰为 3 处：FR-016 状态 进行中→已交付（来源 004 保持）、SC-008 状态 进行中→已交付（来源 004 保持）、变更记录追加门③行（含 Converged R2 / L3 852+1s / L4 PASS / L5 41/41 / UX 0C/0H/1M/4L）；**无其他事实源行改动**。
+
+## 2. 三机检独立复跑（输出：`converge-evidence/*-auditor-verify-final.txt`）
+
+| 机检 | 命令 | 结果 | exit | 与 lead 输出 |
+|---|---|---|---|---|
+| doc-lint | `node ~/.qoder-cn/sdd-rules/rules/tools/doc-lint.mjs --root .` | **PASS — 0 fail, 0 warn**（4 特性 / 28 FR / 16 SC / 19 NFR；004：FR 3/SC 1/NFR 4 均 0 未交付/0 缺失） | 0 | `doc-lint-lead-final.txt` vs `doc-lint-auditor-verify-final.txt`：**逐字节一致** |
+| state-lint | `node ~/.qoder-cn/sdd-rules/rules/tools/state-lint.mjs --root .` | **PASS — 0 fail, 0 warn** | 0 | `state-lint-lead-final.txt` vs `state-lint-auditor-verify-final.txt`：**逐字节一致** |
+| skill-audit | `node ~/.qoder-cn/sdd-rules/rules/tools/skill-audit.mjs --root . --feature 004-workspace-file-panel --out …/skill-audit-auditor-verify-final.txt` | **PASS — FAIL 0 / WARN 0 / PASS 24 / UNVERIFIED 0** | 0 | `skill-audit-lead-final.txt` vs `skill-audit-auditor-verify-final.txt`：**逐字节一致** |
+
+- skill-audit 的 R1 行匹配口径说明同 §1.1（工具按候选扫描顺序取首个匹配；R1 真实调用在 `8fc65c19…@13:47:15Z`，已人工核验），本回复跑结论不变。
+- 初判 doc-lint FAIL 2 已随 `0440411` 回写消除；无新增 FAIL/WARN/UNVERIFIED。
+
+## 3. 终判
+
+- **process-audit：PASS**（skill-audit PASS 24/24 ｜ state-lint PASS ｜ doc-lint PASS 0/0）→ 门③过程阻断解除。
+- 功能/验收结论不变：Converged R2、L3 852 passed +1 skipped、L4 PASS（945ms）、L5 41 passed（3.6m）、验收 23/0/0、UX 0C/0H/1M/4L。
+- 未执行 L3/L4/L5 重跑（无产品/测试/构建变更）；未改事实源/spec/plan/checklists/产品/测试/构建；本收尾仅提交 `.sdd` 复核证据。
