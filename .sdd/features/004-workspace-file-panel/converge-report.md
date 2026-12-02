@@ -65,3 +65,4 @@
 - process-audit 结论：**UNVERIFIED**（本轮未执行；待 Converged 后的终局轮运行 skill-audit/state-lint/doc-lint 并签署）
 - final block：**未开始**（按协议 Tasks appended 后不执行 L3/L4/L5）
 - 同 HEAD 复核：`git rev-parse HEAD` = `2061d4f7f86e431b6776b8dc9c03cf855791079e`（与开工一致；L3/L4/L5 未执行，无跨 HEAD 风险）
+- 工作树披露：Skill 调用期间宿主自更新产生 `.qoder/skills/*`（9 个 SKILL.md）与 `.specify/*`（integration 1.4.6→1.4.7、manifest、markdown_sections.py）修改；**非本审计写入、未提交**，留待 lead 处置（不影响 004 代码/测试/规格）。
