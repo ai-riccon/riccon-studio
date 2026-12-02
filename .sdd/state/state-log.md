@@ -210,3 +210,10 @@
 - 风险：AppShell 全局壳变更 converge 必查 002 us7/us1；预览逐行 DOM 无虚拟化、长 MIME 省略 → risk_watch（T026/T027 复核）。
 - 上下文：builder 未压缩、使用中等、建议例行轮换 → 新开 B5。
 - 下一步：B5（T019–T021，US3 搜索）新会话派发。
+
+## 2026-12-02 20:52 session-rotation — 004 builder 轮换（B4 → B5）
+- 旧会话：`fbcfa466-5a9d-57f7-a9de-bca3e774349d`（B4，1 批）→ stopped（例行轮换）。
+- 新会话：`c80a598b-8133-5889-ad08-ec5a26df74c8`（spec-builder，MCP，supervise）→ 批次 5，last_batch 004-B5。
+- 范围：T019–T021（US3 文件名搜索/超限提示/E2E）；T022–T028 禁止。
+- 档位：L0 + L1 全量（779）+ renderer/files/app-shell 闭包 + `file-panel.spec.ts --grep US3`（真实引擎/隔离 XDG）；无 build/L2。
+- 下一步：等待 B5 回调 → 核验报告/数字/E2E → B6（T022–T024）。
