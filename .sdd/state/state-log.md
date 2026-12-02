@@ -159,3 +159,10 @@
 - 范围：T021–T025 + T042（预览中栏/状态栏、四栏/覆盖树/<1000 守门、文件面板 320/useFiles、四栏 E2E、file-panel/us7 更新、顶栏计时/720 列）。
 - 验证：L0 + L1 全量（基线 895）+ E2E neutral-ui US1–US3 + us7 + file-panel 定向；构建先行；不跑全套。
 - 下一步：等待回调 → lead 核验（四栏宽度/截图/PII/L1/E2E/勾选）→ B6。
+
+## 2026-12-03 01:32 verify — B5 核验通过
+- 证据：B5 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B5.md`；commit `499bc98`（代码/测试/截图/tasks）+ `b95651d`（报告/skill-runs）。
+- Lead 独立复跑：L0 PASS；L1 **904/904**（desktop 817 + shared 87；日志 `.sdd/state/verify-005-B5.log`）；E2E neutral-ui US1–US3 **3/3**、file-panel **11/11**、us7 **1/1**（日志 `.sdd/state/verify-005-B5-e2e.log`）。
+- 截图：files-1920 **1920×1080**、files-1280/overlay 1280×800、preview-blocked-960 960×640、home/chat 1280×800；目视四栏/覆盖树/拦截正确，无 PII；T042 计时与 720 列已生效。
+- 旁路：E2E 产生的 002/004 截图与 performance.json 已 restore/clean（0 diff）；`.qoder/repowiki/knowledge/.zh.tmp-*` 为主机临时目录未入库。
+- 下一步：派发 B6（T026–T030；幂等号 005-B6）。

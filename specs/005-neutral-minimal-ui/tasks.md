@@ -135,9 +135,9 @@
 **Purpose**: 可访问性/响应式/性能/PII/构建探针/文档同步
 
 - [ ] T036 可访问性与视觉合规：扩展 `apps/desktop/e2e/us7-ui-ux.spec.ts`/`neutral-ui.spec.ts` 对比度探针（中性正文/次要/占位）、reduced-motion、焦点环、Esc/aria；断言无 Qoder 素材/外部字体；补充组件测试
-- [ ] T037 响应式收尾：`apps/desktop/e2e/neutral-ui.spec.ts` 1024/960 三栏与折叠态、覆盖树焦点返回、预览拦截、长标题/路径/MIME 省略；截图 1024/960；无横向溢出断言
+- [ ] T037 响应式收尾：`apps/desktop/e2e/neutral-ui.spec.ts` 1024/960 三栏与折叠态、1280 预览态侧栏 rail 图标/展开入口、覆盖树焦点返回、预览拦截、长标题/路径/MIME 省略；截图 1024/960；无横向溢出断言
 - [ ] T038 性能证据：布局重算/scratch 聚合测量，输出 `.sdd/features/005-neutral-minimal-ui/acceptance/performance.json`（≤16ms/≤2s 目标；本地引擎基线）
-- [ ] T039 验收证据治理：最终截图集（home/chat/settings 1280、files 1920、files 1280 降级、overlay/blocked）尺寸/PII 校验；`.sdd/features/005-neutral-minimal-ui/acceptance/screenshots/` 入库与清单 manifest（acceptance-matrix 由 auditor 终审生成）
+- [ ] T039 验收证据治理：最终截图集（home/chat/settings 1280、chat 上下文展开版（非用户目录）、files 1920、files 1280 降级、overlay/blocked）尺寸/PII 校验；`.sdd/features/005-neutral-minimal-ui/acceptance/screenshots/` 入库与清单 manifest（acceptance-matrix 由 auditor 终审生成）
 - [ ] T040 L4 与文档：`npm run build -w @riccon/desktop` + Electron 启动探针（隔离 XDG）+ `typecheck`/`lint`；README 特性范围/旅程数同步（如适用）
 
 ---
