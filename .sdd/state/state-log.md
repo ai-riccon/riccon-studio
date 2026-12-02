@@ -108,3 +108,10 @@
 - 范围：T001–T005（shared scratch 类型/IPC 契约/theme tokens/layout 纯函数/文案与建议卡）；禁止 T006–T040。
 - 档位：L0 + L1 全量（baseline 830/830）+ L2 ipc-contract 定向；不跑 E2E。
 - 下一步：等待回调/报告 → lead 独立核验（L2 复跑、数字、勾选、范围）→ B2。
+
+## 2026-12-03 00:14 verify — B1 核验通过
+- 证据：批次报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B1.md`；commit `90e7cc9`（代码/tasks）+ `b9a55d7`（报告/skill-runs）；工作树干净。
+- Lead 独立复跑：L0 typecheck/lint PASS；L1 **854/854**（desktop 768 + shared 86，日志 `.sdd/state/verify-005-B1.log`）；L2 ipc-contract **7/7** + workspace-session **2/2**（9/9，真实引擎）。
+- 范围：tasks 仅 T001–T005 勾选（5/40）；`.sdd` 事实源/spec/plan/data-model/contracts 零修改；无 E2E 越权。
+- 观察：D2 三处全通道断言暂排除 createScratch → B2/T007 恢复；D4/D5 已入 risk_watch。
+- 下一步：派发 B2（T006–T010；幂等号 005-B2）。

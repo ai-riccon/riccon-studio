@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T00:01:00+08:00",
+  "updated_at": "2026-12-03T00:14:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
     "phase": "implement",
-    "gate": "门①通过；门②通过；G3 通过（0C/0H/0M）；首批基线 L0 PASS + L1 830/830",
-    "next": "等待 builder B1 报告（supervise 回调或 read/wait 核查）→ lead 独立核验（L2 复跑/数字/勾选/范围）→ 派发 B2（T006–T010）"
+    "gate": "门①通过；门②通过；G3 通过；B1 核验通过（L0 PASS / L1 854/854 / L2 9/9；T001–T005）",
+    "next": "派发 builder B2（T006–T010；批次幂等号 005-B2；开工 HEAD 以派发时 HEAD 为准）；恢复 D2 三处全通道断言"
   },
-  "head": "9b8c913",
+  "head": "b9a55d7",
   "speckit_version": "1.4.7",
-  "baseline": { "tier": "L0+L1（005 首批前）", "passed": 830, "total": 830, "at": "2026-12-03T00:00:00+08:00", "head": "9b8c913", "note": "typecheck PASS / lint PASS；L1 desktop 746/746 + shared 84/84 = 830/830（83+6 test files）；004 交付终局基线 893/894（L3+L4+L5）" },
+  "baseline": { "tier": "L0+L1（B1 核验）", "passed": 854, "total": 854, "at": "2026-12-03T00:13:00+08:00", "head": "b9a55d7", "note": "B1 后 L1 desktop 768/768 + shared 86/86 = 854/854；L0 typecheck/lint PASS；L2 ipc-contract 7/7 + workspace-session 2/2（lead 独立复跑）；首批前基线 830/830 @13cb350" },
   "gate3": { "approved_at": "2026-12-02T22:44:40+08:00", "approved_by": "user" },
   "delivery": { "merged_at": "2026-12-02T22:45:02+08:00", "merge_commit": "48c1c84" },
   "remote": { "name": "origin", "url": "https://github.com/ai-riccon/riccon-studio.git", "visibility": "private", "pushed_at": "2026-12-02T22:49:19+08:00", "push_authorized_by": "user" },
   "sessions": [
-    { "role": "builder", "sessionId": "d2d45df3-bfee-5700-a3d2-29a8a8ea33c0", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "implement", "batches": 1, "status": "running", "last_batch": "B1" },
+    { "role": "builder", "sessionId": "d2d45df3-bfee-5700-a3d2-29a8a8ea33c0", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "implement", "batches": 2, "status": "running", "last_batch": "B2" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
@@ -42,6 +42,9 @@
     "spec-kit 版本：1.4.7（004 R1 期间宿主自更新；用户裁决保留并允许后续官方升级；升级须记录版本与发生轮次）",
     "005 范围扩张：main/workspace 新增 scratch 创建/索引与 workspaces:* 契约增补（ADR-010）；命中 IPC/共享类型横切，converge 必查",
     "005 行为变更：启动不再恢复上次会话（Q11-B），需更新 002 us1 重启断言并声明非削弱；scratch 会话跨空间聚合为新读取路径",
-    "005 PII 风险：scratch 路径位于 userData（含本机用户名），侧栏/切换器/上下文来源不得展示绝对路径；验收截图使用非用户目录工作空间"
+    "005 PII 风险：scratch 路径位于 userData（含本机用户名），侧栏/切换器/上下文来源不得展示绝对路径；验收截图使用非用户目录工作空间",
+    "005 B1 风险：D2 三处全通道覆盖断言暂排除 workspaces:createScratch（main IPC/preload/integration）→ T007 必须移除排除并恢复全量断言",
+    "005 B1 风险：D4 旧 token 取色（warning-text 保留 #8f5d12；004 files 380 band 未改）→ T015/T021/T023 收口",
+    "005 B1 风险：D5 预览态 contextOpen 恒 false、treeOverlayOpen 仅 <1784 生效、<1000 回退非预览布局 → T022 核验"
   ]
 }
