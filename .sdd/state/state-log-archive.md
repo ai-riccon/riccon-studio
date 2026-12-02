@@ -797,3 +797,26 @@
 - 测试标准：v1.6.0（workspace/app-shell/settings/home/files 映射；neutral-ui E2E；us1 重启断言按 Q11-B 更新并声明非削弱）。
 - 下一步：G2 `/speckit-checklist`（门②前逐项处置）。
 
+
+## 2026-12-03 03:12 rotation — 005 门②至 G3 事件
+
+## 2026-12-02 23:53 gate2-ready — G2 checklist 53/53 处置完成
+- 真实 Skill 调用 `/speckit-checklist`（hooks no-op；check-prerequisites -Template ok）；生成 `checklists/ui-refactor.md` CHK001–053（8 类：完整性/清晰/一致/验收/场景/边界/NFR/假设/歧义）。
+- 逐项复核 53/53 通过；无豁免。回源修正：主页 Composer 附件/模型行为、scratch 无标题兜底、图片/二进制状态栏、scratch 聚合/布局性能量化、模型/Agent 徽标移除、切换器位置（spec FR-036/037/039/040 + SC-022 + plan）。
+- 门②材料就绪：spec/plan/research/data-model/contracts/quickstart + testing-standards v1.6.0 + 两份 checklist；state-lint/doc-lint 待复跑。
+- 下一步：提交门②材料请用户审批；批准后 `/speckit-tasks` → G3 `/speckit-analyze` → 分批实现。
+
+## 2026-12-02 23:55 gate2-approved — 005 门②通过
+- 用户回复「通过」；回写 testing-standards v1.6.0 门②通过；current phase=gate2→tasks。
+- 下一步：`/speckit-tasks`（真实 Skill 调用）→ G3 `/speckit-analyze` → 批次实现。
+
+## 2026-12-02 23:57 tasks — 005 任务分解落盘
+- 真实 Skill 调用 `/speckit-tasks`（hooks no-op；setup-tasks ok）；40 任务（T001–T040）/8 批（B1–B8，每批 5）；Data Model Field Coverage 10 行；E2E 仅定向，全套不预置。
+- 下一步：G3 `/speckit-analyze`（0 CRITICAL/0 HIGH 才可 implement；报告落盘 `.sdd/features/005-neutral-minimal-ui/analyze-report.md`）。
+
+## 2026-12-02 23:58 analyze — G3 通过（0C/0H/0M）
+- 真实 Skill 调用 `/speckit-analyze`（hooks no-op；check-prerequisites -RequireSpec -RequireTasks ok）；报告落盘 `.sdd/features/005-neutral-minimal-ui/analyze-report.md`。
+- G3 前自检修正 F1–F6：字段引用（HomeSuggestion/SettingsModalState/PreviewStatusMeta/CreateScratchResult）、T020 顺序、T030 去重、T039 职责、ChatHeader/图片状态栏/深色预留/长文本/素材断言任务增补；最终 0 CRITICAL/0 HIGH/0 MEDIUM，覆盖率 100%（12 需求/40 任务）。
+- 下一步：首批前基线（L0/L1）→ MCP 新开 spec-builder 派发 B1（T001–T005）。
+
+## 2026-12-03 00:01 baseline — 005 首批前基线
