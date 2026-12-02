@@ -84,3 +84,7 @@
 - 逐项复核 53/53 通过；无豁免。回源修正：主页 Composer 附件/模型行为、scratch 无标题兜底、图片/二进制状态栏、scratch 聚合/布局性能量化、模型/Agent 徽标移除、切换器位置（spec FR-036/037/039/040 + SC-022 + plan）。
 - 门②材料就绪：spec/plan/research/data-model/contracts/quickstart + testing-standards v1.6.0 + 两份 checklist；state-lint/doc-lint 待复跑。
 - 下一步：提交门②材料请用户审批；批准后 `/speckit-tasks` → G3 `/speckit-analyze` → 分批实现。
+
+## 2026-12-02 23:55 gate2-approved — 005 门②通过
+- 用户回复「通过」；回写 testing-standards v1.6.0 门②通过；current phase=gate2→tasks。
+- 下一步：`/speckit-tasks`（真实 Skill 调用）→ G3 `/speckit-analyze` → 批次实现。

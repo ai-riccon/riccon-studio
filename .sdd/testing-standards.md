@@ -115,4 +115,4 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | 2026-12-02 | v1.3.0 | 003 增补：main/models、renderer/models、settings（默认模型）的 L2 闭包映射；IPC 事件映射/settings schema 变更命中横切清单（converge 必查 002 E2E） | 门②通过（2026-12-02） |
 | 2026-12-02 | v1.4.0 | 003 交付后复盘：E2E 预算细化——跨特性闭包只跑受影响旧特性定向 spec，全套仅终局一次；tasks 不得写“全量 E2E/两轮”；全量复跑须用户批准并记录；文件标题版本对齐 v1.3.0→v1.4.0 | 用户 2026-12-02 批准（按 003 审计建议） |
 | 2026-12-02 | v1.5.0 | 004 增补：`main/files/**`、`renderer/files/**`、`main/menu/**`（打开工作区文件）的 L2 闭包映射；IPC `files:*` 契约与 AppShell 视图变更命中横切清单（converge 必查 002 壳/会话定向 E2E） | 门②通过（2026-12-02） |
-| 2026-12-02 | v1.6.0 | 005 增补：workspace scratch（`main/workspace/**`）、`renderer/app-shell/**` 六档断点/主页/顶栏、`renderer/settings/**` 模态、`renderer/home/**`、`renderer/files/**` 预览中栏/状态栏的映射；新增 `neutral-ui` E2E 定向；us1 重启断言按 Q11-B 更新（非削弱声明）；1920 四栏截图 | 门②（待批） |
+| 2026-12-02 | v1.6.0 | 005 增补：workspace scratch（`main/workspace/**`）、`renderer/app-shell/**` 六档断点/主页/顶栏、`renderer/settings/**` 模态、`renderer/home/**`、`renderer/files/**` 预览中栏/状态栏的映射；新增 `neutral-ui` E2E 定向；us1 重启断言按 Q11-B 更新（非削弱声明）；1920 四栏截图 | 门②通过（2026-12-02） |

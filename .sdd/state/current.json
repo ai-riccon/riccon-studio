@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T23:53:00+08:00",
+  "updated_at": "2026-12-02T23:56:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
-    "phase": "gate2",
-    "gate": "门①通过；G1 完成；plan 完成；G2 checklist 53/53（无豁免，7 项回源修正）",
-    "next": "用户审阅门②材料（spec/plan/research/data-model/contracts/quickstart + testing-standards v1.6.0 + checklists）；批准后执行 /speckit-tasks"
+    "phase": "tasks",
+    "gate": "门①通过；门②通过（用户批准 2026-12-02）；G1/G2/plan 完成",
+    "next": "执行 /speckit-tasks（feature=specs/005-neutral-minimal-ui；输入 plan/research/data-model/contracts/quickstart + 2 checklists；批次 ≤8/子代理 ≤5；E2E 预算）"
   },
   "head": "3a15e17",
   "speckit_version": "1.4.7",
