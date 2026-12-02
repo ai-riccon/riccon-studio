@@ -88,3 +88,7 @@
 ## 2026-12-02 23:55 gate2-approved — 005 门②通过
 - 用户回复「通过」；回写 testing-standards v1.6.0 门②通过；current phase=gate2→tasks。
 - 下一步：`/speckit-tasks`（真实 Skill 调用）→ G3 `/speckit-analyze` → 批次实现。
+
+## 2026-12-02 23:57 tasks — 005 任务分解落盘
+- 真实 Skill 调用 `/speckit-tasks`（hooks no-op；setup-tasks ok）；40 任务（T001–T040）/8 批（B1–B8，每批 5）；Data Model Field Coverage 10 行；E2E 仅定向，全套不预置。
+- 下一步：G3 `/speckit-analyze`（0 CRITICAL/0 HIGH 才可 implement；报告落盘 `.sdd/features/005-neutral-minimal-ui/analyze-report.md`）。
