@@ -179,3 +179,10 @@
 - R-MCP-03：两处“操作未获得授权”（直启 server、git checkout --）由安全分类器拦截；builder 改用 Node 探针与 git show 恢复，无影响，已登记。
 - 上下文：builder 自报“已较长、建议新会话”→ 按 R-SES-04 轮换，新开 builder 会话派发 B3。
 - 下一步：B3（T011–T014，US1 浏览）新会话派发。
+
+## 2026-12-02 20:28 session-rotation — 004 builder 轮换（B2 → B3）
+- 旧会话：`74aa27d7-04d9-5bb7-a7d6-87a58ce3d151`（B1–B2，2 批）→ stopped（R-SES-04 自报上下文已较长）。
+- 新会话：`c1846860-f199-5c16-a039-e08e9dd31987`（spec-builder，MCP，supervise）→ 批次 3，last_batch 004-B3。
+- 范围：T011–T014（US1 浏览：FileTree/FilePanel/入口接线/E2E 基座）；T015–T028 禁止。
+- 档位：L0 + L1 全量 + renderer 单元闭包 + `file-panel.spec.ts --grep US1`（真实引擎/隔离 XDG）；无 build/L2。
+- 下一步：等待 B3 回调 → 核验报告/数字/E2E → B4（T015–T018）。
