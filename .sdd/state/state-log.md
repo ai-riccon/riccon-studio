@@ -63,3 +63,7 @@
 - 用户回复「通过」（方案 A + Q10-C/Q11-B/Q12-A + Q2–Q8 推荐）。
 - 回写：requirements 005 变更记录门①（待批→通过）；architecture 005 变更记录与 ADR-010 索引状态；ADR-010 状态 接受。
 - 阶段：phase=gate1 → specify；下一步执行 `/speckit-specify`（真实 Skill 调用）→ G1 clarify。
+
+## 2026-12-02 23:48 specify — 005 spec 落盘
+- 真实 Skill 调用 `/speckit-specify`（hooks no-op；resolve-template ok）；`specs/005-neutral-minimal-ui/spec.md`（US1–US5、FR-036~041 子项、SC-019~022、Edge/Assumptions/Out of Scope）与 `checklists/requirements.md`（16/16）落盘；`.specify/feature.json` 钉住 005。
+- 下一步：G1 `/speckit-clarify`（≤5 问；事实源可答者代答并记录依据）。

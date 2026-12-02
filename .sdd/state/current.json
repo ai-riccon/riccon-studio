@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T23:47:00+08:00",
+  "updated_at": "2026-12-02T23:48:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
-    "phase": "specify",
-    "gate": "门①通过（用户批准 2026-12-02）；方案 A + 默认临时工作空间（Q10-C/Q11-B/Q12-A）",
-    "next": "执行 /speckit-specify（feature=specs/005-neutral-minimal-ui；输入 .sdd FR-036~041/SC-019~022/NFR-013/014 + design-decisions + architecture UI/UX + ADR-010）；随后 G1 /speckit-clarify"
+    "phase": "clarify",
+    "gate": "门①通过（2026-12-02）；specify 完成（spec + requirements checklist 16/16）",
+    "next": "执行 G1 /speckit-clarify（feature=specs/005-neutral-minimal-ui；焦点=四栏断点边界/scratch 降级/设置模态小窗/建议卡无模型/覆盖树焦点）"
   },
   "head": "3a15e17",
   "speckit_version": "1.4.7",
