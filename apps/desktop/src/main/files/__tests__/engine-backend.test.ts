@@ -313,6 +313,95 @@ describe('engine file backend — read', () => {
   })
 })
 
+describe('engine file backend — external-mode boundary hardening (T025)', () => {
+  it('serves browse/preview/search with null metadata in one external-mode flow', async () => {
+    const { client, listCalls, findCalls, readCalls } = makeClient({
+      list: async () => ({
+        data: [entry('src/nested', 'directory'), entry('src/hello.ts', 'file')]
+      }),
+      find: async () => ({ data: [entry('src/hello.ts', 'file')] }),
+      read: async () => encoder.encode('export const hello = 1\n')
+    })
+    const backend = makeBackend(client)
+
+    const listing = await backend.list({ rootDir: 'D:/ws/a', directory: 'src' })
+    expect(listing.entries).toEqual([
+      { path: 'src/nested', name: 'nested', type: 'directory' },
+      { path: 'src/hello.ts', name: 'hello.ts', type: 'file' }
+    ])
+
+    const preview = await backend.read({ rootDir: 'D:/ws/a', path: 'src/hello.ts' })
+    expect(preview.kind).toBe('text')
+    expect(preview.size).toBeNull()
+    expect(preview.modifiedAt).toBeNull()
+    if (preview.kind === 'text') {
+      expect(preview.text).toContain('export const hello')
+    }
+
+    const found = await backend.find({ rootDir: 'D:/ws/a', query: 'hello', limit: 50 })
+    expect(found.entries).toEqual([{ path: 'src/hello.ts', name: 'hello.ts', type: 'file' }])
+    expect(found.truncated).toBe(false)
+
+    // location.directory 始终固定为活动工作空间
+    for (const call of [...listCalls, ...findCalls, ...readCalls] as Array<{
+      location: { directory: string }
+    }>) {
+      expect(call.location.directory).toBe('D:/ws/a')
+    }
+  })
+
+  it('surfaces FILE_ENGINE_UNAVAILABLE with retry and recovers once the engine is back', async () => {
+    const { client } = makeClient({
+      list: async () => ({ data: [entry('README.md', 'file')] }),
+      read: async () => encoder.encode('back online')
+    })
+    let available = false
+    const backend = createEngineFileBackend({
+      getConnection: async () => {
+        if (!available) {
+          throw new Error('ECONNREFUSED')
+        }
+        return CONNECTION
+      },
+      createClient: async () => client
+    })
+
+    const down = await caught(backend.list({ rootDir: 'D:/ws/a', directory: '' }))
+    expect(down.code).toBe('FILE_ENGINE_UNAVAILABLE')
+    expect(down.action).toBe('retry')
+    expect(down.message).toContain('重试')
+
+    // 引擎恢复后同一实例可直接重试（无缓存失败态）
+    available = true
+    const listing = await backend.list({ rootDir: 'D:/ws/a', directory: '' })
+    expect(listing.entries).toEqual([{ path: 'README.md', name: 'README.md', type: 'file' }])
+    const preview = await backend.read({ rootDir: 'D:/ws/a', path: 'README.md' })
+    expect(preview.kind).toBe('text')
+    expect(preview.size).toBeNull()
+  })
+
+  it('maps a file that vanished between list and read to FILE_NOT_FOUND', async () => {
+    const { client } = makeClient({
+      list: async (input) => {
+        if (input.path !== undefined) {
+          // P3 探针口径：引擎 list 对文件/不存在路径抛 Directory not found
+          throw new Error(`Directory not found: ${input.path}`)
+        }
+        return { data: [entry('gone.txt', 'file')] }
+      },
+      read: async () => {
+        throw Object.assign(new Error('File not found: gone.txt'), { status: 404 })
+      }
+    })
+    const backend = makeBackend(client)
+    const listing = await backend.list({ rootDir: 'D:/ws/a', directory: '' })
+    expect(listing.entries.map((item) => item.path)).toEqual(['gone.txt'])
+    expect((await caught(backend.read({ rootDir: 'D:/ws/a', path: 'gone.txt' }))).code).toBe(
+      'FILE_NOT_FOUND'
+    )
+  })
+})
+
 describe('engine file backend — read-only surface', () => {
   it('exposes only list/read/find', () => {
     const backend = makeBackend(makeClient().client) as unknown as Record<string, unknown>

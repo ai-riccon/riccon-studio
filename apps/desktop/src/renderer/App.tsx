@@ -26,6 +26,7 @@ import { useEngine } from './app-shell/useEngine'
 import ContextPanel from './context-panel/ContextPanel'
 import FilePanel from './files/FilePanel'
 import FilePreview from './files/FilePreview'
+import { hasOpenAntdOverlay, shouldClosePreviewOnEscape } from './files/a11y'
 import {
   fileContextCopyText,
   toFileActionInput,
@@ -442,6 +443,33 @@ export default function App(): JSX.Element {
     })
     return off
   }, [])
+
+  // 004 T026：Esc 返回/关闭预览（焦点常在文件树 → 窗口级监听；浮层打开时让位给浮层自身）
+  useEffect(() => {
+    if (!filePreviewActive) {
+      return
+    }
+    const scope = globalThis as unknown as {
+      addEventListener?: (type: 'keydown', listener: (event: KeyboardEvent) => void) => void
+      removeEventListener?: (type: 'keydown', listener: (event: KeyboardEvent) => void) => void
+      document?: Document | null
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (
+        !shouldClosePreviewOnEscape(event, {
+          overlayOpen: hasOpenAntdOverlay(scope.document ?? null)
+        })
+      ) {
+        return
+      }
+      event.preventDefault()
+      filesView.closePreview()
+    }
+    scope.addEventListener?.('keydown', onKeyDown)
+    return () => {
+      scope.removeEventListener?.('keydown', onKeyDown)
+    }
+  }, [filePreviewActive, filesView])
 
   const updateActiveSelection = (path: string, sessionID: string | null): void => {
     setActiveSessionID(sessionID)

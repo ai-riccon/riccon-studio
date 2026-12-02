@@ -118,6 +118,48 @@ describe('FileTree — lazy tree data', () => {
   })
 })
 
+describe('FileTree — boundary hardening (T025)', () => {
+  it('maps a large directory without truncation or reordering', () => {
+    const entries: FileEntryView[] = []
+    for (let index = 0; index < 400; index += 1) {
+      entries.push(entry(`large/file-${String(index).padStart(3, '0')}.txt`, 'file'))
+    }
+    entries.push(entry('large/dir-a', 'directory'))
+    entries.push(entry('large/dir-b', 'directory'))
+
+    const nodes = buildFileTreeData({ '': entries })
+    expect(nodes).toHaveLength(entries.length)
+    expect(nodes[0]?.key).toBe('large/dir-a')
+    expect(nodes[1]?.key).toBe('large/dir-b')
+    expect(nodes.at(-1)?.key).toBe('large/file-399.txt')
+  })
+
+  it('walks a deep nested chain (24 levels) and keeps leaf selectable', () => {
+    const childrenByPath: Record<string, FileEntryView[]> = {}
+    const segments: string[] = []
+    for (let depth = 0; depth < 24; depth += 1) {
+      const parent = segments.join('/')
+      segments.push(`d${depth}`)
+      childrenByPath[parent] = [entry(segments.join('/'), 'directory')]
+    }
+    childrenByPath[segments.join('/')] = [entry(`${segments.join('/')}/leaf.txt`, 'file')]
+
+    let nodes = buildFileTreeData(childrenByPath)
+    let expectedPath = ''
+    for (let depth = 0; depth < 24; depth += 1) {
+      expectedPath = expectedPath === '' ? `d${depth}` : `${expectedPath}/d${depth}`
+      expect(nodes).toHaveLength(1)
+      expect(nodes[0]?.key).toBe(expectedPath)
+      expect(nodes[0]?.selectable).toBe(false)
+      nodes = (nodes[0]?.children as typeof nodes) ?? []
+    }
+    expect(nodes).toHaveLength(1)
+    expect(nodes[0]?.key).toBe(`${expectedPath}/leaf.txt`)
+    expect(nodes[0]?.isLeaf).toBe(true)
+    expect(nodes[0]?.selectable).toBe(true)
+  })
+})
+
 describe('FileTree — static structure', () => {
   it('renders an accessible tree container', () => {
     const html = renderToStaticMarkup(

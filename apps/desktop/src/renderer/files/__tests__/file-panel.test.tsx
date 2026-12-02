@@ -148,6 +148,21 @@ describe('FilePanel — loading/empty/error states', () => {
     expect(html).toContain('aria-busy="false"')
   })
 
+  it('surfaces the engine-unavailable error with a retry action (T025)', () => {
+    const html = render({
+      view: makeView({
+        error: {
+          code: 'FILE_ENGINE_UNAVAILABLE',
+          message: '无法从引擎读取文件，请稍后重试',
+          action: 'retry'
+        }
+      })
+    })
+    expect(html).toContain('加载文件失败')
+    expect(html).toContain('无法从引擎读取文件，请稍后重试')
+    expect(html).toContain('重试')
+  })
+
   it('shows the error alert with a retry action', () => {
     const html = render({
       view: makeView({

@@ -229,6 +229,25 @@ describe('FilePreview — actions and lifecycle states', () => {
     expect(html).not.toContain('ric-file-preview__line-number')
   })
 
+  it('renders the engine-unavailable error with a retry action (T025)', () => {
+    const html = render({
+      state: {
+        ...createInitialFilePreviewState(),
+        status: 'error',
+        target: { directory: 'D:/ws', path: 'README.md' },
+        error: {
+          code: 'FILE_ENGINE_UNAVAILABLE',
+          message: '无法从引擎读取文件，请稍后重试',
+          action: 'retry'
+        },
+        requestSeq: 4
+      }
+    })
+    expect(html).toContain('预览失败')
+    expect(html).toContain('无法从引擎读取文件，请稍后重试')
+    expect(html).toMatch(/重\s*试/)
+  })
+
   it('renders an honest idle hint without a target', () => {
     const html = render({ state: createInitialFilePreviewState() })
     expect(html).toContain('选择文件以查看预览')

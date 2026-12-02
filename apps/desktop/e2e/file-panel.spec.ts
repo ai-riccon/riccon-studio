@@ -1,4 +1,4 @@
-import { mkdir, rm } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { test, expect } from './fixtures/app'
@@ -19,10 +19,13 @@ import { createTempWorkspace } from './fixtures/workspace'
 test.describe.configure({ mode: 'serial' })
 
 // e2e/ → desktop → apps → repo 根
-const acceptanceDir = path.resolve(
+const acceptanceRoot = path.resolve(
   __dirname,
-  '../../../.sdd/features/004-workspace-file-panel/acceptance/screenshots'
+  '../../../.sdd/features/004-workspace-file-panel/acceptance'
 )
+const acceptanceDir = path.join(acceptanceRoot, 'screenshots')
+/** T027 性能证据（SC-008 本地引擎基线）。 */
+const performancePath = path.join(acceptanceRoot, 'performance.json')
 
 interface BridgeWindow {
   riccon: {
@@ -107,6 +110,22 @@ async function openFilesPanel(window: Page): Promise<void> {
 test.beforeAll(async () => {
   await mkdir(acceptanceDir, { recursive: true })
 })
+
+/** T027：等待条件成立并返回耗时（10ms 轮询，降低测量过冲）。 */
+async function waitUntil(
+  probe: () => Promise<boolean>,
+  timeoutMs: number,
+  label: string
+): Promise<number> {
+  const startedAt = Date.now()
+  while (Date.now() - startedAt <= timeoutMs) {
+    if (await probe()) {
+      return Date.now() - startedAt
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+  throw new Error(`${label} 未在 ${timeoutMs}ms 内完成`)
+}
 
 test('US1：无工作空间时打开文件面板显示引导并可切回上下文', async ({ app, window }) => {
   await waitEngineReady(window)
@@ -458,6 +477,403 @@ test('US4：右键菜单复制路径/相对路径且仅本地动作可见', asyn
 
     // 资源管理器/系统打开未实际触发：无错误提示（仅可见性断言）
     await expect(window.locator('.ant-message-error')).toHaveCount(0)
+  } finally {
+    await workspace.cleanup()
+  }
+})
+
+/**
+ * 004 T026 E2E（FR-016(k)/SC-008 可访问性与响应式）：
+ * - 键盘可达：Tab 进入文件树（焦点可见 2px accent）→ 方向键移动 → Enter 打开预览
+ * - Esc 返回对话；对话画布恢复
+ * - 对比度：预览正文/树行名称 vs 面板底色满足 WCAG AA（≥4.5）
+ * - 1024×768：右栏文件面板保持 360–400px、预览不破版（无横向溢出）
+ * 截图：us5-keyboard-preview-1280.png、us5-responsive-1024.png（新文件，不改既有验收截图）。
+ */
+test('US5：键盘打开预览/Esc 返回/焦点可见/对比度与 1024×768 响应式', async ({
+  app,
+  window
+}) => {
+  await waitEngineReady(window)
+  await resizeWindow(app, window, 1280, 800)
+
+  const workspace = await createTempWorkspace({})
+  try {
+    await seedFilesWorkspace(workspace)
+    await openWorkspace(window, workspace.path)
+    await openFilesPanel(window)
+
+    // 键盘路径：筛选框 → Tab（刷新）→ Tab（树；rc-tree 焦点落在树内无障碍 input）
+    await window.getByPlaceholder('筛选文件…').click()
+    await window.keyboard.press('Tab')
+    await window.keyboard.press('Tab')
+    const focusInfo = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        document: {
+          activeElement: {
+            closest: (selector: string) => unknown
+          } | null
+        }
+      }
+      const active = view.document.activeElement
+      return {
+        insideTree:
+          active !== null && active.closest('.ric-file-tree') !== null
+      }
+    })
+    expect(focusInfo.insideTree).toBe(true)
+
+    // 方向键移动活动节点至 README.md（文件）→ Enter 打开预览（键盘与鼠标同一路径）
+    const activeTreePath = async (): Promise<string | null> =>
+      await window.evaluate(() => {
+        const view = globalThis as unknown as {
+          document: {
+            querySelector: (selector: string) => {
+              getAttribute: (name: string) => string | null
+            } | null
+          }
+        }
+        return (
+          view.document
+            .querySelector('.ant-tree-treenode-active [data-path]')
+            ?.getAttribute('data-path') ?? null
+        )
+      })
+    for (let attempt = 0; attempt < 15; attempt += 1) {
+      if ((await activeTreePath()) === 'README.md') {
+        break
+      }
+      await window.keyboard.press('ArrowDown')
+    }
+    await expect.poll(activeTreePath).toBe('README.md')
+
+    // 焦点可见：活动树行获得 2px accent 焦点环（:focus-within 落到可见行）
+    const readActiveOutline = async (): Promise<{
+      outlineWidth: string
+      outlineStyle: string
+      outlineColor: string
+      outlineOffset: string
+    }> =>
+      await window.evaluate(() => {
+        const view = globalThis as unknown as {
+          document: { querySelector: (selector: string) => unknown }
+          getComputedStyle: (element: unknown) => {
+            outlineWidth: string
+            outlineStyle: string
+            outlineColor: string
+            outlineOffset: string
+          }
+        }
+        const activeRow = view.document.querySelector(
+          '.ric-file-tree .ant-tree-treenode-active .ant-tree-node-content-wrapper'
+        )
+        if (activeRow === null) {
+          throw new Error('未找到活动树行')
+        }
+        const style = view.getComputedStyle(activeRow)
+        return {
+          outlineWidth: style.outlineWidth,
+          outlineStyle: style.outlineStyle,
+          outlineColor: style.outlineColor.replace(/\s+/g, ''),
+          outlineOffset: style.outlineOffset
+        }
+      })
+    // AntD 行样式带 160ms transition（outline 随颜色/偏移过渡）：轮询至终值再断言
+    await expect.poll(async () => (await readActiveOutline()).outlineColor).toBe(
+      'rgb(14,159,110)'
+    )
+    const activeOutline = await readActiveOutline()
+    expect(activeOutline.outlineStyle).toBe('solid')
+    expect(Number.parseFloat(activeOutline.outlineWidth)).toBeGreaterThanOrEqual(2)
+    expect(Number.parseFloat(activeOutline.outlineOffset)).toBeGreaterThanOrEqual(2)
+
+    await window.keyboard.press('Enter')
+
+    const preview = window.locator('.ric-file-preview')
+    await expect(preview).toHaveAttribute('data-kind', 'text')
+    await expect(preview.locator('.ric-file-preview__line-text').first()).toContainText(
+      '# Riccon files fixture'
+    )
+
+    // 对比度（WCAG AA）：预览正文 & 树行名称 vs 面板底色
+    const contrast = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        document: { querySelector: (selector: string) => unknown }
+        getComputedStyle: (element: unknown) => { color: string; backgroundColor: string }
+      }
+      const parse = (value: string): [number, number, number] | null => {
+        const match = value.match(/rgba?\(([^)]+)\)/)
+        if (match === null) {
+          return null
+        }
+        const parts = (match[1] ?? '').split(',').map((part) => Number(part.trim()))
+        if (parts.length < 3 || parts.slice(0, 3).some((part) => Number.isNaN(part))) {
+          return null
+        }
+        return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0]
+      }
+      const luminance = (rgb: [number, number, number]): number => {
+        const channel = (value: number): number => {
+          const normalized = value / 255
+          return normalized <= 0.04045
+            ? normalized / 12.92
+            : Math.pow((normalized + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2])
+      }
+      const ratio = (foreground: unknown, background: unknown): number => {
+        const fg = parse(view.getComputedStyle(foreground).color)
+        const bg = parse(view.getComputedStyle(background).backgroundColor)
+        if (fg === null || bg === null) {
+          throw new Error('无法解析对比度颜色')
+        }
+        const first = luminance(fg)
+        const second = luminance(bg)
+        return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+      }
+      const panel = view.document.querySelector('.ric-context--files')
+      const previewLine = view.document.querySelector('.ric-file-preview__line-text')
+      const treeName = view.document.querySelector('.ric-file-tree__name')
+      return {
+        previewText: ratio(previewLine, panel),
+        treeName: ratio(treeName, panel)
+      }
+    })
+    expect(contrast.previewText).toBeGreaterThanOrEqual(4.5)
+    expect(contrast.treeName).toBeGreaterThanOrEqual(4.5)
+
+    // 键盘打开预览 + 树行焦点环取证（不调用 blur 版 screenshot helper）
+    await window.screenshot({ path: path.join(acceptanceDir, 'us5-keyboard-preview-1280.png') })
+
+    // Esc 返回对话（预览关闭、对话画布恢复、树状态保留）
+    await window.keyboard.press('Escape')
+    await expect(window.locator('.ric-chat__preview')).toHaveCount(0)
+    await expect(window.locator('.ric-chat__body')).toBeVisible()
+    await expect(window.locator('.ric-file-tree')).toBeVisible()
+
+    // 1024×768：右栏文件面板保持 360–400px；预览不破版（无横向溢出）
+    await resizeWindow(app, window, 1024, 768)
+    await expect(window.locator('[aria-label="工作区文件面板"]')).toBeVisible()
+    const panelWidth = await window
+      .locator('.ric-context--files')
+      .evaluate((node) => (node as unknown as { getBoundingClientRect(): { width: number } }).getBoundingClientRect().width)
+    expect(panelWidth).toBeGreaterThanOrEqual(360)
+    expect(panelWidth).toBeLessThanOrEqual(400)
+
+    await window.locator('.ric-file-tree [data-path="README.md"]').click()
+    await expect(window.locator('.ric-file-preview')).toHaveAttribute('data-kind', 'text')
+    const overflow = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        innerWidth: number
+        document: { documentElement: { scrollWidth: number } }
+      }
+      return {
+        scrollWidth: view.document.documentElement.scrollWidth,
+        innerWidth: view.innerWidth
+      }
+    })
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1)
+    await screenshot(window, 'us5-responsive-1024.png')
+  } finally {
+    await workspace.cleanup()
+  }
+})
+
+/**
+ * 004 T027 性能证据（SC-008 本地引擎基线）：
+ * - 浏览：打开面板 → 根层条目可见；刷新 → 新条目可见
+ * - 展开：首次展开目录 → 子条目可见
+ * - 预览：点击文本/图片 → 内容可见
+ * - 搜索：输入 → 结果可见（含 300ms 防抖）
+ * 计时口径：Playwright 驱动真实 Electron + 真实 opencode 引擎；Date.now() 环绕 UI 动作 +
+ * 10ms 轮询可见性（含 IPC/渲染开销，属保守上界）。结果写入 acceptance/performance.json。
+ */
+test('US5：性能基线（浏览/展开/预览/搜索，SC-008）', async ({ app, window }) => {
+  await waitEngineReady(window)
+  await resizeWindow(app, window, 1280, 800)
+
+  const thresholds = {
+    openPanelMs: 1000,
+    refreshRootMs: 1000,
+    expandDirectoryMs: 500,
+    textPreviewMs: 1000,
+    imagePreviewMs: 1500,
+    searchMs: 1000
+  }
+  const samples: Record<keyof typeof thresholds, number[]> = {
+    openPanelMs: [],
+    refreshRootMs: [],
+    expandDirectoryMs: [],
+    textPreviewMs: [],
+    imagePreviewMs: [],
+    searchMs: []
+  }
+
+  const workspace = await createTempWorkspace({})
+  try {
+    await seedFilesWorkspace(workspace)
+    await openWorkspace(window, workspace.path)
+
+    const tree = window.locator('.ric-file-tree')
+
+    // 浏览：打开面板 → 根层可见
+    {
+      const startedAt = Date.now()
+      await window.getByLabel('打开工作区文件').click()
+      await expect(window.locator('[aria-label="工作区文件面板"]')).toBeVisible()
+      await waitUntil(
+        async () => (await tree.locator('[data-path="README.md"]').count()) > 0,
+        5000,
+        '浏览根目录'
+      )
+      samples.openPanelMs.push(Date.now() - startedAt)
+    }
+
+    // 浏览：创建新文件 → 刷新 → 新条目可见（真实重载根目录，两次样本）
+    for (let index = 0; index < 2; index += 1) {
+      const created = `perf-refresh-${index}.txt`
+      await workspace.writeFile(created, `refresh ${index}`)
+      const startedAt = Date.now()
+      await window.getByLabel('刷新').click()
+      await waitUntil(
+        async () => (await tree.locator(`[data-path="${created}"]`).count()) > 0,
+        5000,
+        `刷新根目录 ${created}`
+      )
+      samples.refreshRootMs.push(Date.now() - startedAt)
+    }
+
+    // 展开：三次首次展开（src → nested → deep），每次真实 files:list
+    const expandChain: Array<[string, string]> = [
+      ['src', 'src/hello.ts'],
+      ['src/nested', 'src/nested/deep'],
+      ['src/nested/deep', 'src/nested/deep/deep.txt']
+    ]
+    for (const [directoryPath, childPath] of expandChain) {
+      const startedAt = Date.now()
+      await tree.locator(`[data-path="${directoryPath}"]`).click()
+      await waitUntil(
+        async () => (await tree.locator(`[data-path="${childPath}"]`).count()) > 0,
+        5000,
+        `展开 ${directoryPath}`
+      )
+      samples.expandDirectoryMs.push(Date.now() - startedAt)
+    }
+
+    // 文本预览：三个文件各一次（含 Esc 关闭，打开→内容可见）
+    for (const filePath of ['README.md', 'src/hello.ts', 'src/nested/deep/deep.txt']) {
+      const startedAt = Date.now()
+      await tree.locator(`[data-path="${filePath}"]`).click()
+      await waitUntil(
+        async () =>
+          (await window
+            .locator('.ric-file-preview[data-kind="text"] .ric-file-preview__line-text')
+            .count()) > 0,
+        5000,
+        `文本预览 ${filePath}`
+      )
+      samples.textPreviewMs.push(Date.now() - startedAt)
+      await window.keyboard.press('Escape')
+      await expect(window.locator('.ric-chat__preview')).toHaveCount(0)
+    }
+
+    // 图片预览：同一图片三次（Blob URL + 自然尺寸就绪）
+    for (let index = 0; index < 3; index += 1) {
+      const startedAt = Date.now()
+      await tree.locator('[data-path="image.png"]').click()
+      await waitUntil(
+        async () =>
+          (await window.locator('.ric-file-preview[data-kind="image"] img').count()) > 0 &&
+          (await window
+            .locator('.ric-file-preview[data-kind="image"] img')
+            .evaluate((node) => (node as unknown as { naturalWidth: number }).naturalWidth)) > 0,
+        5000,
+        '图片预览'
+      )
+      samples.imagePreviewMs.push(Date.now() - startedAt)
+      await window.keyboard.press('Escape')
+      await expect(window.locator('.ric-chat__preview')).toHaveCount(0)
+    }
+
+    // 搜索：三次查询（含 300ms 防抖）
+    const searchCases: Array<[string, string]> = [
+      ['unique-needle', 'unique-needle.txt'],
+      ['match-file-00', 'many/match-file-00.txt'],
+      ['big.txt', 'big.txt']
+    ]
+    const filter = window.getByPlaceholder('筛选文件…')
+    for (const [query, expectedPath] of searchCases) {
+      const startedAt = Date.now()
+      await filter.fill(query)
+      await waitUntil(
+        async () =>
+          (await window.locator(`.ric-file-search__row[data-path="${expectedPath}"]`).count()) > 0,
+        5000,
+        `搜索 ${query}`
+      )
+      samples.searchMs.push(Date.now() - startedAt)
+      await filter.fill('')
+      await expect(tree).toBeVisible()
+    }
+
+    // 汇总 + 阈值对照（SC-008），落盘 acceptance/performance.json
+    const electronVersion = await app.evaluate(() => process.versions.electron ?? null)
+    const appVersion = await app.evaluate(({ app: electronApp }) => electronApp.getVersion())
+    const engineStatus = await window.locator('.ric-status').innerText()
+    const summarize = (values: number[]) => ({
+      samples: values,
+      min: Math.min(...values),
+      max: Math.max(...values),
+      mean: Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10
+    })
+    const summary = {
+      openPanel: summarize(samples.openPanelMs),
+      refreshRoot: summarize(samples.refreshRootMs),
+      expandDirectory: summarize(samples.expandDirectoryMs),
+      textPreview: summarize(samples.textPreviewMs),
+      imagePreview: summarize(samples.imagePreviewMs),
+      search: summarize(samples.searchMs)
+    }
+    const pass =
+      summary.openPanel.max <= thresholds.openPanelMs &&
+      summary.refreshRoot.max <= thresholds.refreshRootMs &&
+      summary.expandDirectory.max <= thresholds.expandDirectoryMs &&
+      summary.textPreview.max <= thresholds.textPreviewMs &&
+      summary.imagePreview.max <= thresholds.imagePreviewMs &&
+      summary.search.max <= thresholds.searchMs
+    await mkdir(acceptanceRoot, { recursive: true })
+    await writeFile(
+      performancePath,
+      `${JSON.stringify(
+        {
+          feature: '004-workspace-file-panel',
+          task: 'T027',
+          generatedAt: new Date().toISOString(),
+          method:
+            'Playwright 驱动真实 Electron + 真实 opencode 引擎；Date.now() 环绕 UI 动作 + 10ms 轮询目标可见（含 IPC/渲染开销，保守上界）；窗口内容尺寸 1280×800',
+          environment: {
+            platform: process.platform,
+            electron: electronVersion,
+            app: appVersion,
+            engineStatus
+          },
+          thresholds,
+          samples,
+          summary,
+          pass
+        },
+        null,
+        2
+      )}\n`,
+      'utf8'
+    )
+
+    expect(summary.openPanel.max).toBeLessThanOrEqual(thresholds.openPanelMs)
+    expect(summary.refreshRoot.max).toBeLessThanOrEqual(thresholds.refreshRootMs)
+    expect(summary.expandDirectory.max).toBeLessThanOrEqual(thresholds.expandDirectoryMs)
+    expect(summary.textPreview.max).toBeLessThanOrEqual(thresholds.textPreviewMs)
+    expect(summary.imagePreview.max).toBeLessThanOrEqual(thresholds.imagePreviewMs)
+    expect(summary.search.max).toBeLessThanOrEqual(thresholds.searchMs)
   } finally {
     await workspace.cleanup()
   }

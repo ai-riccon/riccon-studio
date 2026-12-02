@@ -301,12 +301,19 @@ export default function FileTree(props: FileTreeProps): React.JSX.Element {
   const handleClick = (_event: React.MouseEvent, node: { key: React.Key }): void => {
     const key = String(node.key)
     const entry = entryByPath.get(key)
-    if (entry === undefined) {
-      return
-    }
-    if (entry.type === 'directory') {
+    if (entry !== undefined && entry.type === 'directory') {
       props.onToggleExpand(key)
-    } else {
+    }
+    // 文件点击由 onSelect 处理（鼠标与键盘 Enter 共用同一路径，T026）
+  }
+
+  const handleSelect = (
+    _selectedKeys: React.Key[],
+    info: { node: { key: React.Key } }
+  ): void => {
+    const key = String(info.node.key)
+    const entry = entryByPath.get(key)
+    if (entry !== undefined && entry.type === 'file') {
       props.onSelect(entry)
     }
   }
@@ -321,6 +328,7 @@ export default function FileTree(props: FileTreeProps): React.JSX.Element {
         selectedKeys={props.selectedPath !== null && props.selectedPath !== undefined ? [props.selectedPath] : []}
         onExpand={handleExpand}
         onClick={handleClick}
+        onSelect={handleSelect}
         blockNode
         selectable
         tabIndex={0}

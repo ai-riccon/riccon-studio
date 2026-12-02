@@ -248,6 +248,14 @@ body {
   flex-direction: column;
   min-height: 0;
   background: var(--ric-surface);
+  container-type: inline-size;
+}
+
+/* 004 T026：窄画布（如 1024 展开右栏文件面板）优先保留路径面包屑，隐藏次要元信息 */
+@container (max-width: 560px) {
+  .ric-file-preview__meta {
+    display: none;
+  }
 }
 
 .ric-chat__preview-body {
@@ -439,6 +447,14 @@ body {
 .ric-file-search__row[data-selected='true'] {
   background: var(--ric-accent-soft);
   font-weight: 600;
+}
+
+/* 004 T026：文件面板键盘焦点可见（2px accent；NFR-012）
+ * rc-tree 把焦点放在树内隐藏 input 上，故用 :focus-within 将焦点环落到活动树行 */
+.ric-file-search__row:focus-visible,
+.ric-file-tree .ant-tree:focus-within .ant-tree-treenode-active .ant-tree-node-content-wrapper {
+  outline: 2px solid var(--ric-accent);
+  outline-offset: 2px;
 }
 
 .ric-file-search__path {

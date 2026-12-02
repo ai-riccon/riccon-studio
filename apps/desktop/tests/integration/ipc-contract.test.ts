@@ -339,7 +339,9 @@ describe('004 files IPC registration (T007 assembly smoke)', () => {
           opened.push(path)
           return ''
         }
-      }
+      },
+      // T025：files:open 仅普通文件（fake 目标按文件放行）
+      statPath: async () => ({ isFile: () => true, isDirectory: () => false })
     })
     registry.install()
 

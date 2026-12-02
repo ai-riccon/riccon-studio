@@ -545,6 +545,85 @@ describe('files controller — open file preview', () => {
     expect(controller.getPreviewState().preview?.path).toBe('b.txt')
   })
 
+  it('drops a stale failure after a newer file already resolved (rapid switching)', async () => {
+    const first = deferred<FileTextPreview | RError>()
+    const second = deferred<FileTextPreview | RError>()
+    const read = vi
+      .fn<() => Promise<FileTextPreview | RError>>()
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+    const controller = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws'
+    })
+
+    controller.openFile(file('a.txt'))
+    controller.openFile(file('b.txt'))
+    second.resolve(textPreview('b.txt'))
+    await flush()
+    expect(controller.getPreviewState().status).toBe('ready')
+
+    // 先发起但后返回的失败不得覆盖已展示的新结果
+    first.resolve({ code: 'FILE_ENGINE_UNAVAILABLE', message: '引擎不可用', action: 'retry' })
+    await flush()
+    expect(controller.getPreviewState().status).toBe('ready')
+    expect(controller.getPreviewState().error).toBeNull()
+    expect(controller.getPreviewState().preview?.path).toBe('b.txt')
+  })
+
+  it('surfaces FILE_ENGINE_UNAVAILABLE with retry and recovers on refreshPreview', async () => {
+    const read = vi
+      .fn<() => Promise<FileTextPreview | RError>>()
+      .mockResolvedValueOnce({
+        code: 'FILE_ENGINE_UNAVAILABLE',
+        message: '无法从引擎读取文件，请稍后重试',
+        action: 'retry'
+      })
+      .mockResolvedValueOnce(textPreview('README.md'))
+    const controller = createFilesController({ list: emptyList(), read, directory: 'D:/ws' })
+
+    controller.openFile(file('README.md'))
+    await flush()
+    expect(controller.getPreviewState().status).toBe('error')
+    expect(controller.getPreviewState().error).toMatchObject({
+      code: 'FILE_ENGINE_UNAVAILABLE',
+      action: 'retry'
+    })
+
+    controller.refreshPreview()
+    await flush()
+    expect(controller.getPreviewState().status).toBe('ready')
+    expect(controller.getPreviewState().preview?.path).toBe('README.md')
+  })
+
+  it('reloads the current directory after a file disappeared (refresh drops the entry)', async () => {
+    const list = vi
+      .fn<(input: FilesListInput) => Promise<FileListResult>>()
+      .mockResolvedValueOnce(listResult({ directory: 'D:/ws' }, [file('README.md')]))
+      .mockResolvedValueOnce(listResult({ directory: 'D:/ws' }, []))
+    const read = vi.fn<() => Promise<FileTextPreview | RError>>().mockResolvedValueOnce({
+      code: 'FILE_NOT_FOUND',
+      message: '文件或目录不存在'
+    })
+    const controller = createFilesController({ list, read, directory: 'D:/ws' })
+
+    controller.setActive(true)
+    await flush()
+    expect(controller.getState().childrenByPath['']).toEqual([file('README.md')])
+
+    controller.openFile(file('README.md'))
+    await flush()
+    expect(controller.getPreviewState().status).toBe('error')
+    expect(controller.getPreviewState().error?.code).toBe('FILE_NOT_FOUND')
+
+    // 文件消失后刷新当前目录：条目被移除（不残留幽灵行）
+    controller.refresh()
+    await flush()
+    expect(controller.getState().childrenByPath['']).toEqual([])
+    expect(list).toHaveBeenCalledTimes(2)
+  })
+
   it('surfaces RError results and recovers through refreshPreview', async () => {
     const read = vi
       .fn<() => Promise<FileTextPreview | RError>>()

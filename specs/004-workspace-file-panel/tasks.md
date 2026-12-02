@@ -108,10 +108,10 @@
 
 **Purpose**: 边界加固、响应式/可访问性、性能证据、构建探针
 
-- [ ] T025 边界加固：大目录/深层目录、快速切换文件（过期响应）、文件消失、外部模式（fake engine backend）浏览/预览/搜索与 `size`/`modifiedAt`=null、引擎不可用错误+重试；断言无写通道且未调用 `fs.write`；补充 `apps/desktop/src/renderer/files/__tests__/` 与 `apps/desktop/src/main/files/__tests__/` 用例
-- [ ] T026 响应式与可访问性：`apps/desktop/src/renderer/files/` 键盘/Esc/焦点/对比度；1280×800 与 1024×768 截图入库 + `apps/desktop/e2e/file-panel.spec.ts` 相应断言
-- [ ] T027 性能证据：浏览/展开/预览/搜索时延测量（本地引擎基线），记录至 `.sdd/features/004-workspace-file-panel/acceptance/performance.json`（converge 前由 builder 提供初测）
-- [ ] T028 L4 构建与启动探针：`npm run build -w @riccon/desktop` + 启动探针（隔离 userData/XDG），记录原始输出；回归 `typecheck`/`lint`
+- [X] T025 边界加固：大目录/深层目录、快速切换文件（过期响应）、文件消失、外部模式（fake engine backend）浏览/预览/搜索与 `size`/`modifiedAt`=null、引擎不可用错误+重试；断言无写通道且未调用 `fs.write`；补充 `apps/desktop/src/renderer/files/__tests__/` 与 `apps/desktop/src/main/files/__tests__/` 用例
+- [X] T026 响应式与可访问性：`apps/desktop/src/renderer/files/` 键盘/Esc/焦点/对比度；1280×800 与 1024×768 截图入库 + `apps/desktop/e2e/file-panel.spec.ts` 相应断言
+- [X] T027 性能证据：浏览/展开/预览/搜索时延测量（本地引擎基线），记录至 `.sdd/features/004-workspace-file-panel/acceptance/performance.json`（converge 前由 builder 提供初测）
+- [X] T028 L4 构建与启动探针：`npm run build -w @riccon/desktop` + 启动探针（隔离 userData/XDG），记录原始输出；回归 `typecheck`/`lint`
 
 ---
 

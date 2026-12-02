@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { IPC_INVOKE_CHANNELS, isRError, type RError } from '@riccon/shared'
 import type { FileService } from '../../files/service'
-import { registerFilesIpc } from '../files'
+import { registerFilesIpc, type FilesStatPath } from '../files'
 import { IpcRegistry, type IpcTransport } from '../registry'
 
 /**
@@ -45,10 +45,25 @@ function makeShell() {
   }
 }
 
+/** T025：files:open 类型探测（既有用例默认按普通文件放行）。 */
+const FILE_STAT: FilesStatPath = async () => ({
+  isFile: () => true,
+  isDirectory: () => false
+})
+
+const DIRECTORY_STAT: FilesStatPath = async () => ({
+  isFile: () => false,
+  isDirectory: () => true
+})
+
 describe('files:* IPC registration', () => {
   it('mounts the whitelist and registers exactly the five files channels', () => {
     const { registry, mounted } = makeRegistry()
-    registerFilesIpc(registry, { service: makeService(), shell: makeShell() })
+    registerFilesIpc(registry, {
+      service: makeService(),
+      shell: makeShell(),
+      statPath: FILE_STAT
+    })
     registry.install()
 
     expect(mounted).toEqual([...IPC_INVOKE_CHANNELS])
@@ -65,7 +80,7 @@ describe('files:* IPC registration', () => {
   it('routes list/read/find payloads to the service and returns its views', async () => {
     const { registry } = makeRegistry()
     const service = makeService()
-    registerFilesIpc(registry, { service, shell: makeShell() })
+    registerFilesIpc(registry, { service, shell: makeShell(), statPath: FILE_STAT })
 
     const list = await registry.dispatch('files:list', { directory: 'D:/ws/a' })
     expect(list).toEqual({ directory: '', entries: [] })
@@ -87,7 +102,7 @@ describe('files:* IPC registration', () => {
   it('reveals local targets through the injected shell', async () => {
     const { registry } = makeRegistry()
     const shell = makeShell()
-    registerFilesIpc(registry, { service: makeService(), shell })
+    registerFilesIpc(registry, { service: makeService(), shell, statPath: FILE_STAT })
 
     const result = await registry.dispatch('files:reveal', {
       directory: 'D:/ws/a',
@@ -101,7 +116,7 @@ describe('files:* IPC registration', () => {
   it('opens local targets and reports shell failures as ok=false', async () => {
     const { registry } = makeRegistry()
     const shell = makeShell()
-    registerFilesIpc(registry, { service: makeService(), shell })
+    registerFilesIpc(registry, { service: makeService(), shell, statPath: FILE_STAT })
 
     expect(
       await registry.dispatch('files:open', { directory: 'D:/ws/a', path: 'note.txt' })
@@ -112,6 +127,57 @@ describe('files:* IPC registration', () => {
       await registry.dispatch('files:open', { directory: 'D:/ws/a', path: 'note.txt' })
     ).toEqual({ ok: false })
     expect(shell.showItemInFolder).not.toHaveBeenCalled()
+  })
+
+  it('refuses to open directories (T025) while reveal still works for directories', async () => {
+    const { registry } = makeRegistry()
+    const shell = makeShell()
+    const service = makeService({
+      resolveLocalTarget: async () => 'D:/ws/a/src'
+    })
+    registerFilesIpc(registry, { service, shell, statPath: DIRECTORY_STAT })
+
+    const opened = (await registry.dispatch('files:open', {
+      directory: 'D:/ws/a',
+      path: 'src'
+    })) as RError
+    expect(isRError(opened)).toBe(true)
+    expect(opened.code).toBe('FILE_UNSUPPORTED')
+    expect(opened.message).toContain('仅支持文件')
+    expect(shell.openPath).not.toHaveBeenCalled()
+
+    // 资源管理器定位对目录仍然有效（仅 open 受限）
+    expect(
+      await registry.dispatch('files:reveal', { directory: 'D:/ws/a', path: 'src' })
+    ).toEqual({ ok: true })
+    expect(shell.showItemInFolder).toHaveBeenCalledWith('D:/ws/a/src')
+  })
+
+  it('maps stat failures for files:open (missing → FILE_NOT_FOUND, denied → FILE_PATH_DENIED)', async () => {
+    const { registry } = makeRegistry()
+    const shell = makeShell()
+    let failure: unknown = Object.assign(new Error('ENOENT: no such file'), { code: 'ENOENT' })
+    registerFilesIpc(registry, {
+      service: makeService(),
+      shell,
+      statPath: async () => {
+        throw failure
+      }
+    })
+
+    const missing = (await registry.dispatch('files:open', {
+      directory: 'D:/ws/a',
+      path: 'note.txt'
+    })) as RError
+    expect(missing.code).toBe('FILE_NOT_FOUND')
+
+    failure = Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' })
+    const denied = (await registry.dispatch('files:open', {
+      directory: 'D:/ws/a',
+      path: 'note.txt'
+    })) as RError
+    expect(denied.code).toBe('FILE_PATH_DENIED')
+    expect(shell.openPath).not.toHaveBeenCalled()
   })
 
   it('passes FILE_UNSUPPORTED through for external mode local actions', async () => {
@@ -127,7 +193,8 @@ describe('files:* IPC registration', () => {
           throw unsupported
         }
       }),
-      shell
+      shell,
+      statPath: FILE_STAT
     })
 
     const reveal = await registry.dispatch('files:reveal', {
@@ -156,7 +223,8 @@ describe('files:* IPC registration', () => {
     )
     registerFilesIpc(registry, {
       service: makeService({ resolveLocalTarget }),
-      shell
+      shell,
+      statPath: FILE_STAT
     })
 
     await registry.dispatch('files:reveal', { directory: 'D:/ws/a', path: 'note.txt' })
@@ -182,7 +250,8 @@ describe('files:* IPC registration', () => {
           throw new Error('boom')
         }
       }),
-      shell: makeShell()
+      shell: makeShell(),
+      statPath: FILE_STAT
     })
     const result = (await registry.dispatch('files:list', {
       directory: 'D:/ws/a'
