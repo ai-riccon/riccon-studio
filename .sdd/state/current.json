@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T12:18:30+08:00",
+  "updated_at": "2026-12-02T12:34:00+08:00",
   "active": {
     "kind": "feature",
     "id": "003-model-and-usage",
     "feature_dir": "specs/003-model-and-usage",
     "branch": "TBD（门①后创建 003-model-and-usage）",
     "phase": "clarify",
-    "gate": "无（入口 A 进行中：grilling）",
-    "next": "spec-lead 调用 grilling 第 1 轮（模型配置入口/凭证安全、会话级模型与 Agent 切换、用量展示位置与实时性），依据 .sdd FR-014/015/017 + SDK 2.4.3 事实；完成后起草 spec 并提交门①"
+    "gate": "无（入口 A 进行中：grilling R2 待用户回答）",
+    "next": "等待用户回答 grilling R2（Q6 作用域/Q7 模型范围/Q8 无会话选择/Q9 E2E 口径）；SDK 核查已完成（.sdd/features/003-model-and-usage/sdk-facts.md），R3 问题就绪（OAuth 引导深度/凭证接入路径/provider 展示范围/币种/variant 范围）"
   },
   "head": "7f35ba8",
   "baseline": { "tier": "L3+L4+L5", "passed": 516, "total": 517, "at": "2026-12-02T06:18:00+08:00", "head": "bcee4bb", "note": "002 终局基线（保留供参考）；003 首批前按 R-LEAD-06 重跑建立新基线" },
@@ -23,7 +23,8 @@
     { "date": "2026-12-02", "gate": "v2.1.5", "type": "standing", "text": "G3 校验 spec FR 编号与 .sdd 语义一致（spec-local 用 LOCAL-*）；门③回写交付特性覆盖的全局 FR 来源/状态；001 FR-021/022 为 spec-local，全局 FR-021/022 仍规划" },
     { "date": "2026-12-02", "gate": "v2.1.6", "type": "standing", "text": "采用 doc-lint.mjs 机检已交付特性引用的全局 FR 状态与 FR/SC 编号占用；门③材料增 doc-lint 输出；riccon-studio 2 特性/22 FR+14 SC PASS" },
     { "date": "2026-12-02", "gate": "v2.1.7", "type": "standing", "text": "requirements SC/NFR 表增加来源特性/状态列；门③回写 SC/NFR；doc-lint 校验 SC 已交付、NFR 非规划（进行中允许）；riccon-studio 14 SC/11 NFR 引用 PASS" },
-    { "date": "2026-12-02", "gate": "入口A", "type": "decision", "text": "用户确认 003 范围 = FR-014 游客模型配置 + FR-015 会话级模型/Agent 切换 + FR-017 用量展示（主题：模型与用量，SC-007）；短名 003-model-and-usage（沿用门①批准的 P1 拆分命名）" }
+    { "date": "2026-12-02", "gate": "入口A", "type": "decision", "text": "用户确认 003 范围 = FR-014 游客模型配置 + FR-015 会话级模型/Agent 切换 + FR-017 用量展示（主题：模型与用量，SC-007）；短名 003-model-and-usage（沿用门①批准的 P1 拆分命名）" },
+    { "date": "2026-12-02", "gate": "grilling R1", "type": "decision", "text": "003 设计决策 R1（全按推荐，5 项）：①设置抽屉新增「模型」页签（Provider 凭证 + 模型列表两块）；②默认模型存客户端 settings、session.create 传参，只做默认模型不做默认 Agent；③Composer 工具栏模型/Agent 下拉 + 会话头部只读徽标同源；④生成中禁用切换、仅影响后续消息；⑤用量=右栏会话概览卡 + assistant 消息底部次要小字，usage 事件驱动" }
   ],
   "risk_watch": []
 }
