@@ -134,3 +134,9 @@
 - Lead 独立复跑：L0 PASS；L1 **939/939**（desktop 852 + shared 87）；L2 **13/13**；E2E neutral-ui **8/8** + us7 **1/1**（日志 `.sdd/state/verify-005-B9*.log`）；002/005 证据副作用已恢复。
 - 修复：T044 设置焦点/Esc、T045 scratch 新建独立目录、T046 预览态 <1464 展开禁用+护栏、T047 无工作空间新建禁用；47/47 任务。
 - 下一步：接续 auditor `6e4f9985` R2（审计窗口 lead 零提交）。
+
+## 2026-12-03 03:26 converge-verify — R2 Tasks appended（T048–T050）
+- 审计：会话 `6e4f9985`；HEAD `00ef5fe`；T044–T047 复核 PASS；报告 converge-report R2；证据提交 `ea196f7`（docs-only，产品 HEAD 未变）。
+- 新发现：T048 HIGH 全量可读文本 AA 3.02:1（11 处）；T049 HIGH scratch 切换器在真实目录激活时标题退化为时间戳；T050 MEDIUM 1024 文件面板打开时 Composer 工具栏叠压。
+- 判定接受；R1 关注项①升级为 T050；R2 为第 2 轮，R3 为第 3 轮（未收敛则上升用户）。
+- 下一步：新开 builder B10 修复 T048–T050（幂等号 005-B10）→ 接续 auditor R3。
