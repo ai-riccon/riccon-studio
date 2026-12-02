@@ -125,3 +125,9 @@
 - 产出：plan.md（Technical Context/Constitution Check 10/10/架构设计/Structure/Complexity）；research.md（R1–R11 + B1 探针 P1–P5）；data-model.md（FileEntryView/FilePreviewView/错误码/内存状态）；contracts/ipc-contract.md（files:* 5 通道 + app:navigateFiles）；quickstart.md。
 - 事实源同步：architecture（main/files、renderer/files、FilePanelView、UI 基线、ADR-009 索引、变更记录）；ADR-009 新增；testing-standards v1.5.0（004 映射 + 横切声明）。
 - 下一步：G2 `/speckit-checklist`（焦点=截断/搜索/安全/外部模式/错误态/验收），处置后提交门②。
+
+## 2026-12-02 19:48 checklist — 004 G2 完成（47/47，门②材料就绪）
+- 生成：`specs/004-workspace-file-panel/checklists/file-panel.md` CHK001–047（完整性/清晰性/一致性/可测性/覆盖/边界/NFR/依赖/歧义）。
+- 复核：47/47 通过；回源修正 2 项——CHK017 复制路径语义（spec FR-016(g)/data-model）、CHK030 会话切换与工作空间级面板一致性（spec Edge Cases）。无豁免。
+- 门②材料：spec/plan/research/data-model/contracts/quickstart + checklists（requirements 17/17、file-panel 47/47）+ G1 Clarifications + testing-standards v1.5.0（待批）+ architecture/ADR-009。
+- 下一步：等待用户门②批准；通过后 `/speckit-tasks` → G3 `/speckit-analyze`。

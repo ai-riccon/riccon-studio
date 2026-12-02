@@ -83,6 +83,8 @@
 | `path` | `string` | 是 | 同上 |
 | `action` | `'reveal' \| 'open'` | 是 | 资源管理器显示 / 系统应用打开（仅本地模式） |
 
+- 复制语义（renderer，无 IPC）：复制路径 = `join(directory, path)` 的绝对形式；复制相对路径 = `path`；内容不写入日志/遥测。
+
 ## 2. 错误模型（RError.code）
 
 | 错误码 | 触发 | UI 表现 |
