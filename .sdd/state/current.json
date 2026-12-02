@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T19:33:00+08:00",
+  "updated_at": "2026-12-02T19:36:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
     "feature_dir": "specs/004-workspace-file-panel",
     "branch": "004-workspace-file-panel",
     "phase": "gate1",
-    "gate": "门①评审中（grilling R1–R2 完成，14 项决策已落盘；requirements FR-016/SC-008 已回写）",
+    "gate": "门①修订版评审中（R3 按 Qoder 实窗截图对齐：右栏「工作区文件」视图 + 中央画布预览；14 项 + R3 修订已落盘）",
     "next": "等待用户门①批准；通过后执行 /speckit-specify（输入 .sdd FR-016 + design-decisions + sdk-facts），随后 G1 clarify"
   },
   "head": "b967951",

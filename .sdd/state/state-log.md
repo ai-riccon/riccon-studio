@@ -100,3 +100,9 @@
 - 机检：state-lint PASS（0/0）；doc-lint PASS（3 特性/25 FR/15 SC/15 NFR，0 fail/0 warn）。
 - 风险点：外部 server 模式 read 全量字节限制、跨编码文本、Qoder 文件面板截图未提供（按现有 tokens）。
 - 下一步：等待用户门①批准；通过后 `/speckit-specify` → G1 clarify。
+
+## 2026-12-02 19:36 design-revision — 004 门①材料 R3：Qoder 工作区文件截图对齐
+- 输入：用户补充 Qoder Desktop 实窗截图 2 张（临时目录，不入库）：右栏「工作区文件」视图（标题/筛选文件/树/右键菜单）+ 中央画布预览（面包屑/行号）。
+- 变更：design-decisions R3 修订容器/预览（替代 R1-Q1/Q14、R2-Q11）：右栏文件视图（360–400px）+ 中央画布预览 + 头部图标/菜单入口 `CmdOrCtrl+Shift+E`；新增复制路径/复制相对路径/在资源管理器显示/系统打开（本地）；不采纳「添加到任务」/新建文件（只读边界）。
+- 依据：architecture「不展示未实现入口」、FR-034 三栏、最小窗口 960；截图仅布局/信息密度参照，不使用 Qoder 素材。
+- 下一步：门①修订版等待用户批准；通过后 `/speckit-specify`。
