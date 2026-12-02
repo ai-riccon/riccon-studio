@@ -1,7 +1,7 @@
-# riccon-studio 分层测试标准（v1.2.0）
+# riccon-studio 分层测试标准（v1.4.0）
 
 > 由 spec-lead 依模板建立，经用户确认后生效。硬性不变式（不可豁免）：**批次 = L1 全量 + L2 闭包定向；终局 = L3 全量一次 + E2E**。任何档位豁免须用户书面批准并记录。
-> **E2E 预算（v1.2.0）**：实现期只跑受影响 spec/旅程；全套 E2E 只在 converge 终局执行一次；连续两轮全套仅用于 flake 判定或用户书面批准；tasks 不得默认预置“全量两轮”。
+> **E2E 预算（v1.4.0）**：实现期只跑受影响 spec/旅程；**跨特性闭包只跑受影响旧特性的定向 spec 文件/用例，不跑全套**；全套 E2E 只在 converge 终局执行一次；连续两轮全套仅用于 flake 判定或用户书面批准；**tasks 不得写“全量 E2E/全套两轮”**，全量复跑须用户批准并记录 state-log。
 
 ## 0. 档位定义
 
@@ -26,6 +26,7 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | 门③ | 复用 converge 结果 | spec-lead 核验 | 条件：数字与原始输出一致、其后无产品/测试/构建变更（仅 `.sdd/` 证据/状态可后置） |
 | 构建配置/依赖/打包变更 | L4（批次内即触发） | spec-builder | 构建绿 ≠ 运行时绿；纯源码批次可不跑 L4 build |
 | E2E 稳定性复跑 | 一次性失败复跑 ≥2 次；或用户书面批准 | builder/auditor | **不得作为常规“两轮全套”预置进 tasks** |
+| 跨特性 E2E 闭包 | 受影响旧特性的定向 spec 文件/用例（如 `us1-shell-engine.spec.ts`） | builder | **不跑全套 E2E**；全套仅终局或用户批准 |
 | bug 修复 | fix 批次同批次规则；test 阶段复现 + 回归 | builder / auditor | 复现必须真实执行 |
 
 ## 2. 横切变更清单（机械对照，命中即加宽）
@@ -57,7 +58,7 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | `apps/desktop/src/renderer/**` | `vitest related <files>` | 事件流全局 store/Provider 变更时 → 冒烟 E2E |
 | `apps/desktop/src/renderer/events/**` | 事件映射/归并 reducer 单测全部 | 所有消费该事件族的组件/store 测试 + chat E2E 冒烟 |
 | `apps/desktop/src/renderer/permissions/**` | 权限卡片/角标组件测试 | 事件 store 测试 + 权限 E2E（真实引擎） |
-| `apps/desktop/src/renderer/theme/**` / `app-shell/**` | theme/布局组件测试 | 1280/1024/960 三档视觉 E2E + UX checklist；**全局壳/主题/路由变更 → 全部既有特性 E2E（至少受影响 journey），在当前批执行，不得留到 converge 前补** |
+| `apps/desktop/src/renderer/theme/**` / `app-shell/**` | theme/布局组件测试 | 1280/1024/960 三档视觉 E2E + UX checklist；**全局壳/主题/路由变更 → 受影响既有特性的定向 spec（文件/用例），在当前批执行，不跑全套 E2E；全套仅终局或用户批准** |
 | `packages/shared/**` | shared 单测 | **全部引用该包的测试**（desktop main/renderer 全量相关） |
 | 引擎管理（engine/updater/service 探测） | 引擎集成测试 | 含 spawn/探活的全部集成测试（隔离 XDG 状态目录） |
 | `electron-builder.*` / 打包脚本 / 原生依赖 | 打包 smoke | L4 启动探针 + 目标平台矩阵 smoke |
@@ -96,7 +97,7 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 
 ## 7. 全量与 E2E 执行特权
 
-全量（L3）只允许在 converge 终局由 spec-auditor 执行一次；其他任何角色/时点执行全量视为违规（除用户明确指示的诊断场景，须记录裁决）。**全套 E2E（L5）同样只在 converge 终局执行一次；实现期只跑受影响 spec/旅程；连续两轮全套仅用于 flake 判定或用户书面批准，不得作为常规任务预置。**
+全量（L3）只允许在 converge 终局由 spec-auditor 执行一次；其他任何角色/时点执行全量视为违规（除用户明确指示的诊断场景，须记录裁决）。**全套 E2E（L5）同样只在 converge 终局执行一次；实现期只跑受影响 spec/旅程；跨特性闭包只跑受影响旧特性的定向 spec 文件/用例，不跑全套；连续两轮全套仅用于 flake 判定或用户书面批准，且须在 state-log 记录；tasks 不得预置“全量 E2E”。**
 
 ## 8. 变更记录
 
@@ -107,3 +108,4 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | 2026-12-02 | v1.1.1 | L4 命令与 002 B11 实跑对齐（build + Electron 启动探针）；登记 US1 EBUSY / US5 banner flake | 002 B11 核验通过（2026-12-02） |
 | 2026-12-02 | v1.2.0 | 002 交付后复盘：E2E 预算（实现期仅受影响 spec；全套仅终局一次；两轮仅 flake/用户批准）；闭包增加“全局壳/主题/路由→既有特性 E2E”；L4 触发对齐构建配置/依赖/打包变更 | 用户 2026-12-02 批准（按审计建议优化） |
 | 2026-12-02 | v1.3.0 | 003 增补：main/models、renderer/models、settings（默认模型）的 L2 闭包映射；IPC 事件映射/settings schema 变更命中横切清单（converge 必查 002 E2E） | 门②通过（2026-12-02） |
+| 2026-12-02 | v1.4.0 | 003 交付后复盘：E2E 预算细化——跨特性闭包只跑受影响旧特性定向 spec，全套仅终局一次；tasks 不得写“全量 E2E/两轮”；全量复跑须用户批准并记录；文件标题版本对齐 v1.3.0→v1.4.0 | 用户 2026-12-02 批准（按 003 审计建议） |

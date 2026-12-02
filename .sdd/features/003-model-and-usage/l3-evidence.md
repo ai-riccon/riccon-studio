@@ -48,3 +48,9 @@
 - L3 → L4 → L5 严格顺序，同一 HEAD `805396b`；L3 为最终代码 HEAD 最后一次全量回归。
 - 之后仅提交 `.sdd/` 验收/状态/评审材料（不改变产品/测试/构建），由 lead 做 docs-only diff 复核。
 - 无遗留容器/卷；无遗留测试引擎进程；E2E 截图副作用（002 acceptance PNG）未提交。
+
+## 更正（2026-12-02 交付后）
+
+- L5 30/30 的分特性计数原文有误：**001 5 / 002 16 / 003 9 应为 001 13 / 002 8 / 003 9**（总数 30 不变）。
+- 依据：`converge-evidence/l5-final-raw.txt` 第 1–30 行；001 = us1-shell-engine 4 + us2-update-external 5 + us3-update-privacy 4；002 = us1-workspace 2 + us2-chat 1 + us3-composer 1 + us4 1 + us5 1 + us6 1 + us7 1；003 = us8 9。
+- 本更正不改变 L5 30/30 与终局结论。

@@ -68,3 +68,16 @@
 - 状态：current.json phase=delivered、branch=master、head=5d89292、baseline 终局。
 - 说明：master 历史含 003 早期文档提交（5ab6128/0db194b/3d2282c，无 PII）；PII 截图提交（c2ae127 起）仅存在于已删除特性分支与其对象（git gc --prune=now 可清理，建议用户择机）。
 - 下一步：下一特性（004/005）新会话启动。
+
+## 2026-12-02 19:05 gate-retro — 003 门①/门②补记（用户确认）
+- 证据：用户 2026-12-02 确认两次门审均发生（对话）；`.sdd/requirements.md` 003 变更记录（门①/门②通过）、testing-standards v1.3.0 门②、门①材料（spec/design-decisions/sdk-facts）、门②材料（plan/checklists 47/47）。
+- 说明：原 state-log 未单独记录 003 门通过；本条为补记，不重开交付；门③与 user waiver 记录不变。
+- 下一步：003 L3 分特性计数更正 + analyze Addendum。
+
+## 2026-12-02 19:06 evidence-correction — 003 L3 分特性计数更正 + analyze Addendum
+- 证据：`l3-evidence.md` 追加更正段（001 13 / 002 8 / 003 9；总数 30）；`converge-report.md` R4 注记；`analyze-report.md` 追加 T037/T038/T047–T050 Addendum。
+- 下一步：v2.1.8 E2E 预算规则同步。
+
+## 2026-12-02 19:08 rule-change — v2.1.8 E2E 预算细化 + skill-audit 匹配修复
+- 证据：`~/.qoder-cn/sdd-rules` v2.1.8；`.sdd/testing-standards.md` v1.4.0（跨特性仅受影响 spec；全套仅终局；tasks 不写全量 E2E）；skill-audit 仅解析 `scope=` + 90 分钟时间窗口。
+- 下一步：下一特性按 v2.1.8 执行。

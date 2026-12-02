@@ -77,3 +77,7 @@
 - **可进入 `/speckit-implement`**（0 CRITICAL / 0 HIGH）。
 - 首批（B1=T001–T004）前：spec-builder 需在真实引擎核对 OAuth `complete` 的凭证落地行为（research R2 已标注不确定性）；如与适配层假设不符，在批次报告登记并调整 main 适配层（不改变 IPC 语义）。
 - 未决风险延续至实现期：credential E2E 的 integration key method 可用性（Q9 降级口径已批准）。
+
+## Addendum（2026-12-02 交付后）
+
+- 任务总数由分析时的 36 增至交付时 50：T037/T038（实现期 E2E flake 根因修复）、T047（converge R2 PII/XDG 隔离）、T048（冷隔离 models.dev seed 稳定）、T049/T050（converge R3/R4 默认模型显示与截断/UX）。分析基线仍为 0C/0H；新增任务由 converge-report 与批次报告承载。

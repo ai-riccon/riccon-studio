@@ -221,3 +221,7 @@
 - lead 已处置 R4 process-audit FAIL：skill-runs 6 行如实更正为 `skill_invoked=no` + Lead 更正段；B13 报告注记；incident 入 state-log（:47）并归档轮换；requirements 回写 FR-014/015/017、SC-007 = 已交付（003）；spec 事实源引用展开。
 - auditor 独立重跑：**skill-audit PASS（0/0/42）、state-lint PASS、doc-lint PASS（3 特性/25 FR/15 SC/15 NFR）**，与 lead final 证据一致（`converge-evidence/{skill-audit,state-lint,doc-lint}-verify.txt`）。
 - 最终签署：**process-audit PASS（含 incident 披露；建议门③用户书面确认豁免 6 行历史偏差）**。技术侧 R4 结论不变：Converged、矩阵 37 PASS/0 FAIL/0 BLOCKED、L3 672+1s、L4 PASS、L5 30/30。
+
+## R4 更正（2026-12-02 交付后）
+
+- `l3-evidence.md` 的 L5 分特性计数原文 001 5 / 002 16 / 003 9 有误，应为 **001 13 / 002 8 / 003 9**（总数 30 不变）；详见 l3-evidence 更正段。
