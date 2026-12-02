@@ -3,6 +3,7 @@ import {
   CloseOutlined,
   LeftOutlined,
   MenuFoldOutlined,
+  MenuUnfoldOutlined,
   RightOutlined,
   SettingOutlined
 } from '@ant-design/icons'
@@ -378,6 +379,19 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
         data-open={layout.sidebarMode === 'full' ? 'true' : 'false'}
         aria-label="工作空间与会话"
       >
+        {layout.sidebarMode === 'rail' ? (
+          <div className="ric-sidebar__rail">
+            <button
+              type="button"
+              className="ric-icon-button"
+              aria-label="展开侧栏"
+              aria-expanded={false}
+              onClick={toggleSidebar}
+            >
+              <MenuUnfoldOutlined />
+            </button>
+          </div>
+        ) : null}
         {layout.sidebarMode === 'full' ? (
           <>
             <div className="ric-sidebar__header">
@@ -426,7 +440,7 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
       <div className="ric-main">
         <WorkbenchTopbar
           breadcrumb={props.breadcrumb ?? { workspace: null, session: null }}
-          sidebarCollapsed={layout.sidebarMode !== 'full'}
+          sidebarCollapsed={layout.sidebarMode === 'hidden'}
           onToggleSidebar={toggleSidebar}
           onToggleFiles={panelToggleHandler}
           sidePanelView={sidePanelView}

@@ -1,5 +1,5 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { mkdir, rm } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
@@ -12,6 +12,7 @@ import {
 import { allocateFreePort } from './fixtures/engine'
 import { createMockModelServer, type MockModelServer } from './fixtures/mock-model-server'
 import { createTempWorkspace, type TempWorkspace } from './fixtures/workspace'
+import { computeWorkbenchLayout } from '../src/renderer/app-shell/layout'
 
 /**
  * 005 neutral-ui E2E（T014 US1 + T020 US2；FR-039/FR-040/FR-041、quickstart §3-A）：
@@ -435,6 +436,10 @@ test('US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图', as
     // 1248：侧栏 48 窄轨
     await resizeWindow(app, window, 1248, 800)
     await expect(layout).toHaveAttribute('data-layout-sidebar', 'rail')
+    // 005 T037：rail 提供展开入口（不新增快捷键）
+    await expect(
+      window.locator('.ric-sidebar__rail').getByRole('button', { name: '展开侧栏' })
+    ).toBeVisible()
     const at1248 = await measureWorkarea(window)
     expect(at1248.chat.width).toBeGreaterThanOrEqual(639)
     expect(at1248.preview?.width ?? 0).toBeGreaterThanOrEqual(559)
@@ -731,7 +736,8 @@ test('US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + se
     await openByGear(window)
     const modal = window.getByTestId('settings-modal')
     await expect(modal).toBeVisible()
-    await expect(modal).toHaveAttribute('aria-label', '设置')
+    // 005 T036：仅一个 dialog role，且可访问名为「设置」
+    await expect(window.getByRole('dialog', { name: '设置' })).toHaveCount(1)
     const nav = window.getByTestId('settings-nav')
     const navButtons = nav.getByRole('button')
     await expect(navButtons).toHaveCount(6)
@@ -788,18 +794,17 @@ test('US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + se
     await window.keyboard.press('Escape')
     await expect(modal).toBeHidden({ timeout: 10_000 })
 
-    // 入口 2：应用菜单「关于」→ 同一模态定位关于页
+    // 入口 2：应用菜单「设置」→ 同一模态（默认引擎页，无快捷键）
     await app.evaluate(({ Menu, BrowserWindow }) => {
       const target = BrowserWindow.getAllWindows()[0]
       const menu = Menu.getApplicationMenu()
       const walk = (items: Array<{ label?: string; submenu?: { items: unknown[] }; click?: unknown }>): boolean => {
         for (const item of items) {
-          // 先递归子菜单（「关于」为顶层菜单，实际可点击项在其子菜单内）
           const submenu = item.submenu as { items: Array<never> } | null | undefined
           if (submenu !== null && submenu !== undefined && walk(submenu.items)) {
             return true
           }
-          if (typeof item.label === 'string' && item.label.includes('关于')) {
+          if (typeof item.label === 'string' && item.label.includes('打开设置')) {
             const click = item.click as
               | ((menuItem: unknown, window: unknown, event: unknown) => void)
               | undefined
@@ -814,12 +819,12 @@ test('US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + se
       walk((menu?.items ?? []) as never)
     })
     await expect(modal).toBeVisible({ timeout: 10_000 })
-    await expect(nav.getByRole('button', { name: '关于' })).toHaveAttribute(
+    await expect(nav.getByRole('button', { name: '引擎' })).toHaveAttribute(
       'aria-current',
       'page'
     )
     // 菜单触发后焦点不在模态内 → 先聚焦导航再验证 Esc 关闭
-    await nav.getByRole('button', { name: '关于' }).click()
+    await nav.getByRole('button', { name: '引擎' }).click()
     await window.keyboard.press('Escape')
     await expect(modal).toBeHidden({ timeout: 10_000 })
 
@@ -862,5 +867,257 @@ test('US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + se
     }
   } finally {
     mock?.reset()
+  }
+})
+
+test('T037：1024/960 三栏与折叠态/省略/无横向溢出', async ({ app, window }) => {
+  const mockServer = mock
+  expect(mockServer).not.toBeNull()
+  const workspace: TempWorkspace = await createTempWorkspace({
+    modelServer: { baseURL: mockServer?.baseURL ?? '' }
+  })
+  await workspace.writeFile('README.md', '# Layout\nresponsive\n')
+  const workspaceName = path.basename(workspace.path)
+
+  try {
+    await waitEngineReady(window)
+    await resizeWindow(app, window, 1024, 768)
+    expect(
+      await window.evaluate(
+        async (targetPath) =>
+          await (
+            globalThis as unknown as {
+              riccon: { workspaces: { add(input: { path: string }): Promise<unknown> } }
+            }
+          ).riccon.workspaces.add({ path: targetPath }),
+        workspace.path
+      )
+    ).not.toHaveProperty('code')
+    await window.reload({ waitUntil: 'domcontentloaded' })
+    await waitEngineReady(window)
+    await selectWorkspace(window, workspaceName)
+    await waitConnectionSettled(window)
+
+    const longTitle =
+      '这是一个非常非常长的会话标题用于验证省略号不会撑破侧栏布局并且保持单行显示'
+    await window.getByRole('button', { name: '新建会话' }).click()
+    await window.getByLabel('会话标题').fill(longTitle)
+    await window.getByRole('button', { name: /确\s*定/ }).click()
+    await expect(window.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+
+    // 1024：侧栏 full；长标题/面包屑省略（不撑破布局）
+    const layout = window.locator('.ric-workspace')
+    await expect(layout).toHaveAttribute('data-layout-sidebar', 'full')
+    const ellipsis = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        document: { querySelector(selector: string): unknown }
+        getComputedStyle(element: unknown): {
+          overflow: string
+          textOverflow: string
+          whiteSpace: string
+        }
+      }
+      const title = view.document.querySelector('.ric-session__title')
+      const sessionTitle = view.document.querySelector('.ric-topbar__breadcrumb-session')
+      const style = title === null ? null : view.getComputedStyle(title)
+      const crumbStyle = sessionTitle === null ? null : view.getComputedStyle(sessionTitle)
+      return {
+        titleOverflow: style?.textOverflow ?? '',
+        titleHidden: style?.overflow ?? '',
+        crumbOverflow: crumbStyle?.textOverflow ?? '',
+        crumbHidden: crumbStyle?.overflow ?? ''
+      }
+    })
+    expect(ellipsis.titleOverflow).toBe('ellipsis')
+    expect(ellipsis.titleHidden).toBe('hidden')
+    expect(ellipsis.crumbOverflow).toBe('ellipsis')
+    expect(ellipsis.crumbHidden).toBe('hidden')
+
+    // 打开文件面板并截图 1024 三栏
+    await window.getByRole('button', { name: '打开工作区文件' }).click()
+    const tree = window.locator('.ric-file-tree').first()
+    await expect(tree).toBeVisible({ timeout: 15_000 })
+    const overflow1024 = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        innerWidth: number
+        document: { documentElement: { scrollWidth: number } }
+      }
+      return { scrollWidth: view.document.documentElement.scrollWidth, innerWidth: view.innerWidth }
+    })
+    expect(overflow1024.scrollWidth).toBeLessThanOrEqual(overflow1024.innerWidth + 1)
+    await window.mouse.move(2, 2)
+    await window.screenshot({
+      path: path.join(screenshotsDir, 'files-1024.png'),
+      scale: 'css'
+    })
+
+    // 预览态：状态栏省略、预览宽 384；关闭预览
+    await tree.locator('[data-path="README.md"]').click()
+    await expect(window.getByTestId('preview-column')).toBeVisible()
+    const statusStyle = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        document: { querySelector(selector: string): unknown }
+        getComputedStyle(element: unknown): { overflow: string; textOverflow: string }
+      }
+      const status = view.document.querySelector('[data-testid="preview-statusbar"]')
+      const style = status === null ? null : view.getComputedStyle(status)
+      return { overflow: style?.overflow ?? '', textOverflow: style?.textOverflow ?? '' }
+    })
+    expect(statusStyle.overflow).toBe('hidden')
+    expect(statusStyle.textOverflow).toBe('ellipsis')
+    await expect(layout).toHaveAttribute('data-preview-width', '384')
+    await window.getByLabel('关闭预览').click()
+
+    // 960：侧栏隐藏（顶栏展开入口可见）+ 文件面板 320；无横向溢出
+    await resizeWindow(app, window, 960, 640)
+    await expect(layout).toHaveAttribute('data-layout-sidebar', 'hidden')
+    await expect(window.getByRole('button', { name: '展开侧栏' })).toBeVisible()
+    await expect(window.locator('[aria-label="工作区文件面板"]')).toBeVisible()
+    const overflow960 = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        innerWidth: number
+        document: { documentElement: { scrollWidth: number } }
+      }
+      return { scrollWidth: view.document.documentElement.scrollWidth, innerWidth: view.innerWidth }
+    })
+    expect(overflow960.scrollWidth).toBeLessThanOrEqual(overflow960.innerWidth + 1)
+    await window.mouse.move(2, 2)
+    await window.screenshot({
+      path: path.join(screenshotsDir, 'files-960.png'),
+      scale: 'css'
+    })
+  } finally {
+    mock?.reset()
+    await workspace.cleanup()
+  }
+})
+
+test('T038：性能证据（布局重算 ≤16ms / scratch 聚合 ≤2s）', async ({ window }) => {
+  const widths = [1000, 1248, 1464, 1560, 1784, 1920]
+  const iterations = 1000
+  for (let index = 0; index < 100; index += 1) {
+    computeWorkbenchLayout(widths[index % widths.length] ?? 1280, {
+      previewActive: index % 2 === 0,
+      isHome: index % 3 === 0
+    })
+  }
+  const startedAt = process.hrtime.bigint()
+  for (let index = 0; index < iterations; index += 1) {
+    computeWorkbenchLayout(widths[index % widths.length] ?? 1280, {
+      previewActive: index % 2 === 0,
+      isHome: index % 3 === 0
+    })
+  }
+  const layoutTotalMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000
+  const layoutAvgMs = layoutTotalMs / iterations
+  expect(layoutTotalMs).toBeGreaterThan(0)
+  expect(layoutAvgMs).toBeLessThanOrEqual(16)
+
+  const scratch = await window.evaluate(async () => {
+    const bridge = (
+      globalThis as unknown as {
+        riccon: {
+          workspaces: {
+            createScratch(): Promise<unknown>
+            getState(): Promise<{ scratchWorkspaces: Array<{ path: string }> }>
+          }
+          chat: {
+            listSessions(input: { directory: string }): Promise<unknown>
+          }
+        }
+      }
+    ).riccon
+    for (let index = 0; index < 20; index += 1) {
+      await bridge.workspaces.createScratch()
+    }
+    const state = await bridge.workspaces.getState()
+    const entries = state.scratchWorkspaces.slice(0, 20)
+    const started = performance.now()
+    await Promise.all(entries.map((entry) => bridge.chat.listSessions({ directory: entry.path })))
+    const parallelMs = performance.now() - started
+    return { entries: entries.length, parallelMs: Math.round(parallelMs * 100) / 100 }
+  })
+  expect(scratch.entries).toBe(20)
+  expect(scratch.parallelMs).toBeLessThanOrEqual(2000)
+
+  const performanceJson = {
+    feature: '005-neutral-minimal-ui',
+    generatedAt: new Date().toISOString(),
+    environment: `electron=${process.versions.electron ?? 'n/a'} node=${process.version} platform=${process.platform}`,
+    layout: {
+      operation: 'computeWorkbenchLayout',
+      iterations,
+      widths,
+      totalMs: Math.round(layoutTotalMs * 10000) / 10000,
+      avgMs: Math.round(layoutAvgMs * 10000) / 10000,
+      targetMs: 16,
+      pass: layoutAvgMs <= 16
+    },
+    scratchAggregation: {
+      operation: '20x chat.listSessions (Promise.all, local bundled engine)',
+      entries: scratch.entries,
+      parallelMs: scratch.parallelMs,
+      targetMs: 2000,
+      pass: scratch.parallelMs <= 2000
+    }
+  }
+  await writeFile(
+    path.resolve(
+      __dirname,
+      '../../../.sdd/features/005-neutral-minimal-ui/acceptance/performance.json'
+    ),
+    `${JSON.stringify(performanceJson, null, 2)}\n`,
+    'utf8'
+  )
+})
+
+test('T039：chat 上下文展开版截图（非用户目录）', async ({ app, window }) => {
+  const mockServer = mock
+  expect(mockServer).not.toBeNull()
+  const acceptanceRoot = path.join('D:\\', 'riccon-acceptance-tmp', `run-${Date.now()}`)
+  await mkdir(acceptanceRoot, { recursive: true })
+  const workspaceName = path.basename(acceptanceRoot)
+  try {
+    await waitEngineReady(window)
+    await resizeWindow(app, window, 1280, 800)
+    expect(
+      await window.evaluate(
+        async (targetPath) =>
+          await (
+            globalThis as unknown as {
+              riccon: { workspaces: { add(input: { path: string }): Promise<unknown> } }
+            }
+          ).riccon.workspaces.add({ path: targetPath }),
+        acceptanceRoot
+      )
+    ).not.toHaveProperty('code')
+    await window.reload({ waitUntil: 'domcontentloaded' })
+    await waitEngineReady(window)
+    await selectWorkspace(window, workspaceName)
+    await waitConnectionSettled(window)
+    await waitModelsLoaded(window)
+
+    await window.getByRole('button', { name: '新建会话' }).click()
+    await window.getByLabel('会话标题').fill('上下文截图')
+    await window.getByRole('button', { name: /确\s*定/ }).click()
+    await expect(window.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+
+    const input = window.getByLabel('消息输入')
+    await input.fill('上下文展开截图')
+    await input.press('Enter')
+    await expect(
+      window.locator('[data-testid="message-item"][data-role="assistant"]').first()
+    ).toBeVisible({ timeout: 20_000 })
+
+    // 1280 对话态上下文默认展开（会话画布 + 右栏 320）
+    await expect(window.locator('.ric-context')).toHaveAttribute('data-open', 'true')
+    await expect(window.getByTestId('context-panel')).toBeVisible()
+    await window.screenshot({
+      path: path.join(screenshotsDir, 'chat-context-1280.png'),
+      scale: 'css'
+    })
+  } finally {
+    mock?.reset()
+    await rm(acceptanceRoot, { recursive: true, force: true })
   }
 })

@@ -54,6 +54,8 @@ export function createRicconTheme(): ThemeConfig {
       colorText: RICCON_TOKENS.text,
       colorTextSecondary: RICCON_TOKENS.textSecondary,
       colorTextTertiary: RICCON_TOKENS.textTertiary,
+      // 005 T036：占位文案承载可读信息 → AA（tertiary 仅用于装饰/图标）
+      colorTextPlaceholder: RICCON_TOKENS.textSecondary,
       fontFamily: RICCON_FONT_FAMILY,
       fontSize: 14,
       fontSizeSM: 12,

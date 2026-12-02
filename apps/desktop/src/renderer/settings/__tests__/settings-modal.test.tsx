@@ -90,7 +90,9 @@ describe('SettingsModal 壳契约 (T031)', () => {
     expect(source).toContain('footer={null}')
     expect(source).toContain('data-testid="settings-modal"')
     expect(source).toContain('data-testid="settings-nav"')
-    expect(source).toContain('aria-label={zhCN.settings.title}')
+    // 005 T036：仅一个 dialog role（AntD 外层）；内层为普通容器，标题视觉隐藏提供可访问名
+    expect(source).toContain('ric-visually-hidden')
+    expect(source).not.toContain('role="dialog"')
     expect(source).toContain('ric-settings__content')
 
     // 六项顺序：engine/update/models/privacy/permissions/about（标签经 zhCN）

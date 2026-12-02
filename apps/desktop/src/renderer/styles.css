@@ -2106,6 +2106,15 @@ body {
   z-index: 2;
 }
 
+/* 005 T036：标题仅用于可访问名称（aria-labelledby），视觉隐藏不占高 */
+.ric-settings-shell .ant-modal-header {
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+}
+
 .ric-settings-modal {
   display: flex;
   width: 100%;
@@ -3363,4 +3372,46 @@ body {
 
 .ric-file-search__row[data-selected='true'] {
   background: var(--ric-active);
+}
+
+/* 005 T036：承载可读信息的文字 ≥AA（--ric-text-tertiary 仅保留装饰/图标用途） */
+.ric-composer__input::placeholder,
+.ric-files__toolbar .ant-input::placeholder,
+.ric-sessions__search .ant-input::placeholder {
+  color: var(--ric-text-secondary);
+  opacity: 1;
+}
+
+.ric-composer__hint,
+.ric-context__section-title,
+.ric-usage-card__title,
+.ric-context__row--empty,
+.ric-message__time,
+.ric-message__pending,
+.ric-message__pending-label {
+  color: var(--ric-text-secondary);
+}
+
+/* 005 T037：预览态侧栏 rail 展开入口（不新增快捷键，沿用面板开关语义） */
+.ric-sidebar__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-top: 10px;
+}
+
+/* 005 T037：长会话标题在顶栏真正省略（flex 子项可收缩） */
+.ric-topbar__breadcrumb {
+  flex: 1 1 auto;
+}
+
+.ric-topbar__breadcrumb-workspace {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ric-topbar__breadcrumb-session {
+  min-width: 0;
 }

@@ -141,7 +141,7 @@ interface ContrastProbe {
 
 async function checkContrast(
   window: Page,
-  selectors: Array<{ selector: string; label: string }>
+  selectors: Array<{ selector: string; label: string; pseudo?: string }>
 ): Promise<ContrastProbe[]> {
   return await window.evaluate((items) => {
     interface ElementLike {
@@ -149,7 +149,7 @@ async function checkContrast(
     }
     const view = globalThis as unknown as {
       document: { querySelector(selector: string): ElementLike | null }
-      getComputedStyle(element: unknown): { color: string; backgroundColor: string }
+      getComputedStyle(element: unknown, pseudo?: string): { color: string; backgroundColor: string }
     }
     const parseColor = (value: string): { rgb: [number, number, number]; alpha: number } => {
       const match = /rgba?\(([^)]+)\)/.exec(value)
@@ -177,12 +177,16 @@ async function checkContrast(
       }
       return [255, 255, 255]
     }
-    return items.map(({ selector, label }) => {
+    return items.map(({ selector, label, pseudo }) => {
       const element = view.document.querySelector(selector)
       if (element === null) {
         return { ratio: 0, label }
       }
-      const foreground = parseColor(view.getComputedStyle(element).color).rgb
+      const foreground = parseColor(
+        pseudo === undefined
+          ? view.getComputedStyle(element).color
+          : view.getComputedStyle(element, pseudo).color
+      ).rgb
       const background = effectiveBackground(element)
       const light = Math.max(luminance(foreground), luminance(background))
       const dark = Math.min(luminance(foreground), luminance(background))
@@ -413,6 +417,33 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
     for (const probe of contrasts) {
       expect(probe.ratio, `contrast ${probe.label}`).toBeGreaterThanOrEqual(4.5)
     }
+
+    // 005 T036：占位/提示/上下文标题等承载可读信息的文字 ≥AA（tertiary 仅装饰）
+    const infoContrasts = await checkContrast(window, [
+      { selector: '.ric-composer__input', pseudo: '::placeholder', label: 'placeholder' },
+      { selector: '.ric-composer__hint', label: 'composer-hint' },
+      { selector: '.ric-context__section-title', label: 'context-section-title' },
+      { selector: '.ric-context__row--empty', label: 'context-empty' }
+    ])
+    for (const probe of infoContrasts) {
+      expect(probe.ratio, `contrast ${probe.label}`).toBeGreaterThanOrEqual(4.5)
+    }
+
+    // reduced-motion：动效 token 归零（代表性过渡时长 0s）
+    await window.emulateMedia({ reducedMotion: 'reduce' })
+    const reducedMotion = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        document: { querySelector(selector: string): unknown }
+        getComputedStyle(element: unknown): { transitionDuration: string }
+      }
+      const element = view.document.querySelector('.ric-composer')
+      return element === null ? '' : view.getComputedStyle(element).transitionDuration
+    })
+    expect(reducedMotion === '0s' || reducedMotion === '0s, 0s').toBe(true)
+    await window.emulateMedia({ reducedMotion: 'no-preference' })
+
+    // 无 Qoder 素材/品牌字样
+    expect((await window.locator('body').innerText()).toLowerCase()).not.toContain('qoder')
 
     // 关键状态：引擎错误卡（第二次杀引擎耗尽自动重启额度）
     const firstPid = await waitForEnginePid(stateDir, { timeoutMs: 15_000 })

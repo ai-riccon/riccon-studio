@@ -1,0 +1,87 @@
+{
+  "feature": "005-neutral-minimal-ui",
+  "generatedAt": "2026-12-02T18:34:03Z",
+  "generator": "builder B8 (T039)",
+  "scale": "css",
+  "screenshots": [
+    {
+      "file": "screenshots/home-1280.png",
+      "scenario": "主页（启动回主页/建议卡，US1）",
+      "width": 1280,
+      "height": 800,
+      "sha256": "255fe71074a862008eba7623ebfac9e7dc3b0980a1cecbb7b726972c66d00656"
+    },
+    {
+      "file": "screenshots/chat-1280.png",
+      "scenario": "会话（权限卡/工具卡/流式 Composer，US2）",
+      "width": 1280,
+      "height": 800,
+      "sha256": "c8ef789f883e7761e149bc59354d489a2c0748f0c88bb7b209d293ac6fa0763e"
+    },
+    {
+      "file": "screenshots/chat-context-1280.png",
+      "scenario": "会话 + 上下文展开（非用户目录 D:\riccon-acceptance-tmp，T039）",
+      "width": 1280,
+      "height": 800,
+      "sha256": "685a66e9d8dbbf74f705617deb2c8862a051710b80fa82b747ad2a4b144560f6"
+    },
+    {
+      "file": "screenshots/settings-1280.png",
+      "scenario": "设置模态（模型页 Provider 行式，US5）",
+      "width": 1280,
+      "height": 800,
+      "sha256": "757fec2f93c9baabdbd565d4c9349104b729cc0db6b24fbbb458f79cc1d23804"
+    },
+    {
+      "file": "screenshots/files-1920.png",
+      "scenario": "四栏文件预览（1920×1080，US3）",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "1c47614174800a6d3cdb76c6aae4fd986a6bda7531d227f720944e356ecccde2"
+    },
+    {
+      "file": "screenshots/files-1280.png",
+      "scenario": "预览降级（文件树收起，1280，US3）",
+      "width": 1280,
+      "height": 800,
+      "sha256": "250d8d3e63399449dddf31c8e51271e2646e1911fd1c44ee3a4306ad955e20ce"
+    },
+    {
+      "file": "screenshots/files-overlay-1280.png",
+      "scenario": "覆盖式文件树（1280，US3）",
+      "width": 1280,
+      "height": 800,
+      "sha256": "079031ad1aa994680c00c662e6747969403da5896ecc5004c6c067078affbe25"
+    },
+    {
+      "file": "screenshots/preview-blocked-960.png",
+      "scenario": "<1000 预览拦截（960×640，US3）",
+      "width": 960,
+      "height": 640,
+      "sha256": "0eed31d241ee7a34a8e4bba6f80b7817a5c7ce7ba0cab0989025bc375c5778c5"
+    },
+    {
+      "file": "screenshots/scratch-recent-1280.png",
+      "scenario": "临时空间聚合/切换器标题（US4）",
+      "width": 1280,
+      "height": 800,
+      "sha256": "0797e97a66db8ffbf61f156d790bc59be9410f5040f29e2779ba6090ef94b347"
+    },
+    {
+      "file": "screenshots/files-1024.png",
+      "scenario": "1024 三栏（文件面板 320，T037）",
+      "width": 1024,
+      "height": 768,
+      "sha256": "cf73ff487f4c799c8785c66e2da4d009abc6bede10ed8a97a217dbde329cda21"
+    },
+    {
+      "file": "screenshots/files-960.png",
+      "scenario": "960 折叠态（侧栏隐藏 + 文件面板，T037）",
+      "width": 960,
+      "height": 640,
+      "sha256": "811869403ca65d1579347674d4362e784f05fff182817d64d3cf48b826de9613"
+    }
+  ],
+  "performance": "performance.json（T038：布局重算 1000 次均值 ≤16ms；scratch 聚合 20 条 ≤2s）",
+  "note": "acceptance-matrix 由 spec-auditor 终审生成；PII 目视校验通过（无用户名/home/邮箱；chat-context 使用非用户目录 D:\riccon-acceptance-tmp）"
+}

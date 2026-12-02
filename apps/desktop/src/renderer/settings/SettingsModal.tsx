@@ -153,17 +153,12 @@ export default function SettingsModal({
       footer={null}
       centered
       width={1024}
-      title={null}
+      title={<span className="ric-visually-hidden">{zhCN.settings.title}</span>}
       className="ric-settings-shell"
       rootClassName="ric-settings-root"
       styles={{ body: { padding: 0 } }}
     >
-      <div
-        className="ric-settings-modal"
-        data-testid="settings-modal"
-        role="dialog"
-        aria-label={zhCN.settings.title}
-      >
+      <div className="ric-settings-modal" data-testid="settings-modal">
         <nav className="ric-settings__nav" data-testid="settings-nav" aria-label={zhCN.settings.navAria}>
           <div className="ric-settings__nav-title">{zhCN.settings.title}</div>
           {NAV_ITEMS.map((item) => (
