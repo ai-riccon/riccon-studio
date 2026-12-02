@@ -820,3 +820,29 @@
 - 下一步：首批前基线（L0/L1）→ MCP 新开 spec-builder 派发 B1（T001–T005）。
 
 ## 2026-12-03 00:01 baseline — 005 首批前基线
+
+## 2026-12-03 03:52 rotation — 005 B1/B2 事件
+
+- L0：`npm run typecheck` PASS、`npm run lint` PASS（head 9b8c913）。
+- L1：desktop 746/746 + shared 84/84 = **830/830**（89 test files）；原始输出 `.sdd/state/baseline-005-2026-12-02.log`。
+- 下一步：MCP 新开 spec-builder 派发 B1（T001–T005，幂等号 005-B1）。
+
+## 2026-12-03 00:03 implement-dispatch — 005 B1 派发（新开 spec-builder 会话）
+- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`（agent spec-builder `24da72bd-b6f1-4447-b9af-9c2f93c7107b`，MCP 新开，supervise 回调）；批次幂等号 `005-B1`；开工 HEAD `13cb350`。
+- 范围：T001–T005（shared scratch 类型/IPC 契约/theme tokens/layout 纯函数/文案与建议卡）；禁止 T006–T040。
+- 档位：L0 + L1 全量（baseline 830/830）+ L2 ipc-contract 定向；不跑 E2E。
+- 下一步：等待回调/报告 → lead 独立核验（L2 复跑、数字、勾选、范围）→ B2。
+
+## 2026-12-03 00:14 verify — B1 核验通过
+- 证据：批次报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B1.md`；commit `90e7cc9`（代码/tasks）+ `b9a55d7`（报告/skill-runs）；工作树干净。
+- Lead 独立复跑：L0 typecheck/lint PASS；L1 **854/854**（desktop 768 + shared 86，日志 `.sdd/state/verify-005-B1.log`）；L2 ipc-contract **7/7** + workspace-session **2/2**（9/9，真实引擎）。
+- 范围：tasks 仅 T001–T005 勾选（5/40）；`.sdd` 事实源/spec/plan/data-model/contracts 零修改；无 E2E 越权。
+- 观察：D2 三处全通道断言暂排除 createScratch → B2/T007 恢复；D4/D5 已入 risk_watch。
+- 下一步：派发 B2（T006–T010；幂等号 005-B2）。
+
+## 2026-12-03 00:15 implement-dispatch — B2 派发（接续同一 builder 会话）
+- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`（R-SES-03 接续；上一轮 idle）；批次幂等号 `005-B2`；开工 HEAD `4f4369f`。
+- 范围：T006–T010（scratch 服务/IPC+preload/D2 恢复/AppShell 顶栏骨架/启动回主页/scratch 聚合 hook）。
+- 档位：L0 + L1 全量（基线 854）+ L2 ipc-contract+workspace-session + E2E us7/us1 重启定向；不跑全套。
+- 下一步：等待回调 → lead 核验（D2 恢复、L1/L2/E2E、勾选、范围）→ B3。
+
