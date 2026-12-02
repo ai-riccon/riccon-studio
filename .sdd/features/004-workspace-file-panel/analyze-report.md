@@ -89,3 +89,5 @@
 - B1 观察闭环：`research.md` R9 已移除 `FILE_TOO_LARGE`（超限预览为成功载荷 `kind='too-large'`）；F2 修复覆盖 research。
 - 计数更正：`checklists/requirements.md` 实际 16 项（16/16 全勾选）；此前记录 17/17 为笔误，不影响 G2/G3 结论。
 - B1 独立核验：L1 683/683（desktop 599 + shared 84）、L2 6/6，与批次报告一致；范围/勾选/证据通过。
+- B3 独立核验：L1 753/753、renderer 闭包 46/46、E2E US1 3/3；截图 3 张入库。
+- B4 新增批准：D7 `FilePreviewState.imageUrl`（派生 Blob URL，data-model §3/task 覆盖表已回写）；D8 AppShell 预览头部责任迁移（集成测试保留返回断言，非削弱）；D9 E2E 截图失焦辅助。B4 独立核验：L1 779/779、renderer 闭包 72/72、E2E US2 2/2。

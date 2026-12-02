@@ -201,3 +201,12 @@
 - 范围：T015–T018（US2 文本/图片预览与截断、预览编排、AppShell 集成、E2E）；T019–T028 禁止。
 - 档位：L0 + L1 全量（753）+ renderer/files/app-shell 闭包 + `file-panel.spec.ts --grep US2`（真实引擎/隔离 XDG）；无 build/L2。
 - 下一步：等待 B4 回调 → 核验报告/数字/E2E → B5（T019–T021）。
+
+## 2026-12-02 20:50 batch-verify — 004 B4 核验通过（含 E2E 独立复跑）
+- 会话 `fbcfa466` idle；报告/勾选/范围：15 文件，T015–T018 勾选，T019+ 未动。
+- 独立复跑：L1 779/779（desktop 695 + shared 84）、renderer 闭包 72/72、E2E `file-panel.spec.ts --grep US2` 2/2（5.3s）；与报告一致；无 flake。
+- 截图：US2 4 张入库（text/truncated/image/binary）；人工查看文本预览（面包屑/行号/UTF-8/动作/选中态）正常，无 Qoder 素材；核验产生的截图副作用已恢复 HEAD。
+- 偏差批准：D7 `FilePreviewState.imageUrl` 派生字段（data-model §3 + 任务覆盖表已回写）；D8 AppShell 预览头部责任迁移（新增集成用例保留返回断言，非削弱）；D9 E2E 截图失焦辅助。
+- 风险：AppShell 全局壳变更 converge 必查 002 us7/us1；预览逐行 DOM 无虚拟化、长 MIME 省略 → risk_watch（T026/T027 复核）。
+- 上下文：builder 未压缩、使用中等、建议例行轮换 → 新开 B5。
+- 下一步：B5（T019–T021，US3 搜索）新会话派发。

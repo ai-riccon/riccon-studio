@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T20:38:00+08:00",
+  "updated_at": "2026-12-02T20:50:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
     "feature_dir": "specs/004-workspace-file-panel",
     "branch": "004-workspace-file-panel",
     "phase": "implement",
-    "gate": "B3 独立核验通过（L1 753/753、闭包 46/46、E2E US1 3/3；截图 3 张入库；接线偏差批准）",
-    "next": "B4 已派发（新 builder 会话 fbcfa466，T015–T018）；等待回调后核验报告/L1/闭包/E2E US2，独立复跑后派发 B5（T019–T021）"
+    "gate": "B4 独立核验通过（L1 779/779、闭包 72/72、E2E US2 2/2；D7–D9 批准；data-model 已回写）",
+    "next": "新开 builder 会话派发 B5（T019–T021，US3 搜索；R-SES-04 轮换）→ 等待回调后核验 → B6"
   },
-  "head": "da1ebc0",
+  "head": "e764df8",
   "baseline": { "tier": "L0+L1+L2+build", "passed": 651, "total": 651, "at": "2026-12-02T19:52:00+08:00", "head": "6815740", "note": "004 首批基线：typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）；日志 .sdd/state/baseline-004-2026-12-02.log" },
   "sessions": [
     { "role": "builder", "sessionId": "fbcfa466-5a9d-57f7-a9de-bca3e774349d", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 4, "status": "running", "last_batch": "004-B4" },
@@ -29,6 +29,7 @@
     "真实本机 opencode 数据曾被早期 E2E 写入（已披露；如需清理由用户手动进行）",
     "disabled provider 真实引擎不可得（引擎会移除 disabled provider）；四态由 L1 覆盖",
     "004 D6：本地 list/find 跳过符号链接（安全保守；工作空间内符号链接不展示）——converge 必查是否需补展示/提示",
-    "004 AppShell 顶栏新增「工作区文件」入口（Tab 序/焦点变化）——converge 必查 002 us7 键盘/焦点定向 E2E（报告已建议）"
+    "004 AppShell 顶栏新增「工作区文件」入口（Tab 序/焦点变化）——converge 必查 002 us7 键盘/焦点定向 E2E（报告已建议）",
+    "004 预览文本逐行 DOM（无虚拟化）与长 MIME 省略——converge/UX 复核（T026/T027）"
   ]
 }

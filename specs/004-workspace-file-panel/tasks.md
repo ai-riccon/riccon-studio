@@ -145,7 +145,7 @@
 | `FileTarget.directory` / `.path` | 活动工作空间+相对路径 | T001, T007, T023 |
 | `FileActionInput.action` | reveal\|open；仅本地 | T001, T023 |
 | `FilePanelState.mode` / `.expandedPaths` / `.childrenByPath` / `.loadingPaths` / `.query` / `.searchResults` / `.searchTruncated` / `.selectedPath` / `.error` | 会话内内存；工作空间切换重置 | T012, T019 |
-| `FilePreviewState.status` / `.target` / `.preview` / `.error` / `.requestSeq` | 生命周期/过期丢弃/Blob 回收 | T016 |
+| `FilePreviewState.status` / `.target` / `.preview` / `.error` / `.requestSeq` / `.imageUrl` | 生命周期/过期丢弃/Blob 回收（`.imageUrl` 为 B4 D7 派生字段） | T016 |
 | 错误码 `FILE_*` | 6 类；契约测试 | T002, T007 |
 
 ## Batch Plan（≤8 任务/批）

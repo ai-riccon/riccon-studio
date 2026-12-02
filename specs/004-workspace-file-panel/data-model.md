@@ -123,6 +123,7 @@
 | `preview` | `FilePreviewView \| null` | 成功载荷 |
 | `error` | `RError \| null` | 失败载荷 |
 | `requestSeq` | `number` | 递增序号（丢弃过期响应） |
+| `imageUrl` | `string \| null` | 派生 Blob URL（图片预览）；关闭/切换/刷新时回收（B4 D7 批准） |
 
 - 状态转移：`idle --open file--> loading --ok--> ready`；`loading --fail--> error`；`ready --back--> idle`；`任意 --workspace change--> idle`。
 - `ready --refresh--> loading`；图片 Blob URL 在 `idle`/新 `ready`/组件卸载时回收。
