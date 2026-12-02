@@ -108,6 +108,7 @@
 | `query` | `string` | 搜索词（≥1 触发） |
 | `searchResults` | `FileEntryView[]` | 最近一次结果 |
 | `searchTruncated` | `boolean` | 是否超过 50 |
+| `searching` | `boolean` | 搜索请求进行中（细 spinner；B5 D10 批准） |
 | `selectedPath` | `string \| null` | 选中文件 |
 | `error` | `RError \| null` | 当前错误 |
 

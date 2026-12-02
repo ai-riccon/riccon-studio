@@ -217,3 +217,12 @@
 - 范围：T019–T021（US3 文件名搜索/超限提示/E2E）；T022–T028 禁止。
 - 档位：L0 + L1 全量（779）+ renderer/files/app-shell 闭包 + `file-panel.spec.ts --grep US3`（真实引擎/隔离 XDG）；无 build/L2。
 - 下一步：等待 B5 回调 → 核验报告/数字/E2E → B6（T022–T024）。
+
+## 2026-12-02 20:59 batch-verify — 004 B5 核验通过（含 E2E 独立复跑）
+- 会话 `c80a598b` idle；报告/勾选/范围：11 文件，T019–T021 勾选，T022+ 未动。
+- 独立复跑：L1 792/792（desktop 708 + shared 84）、renderer 闭包 85/85、E2E `file-panel.spec.ts --grep US3` 3/3（7.1s）；与报告一致；无 flake。
+- 截图：US3 3 张入库（unique/empty/truncated）；人工查看超限提示/平铺结果/树替换正常；核验截图副作用已恢复 HEAD。
+- 偏差批准：D10 `FilePanelState.searching` 派生状态（data-model §3 + 覆盖表已回写）；D11 替换 B3 过渡测试为 8 个更严格搜索用例（非削弱）。
+- 观察：外部引擎 file.find 可能返回目录条目，结果点击目录不打开预览 → risk_watch，converge 复核是否限定 type='file'。
+- 上下文：未压缩、建议例行轮换 → 新开 B6。
+- 下一步：B6（T022–T024，US4 操作辅助）新会话派发。

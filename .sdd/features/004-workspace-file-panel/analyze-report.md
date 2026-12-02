@@ -91,3 +91,5 @@
 - B1 独立核验：L1 683/683（desktop 599 + shared 84）、L2 6/6，与批次报告一致；范围/勾选/证据通过。
 - B3 独立核验：L1 753/753、renderer 闭包 46/46、E2E US1 3/3；截图 3 张入库。
 - B4 新增批准：D7 `FilePreviewState.imageUrl`（派生 Blob URL，data-model §3/task 覆盖表已回写）；D8 AppShell 预览头部责任迁移（集成测试保留返回断言，非削弱）；D9 E2E 截图失焦辅助。B4 独立核验：L1 779/779、renderer 闭包 72/72、E2E US2 2/2。
+- B5 新增批准：D10 `FilePanelState.searching`（派生进行中状态，data-model §3/task 覆盖表已回写）；D11 替换 B3 过渡测试为 8 个更严格搜索用例（预期随任务推进，非削弱）。B5 独立核验：L1 792/792、renderer 闭包 85/85、E2E US3 3/3。
+- B5 观察（converge 必查）：外部引擎 `file.find` 可能返回目录条目（本地仅文件），结果点击目录不打开预览；需裁决是否在搜索请求/结果中限定 `type='file'`。已记 risk_watch。
