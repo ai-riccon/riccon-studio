@@ -131,3 +131,8 @@
 - 复核：47/47 通过；回源修正 2 项——CHK017 复制路径语义（spec FR-016(g)/data-model）、CHK030 会话切换与工作空间级面板一致性（spec Edge Cases）。无豁免。
 - 门②材料：spec/plan/research/data-model/contracts/quickstart + checklists（requirements 17/17、file-panel 47/47）+ G1 Clarifications + testing-standards v1.5.0（待批）+ architecture/ADR-009。
 - 下一步：等待用户门②批准；通过后 `/speckit-tasks` → G3 `/speckit-analyze`。
+
+## 2026-12-02 19:50 gate2-pass — 004 门②通过
+- 证据：用户「通过」（2026-12-02）；testing-standards v1.5.0 批准状态回写「门②通过（2026-12-02）」；current.json phase=tasks。
+- 范围冻结：spec/plan/research/data-model/contracts/quickstart + 2 checklists；实现按 tasks 分批（≤8 任务/批，setup/foundational 先行）。
+- 下一步：`/speckit-tasks` → G3 `/speckit-analyze`。
