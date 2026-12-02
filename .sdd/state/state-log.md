@@ -258,3 +258,10 @@
 - 截图：US5 2 张（键盘/1024）入库；人工查看 1024 不破版、面包屑完整。
 - 观察：外部模式仅 fake 单测；tertiary 对比度未入 AA；1024 隐藏次级 meta——converge 复核。
 - 下一步：委派 spec-auditor（最终 HEAD `92eb4ce`）执行 converge+终局+验收+process-audit；审计窗口内 lead 不提交。
+
+## 2026-12-02 22:07 converge-round — 004 R1 Tasks appended（T029–T032）
+- 审计会话 `8fc65c19`（spec-auditor，HEAD 2061d4f；`speckit-converge` Skill 真实执行，hooks no-op）；终态 **Tasks appended**（tasks +7 行：28→32；既有 28 零改写）。
+- Findings：F1 HIGH 002 us7 Tab 序列与新顶栏入口不兼容（T029）；F2 MEDIUM 外部 `file.find` 未限定 `type:'file'`（T030）；F3 MEDIUM WCAG AA 对比度不达标（T031）；F4 MEDIUM 文件消失未自动刷新目录（T032）。观察项（符号链接/外部 fake/逐行 DOM/长 MIME/1024/截图 DPR）已评估不追加。
+- 证据：`.sdd/features/004-workspace-file-panel/converge-report.md`；auditor commits 7577515/07d6687/e3173b9。
+- 宿主自更新：`.qoder/skills/*` 与 `.specify/*`（1.4.6→1.4.7）由 Skill 宿主产生，lead 以 `ce6cf27` 单独提交（非产品变更）。
+- 下一步：B8 修复批（T029–T032）新会话派发。

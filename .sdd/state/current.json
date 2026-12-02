@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T21:43:00+08:00",
+  "updated_at": "2026-12-02T22:07:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
     "feature_dir": "specs/004-workspace-file-panel",
     "branch": "004-workspace-file-panel",
-    "phase": "converge",
-    "gate": "实现完成 28/28；B7 独立核验通过（L1 827/827、闭包 176/176、L2 7/7、本特性 E2E 11/11、L4 PASS、性能 pass）",
-    "next": "委派 spec-auditor（新会话）：converge 审计 → 终局 L3/L4/L5（最终 HEAD 92eb4ce）→ E2E 验收/UX → process-audit/state-lint/doc-lint；审计窗口内 lead 不提交"
+    "phase": "implement",
+    "gate": "converge R1 = Tasks appended（F1 HIGH/1、F2–F4 MEDIUM/3 → T029–T032）；审计证据提交 7577515/07d6687/e3173b9",
+    "next": "新开 builder 会话派发 B8（T029–T032 修复）→ 核验 → 新 auditor 会话 converge R2 → Converged 后终局 L3/L4/L5 + 验收 + process-audit"
   },
-  "head": "92eb4ce",
+  "head": "ce6cf27",
   "baseline": { "tier": "L0+L1+L2+build", "passed": 651, "total": 651, "at": "2026-12-02T19:52:00+08:00", "head": "6815740", "note": "004 首批基线：typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）；日志 .sdd/state/baseline-004-2026-12-02.log" },
   "sessions": [
-    { "role": "builder", "sessionId": "e1ff7566-57c7-502e-a5eb-96df0b939e00", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 7, "status": "running", "last_batch": "004-B7" },
-    { "role": "auditor", "sessionId": null, "ref": null, "feature": "004-workspace-file-panel", "phase": "clarify", "batches": 0, "status": "none", "last_batch": null }
+    { "role": "builder", "sessionId": "e1ff7566-57c7-502e-a5eb-96df0b939e00", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 7, "status": "stopped", "last_batch": "004-B7" },
+    { "role": "auditor", "sessionId": "8fc65c19-c050-53ae-a5c1-61e20f6f90ed", "ref": null, "feature": "004-workspace-file-panel", "phase": "converge", "batches": 1, "status": "stopped", "last_batch": "converge-R1" }
   ],
   "decisions": [
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）" },
