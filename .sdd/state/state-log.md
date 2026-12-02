@@ -115,3 +115,8 @@
 ## 2026-12-02 19:40 specify — 004 spec 生成（G1 待执行）
 - 证据：`specs/004-workspace-file-panel/spec.md`（US1–US4、FR-016 子项 a–l、SC-008 细化、Out of Scope）；`checklists/requirements.md` 17/17；`.specify/feature.json` → specs/004-workspace-file-panel；skill-runs 记账（hooks no-op）。
 - 下一步：G1 `/speckit-clarify`（重点域：外部模式限制/树默认行为/搜索边界/错误态）。
+
+## 2026-12-02 19:42 clarify — 004 G1 完成（5 问全代答）
+- 问答：语法高亮（否）/Markdown 渲染（否，原样）/树行元数据（名称+图标）/搜索超 50 提示（显示提示）/外部模式大文件（读取后判定，风险登记）。依据 design-decisions + sdk-facts；无关键业务取舍上升用户。
+- 回写：spec Clarifications 5 条 + FR-016(b/d/f/j) + Edge Cases + SC-008 + Assumptions；requirements checklist 17/17 保持。
+- 下一步：`/speckit-plan`（architecture/testing-standards 同步、Constitution Check、research/data-model/contracts/quickstart）。
