@@ -33,3 +33,7 @@
 - 证据：`.sdd/state/doc-lint-2026-12-02.txt`（PASS：001 6 + 002 16 = 22 全局 FR，0 fail/0 warn）；`process-audit.md` 附 doc-lint 段。
 - 规则：v2.1.6 doc-lint；G3/门③运行并留证。
 - 下一步：新特性 003/004/005 按 v2.1.6 执行。
+
+## 2026-12-02 11:14 state-lint — updated_at 修正后复核
+- 证据：`state-lint-2026-12-02.txt`（PASS）；current.json updated_at 同步到 11:14。
+- 下一步：新特性 003/004/005 按 v2.1.6 执行。
