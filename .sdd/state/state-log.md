@@ -233,3 +233,12 @@
 - 范围：T022–T024（US4 右键菜单/复制路径/资源管理器显示/系统打开；T023 以测试复核为主）；T025–T028 禁止。
 - 档位：L0 + L1 全量（792）+ renderer/main IPC 闭包 + L2 ipc-contract + `file-panel.spec.ts --grep US4`；无全套 E2E。
 - 下一步：等待 B6 回调 → 核验报告/数字/E2E → B7（T025–T028 Polish）。
+
+## 2026-12-02 21:23 batch-verify — 004 B6 核验通过（含 E2E 独立复跑）
+- 会话 `da02fff0` idle；报告/勾选/范围：10 文件，T022–T024 勾选，T025+ 未动。
+- 独立复跑：L1 803/803（desktop 719 + shared 84）、闭包 102/102、L2 7/7、E2E `file-panel.spec.ts --grep US4` 1/1（4.1s）；与报告一致；无 flake。
+- 截图：US4 2 张入库（file/directory 菜单）；人工查看：复制路径/相对路径/资源管理器/系统打开、无写入口；核验副作用已恢复。
+- 偏差批准：最小接线（FileTree/FilePanel/App）、T023 源码零改动（D3 已实现，仅补测试）、既有测试扩展、开发期 2 处真实交互缺陷修复（Dropdown DOM 锚点/Portal 冒泡+自关）、E2E 关闭过渡同步点（非削弱）。
+- 观察：`files:open` 对目录未在 IPC 层拦截（UI 已隐藏；外壳动作仅本地）→ risk_watch，B7 T025 或 converge 评估补 guard。
+- 上下文：未压缩、建议例行轮换 → 新开 B7。
+- 下一步：B7（T025–T028，Polish）新会话派发。

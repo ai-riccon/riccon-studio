@@ -93,3 +93,5 @@
 - B4 新增批准：D7 `FilePreviewState.imageUrl`（派生 Blob URL，data-model §3/task 覆盖表已回写）；D8 AppShell 预览头部责任迁移（集成测试保留返回断言，非削弱）；D9 E2E 截图失焦辅助。B4 独立核验：L1 779/779、renderer 闭包 72/72、E2E US2 2/2。
 - B5 新增批准：D10 `FilePanelState.searching`（派生进行中状态，data-model §3/task 覆盖表已回写）；D11 替换 B3 过渡测试为 8 个更严格搜索用例（预期随任务推进，非削弱）。B5 独立核验：L1 792/792、renderer 闭包 85/85、E2E US3 3/3。
 - B5 观察（converge 必查）：外部引擎 `file.find` 可能返回目录条目（本地仅文件），结果点击目录不打开预览；需裁决是否在搜索请求/结果中限定 `type='file'`。已记 risk_watch。
+- B6 新增批准：最小接线（FileTree/FilePanel/App）、T023 源码零改动（D3 已实现，仅补测试）、既有测试扩展（不删除/弱化）、`.tsx` SSR 用例以 createElement 编写、开发期修复 2 处真实交互缺陷、E2E 关闭过渡同步点。B6 独立核验：L1 803/803、闭包 102/102、L2 7/7、E2E US4 1/1。
+- B6 观察（converge 必查）：`files:open` 对目录未在 IPC 层拦截（UI 已隐藏；外壳动作仅本地）——B7 T025 或 converge 评估补 guard。已记 risk_watch。
