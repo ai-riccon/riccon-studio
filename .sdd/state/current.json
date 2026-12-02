@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T22:32:00+08:00",
+  "updated_at": "2026-12-02T22:45:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
     "feature_dir": "specs/004-workspace-file-panel",
     "branch": "004-workspace-file-panel",
-    "phase": "converge",
-    "gate": "converge R1 Tasks appended（T029–T032）→ B8 修复批核验通过（HEAD 81e6851；tasks 32/32）→ R2 审计进行中（开工 HEAD 088d3ff）",
-    "next": "等待 auditor R2（2181efe2，supervise 回调）报告落盘：复核 T029–T032 + 终局 L3/L4/L5 + 验收/UX + process-audit；窗口内 lead 零提交；报告后核验并准备门③"
+    "phase": "gate3",
+    "gate": "converge R2 Converged（0 findings）；L3 852+1s / L4 PASS 945ms / L5 41 passed（3.6m）；验收 12/12+7/7（23/0/0）；UX 0C/0H/1M/4L；process-audit FAIL（doc-lint 2，待回写复核）",
+    "next": "auditor 接续 2181efe2 复核门③回写（FR-016/SC-008=已交付）并复跑三机检、更新 process-audit 签署 PASS → lead 复跑机检 → 提交门③材料请用户审批（不自动合并/push）"
   },
-  "head": "088d3ff",
-  "baseline": { "tier": "L0+L1+L2+build", "passed": 651, "total": 651, "at": "2026-12-02T19:52:00+08:00", "head": "6815740", "note": "004 首批基线：typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）；日志 .sdd/state/baseline-004-2026-12-02.log" },
+  "head": "fd1fbd6",
+  "baseline": { "tier": "L3+L4+L5（终局）", "passed": 893, "total": 894, "at": "2026-12-02T22:32:00+08:00", "head": "088d3ff", "note": "L3 852 passed +1 skipped（unit 830/830 + integration 22+1s）｜L4 build PASS + 启动探针 945ms｜L5 41 passed（001 13/002 8/003 9/004 11；3.6m，全套唯一一次）｜首批基线 651（head 6815740）" },
   "sessions": [
     { "role": "builder", "sessionId": "9f3ac4c3-9c21-5988-a4d5-6b2c030bea8d", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 8, "status": "idle", "last_batch": "004-B8" },
-    { "role": "auditor", "sessionId": "2181efe2-3abc-5eeb-acf8-605177545b6e", "ref": null, "feature": "004-workspace-file-panel", "phase": "converge", "batches": 2, "status": "running", "last_batch": "converge-R2" }
+    { "role": "auditor", "sessionId": "2181efe2-3abc-5eeb-acf8-605177545b6e", "ref": null, "feature": "004-workspace-file-panel", "phase": "converge", "batches": 2, "status": "idle", "last_batch": "converge-R2" }
   ],
   "decisions": [
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）" },
@@ -28,11 +28,8 @@
     "003 UX backlog：2 MEDIUM / 5 LOW（1024/960 头部细节、切换提示非细线居中、设置页过时描述文案），后续特性或专项处理",
     "真实本机 opencode 数据曾被早期 E2E 写入（已披露；如需清理由用户手动进行）",
     "disabled provider 真实引擎不可得（引擎会移除 disabled provider）；四态由 L1 覆盖",
-    "004 D6：本地 list/find 跳过符号链接（安全保守；工作空间内符号链接不展示）——converge 必查是否需补展示/提示",
-    "004 预览文本逐行 DOM（无虚拟化）与长 MIME 省略——converge/UX 复核（T026/T027）",
-    "004 files:open 目录 guard 已在 B7 落地（statPath→FILE_UNSUPPORTED）；converge 复核",
-    "004 外部 server 模式仅 fake engine 单测（无真实外部 E2E）——converge/UX 复核",
-    "004 T031 清单外 `__crumb-sep`（aria-hidden 装饰，白底 2.54:1）与 `__placeholder`（secondary on subtle ≈4.45:1）未达 AA——R2 auditor 判定是否追加任务",
-    "004 截图设备像素宽度（DPR 1.5，1920×1200/1536×1152）与 performance.json 样本差异——验收阶段规范化/以落盘 JSON 为准（R1 观察 #5/#6）"
+    "004 UX backlog：1 MEDIUM（预览头「复制路径/复制相对路径」同图标同 toast，易混淆）+ 4 LOW（1024 隐藏 meta、长 MIME 省略、1×1 fixture 图、tooltip 入镜）——后续特性或专项处理",
+    "004 观察（R2 判定不追加）：D6 符号链接不展示（YAGNI）/预览逐行 DOM（256KB 上限内性能 pass）/外部模式真实 server 已实测，仅「外部引擎断开」为集成证据",
+    "004 验收证据层级：loading 瞬态无稳定截图（组件/状态机证据）；首轮 PII 截图已重拍（最终无 PII）"
   ]
 }

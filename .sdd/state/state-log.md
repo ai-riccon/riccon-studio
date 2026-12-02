@@ -18,3 +18,9 @@
 - 宿主限制处置：委派会话创建被拒（nestedDelegationEnabled=false，工具不可写）→ 用户开启「允许多层委派」后创建成功；旧 lead 首次失败留下的空白会话 `5cdc3bff`（preparationState=failed）请用户关闭，不重发。
 - 窗口纪律：派发后 lead 零提交；current.json/state-log 台账更新在报告落盘后随门③材料提交。
 - 下一步：等待 auditor R2 报告（supervise 回调或 read/wait 核查）→ 核验报告/计数/HEAD 一致性 → Converged 则准备门③；Tasks appended 则新开/接续 builder 修复批。
+
+## 2026-12-02 22:47 converge-verify — 004 R2 核验通过（Converged；终局/验收/process-audit 落盘）
+- 证据：`converge-report.md` R2 段（F1–F4 全 PASS、0 findings、tasks sha256 78e315ec 未变）；`l3-evidence.md`（L3 852 passed +1 skipped @088d3ff；L4 build PASS + 探针 945ms；L5 41 passed 3.6m = 001 13/002 8/003 9/004 11；审计验收 6/6 含真实外部 server）；`acceptance/acceptance-matrix.md`（FR-016 a–l 12/12 + SC-008 7/7，PASS 23/0/0；NFR 4）；`acceptance/ux-review.md`（0C/0H/1M/4L）；`process-audit.md`（skill-audit PASS 24/24、state-lint PASS、doc-lint FAIL 2 待回写）。
+- 独立性核验（lead）：提交 384f34e/fd1fbd6 均 `.sdd`-only；`git diff 81e6851..HEAD -- ':!.sdd'` 为空（产品/测试/构建零变更，L3 证据有效）；33 张截图宽 ≤1280（最大 1280×800，PNG IHDR 校验）；抽查 FR-016-a-2/k-1 无 PII、焦点环 accent 终值；l3/l5/acceptance 原始输出尾部计数与报告一致。
+- 门③回写（lead）：requirements FR-016/SC-008 进行中→已交付（来源 004）+ 变更记录门③行；lead 复跑三机检：doc-lint **PASS**（4 特性/28 FR/16 SC/19 NFR）、state-lint **PASS**、skill-audit **PASS**（24/24）→ 输出 `converge-evidence/{doc-lint,state-lint,skill-audit}-lead-final.txt`。
+- 下一步：auditor 接续 2181efe2 复核回写并更新 process-audit 签署 → lead 提交门③材料请用户审批（不自动合并/push）。
