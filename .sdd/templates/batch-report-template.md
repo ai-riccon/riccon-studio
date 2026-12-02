@@ -28,8 +28,12 @@
 - 残留清理：<容器/卷/临时文件已清理：是/否（说明）>
 
 ## skill 执行证据
-- 执行的 skill：speckit-implement / speckit-bug-fix（Skill 工具：是/否）
-- 降级（如有）：<原因 + SKILL.md 路径>
+- 派发路径（简报给定）：MCP / AgentSubagent（`dispatch_path`）
+- 执行的 skill：speckit-implement / speckit-bug-fix
+- Skill 工具调用：**是/否**（`skill_invoked=yes|no`）｜调用时间：<ts>｜args 摘要：<feature/scope>
+- 通道（由 dispatch_path+skill_invoked 推导）：`Skill工具` / `degraded(<原因>)` / 无（未调用时不得记通道）
+- 每批重新调用确认：是（不得以“已加载/已读 SKILL.md”替代真实调用）
+- 降级（如有）：<宿主故障原文 + SKILL.md 路径；无故障不得降级>
 - skill-runs 记录：.sdd/state/skill-runs/&lt;feature&gt;.md 第 N 行
 - hook 检查：hooks no-op / 已执行 <hook>
 
@@ -45,4 +49,5 @@
 
 ## 上下文状态
 - 是否紧张/曾被压缩：否 / 是（说明）
+- 若是：建议 lead 下一批新开会话并交接（R-SES-04；state-lint 会核对轮换）
 ```

@@ -10,9 +10,9 @@
 
 | ID | 来源 | 类型 | 操作步骤（真实用户动作） | 期望结果 | 证据 | 判定 |
 |---|---|---|---|---|---|---|
-| FR-001 | spec | UI | 打开 /xxx → 点击「新建」→ 输入「示例」→ 提交 | 列表出现新条目，提示成功 | screens/FR-001-1.png, FR-001-2.png | PASS |
+| FR-001 | spec | UI | 打开 /xxx → 点击「新建」→ 输入「示例」→ 提交 | 列表出现新条目，提示成功 | screenshots/FR-001-1.png, FR-001-2.png | PASS |
 | FR-002 | spec | API | curl POST /api/xxx（body…） | 201 + body 字段齐全 | cmd-output/FR-002.txt | PASS |
-| SC-001 | spec | UI | 全流程：A→B→C | 3 步内完成且数据一致 | screens/SC-001-1..3.png | FAIL（见 converge 发现 #2） |
+| SC-001 | spec | UI | 全流程：A→B→C | 3 步内完成且数据一致 | screenshots/SC-001-1..3.png | FAIL（见 converge 发现 #2） |
 | … | … | … | … | … | … | BLOCKED（原因：环境依赖 X 不可用；风险：…） |
 
 ## 汇总
@@ -24,7 +24,7 @@
 
 ## 截图命名规范
 
-`<ID>-<步骤序号>.png`（例：`FR-001-2.png`）；同一步骤重跑保留历史：`<ID>-<步骤>-r<轮次>.png`。截图必须能看出判定所依据的界面状态（必要时附局部放大图）。
+`<ID>-<步骤序号>.png`（例：`FR-001-2.png`）；同一步骤重跑保留历史：`<ID>-<步骤>-r<轮次>.png`。截图必须能看出判定所依据的界面状态（必要时附局部放大图）。**统一放在 `acceptance/screenshots/`；L5a 套件原始输出放 `acceptance/suite-output/` 或在套件配置用 `scale:'css'`（宽度 ≤1280px），不得散落在 acceptance 根目录。**
 
 ## 体积与预算（R-E2E-08）
 

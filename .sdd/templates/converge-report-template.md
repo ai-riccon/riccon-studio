@@ -1,6 +1,6 @@
 # 审计报告模板（spec-auditor converge + 终局验证）
 
-> 路径：`.sdd/features/NNN/converge-report.md`（每轮 converge 更新或追加轮次段）；全量证据单独 `.sdd/features/NNN/l3-evidence.md`。
+> 路径：`.sdd/features/NNN/converge-report.md`（每轮 converge 更新或追加轮次段）；全量证据单独 `.sdd/features/NNN/l3-evidence.md`；过程证据（Skill 调用/通道/state-lint）单独 `.sdd/features/NNN/process-audit.md`。
 > 硬规则：本文件是唯一凭据；对话文本不算。门③复用条件：数字与原始输出一致、其后 HEAD 未变。
 
 ```
@@ -9,7 +9,7 @@
 - 审计会话：sessionId <id>（轮次 R<n>，新开/接续：<依据>）
 - 执行 HEAD：<sha>（开工时记录；结束时复核一致：是/否）
 - 分支：<branch>
-- 任务范围：converge ｜ 终局全量 ｜ E2E 验收 ｜ bug-test
+- 任务范围：converge ｜ 终局全量 ｜ E2E 验收 ｜ **process-audit/state-lint** ｜ bug-test
 
 ## 1. converge 结果
 - skill 真实执行：是（Skill 工具 / 降级说明）｜skill-runs 记录：第 N 行
@@ -38,10 +38,13 @@
 - .sdd/features/NNN/acceptance/ux-review.md
 - .sdd/features/NNN/acceptance/screenshots/*.png（n 张）
 - .sdd/features/NNN/l3-evidence.md
+- .sdd/features/NNN/process-audit.md（PASS/WARN/FAIL/UNVERIFIED）
 
 ## 5. 自检
 - 未修改产品/测试/事实源/spec/plan：是
 - 未执行修复：是
 - 结论均区分实测/推断：是
 - 未夸大：是（partial/blocked 均标注）
+- **process-audit 结论：PASS/WARN/FAIL/UNVERIFIED（FAIL 阻断门③：是/否）**
+- **final block：E2E→L3→L4/L5（同一 HEAD）；验收证据可在 L3 前/后，L3 后仅 `.sdd/` docs-only：是/否**
 ```

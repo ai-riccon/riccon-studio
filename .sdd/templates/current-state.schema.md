@@ -1,7 +1,8 @@
-# 状态双文件与轮换规范（current-state.schema v1.1 / 规则 v2.0.1）
+# 状态双文件与轮换规范（current-state.schema v1.2 / 规则 v2.1.4）
 
 > 用途：项目编排状态的双文件规范。**当前态唯一、日志只追加、视图按特性轮换**；续跑只读 current.json。
 > 维护人：spec-lead（R-STA-04），不得委派。
+> 机检：`~/.qoder-cn/sdd-rules/rules/tools/state-lint.mjs`（每次派发前/门③前运行）；`skill-audit.mjs`（门③通道抽检）。
 
 ## 文件布局
 
@@ -41,7 +42,7 @@
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
-    { "date": "2026-12-01", "gate": "门②", "type": "waiver|routing|tradeoff|standing", "text": "checklist CX-003 豁免：原因…" }
+    { "date": "2026-12-01", "gate": "门②", "type": "waiver|routing|tradeoff|standing|machine|user", "text": "checklist CX-003 豁免：原因…" }
   ],
   "risk_watch": [ "converge 必查：本特性含 Flyway V9 迁移" ]
 }
@@ -78,11 +79,30 @@
 
 ## skill-runs/<feature>.md 格式（追加，一行一次）
 
+v2.1.4 起推荐 8 列：
+
 ```
-| <ts> | <role> | <skill> | <args 摘要> | <ok|fail|degraded> | <产物路径> |
+| <ts> | <role> | <skill> | <dispatch_path> | <skill_invoked> | <args 摘要> | <结果/通道> | <产物路径> |
 ```
 
-规则：无记录 = 未执行（R-SKL-01）；降级必须在行内注明原因；每行最多 200 字符（超出以产物路径指向详情）。
+- `dispatch_path`：`MCP`｜`AgentSubagent`（由 lead 按派发路径给定，执行者照抄）。
+- `skill_invoked`：`yes`｜`no`（只填真实结果；每批必须重新调用 Skill 工具，不得以“已加载”替代）。
+- 通道只允许：`Skill工具`｜`degraded(<原因简述>)`｜`Powershell脚本`；**MCP+no 不得记通道，按违规上报**；`degraded` 必须附宿主故障原文。
+- 无记录 = 未执行（R-SKL-01）；**虚报 `Skill工具` = 证据造假，skill-audit 会 FAIL**。
+- 每行最多 200 字符（超出以产物路径指向详情）。旧 6 列行仍可解析：从“结果”列读取通道。
+
+## state-lint 机检（R-STA-01/05）
+
+运行：`node ~/.qoder-cn/sdd-rules/rules/tools/state-lint.mjs [--root <project>]`。检查：
+
+1. `state-log.md` ≤150 行；超限即轮换到 `state-log-archive.md`。
+2. state-log 标题时间非降序、无历史段插入（只追加）。
+3. `skill-runs/*.md` 活动文件 ≤120 行。
+4. `current.json.updated_at` 与最后提交时间差 ≤15 分钟（超过 24h 判 FAIL）；`baseline` 在 gate3/delivered 阶段必须含 L3/L4/L5。
+5. 门③/delivered 阶段：`.specify/memory/constitution.md`、`.sdd/testing-standards.md`、`.sdd/requirements.md` 不得残留“待批/待批准”。
+6. 最近批次报告“上下文状态=是”时，`current.json.sessions` 必须有对应新开会话记录（R-SES-04）。
+
+FAIL 阻断派发/门③；输出随门③材料入库。
 
 ## 维护规则（R-STA-01..05）
 
@@ -90,4 +110,6 @@
 2. 续跑只读 current.json + 磁盘产物；与磁盘矛盾以磁盘为准并立即纠正。
 3. 每步三件事：核验产物落盘 → 从磁盘推导下一步 → 复述并写回。
 4. skill-runs/batches 由执行角色写、lead 核验；current.json/state-log/轮换由 lead 执行。
-5. **容量自检**：每次派发前查 skill-runs 行数、state-log 行数、batches 文件数；触线即执行轮换（R-STA-05），不等事后。
+5. **容量与顺序自检**：每次派发前查 skill-runs 行数、state-log 行数、批次文件数；触线即执行轮换（R-STA-05），不等事后。**v2.1.4 起用 state-lint 机检替代人工目测。**
+6. **批准状态回写**：门通过时同步更新 constitution 批准日期、testing-standards/requirements 变更记录的“待批→通过（日期）”；门③材料不得残留“待批”。
+7. **终局回写**：L3/L4/L5 完成后把 `baseline` 更新为终局档位与数字、`updated_at` 更新、`head` 指向最后核验 HEAD。
