@@ -146,3 +146,8 @@
 - 报告：`.sdd/features/004-workspace-file-panel/analyze-report.md`；覆盖 6/6 需求键、28 任务；Constitution 10/10 PASS。
 - 前置自检修复 F1–F8：FilePanelState 字段引用（T013/T019）、`FILE_TOO_LARGE` 冲突（移除，超限为成功载荷）、architecture 术语对齐、plan 源码树补 FileContextMenu/format、T005/T006 细化、T002/T007 错误码精确化、T025 外部模式成功路径、T015 字段引用。
 - 下一步：建立基线（typecheck/lint/L1/L2/build）→ 派发 builder B1（T001–T004，MCP）。
+
+## 2026-12-02 19:58 baseline — 004 首批基线建立（R-LEAD-06）
+- 证据：`.sdd/state/baseline-004-2026-12-02.log`；typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）。
+- 基线：tier=L0+L1+L2+build，passed=651/651，head=6815740。
+- 下一步：派发 builder B1（T001–T004，Setup；dispatch_path=MCP；每批重新调用 Skill 工具）。

@@ -10,8 +10,8 @@
     "gate": "G3 通过（analyze-report 0 CRITICAL/0 HIGH；F1–F8 前置自检已修复）",
     "next": "建立基线（typecheck/lint/L1/L2/build）并派发 builder B1（T001–T004，Setup）；dispatch_path=MCP；每批重新调用 Skill 工具"
   },
-  "head": "b967951",
-  "baseline": { "tier": "L3+L4+L5", "passed": 672, "total": 673, "at": "2026-12-02T17:35:00+08:00", "head": "805396b", "note": "003 终局（交付于 master 5d89292）：L3 672 passed + 1 skipped；L4 build+PASS（启动探针 805ms/pack smoke/产物探针 7840ms）；L5 全量 E2E 30/30（2.9m）；性能 667/578/26ms；验收矩阵 FR 3/3 SC 1/1（37 行 0 FAIL）；UX 0C/0H/2M/5L" },
+  "head": "6815740",
+  "baseline": { "tier": "L0+L1+L2+build", "passed": 651, "total": 651, "at": "2026-12-02T19:52:00+08:00", "head": "6815740", "note": "004 首批基线：typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）；日志 .sdd/state/baseline-004-2026-12-02.log" },
   "sessions": [
     { "role": "builder", "sessionId": null, "ref": null, "feature": "004-workspace-file-panel", "phase": "clarify", "batches": 0, "status": "none", "last_batch": null },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": "004-workspace-file-panel", "phase": "clarify", "batches": 0, "status": "none", "last_batch": null }
