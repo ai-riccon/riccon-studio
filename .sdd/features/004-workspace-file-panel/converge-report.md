@@ -8,14 +8,14 @@
 
 ## 1. converge 结果
 
-- skill 真实执行：**是**（Skill 工具 `speckit-converge`；`check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` ok，`FEATURE_DIR=D:\Development\riccon-studio\specs\004-workspace-file-panel`；`.specify/extensions.yml` `hooks: {}` → no-op）｜skill-runs 记录：第 22 行（2026-12-02 21:58 追加）
+- skill 真实执行：**是**（Skill 工具 `speckit-converge`；`check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` ok，`FEATURE_DIR=D:\Development\riccon-studio\specs\004-workspace-file-panel`；`.specify/extensions.yml` `hooks: {}` → no-op）｜skill-runs 记录：第 22 行（2026-12-02 22:02 追加）
 - 终态：**Tasks appended**（4 项：T029–T032，Phase 8: Convergence）
 - tasks.md 变更：append-only 7 行（+7/−0）；sha256 前 `e9e59c4b7d1a8905858bd581b1dde98a71ba587352774598275be68f87a47ed2` → 后 `4168f31e3a9d29b92766f9872686e7739fbd2be3765cd7332976dfa567d42734`；既有 28 任务零改写/零重排
 - 行为复核摘要（逐域，实测/推断均标注）：
-  - **已满足**：FR-016(a)(b)(c)(d)(e)(g)(h)(i)(l)；SC-008 浏览/预览/搜索/安全/可访问性-键盘（E2E 11/11 定向 + B1 真实引擎探针 P1–P5 + L1 1064 项中 files 相关闭包）
+  - **已满足**：FR-016(a)(b)(c)(d)(e)(g)(h)(i)(l)；SC-008 浏览/预览/搜索/安全/可访问性-键盘（本特性 E2E 11/11 定向 + B1 真实引擎探针 P1–P5 + L1 827/827（desktop 743 + shared 84）与 files 闭包 176/176、L2 7/7，批次证据 B1–B7）
   - **安全与只读（实测）**：路径守卫（绝对/盘符/UNC/`..`/NUL/realpath 逃逸，`path.test.ts` 14 例）、活动工作空间复核（`service.ts` L104–117）、零写通道与零写调用（`read-only.test.ts` 2 例）、文件内容零日志（files 域 grep 无 console/logger）；IPC 白名单 5 通道 + 1 事件（contract 测试）
   - **部分差距**：FR-016(f)/(j) 外部搜索目录条目语义（F2）、FR-016(k) WCAG AA 对比度（F3）、Edge Cases 文件消失自动刷新（F4）；跨特性回归：002 us7 键盘验收与顶栏新入口不兼容（F1）
-  - **外部模式（观察，见 §1.2）**：真实引擎 file API 已由 P1–P5 探针验证；应用层外部模式仅 fake engine 集成测试，无真实外部 server E2E（plan/gate② 已界定；验收口径将如实标注证据层级）
+  - **外部模式（观察，不追加任务）**：真实引擎 file API 已由 P1–P5 探针验证；应用层外部模式仅 fake engine 集成测试，无真实外部 server E2E（plan/gate② 已界定；验收口径将如实标注证据层级）
 - 观察项（已评估，**不追加任务**）：
   1. **D6 本地 list/find 跳过符号链接**：`local-backend.ts` L99/L215 过滤 `isSymbolicLink`；规格未要求展示符号链接，Edge Cases 仅要求拒绝逃逸；安全保守口径可接受，工作空间内符号链接不展示已记录（YAGNI）。
   2. **预览逐行 DOM 无虚拟化**：`FilePreview.tsx` L101–125 逐行渲染；文本上限 256KB，规格未要求预览虚拟化；性能样本（performance.json pass=true）覆盖真实交互。残余风险：极端多行 256KB 文本（约 13 万行）未纳入性能样本，登记 UX/性能观察。
