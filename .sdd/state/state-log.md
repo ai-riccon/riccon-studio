@@ -157,3 +157,15 @@
 - 范围：T001–T004（shared 类型/契约、路径守卫/MIME、preload 桥接）；T005–T028 禁止；报告 `.sdd/state/batches/004-workspace-file-panel/004-workspace-file-panel-builder-B1.md`。
 - 档位：L0 typecheck/lint + L1 全量 + L2 闭包（IPC 契约/preload）；无 build/E2E（B1 范围）。
 - 下一步：等待回调 → 核验报告/数字 → 独立重跑 L2 → 派发 B2（T005–T010）。
+
+## 2026-12-02 20:12 batch-verify — 004 B1 核验通过（独立复跑一致）
+- 会话 `74aa27d7` idle、无后台进程；报告/勾选/范围核对：16 文件，T001–T004 勾选，T005+ 未动；D1（engine.ts RErrorCode + 两处契约测试最小同步，非削弱）批准。
+- 独立复跑：L1 683/683（desktop 599 + shared 84）、L2 ipc-contract 6/6；与报告一致；无 flake。
+- 规格观察闭环：research R9 移除 `FILE_TOO_LARGE`（超限为成功载荷）；requirements checklist 实际 16/16（原 17/17 为笔误，已更正记录）。
+- 下一步：派发 B2（T005–T010）。
+
+## 2026-12-02 20:12 batch-dispatch — 004 B2 派发（接续 builder）
+- 会话：`74aa27d7-04d9-5bb7-a7d6-87a58ce3d151`（接续；B1 无压缩、容量充足，R-SES-03）；批次幂等号 004-B2。
+- 范围：T005–T010（Foundational：双后端/探针 P1–P5、files:* IPC、装配/菜单、AppShell、i18n/format）；T011–T028 禁止；报告 `.sdd/state/batches/004-workspace-file-panel/004-workspace-file-panel-builder-B2.md`。
+- 档位：L0 + L1 全量 + L2 闭包（files/ipc/menu/app-shell/format）+ 受影响 002 壳定向 E2E；真实引擎探针 P1–P5（隔离 XDG）；无 build。
+- 下一步：等待回调 → 核验报告/探针/数字 → 独立重跑 L2 → B3（US1 T011–T014）。

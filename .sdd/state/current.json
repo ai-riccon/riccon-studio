@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T20:05:00+08:00",
+  "updated_at": "2026-12-02T20:12:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
     "feature_dir": "specs/004-workspace-file-panel",
     "branch": "004-workspace-file-panel",
     "phase": "implement",
-    "gate": "G3 通过（analyze-report 0 CRITICAL/0 HIGH；F1–F8 前置自检已修复）",
-    "next": "等待 builder B1（session 74aa27d7）完成回调；核验批次报告/L0/L1/L2 与基线对比，独立重跑 L2 选择集后派发 B2（T005–T010）"
+    "gate": "B1 独立核验通过（L1 683/683、L2 6/6；范围/勾选/证据一致；D1 批准）",
+    "next": "B2 已派发（T005–T010，Foundational；接续 builder 会话 74aa27d7）；等待回调后核验报告/数字/探针 P1–P5，独立重跑 L2 → B3"
   },
-  "head": "6815740",
+  "head": "a4b8e84",
   "baseline": { "tier": "L0+L1+L2+build", "passed": 651, "total": 651, "at": "2026-12-02T19:52:00+08:00", "head": "6815740", "note": "004 首批基线：typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）；日志 .sdd/state/baseline-004-2026-12-02.log" },
   "sessions": [
-    { "role": "builder", "sessionId": "74aa27d7-04d9-5bb7-a7d6-87a58ce3d151", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 1, "status": "running", "last_batch": "004-B1" },
+    { "role": "builder", "sessionId": "74aa27d7-04d9-5bb7-a7d6-87a58ce3d151", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 2, "status": "running", "last_batch": "004-B2" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": "004-workspace-file-panel", "phase": "clarify", "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [

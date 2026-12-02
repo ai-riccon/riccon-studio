@@ -75,7 +75,7 @@
 
 ## R9 · IPC 契约与错误码
 
-**Decision**: 新增 5 个 invoke 通道：`files:list`、`files:read`、`files:find`、`files:reveal`、`files:open`；新增事件 `app:navigateFiles`；错误码：`FILE_INVALID_INPUT`、`FILE_PATH_DENIED`、`FILE_NOT_FOUND`、`FILE_TOO_LARGE`、`FILE_ENGINE_UNAVAILABLE`、`FILE_UNSUPPORTED`。`files:reveal/open` 仅本地模式可用，否则 `FILE_UNSUPPORTED`。
+**Decision**: 新增 5 个 invoke 通道：`files:list`、`files:read`、`files:find`、`files:reveal`、`files:open`；新增事件 `app:navigateFiles`；错误码：`FILE_INVALID_INPUT`、`FILE_PATH_DENIED`、`FILE_NOT_FOUND`、`FILE_UNSUPPORTED`、`FILE_ENGINE_UNAVAILABLE`（超限预览为成功载荷 `kind='too-large'`，不是错误）。`files:reveal/open` 仅本地模式可用，否则 `FILE_UNSUPPORTED`。
 
 **Rationale**: 与 001/002/003 的 `IpcInvokeMap` 白名单模式一致；复制路径在 renderer 用 Clipboard API，无需 IPC；shell 动作必须经 main。
 

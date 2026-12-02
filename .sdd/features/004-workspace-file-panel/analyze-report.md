@@ -83,3 +83,9 @@
 - 无 CRITICAL/HIGH 遗留，**可进入 `/speckit-implement`**。
 - 实现期按 tasks.md 的 B1–B7 批次执行；B1 包含真实引擎探针 P1–P5（file.list/find/read 语义与错误形态），结果写入批次报告。
 - 若探针推翻假设（如 file.list 非单层），按 tasks/plan 回源调整并重新核验，不在实现中静默偏离。
+
+## Addendum（2026-12-02 20:10，B1 核验后）
+
+- B1 观察闭环：`research.md` R9 已移除 `FILE_TOO_LARGE`（超限预览为成功载荷 `kind='too-large'`）；F2 修复覆盖 research。
+- 计数更正：`checklists/requirements.md` 实际 16 项（16/16 全勾选）；此前记录 17/17 为笔误，不影响 G2/G3 结论。
+- B1 独立核验：L1 683/683（desktop 599 + shared 84）、L2 6/6，与批次报告一致；范围/勾选/证据通过。
