@@ -140,3 +140,9 @@
 - Lead 独立复跑：L0 PASS；L1 **900/900**（desktop 813 + shared 87；日志 `.sdd/state/verify-005-B3.log`）；E2E neutral-ui US1 1/1（5.0s）+ us7 1/1（17.0s）（日志 `.sdd/state/verify-005-B3-e2e.log`；002 截图已 restore）。
 - 截图：`home-1280.png` IHDR 1280×800，无 PII；目视发现 F1：**顶栏横跨整个应用（品牌不在侧栏最顶）**，与 architecture/方案 A 侧栏全高不符；主页副标题/建议卡描述与原型文案有偏差。已追加 T041（B4）修正。
 - 下一步：派发 B4（T016–T020 + T041；幂等号 005-B4）。
+
+## 2026-12-03 00:46 implement-dispatch — B4 派发（接续 builder 会话）
+- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B4`；开工 HEAD `c21ea45`。
+- 范围：T016–T020 + T041（组件视觉/Composer 单停止/上下文 PII/chat 截图/ChatHeader 去留/壳层结构+主页文案修正）。
+- 验证：L0 + L1 全量（基线 900）+ E2E neutral-ui US1/US2 + us7 定向；构建先行；不跑全套。
+- 下一步：等待回调 → lead 核验（视觉/截图/PII/L1/E2E/勾选）→ B5（四栏/预览）。
