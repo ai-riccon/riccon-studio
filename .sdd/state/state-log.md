@@ -111,3 +111,7 @@
 - 证据：用户「通过」（2026-12-02）；requirements 变更记录批准门回写「门①通过（2026-12-02）」；current.json phase=specify。
 - 范围冻结：FR-016/SC-008 + design-decisions 14 项/R3 修订（右栏工作区文件视图 + 中央画布预览）；sdk-facts 为 plan 输入。
 - 下一步：`/speckit-specify` → G1 `/speckit-clarify`（事实源可答者代答）。
+
+## 2026-12-02 19:40 specify — 004 spec 生成（G1 待执行）
+- 证据：`specs/004-workspace-file-panel/spec.md`（US1–US4、FR-016 子项 a–l、SC-008 细化、Out of Scope）；`checklists/requirements.md` 17/17；`.specify/feature.json` → specs/004-workspace-file-panel；skill-runs 记账（hooks no-op）。
+- 下一步：G1 `/speckit-clarify`（重点域：外部模式限制/树默认行为/搜索边界/错误态）。

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T19:38:00+08:00",
+  "updated_at": "2026-12-02T19:40:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
     "feature_dir": "specs/004-workspace-file-panel",
     "branch": "004-workspace-file-panel",
-    "phase": "specify",
-    "gate": "门①通过（2026-12-02，含 R3 截图对齐修订：右栏「工作区文件」视图 + 中央画布预览）",
-    "next": "执行 /speckit-specify（feature=specs/004-workspace-file-panel；输入 .sdd FR-016 + design-decisions + sdk-facts）→ G1 /speckit-clarify"
+    "phase": "clarify",
+    "gate": "门①通过；specify 完成（spec + requirements checklist 17/17）",
+    "next": "执行 G1 /speckit-clarify（feature=specs/004-workspace-file-panel；重点=外部模式限制/树默认/搜索边界/错误态），结果写回 spec Clarifications"
   },
   "head": "b967951",
   "baseline": { "tier": "L3+L4+L5", "passed": 672, "total": 673, "at": "2026-12-02T17:35:00+08:00", "head": "805396b", "note": "003 终局（交付于 master 5d89292）：L3 672 passed + 1 skipped；L4 build+PASS（启动探针 805ms/pack smoke/产物探针 7840ms）；L5 全量 E2E 30/30（2.9m）；性能 667/578/26ms；验收矩阵 FR 3/3 SC 1/1（37 行 0 FAIL）；UX 0C/0H/2M/5L" },
