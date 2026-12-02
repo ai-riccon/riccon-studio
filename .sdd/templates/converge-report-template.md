@@ -1,7 +1,7 @@
 # 审计报告模板（spec-auditor converge + 终局验证）
 
-> 路径：`.sdd/features/NNN/converge-report.md`（每轮 converge 更新或追加轮次段）；全量证据单独 `.sdd/features/NNN/l3-evidence.md`；过程证据（Skill 调用/通道/state-lint）单独 `.sdd/features/NNN/process-audit.md`。
-> 硬规则：本文件是唯一凭据；对话文本不算。门③复用条件：数字与原始输出一致、其后 HEAD 未变。
+> 路径：`.sdd/features/NNN/converge-report.md`（每轮 converge 更新或追加轮次段）；全量证据单独 `.sdd/features/NNN/l3-evidence.md`；过程证据（Skill 调用/通道/state-lint/doc-lint/repo-audit）单独 `.sdd/features/NNN/process-audit.md`。
+> 硬规则：本文件是唯一凭据；对话文本不算。门③复用条件：数字与原始输出一致、其后 HEAD 未变。v2.1.9：记录本轮 `speckit_version`、`gate3.approved_at`/`delivery.merged_at`/`remote.pushed_at`（如已 push）与 repo-audit 结论。
 
 ```
 # converge 审计报告：<feature>

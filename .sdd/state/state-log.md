@@ -41,3 +41,12 @@
 - 归档：批次报告 B1–B8 `.sdd/state/batches/004-workspace-file-panel/` → `.sdd/state/archive/004-workspace-file-panel/`；sessions 台账清空（新特性新会话，R-SES-02）；004 特性级裁决以本日志 19:31–22:50 段为准，current.json 仅保留 standing（新增 004 delivered）。
 - 事实源：FR-016/SC-008 已交付（来源 004）；requirements 变更记录门③行；doc-lint PASS（4 特性/28 FR/16 SC/19 NFR）。
 - 下一步：无活跃特性；下一特性（P1 剩余建议 FR-021 终端面板 → 005，或用户指定）需新开会话按入口 A 启动。
+
+## 2026-12-02 23:20 audit-disposition — 004 审计裁决与 v2.1.9 采用
+- 用户裁决：① GitHub 仓库已设为 private；② 22:47/22:49 推送由用户要求智能体执行（授权成立）；③ spec-kit 1.4.7 保留，后续随官方升级；④ 批准 v2.1.9。
+- 时间核对：门③批准 22:44:40（会话 dcfce813 用户消息「通过」）< merge 22:45:02（48c1c84）< 远端推送 22:49:19；22:50 条目「等待审批」与 23:00 条目「不 push」为记录偏差，以本条目为准。
+- 残余风险：23 个受跟踪文本文件含本机用户名/home 路径；177 个提交 author email 为真实邮箱；仓库已 private，公开前须脱敏并重写历史。003 的 PII 提交 c2ae127 仍不可达（GitHub API 422）。
+- v2.1.9：skill-audit 一调用一匹配（R1/R2 已分别匹配 8fc65c19@13:47 与 2181efe2@14:23）+ home 掩码；repo-audit 新增；state-lint 门禁时间/交付证据；doc-lint active gate3 前暂缓；spec-kit 官方升级记录（R-SKL-10）。
+- 安装：`~/.qoder-cn/agents` 与 `~/.qoder-cn/sdd-rules`（tools/templates）已更新；项目 `.sdd/templates` 9 份已同步 v2.1.9；未 commit/未 push。
+- 验证：state-lint PASS 0/0；doc-lint PASS 0/0；skill-audit PASS 24/24（重复匹配 0）；repo-audit PASS（WARN 2：author email / 文本 PII，私有仓库残余风险）。
+- 下一步：无活跃特性；下一特性按入口 A 启动（新会话 + 新 builder/auditor，R-SES-02）。

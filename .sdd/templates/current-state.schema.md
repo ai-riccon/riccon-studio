@@ -1,8 +1,8 @@
-# 状态双文件与轮换规范（current-state.schema v1.2 / 规则 v2.1.4）
+# 状态双文件与轮换规范（current-state.schema v1.3 / 规则 v2.1.9）
 
 > 用途：项目编排状态的双文件规范。**当前态唯一、日志只追加、视图按特性轮换**；续跑只读 current.json。
 > 维护人：spec-lead（R-STA-04），不得委派。
-> 机检：`~/.qoder-cn/sdd-rules/rules/tools/state-lint.mjs`（每次派发前/门③前运行）；`skill-audit.mjs`（门③通道抽检）。
+> 机检：`~/.qoder-cn/sdd-rules/rules/tools/state-lint.mjs`（每次派发前/门③前运行）；`skill-audit.mjs`（门③通道抽检）；`repo-audit.mjs`（门③仓库/PII/门禁时间，v2.1.9）；`doc-lint.mjs`（FR/SC/NFR 回写）。
 
 ## 文件布局
 
@@ -36,7 +36,11 @@
     "next": "派发 builder 批次 B2（任务 T012–T018）"
   },
   "head": "abc1234",
+  "speckit_version": "1.4.7",
   "baseline": { "tier": "L1+L2", "passed": 434, "total": 434, "at": "2026-12-01T09:00:00+08:00", "head": "abc0001" },
+  "gate3": { "approved_at": "2026-12-01T15:00:00+08:00", "approved_by": "user" },
+  "delivery": { "merged_at": "2026-12-01T15:02:00+08:00", "merge_commit": "abc1234" },
+  "remote": { "name": "origin", "url": "https://github.com/<org>/<repo>.git", "visibility": "private", "pushed_at": "2026-12-01T15:05:00+08:00", "push_authorized_by": "user" },
   "sessions": [
     { "role": "builder", "sessionId": "sess-xxx", "ref": null, "feature": "007-...", "phase": "implement", "batches": 1, "status": "idle", "last_batch": "B1" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
@@ -54,10 +58,14 @@
 |---|---|---|
 | active | 当前特性/bug、阶段、门状态、下一步（**`next` 必须是可执行动作：角色+动作+依据**） | 每步完成、门通过、派发/核验/审计回收后立即更新 |
 | head | 最近核验的 HEAD | 核验后 |
+| speckit_version | 当前 spec-kit 版本（`.specify/integration.json`）；官方升级后更新 | 开工/官方升级后 |
 | baseline | 最近基线档位与分子/分母 | 首批前、全量后 |
+| gate3 | `approved_at`（用户门③批准 ISO 时间）、`approved_by` | 门③批准时 |
+| delivery | `merged_at`、`merge_commit` | 合并后 |
+| remote | `name`、`url`、`visibility`（private/public/unknown）、`pushed_at`、`push_authorized_by` | push/可见性变更时 |
 | sessions | 会话台账（R-SES-01） | 派发/核验/终止时 |
 | decisions | 用户裁决与豁免；**只保留当前特性裁决与常设指令（type=standing）** | 裁决产生时；门③后清理旧条目入 state-log |
-| risk_watch | converge 必查项（横切命中、建议加查） | 批次核验后 |
+| risk_watch | converge 必查项（横切命中、建议加查）与残余风险 | 批次核验后 |
 
 ## 轮换与回收规则（R-STA-05）
 
@@ -90,6 +98,7 @@ v2.1.4 起推荐 8 列：
 - 通道只允许：`Skill工具`｜`degraded(<原因简述>)`｜`Powershell脚本`；**MCP+no 不得记通道，按违规上报**；`degraded` 必须附宿主故障原文。
 - 无记录 = 未执行（R-SKL-01）；**虚报 `Skill工具` = 证据造假，skill-audit 会 FAIL**。
 - 每行最多 200 字符（超出以产物路径指向详情）。旧 6 列行仍可解析：从“结果”列读取通道。
+- **v2.1.9 行时间非降序**；追加时不插入历史段；乱序由 state-lint 对活动未交付特性 WARN。
 
 ## state-lint 机检（R-STA-01/05）
 
@@ -101,8 +110,15 @@ v2.1.4 起推荐 8 列：
 4. `current.json.updated_at` 与最后提交时间差 ≤15 分钟（超过 24h 判 FAIL）；`baseline` 在 gate3/delivered 阶段必须含 L3/L4/L5。
 5. 门③/delivered 阶段：`.specify/memory/constitution.md`、`.sdd/testing-standards.md`、`.sdd/requirements.md` 不得残留“待批/待批准”。
 6. 最近批次报告“上下文状态=是”时，`current.json.sessions` 必须有对应新开会话记录（R-SES-04）。
+7. **v2.1.9 门禁时间**：`gate3.approved_at ≤ delivery.merged_at ≤ remote.pushed_at`；`delivery.merged_at` 与 merge commit 时间差 ≤5 分钟（>5m WARN）；远端存在但缺 `visibility` → WARN。
+8. **v2.1.9 交付证据集**：`active.phase=delivered` 时 `.sdd/features/<active.id>/` 必须含 converge-report/l3-evidence/process-audit/acceptance 矩阵与 UX。
+9. **v2.1.9 skill-runs 顺序**：当前活动且未交付特性的 skill-runs 行时间非降序；历史交付件不回溯告警。
 
 FAIL 阻断派发/门③；输出随门③材料入库。
+
+## repo-audit（v2.1.9，门③仓库审计）
+
+运行：`node ~/.qoder-cn/sdd-rules/rules/tools/repo-audit.mjs --root <project>`（可选 `--strict`）。检查：`git fsck --full`、远端 visibility/push 授权/upstream、提交 author email、受跟踪文本的 home/用户名 PII、门禁时间、delivered 证据集。**公开仓库 + PII/真实邮箱 = FAIL；私有/未知仓库 + PII = WARN（公开前必须脱敏/改写）；fsck/门禁顺序/证据缺失 = FAIL。** 输出随门③材料入库；agent 默认不 push，用户明确要求时记录 `remote.push_authorized_by` 与 `pushed_at`。
 
 ## 维护规则（R-STA-01..05）
 

@@ -2,6 +2,7 @@
 
 > 路径：`.sdd/features/NNN/acceptance/acceptance-matrix.md`（入库提交）
 > 硬规则：spec 中**全部 FR 与 SC 必须各至少一行**；UI 类走浏览器真实操作 + 截图，非 UI 类走命令证据；**空行 = 未完成**；BLOCKED 必须写明原因与风险。
+> **PII（v2.1.9）**：截图与文本证据不得含 home 路径/用户名/真实邮箱；引用的工作空间用临时目录（如 `D:\<acceptance-tmp>`）；公开仓库 + PII = FAIL（repo-audit）。
 
 ```
 # 验收矩阵：<feature>

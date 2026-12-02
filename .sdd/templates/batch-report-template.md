@@ -2,6 +2,7 @@
 
 > 路径：`.sdd/state/batches/<feature>/<feature>-builder-B<n>.md`（每条派发批次一份；提交入库）
 > 硬规则：报告先落盘、后返回消息；返回消息只含 ≤10 行摘要 + 本文件路径。摘要不是证据，本文件是证据。
+> **PII（v2.1.9）**：引用本机路径/SKILL.md/临时目录时用 `~` 或相对路径，不写用户名/home/真实邮箱；公开仓库 + PII = 阻断（repo-audit）。
 
 ```
 # 批次报告：<feature> / builder / B<n>

@@ -137,3 +137,23 @@
 - **现象**：converge 终局落盘 `l3-evidence.md` 后，doc-lint 将该特性视为「已交付」，而 FR/SC 仍为「进行中」→ FAIL 2；process-audit 初判 FAIL（唯一阻断项为 lead 门③回写）。lead 回写后 auditor 独立复跑三机检逐字节一致并更新签署为 PASS。
 - **证据**：process-audit §3（FAIL 2）与文末「门③回写复核」PASS；0440411 与 1f936d9。
 - **建议**：将「auditor 终局 → lead 门③回写 → auditor 复核签署」两段式流程固化到 converge 简报模板；process-audit 初判遇到此类门③回写缺失时明确标注「待 lead 处置（预期项）」，不视为功能缺陷。
+
+### L027 · PII 清理必须覆盖远端可见性与提交元数据
+- **现象**：003 本地 PII 提交已 gc 清除，但 004 交付后审计发现公开 GitHub 仓库包含 23 个受跟踪文本文件的 home/用户名路径与 177 个提交的真实 author email；“最终无 PII”只对截图成立。仓库已由用户设为 private。
+- **证据**：004 审计报告 F1；`git grep -I -l "<local-user>"`（23 文件，实际值掩码）；`git log --format=%ae`（177 条真实邮箱）；GitHub API 公开可见；`c2ae127` API 422（不可达）。
+- **建议**：PII 范围固定为截图/真实邮箱/用户名/home 路径/提交元数据/远端可见性；门③运行 repo-audit；公开仓库 + PII = FAIL；本地 gc 不等于远端清理，force-push/历史改写必须用户明确批准。
+
+### L028 · skill-audit 必须一调用一匹配，不能按扫描顺序取首个
+- **现象**：004 R1/R2 两条 converge 声明都被匹配到 R2 的同一调用；R1 真实调用在 `8fc65c19@13:47`，工具按 `candidates[0]` 误配，靠 auditor 人工披露才纠正。
+- **证据**：004 process-audit §1.1；v2.1.9 复跑 R1→`8fc65c19`、R2→`2181efe2`，重复匹配 0。
+- **建议**：skill-audit 使用最近时间 + used 集合；重复匹配 FAIL；输出匹配 session/时间；R1/R2 同 skill 用 `round=` 优先。
+
+### L029 · spec-kit 官方升级允许，但必须记录版本与轮次
+- **现象**：004 R1 期间宿主自更新 1.4.6→1.4.7，修改 `.specify/scripts/powershell/markdown_sections.py` 与 9 个 `.qoder/skills/*`，lead 提交 `ce6cf27`；R1/R2 跨版本，未在门禁记录。用户裁决保留并允许后续官方升级。
+- **证据**：`ce6cf27` diff（14 文件）；R1 报告工作树披露；R2 使用 1.4.7。
+- **建议**：R-SKL-10 记录 `speckit_version`；官方版本号变化允许并写入 state-log/converge-report；同版本文件被改或非官方脚本变更停止询问；不手工编辑 spec-kit 模板/脚本。
+
+### L030 · 门③批准/合并/推送时间必须落盘并用机检核对
+- **现象**：004 实际批准 22:44:40（会话 `dcfce813`）、merge 22:45:02、推送 22:47/22:49；state-log 22:50 仍写“等待审批”、23:00 写“不 push”。门禁顺序未破，但记录与事实相反。
+- **证据**：session JSONL 用户消息时间；`git show -s --format=%cI 48c1c84`；GitHub `created_at/pushed_at`；state-log 22:50/23:00。
+- **建议**：current.json 增 `gate3.approved_at`/`delivery.merged_at`/`remote.pushed_at`/`push_authorized_by`；state-lint/repo-audit 检查顺序；用户授权 push 必须记录，agent 默认不 push。

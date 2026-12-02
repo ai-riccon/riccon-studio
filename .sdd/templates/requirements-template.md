@@ -1,4 +1,4 @@
-# 需求文档模板（.sdd/requirements.md 起点，v2.1.7）
+# 需求文档模板（.sdd/requirements.md 起点，v2.1.9）
 
 > 由 spec-lead 在门①前基于 grilling 事实生成（R-DOC-02）；本项目唯一需求事实源，`specs/NNN/` 派生快照必须引用本文档章节。
 > 编号规则：FR 全局连续编号（跨特性不重复）；SC 与 FR 关联；变更只追加、不覆写历史行。
