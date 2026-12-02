@@ -13,11 +13,15 @@ import React from 'react'
 import type { FileEntryView } from '@riccon/shared'
 import { zhCN } from '../i18n/zh-CN'
 import EmptyState from '../sessions/EmptyState'
+import FileContextMenu, {
+  type FileContextMenuAction,
+  type FileContextMenuConfig
+} from './FileContextMenu'
 import FileTree, { fileIconKind, type FileIconKind } from './FileTree'
 import type { FilePanelState } from './useFiles'
 
 /**
- * 004 T012/T020 右栏「工作区文件」面板壳（FR-016；design-decisions Q12/Q13/Q19）：
+ * 004 T012/T020/T022 右栏「工作区文件」面板壳（FR-016；design-decisions Q11b/Q12/Q13/Q19）：
  * - 标题（视觉标题由 AppShell 面板头承载；此处 h2 仅供可访问性）+「筛选文件…」输入 + 刷新
  * - T020 搜索视图：结果平铺相对路径替换树；超 50 提示；空结果引导；失败错误 + 重试（复用 onRefresh）
  * - 搜索中细 spinner（输入后缀 + 空态）不遮罩；清空恢复树
@@ -38,6 +42,10 @@ export interface FilePanelProps {
   onSelect: (entry: FileEntryView) => void
   /** 搜索输入变化（300ms 防抖由 useFiles 编排）。 */
   onQueryChange: (query: string) => void
+  /** T022：bundled 本地模式才展示资源管理器/系统打开（缺省 false）。 */
+  localActions?: boolean
+  /** T022：右键菜单动作（复制/本地动作由容器执行；缺省不挂载菜单）。 */
+  onFileAction?: (action: FileContextMenuAction, entry: FileEntryView) => void
 }
 
 /** 输入事件取值（测试 tsconfig 无 DOM lib；与 models 组件同口径）。 */
@@ -60,6 +68,8 @@ interface SearchResultsProps {
   selectedPath: string | null
   truncated: boolean
   onSelect: (entry: FileEntryView) => void
+  /** T022：搜索结果行右键菜单（与树行同一配置）。 */
+  contextMenu?: FileContextMenuConfig
 }
 
 function SearchResults(props: SearchResultsProps): React.JSX.Element {
@@ -74,25 +84,34 @@ function SearchResults(props: SearchResultsProps): React.JSX.Element {
         {props.entries.map((entry) => {
           const kind = fileIconKind(entry)
           const Icon = RESULT_ICON_BY_KIND[kind]
+          const row = (
+            <button
+              type="button"
+              className="ric-file-search__row"
+              data-path={entry.path}
+              data-file-type={entry.type}
+              data-selected={entry.path === props.selectedPath ? 'true' : 'false'}
+              title={entry.path}
+              onClick={() => {
+                props.onSelect(entry)
+              }}
+            >
+              <Icon
+                className={`ric-file-tree__icon ric-file-tree__icon--${kind}`}
+                aria-hidden="true"
+              />
+              <span className="ric-file-search__path">{entry.path}</span>
+            </button>
+          )
           return (
             <li key={entry.path}>
-              <button
-                type="button"
-                className="ric-file-search__row"
-                data-path={entry.path}
-                data-file-type={entry.type}
-                data-selected={entry.path === props.selectedPath ? 'true' : 'false'}
-                title={entry.path}
-                onClick={() => {
-                  props.onSelect(entry)
-                }}
-              >
-                <Icon
-                  className={`ric-file-tree__icon ric-file-tree__icon--${kind}`}
-                  aria-hidden="true"
-                />
-                <span className="ric-file-search__path">{entry.path}</span>
-              </button>
+              {props.contextMenu !== undefined ? (
+                <FileContextMenu entry={entry} config={props.contextMenu}>
+                  {row}
+                </FileContextMenu>
+              ) : (
+                row
+              )}
             </li>
           )
         })}
@@ -105,6 +124,14 @@ export default function FilePanel(props: FilePanelProps): React.JSX.Element {
   const rootEntries = props.view.childrenByPath['']
   const rootLoading = props.view.loadingPaths.includes('')
   const searchMode = props.view.mode === 'search'
+  const contextMenu: FileContextMenuConfig | undefined =
+    props.workspacePath !== null && props.onFileAction !== undefined
+      ? {
+          directory: props.workspacePath,
+          localActions: props.localActions === true,
+          onAction: props.onFileAction
+        }
+      : undefined
   const busy =
     props.workspacePath !== null &&
     props.view.error === null &&
@@ -118,6 +145,7 @@ export default function FilePanel(props: FilePanelProps): React.JSX.Element {
       selectedPath={props.view.selectedPath}
       onToggleExpand={props.onToggleExpand}
       onSelect={props.onSelect}
+      contextMenu={contextMenu}
     />
   )
 
@@ -157,6 +185,7 @@ export default function FilePanel(props: FilePanelProps): React.JSX.Element {
           selectedPath={props.view.selectedPath}
           truncated={props.view.searchTruncated}
           onSelect={props.onSelect}
+          contextMenu={contextMenu}
         />
       )
     }

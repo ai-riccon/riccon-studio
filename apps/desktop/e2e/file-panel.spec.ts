@@ -386,3 +386,79 @@ test('US3：超过 50 条时显示前 50 条与细化提示', async ({ app, wind
     await workspace.cleanup()
   }
 })
+
+/**
+ * 004 US4 E2E（T024，FR-016 / SC-008 操作辅助部分）：
+ * 右键文件/目录/搜索行 → 复制路径/复制相对路径；本地模式显示资源管理器/系统打开（仅断言可见，不实际触发）；
+ * 目录无「用系统应用打开」；无编辑/新建/删除/重命名入口（只读）。
+ * 剪贴板经 Electron main clipboard 读取（不触碰真实用户目录文件）。
+ */
+
+test('US4：右键菜单复制路径/相对路径且仅本地动作可见', async ({ app, window }) => {
+  await waitEngineReady(window)
+  await resizeWindow(app, window, 1280, 800)
+
+  const workspace = await createTempWorkspace({})
+  try {
+    await seedFilesWorkspace(workspace)
+    await openWorkspace(window, workspace.path)
+    await openFilesPanel(window)
+
+    const tree = window.locator('.ric-file-tree')
+    const readClipboard = async (): Promise<string> =>
+      await app.evaluate(({ clipboard }) => clipboard.readText())
+    /** 菜单关闭有过渡动画：等旧菜单完全隐藏后再开下一个，避免 role 匹配重叠。 */
+    const waitMenuClosed = async (): Promise<void> => {
+      await expect(window.getByRole('menu')).toHaveCount(0)
+    }
+
+    // 文件菜单：复制两项 + 本地两项（系统打开仅文件）
+    await tree.locator('[data-path="README.md"]').click({ button: 'right' })
+    const fileMenu = window.getByRole('menu')
+    await expect(fileMenu).toBeVisible()
+    await expect(fileMenu.getByText('复制路径', { exact: true })).toBeVisible()
+    await expect(fileMenu.getByText('复制相对路径', { exact: true })).toBeVisible()
+    await expect(fileMenu.getByText('在文件资源管理器中显示', { exact: true })).toBeVisible()
+    await expect(fileMenu.getByText('用系统应用打开', { exact: true })).toBeVisible()
+    // 只读边界：无编辑/新建/删除/重命名入口
+    for (const forbidden of ['编辑', '新建', '删除', '重命名']) {
+      await expect(fileMenu.getByText(forbidden, { exact: true })).toHaveCount(0)
+    }
+    await screenshot(window, 'us4-context-menu-file-1280.png')
+
+    await fileMenu.getByText('复制路径', { exact: true }).click()
+    await expect
+      .poll(readClipboard)
+      .toBe(path.join(workspace.path, 'README.md'))
+    await waitMenuClosed()
+
+    // 目录菜单：本地动作仅资源管理器显示（无系统打开）
+    await tree.locator('[data-path="src"]').click({ button: 'right' })
+    const directoryMenu = window.getByRole('menu')
+    await expect(directoryMenu).toBeVisible()
+    await expect(directoryMenu.getByText('在文件资源管理器中显示', { exact: true })).toBeVisible()
+    await expect(directoryMenu.getByText('用系统应用打开', { exact: true })).toHaveCount(0)
+    await screenshot(window, 'us4-context-menu-directory-1280.png')
+
+    await directoryMenu.getByText('复制相对路径', { exact: true }).click()
+    await expect.poll(readClipboard).toBe('src')
+    await waitMenuClosed()
+
+    // 搜索行菜单：复制绝对路径 = 工作空间绝对路径 + 相对路径
+    await window.getByPlaceholder('筛选文件…').fill('unique-needle')
+    const row = window.locator('.ric-file-search__row[data-path="unique-needle.txt"]')
+    await expect(row).toBeVisible()
+    await row.click({ button: 'right' })
+    const searchMenu = window.getByRole('menu')
+    await expect(searchMenu.getByText('复制路径', { exact: true })).toBeVisible()
+    await searchMenu.getByText('复制路径', { exact: true }).click()
+    await expect
+      .poll(readClipboard)
+      .toBe(path.join(workspace.path, 'unique-needle.txt'))
+
+    // 资源管理器/系统打开未实际触发：无错误提示（仅可见性断言）
+    await expect(window.locator('.ant-message-error')).toHaveCount(0)
+  } finally {
+    await workspace.cleanup()
+  }
+})

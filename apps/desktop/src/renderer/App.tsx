@@ -12,6 +12,7 @@ import {
   isRError,
   type AttachmentRef,
   type ChatEventBatch,
+  type FileEntryView,
   type ModelView,
   type PermissionDecision,
   type PermissionRequestView,
@@ -25,7 +26,11 @@ import { useEngine } from './app-shell/useEngine'
 import ContextPanel from './context-panel/ContextPanel'
 import FilePanel from './files/FilePanel'
 import FilePreview from './files/FilePreview'
-import { joinAbsolutePath } from './files/format'
+import {
+  fileContextCopyText,
+  toFileActionInput,
+  type FileContextMenuAction
+} from './files/FileContextMenu'
 import { useFiles } from './files/useFiles'
 import { overlayToMessage } from './events/apply'
 import { createChatStore } from './events/store'
@@ -117,13 +122,8 @@ export default function App(): JSX.Element {
   /** 本地（bundled）工作空间才展示「用系统应用打开」；外部模式由 main 拒绝。 */
   const localFileActions = engineState?.mode === 'bundled'
 
-  const copyPreviewPath = async (relative: boolean): Promise<void> => {
-    if (previewTarget === null) {
-      return
-    }
-    const text = relative
-      ? previewTarget.path
-      : joinAbsolutePath(previewTarget.directory, previewTarget.path)
+  /** T022：复制文本（renderer Clipboard API；不经过 main）。 */
+  const copyTextToClipboard = async (text: string): Promise<void> => {
     try {
       const clipboard = (
         globalThis as {
@@ -137,6 +137,45 @@ export default function App(): JSX.Element {
       void message.success(zhCN.files.copied)
     } catch {
       void message.error(zhCN.files.copyFailed)
+    }
+  }
+
+  const copyPreviewPath = async (relative: boolean): Promise<void> => {
+    if (previewTarget === null) {
+      return
+    }
+    await copyTextToClipboard(
+      fileContextCopyText(previewTarget.directory, previewTarget.path, relative)
+    )
+  }
+
+  /** T022：树/搜索行右键菜单动作（复制走 Clipboard；reveal/open 仅经 main files:*）。 */
+  const handleFileAction = async (
+    action: FileContextMenuAction,
+    entry: FileEntryView
+  ): Promise<void> => {
+    if (workspacePath === null) {
+      return
+    }
+    if (action === 'copyPath' || action === 'copyRelativePath') {
+      await copyTextToClipboard(
+        fileContextCopyText(workspacePath, entry.path, action === 'copyRelativePath')
+      )
+      return
+    }
+    const input = toFileActionInput(workspacePath, entry.path, action)
+    try {
+      const result =
+        action === 'reveal'
+          ? await window.riccon.files.reveal(input)
+          : await window.riccon.files.open(input)
+      if (isRError(result)) {
+        void message.error(result.message)
+      }
+    } catch (caught) {
+      if (isRError(caught)) {
+        void message.error(caught.message)
+      }
     }
   }
 
@@ -732,6 +771,10 @@ export default function App(): JSX.Element {
             onToggleExpand={filesView.toggleExpand}
             onSelect={filesView.openFile}
             onQueryChange={filesView.setQuery}
+            localActions={localFileActions}
+            onFileAction={(action, entry) => {
+              void handleFileAction(action, entry)
+            }}
           />
         }
         sidebar={sidebar}

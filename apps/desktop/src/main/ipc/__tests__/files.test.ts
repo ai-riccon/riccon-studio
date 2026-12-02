@@ -130,13 +130,48 @@ describe('files:* IPC registration', () => {
       shell
     })
 
-    const result = await registry.dispatch('files:reveal', {
+    const reveal = await registry.dispatch('files:reveal', {
       directory: 'D:/ws/a',
       path: 'note.txt'
     })
-    expect(isRError(result)).toBe(true)
-    expect(result).toEqual(unsupported)
+    expect(isRError(reveal)).toBe(true)
+    expect(reveal).toEqual(unsupported)
+
+    // T023：open 与 reveal 同口径（外部模式 FILE_UNSUPPORTED，不触达 shell）
+    const open = await registry.dispatch('files:open', {
+      directory: 'D:/ws/a',
+      path: 'note.txt'
+    })
+    expect(isRError(open)).toBe(true)
+    expect(open).toEqual(unsupported)
     expect(shell.showItemInFolder).not.toHaveBeenCalled()
+    expect(shell.openPath).not.toHaveBeenCalled()
+  })
+
+  it('passes the full FileTarget (directory/path) to resolveLocalTarget', async () => {
+    const { registry } = makeRegistry()
+    const shell = makeShell()
+    const resolveLocalTarget = vi.fn<FileService['resolveLocalTarget']>(
+      async () => 'D:/ws/a/note.txt'
+    )
+    registerFilesIpc(registry, {
+      service: makeService({ resolveLocalTarget }),
+      shell
+    })
+
+    await registry.dispatch('files:reveal', { directory: 'D:/ws/a', path: 'note.txt' })
+    expect(resolveLocalTarget).toHaveBeenLastCalledWith({
+      directory: 'D:/ws/a',
+      path: 'note.txt'
+    })
+
+    await registry.dispatch('files:open', { directory: 'D:/ws/a', path: 'sub/app.ts' })
+    expect(resolveLocalTarget).toHaveBeenLastCalledWith({
+      directory: 'D:/ws/a',
+      path: 'sub/app.ts'
+    })
+    expect(shell.showItemInFolder).toHaveBeenCalledTimes(1)
+    expect(shell.openPath).toHaveBeenCalledWith('D:/ws/a/note.txt')
   })
 
   it('normalizes unexpected service failures to INTERNAL', async () => {

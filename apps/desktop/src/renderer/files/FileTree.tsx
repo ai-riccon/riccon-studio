@@ -9,6 +9,7 @@ import {
 import { Tree, type TreeDataNode } from 'antd'
 import React, { useEffect, useMemo, useState } from 'react'
 import type { FileEntryView } from '@riccon/shared'
+import FileContextMenu, { type FileContextMenuConfig } from './FileContextMenu'
 
 /**
  * 004 T011 工作区文件树（FR-016；design-decisions Q2/Q5/Q6）：
@@ -150,6 +151,8 @@ export interface BuildFileTreeOptions {
   loadingPaths?: readonly string[]
   /** 当前选中文件相对路径。 */
   selectedPath?: string | null
+  /** T022 右键菜单配置（缺省不挂载，保持纯树渲染）。 */
+  contextMenu?: FileContextMenuConfig
 }
 
 interface FileNodeTitleProps {
@@ -187,19 +190,29 @@ export function buildFileTreeData(
 ): TreeDataNode[] {
   const loadingPaths = options.loadingPaths ?? []
   const selectedPath = options.selectedPath ?? null
+  const contextMenu = options.contextMenu
   const build = (directoryPath: string): TreeDataNode[] =>
     filterVisibleEntries(childrenByPath[directoryPath] ?? []).map((entry) => {
       const isDirectory = entry.type === 'directory'
       const children = isDirectory ? build(entry.path) : undefined
+      const title = (
+        <FileNodeTitle
+          entry={entry}
+          selected={!isDirectory && entry.path === selectedPath}
+          loading={isDirectory && loadingPaths.includes(entry.path)}
+        />
+      )
       return {
         key: entry.path,
-        title: (
-          <FileNodeTitle
-            entry={entry}
-            selected={!isDirectory && entry.path === selectedPath}
-            loading={isDirectory && loadingPaths.includes(entry.path)}
-          />
-        ),
+        title:
+          contextMenu !== undefined ? (
+            // Dropdown 克隆子元素并挂事件：锚点必须是 DOM 节点（不能是函数组件元素）
+            <FileContextMenu entry={entry} config={contextMenu}>
+              <span className="ric-file-tree__menu-anchor">{title}</span>
+            </FileContextMenu>
+          ) : (
+            title
+          ),
         isLeaf: !isDirectory,
         selectable: !isDirectory,
         checkable: false,
@@ -229,6 +242,8 @@ export interface FileTreeProps {
   onToggleExpand: (path: string) => void
   /** 点击文件（选中；预览由容器在后续任务接线）。 */
   onSelect: (entry: FileEntryView) => void
+  /** T022 文件/目录右键菜单配置（缺省不挂载）。 */
+  contextMenu?: FileContextMenuConfig
 }
 
 export default function FileTree(props: FileTreeProps): React.JSX.Element {
@@ -252,9 +267,10 @@ export default function FileTree(props: FileTreeProps): React.JSX.Element {
     () =>
       buildFileTreeData(props.childrenByPath, {
         loadingPaths: props.loadingPaths,
-        selectedPath: props.selectedPath
+        selectedPath: props.selectedPath,
+        contextMenu: props.contextMenu
       }),
-    [props.childrenByPath, props.loadingPaths, props.selectedPath]
+    [props.childrenByPath, props.loadingPaths, props.selectedPath, props.contextMenu]
   )
 
   const entryByPath = useMemo(() => {

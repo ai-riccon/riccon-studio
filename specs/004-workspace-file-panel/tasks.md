@@ -96,9 +96,9 @@
 
 **Independent Test**: 右键文件/目录核对菜单与复制结果；外部模式隐藏本地动作；无编辑/新建/删除入口
 
-- [ ] T022 [P] [US4] 实现右键菜单：`apps/desktop/src/renderer/files/FileContextMenu.tsx`（复制路径/复制相对路径/资源管理器显示/系统打开；仅本地动作按模式隐藏）；单测 `apps/desktop/src/renderer/files/__tests__/file-context-menu.test.tsx`（`FileActionInput.action`）
-- [ ] T023 [P] [US4] 实现本地动作 IPC：`apps/desktop/src/main/ipc/files.ts` 的 `files:reveal`/`files:open`（`shell.showItemInFolder/openPath`、路径复核、外部模式 `FILE_UNSUPPORTED`）；测试 `apps/desktop/src/main/ipc/__tests__/files.test.ts`（`FileTarget.directory`/`.path`）
-- [ ] T024 [US4] 操作 E2E：`apps/desktop/e2e/file-panel.spec.ts` 增加菜单可见性/复制路径断言（资源管理器/系统打开不实际触发）；仅跑 `--grep "US4"`，截图入库
+- [X] T022 [P] [US4] 实现右键菜单：`apps/desktop/src/renderer/files/FileContextMenu.tsx`（复制路径/复制相对路径/资源管理器显示/系统打开；仅本地动作按模式隐藏）；单测 `apps/desktop/src/renderer/files/__tests__/file-context-menu.test.tsx`（`FileActionInput.action`）
+- [X] T023 [P] [US4] 实现本地动作 IPC：`apps/desktop/src/main/ipc/files.ts` 的 `files:reveal`/`files:open`（`shell.showItemInFolder/openPath`、路径复核、外部模式 `FILE_UNSUPPORTED`）；测试 `apps/desktop/src/main/ipc/__tests__/files.test.ts`（`FileTarget.directory`/`.path`）
+- [X] T024 [US4] 操作 E2E：`apps/desktop/e2e/file-panel.spec.ts` 增加菜单可见性/复制路径断言（资源管理器/系统打开不实际触发）；仅跑 `--grep "US4"`，截图入库
 
 **Checkpoint**: US4 可独立演示（操作辅助）
 
