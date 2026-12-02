@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T23:49:00+08:00",
+  "updated_at": "2026-12-02T23:52:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
-    "phase": "plan",
-    "gate": "门①通过（2026-12-02）；G1 clarify 完成（5 问代答，Clarifications/FR/Edge/SC 已回写）",
-    "next": "执行 /speckit-plan（feature=specs/005-neutral-minimal-ui；输入 spec+clarifications+design-decisions+architecture+ADR-010；产出 plan/research/data-model/contracts/quickstart，更新 testing-standards v1.6.0 与宪法检查）"
+    "phase": "checklist",
+    "gate": "门①通过（2026-12-02）；G1 完成；plan 完成（Constitution 10/10；testing-standards v1.6.0）",
+    "next": "执行 G2 /speckit-checklist（feature=specs/005-neutral-minimal-ui；焦点=断点/scratch/设置/主页/预览/测试变更）；逐项处置后提交门②材料"
   },
   "head": "3a15e17",
   "speckit_version": "1.4.7",

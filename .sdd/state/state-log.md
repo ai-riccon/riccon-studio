@@ -72,3 +72,9 @@
 - 真实 Skill 调用 `/speckit-clarify`（hooks no-op；check-prerequisites ok）；5 问全部由事实源代答并记录依据：<1000 缩窗自动关闭预览、scratch 配额 20、scratch 聚合按 updatedAt 降序、设置模态 max-height 内部滚动、主页无模型禁用发送+引导。
 - 更新 spec：Clarifications、FR-037(g)/FR-038(a)/FR-039(f)/FR-040(b)(e)、Edge Cases、SC-020/021/022、Assumptions；requirements checklist 16/16 保持。
 - 下一步：`/speckit-plan`（技术约束/测试标准/架构/ADR 细化）。
+
+## 2026-12-02 23:52 plan — 005 设计与研究落盘
+- 真实 Skill 调用 `/speckit-plan`（hooks no-op；setup-plan ok）；产出 plan/research R1–R13/data-model/contracts（IPC + UI）/quickstart；Constitution Check 10/10（Post-Design 同）。
+- 关键设计：computeWorkbenchLayout 六档纯函数；scratch-workspaces.json + `workspaces:createScratch` + WorkspaceStateView.scratchWorkspaces；启动回主页不选会话；SettingsModal 替代 Drawer；预览中栏 + 覆盖树 + <1000 守门；tokens 保留旧名改值。
+- 测试标准：v1.6.0（workspace/app-shell/settings/home/files 映射；neutral-ui E2E；us1 重启断言按 Q11-B 更新并声明非削弱）。
+- 下一步：G2 `/speckit-checklist`（门②前逐项处置）。
