@@ -8,12 +8,12 @@
     "branch": "004-workspace-file-panel",
     "phase": "implement",
     "gate": "B6 独立核验通过（L1 803/803、闭包 102/102、L2 7/7、E2E US4 1/1；交互缺陷修复已验证）",
-    "next": "新开 builder 会话派发 B7（T025–T028，Polish；R-SES-04 轮换）→ 等待回调后核验 → 委派 spec-auditor converge/终局/E2E 验收"
+    "next": "B7 已派发（新 builder 会话 e1ff7566，T025–T028）；等待回调后核验报告/L1/闭包/L2/E2E/L4，独立复跑后委派 spec-auditor converge/终局/E2E 验收"
   },
   "head": "936043b",
   "baseline": { "tier": "L0+L1+L2+build", "passed": 651, "total": 651, "at": "2026-12-02T19:52:00+08:00", "head": "6815740", "note": "004 首批基线：typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）；日志 .sdd/state/baseline-004-2026-12-02.log" },
   "sessions": [
-    { "role": "builder", "sessionId": "da02fff0-b87b-5dd3-ac51-41e52f6246d3", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 6, "status": "running", "last_batch": "004-B6" },
+    { "role": "builder", "sessionId": "e1ff7566-57c7-502e-a5eb-96df0b939e00", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 7, "status": "running", "last_batch": "004-B7" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": "004-workspace-file-panel", "phase": "clarify", "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [

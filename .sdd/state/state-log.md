@@ -242,3 +242,10 @@
 - 观察：`files:open` 对目录未在 IPC 层拦截（UI 已隐藏；外壳动作仅本地）→ risk_watch，B7 T025 或 converge 评估补 guard。
 - 上下文：未压缩、建议例行轮换 → 新开 B7。
 - 下一步：B7（T025–T028，Polish）新会话派发。
+
+## 2026-12-02 21:25 session-rotation — 004 builder 轮换（B6 → B7）
+- 旧会话：`da02fff0-b87b-5dd3-ac51-41e52f6246d3`（B6，1 批）→ stopped（例行轮换）。
+- 新会话：`e1ff7566-57c7-502e-a5eb-96df0b939e00`（spec-builder，MCP，supervise）→ 批次 7，last_batch 004-B7。
+- 范围：T025–T028（Polish：边界加固含 files:open 目录 guard、响应式/可访问性、性能证据、L4 构建+启动探针）。
+- 档位：L0 + L1 全量（803）+ renderer/main 闭包 + L2 ipc-contract + 本特性完整 `file-panel.spec.ts`（US1–US4）+ L4；不跑全套 E2E。
+- 下一步：等待 B7 回调 → 核验 → 委派 spec-auditor（converge + 终局 L3/L4/L5 + 验收/process-audit）。
