@@ -151,3 +151,9 @@
 - 证据：`.sdd/state/baseline-004-2026-12-02.log`；typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）。
 - 基线：tier=L0+L1+L2+build，passed=651/651，head=6815740。
 - 下一步：派发 builder B1（T001–T004，Setup；dispatch_path=MCP；每批重新调用 Skill 工具）。
+
+## 2026-12-02 20:05 batch-dispatch — 004 B1 派发（builder）
+- 会话：`74aa27d7-04d9-5bb7-a7d6-87a58ce3d151`（spec-builder，MCP，supervise）；批次幂等号 004-B1。
+- 范围：T001–T004（shared 类型/契约、路径守卫/MIME、preload 桥接）；T005–T028 禁止；报告 `.sdd/state/batches/004-workspace-file-panel/004-workspace-file-panel-builder-B1.md`。
+- 档位：L0 typecheck/lint + L1 全量 + L2 闭包（IPC 契约/preload）；无 build/E2E（B1 范围）。
+- 下一步：等待回调 → 核验报告/数字 → 独立重跑 L2 → 派发 B2（T005–T010）。
