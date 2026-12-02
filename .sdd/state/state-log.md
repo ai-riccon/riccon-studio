@@ -106,3 +106,8 @@
 - 变更：design-decisions R3 修订容器/预览（替代 R1-Q1/Q14、R2-Q11）：右栏文件视图（360–400px）+ 中央画布预览 + 头部图标/菜单入口 `CmdOrCtrl+Shift+E`；新增复制路径/复制相对路径/在资源管理器显示/系统打开（本地）；不采纳「添加到任务」/新建文件（只读边界）。
 - 依据：architecture「不展示未实现入口」、FR-034 三栏、最小窗口 960；截图仅布局/信息密度参照，不使用 Qoder 素材。
 - 下一步：门①修订版等待用户批准；通过后 `/speckit-specify`。
+
+## 2026-12-02 19:38 gate1-pass — 004 门①通过（用户批准修订版）
+- 证据：用户「通过」（2026-12-02）；requirements 变更记录批准门回写「门①通过（2026-12-02）」；current.json phase=specify。
+- 范围冻结：FR-016/SC-008 + design-decisions 14 项/R3 修订（右栏工作区文件视图 + 中央画布预览）；sdk-facts 为 plan 输入。
+- 下一步：`/speckit-specify` → G1 `/speckit-clarify`（事实源可答者代答）。
