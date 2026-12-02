@@ -92,3 +92,8 @@
 ## 2026-12-02 23:57 tasks — 005 任务分解落盘
 - 真实 Skill 调用 `/speckit-tasks`（hooks no-op；setup-tasks ok）；40 任务（T001–T040）/8 批（B1–B8，每批 5）；Data Model Field Coverage 10 行；E2E 仅定向，全套不预置。
 - 下一步：G3 `/speckit-analyze`（0 CRITICAL/0 HIGH 才可 implement；报告落盘 `.sdd/features/005-neutral-minimal-ui/analyze-report.md`）。
+
+## 2026-12-02 23:58 analyze — G3 通过（0C/0H/0M）
+- 真实 Skill 调用 `/speckit-analyze`（hooks no-op；check-prerequisites -RequireSpec -RequireTasks ok）；报告落盘 `.sdd/features/005-neutral-minimal-ui/analyze-report.md`。
+- G3 前自检修正 F1–F6：字段引用（HomeSuggestion/SettingsModalState/PreviewStatusMeta/CreateScratchResult）、T020 顺序、T030 去重、T039 职责、ChatHeader/图片状态栏/深色预留/长文本/素材断言任务增补；最终 0 CRITICAL/0 HIGH/0 MEDIUM，覆盖率 100%（12 需求/40 任务）。
+- 下一步：首批前基线（L0/L1）→ MCP 新开 spec-builder 派发 B1（T001–T005）。

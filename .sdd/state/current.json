@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T23:57:00+08:00",
+  "updated_at": "2026-12-02T23:58:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
-    "phase": "analyze",
-    "gate": "门①通过；门②通过（2026-12-02）；tasks 完成（40 任务/8 批 B1–B8）",
-    "next": "执行 G3 /speckit-analyze（feature=specs/005-neutral-minimal-ui；输入 spec/plan/research/data-model/contracts/quickstart/tasks；报告落盘 .sdd/features/005-neutral-minimal-ui/analyze-report.md；0 CRITICAL/0 HIGH 才可 implement）"
+    "phase": "implement",
+    "gate": "门①通过；门②通过；G3 analyze 通过（0C/0H/0M，覆盖率 100%）",
+    "next": "首批前基线 L0/L1 → MCP 新开 spec-builder 派发 B1（T001–T005）；每批重新调用 Skill 工具"
   },
   "head": "3a15e17",
   "speckit_version": "1.4.7",

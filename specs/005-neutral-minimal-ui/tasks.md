@@ -24,11 +24,11 @@
 
 **Purpose**: 共享类型/契约、主题 tokens、布局纯函数、文案与建议卡配置
 
-- [ ] T001 [P] 新增 scratch 共享类型与常量：`packages/shared/src/chat.ts`（`MAX_SCRATCH_WORKSPACES=20`、`ScratchWorkspaceRef`、`CreateScratchWorkspaceResult`、`WorkspaceStateView.scratchWorkspaces`），单测 `packages/shared/src/__tests__/chat-types.test.ts`；字段以 `data-model.md` §2.1/§2.3 为准（`ScratchWorkspaceRef.path`/`.scratchId`/`.createdAt`/`.lastOpenedAt`、`WorkspaceStateView.scratchWorkspaces`）
+- [ ] T001 [P] 新增 scratch 共享类型与常量：`packages/shared/src/chat.ts`（`MAX_SCRATCH_WORKSPACES=20`、`ScratchWorkspaceRef`、`CreateScratchWorkspaceResult`、`WorkspaceStateView.scratchWorkspaces`），单测 `packages/shared/src/__tests__/chat-types.test.ts`；字段以 `data-model.md` §1/§2.1/§2.3/§3.1 为准（`ScratchWorkspaceRef.path`/`.scratchId`/`.createdAt`/`.lastOpenedAt`、`WorkspaceStateView.scratchWorkspaces`、`CreateScratchWorkspaceResult.state`/`.workspace`）
 - [ ] T002 [P] 扩展 IPC 契约：`packages/shared/src/ipc-contract.ts` 新增 `workspaces:createScratch`（request/response）与白名单，更新 `packages/shared/src/__tests__/ipc-contract.test.ts`；响应见 `contracts/ipc-contract.md` §2
-- [ ] T003 [P] 方案 A 主题双源：`apps/desktop/src/renderer/theme/tokens.css`（保留旧变量名改值 + 新布局/色板变量）与 `apps/desktop/src/renderer/theme/theme.ts`（`RICCON_TOKENS`/AntD token），更新 `apps/desktop/src/renderer/theme/__tests__/theme.test.ts`；值以 `data-model.md` §1 与 architecture §UI/UX tokens 为准
+- [ ] T003 [P] 方案 A 主题双源：`apps/desktop/src/renderer/theme/tokens.css`（保留旧变量名改值 + 新布局/色板变量）与 `apps/desktop/src/renderer/theme/theme.ts`（`RICCON_TOKENS`/AntD token），更新 `apps/desktop/src/renderer/theme/__tests__/theme.test.ts`（含「仅浅色、深色 tokens 预留不实现」断言）；值以 `data-model.md` §1 与 architecture §UI/UX tokens 为准
 - [ ] T004 [P] 布局纯函数：`apps/desktop/src/renderer/app-shell/layout.ts`（`computeWorkbenchLayout`、`WORKBENCH` 常量、`describeLayout`）＋单测 `apps/desktop/src/renderer/app-shell/__tests__/layout.test.ts` 覆盖 1784/1560/1464/1248/1000/1024 边界与主页/预览/手动覆盖；字段见 `data-model.md` §4.1
-- [ ] T005 [P] 文案与建议卡：`apps/desktop/src/renderer/i18n/zh-CN.ts` 新增主页/设置/scratch/四栏/预览状态栏文案；`apps/desktop/src/renderer/home/suggestions.ts` 四卡（id/title/description/icon）；单测 `apps/desktop/src/renderer/home/__tests__/suggestions.test.ts`
+- [ ] T005 [P] 文案与建议卡：`apps/desktop/src/renderer/i18n/zh-CN.ts` 新增主页/设置/scratch/四栏/预览状态栏文案；`apps/desktop/src/renderer/home/suggestions.ts` 四卡（id/title/description/icon），字段见 `data-model.md` §4.2；单测 `apps/desktop/src/renderer/home/__tests__/suggestions.test.ts`
 
 ---
 
@@ -40,7 +40,7 @@
 
 - [ ] T006 实现 workspace scratch 服务：`apps/desktop/src/main/workspace/service.ts`（`scratch-workspaces.json` 读写/normalize/路径越界丢弃/≤20 淘汰；`createScratchWorkspace` mkdir+激活；`remove/setActive/setActiveSession` 支持 real/scratch，remove 不删目录）；单测 `apps/desktop/src/main/workspace/__tests__/scratch.test.ts` 与既有 service 测试更新；字段 `ScratchWorkspaceRef.path`/`.scratchId`/`.createdAt`/`.lastOpenedAt`（`data-model.md` §2.1）
 - [ ] T007 注册 scratch IPC 与 preload：`apps/desktop/src/main/ipc/workspace.ts`（`workspaces:createScratch`、getState 含 scratch、错误 `WORKSPACE_SCRATCH_FAILED`）、`apps/desktop/src/preload/bridge.ts`（`workspaces.createScratch()`）与既有契约测试更新；见 `contracts/ipc-contract.md` §2
-- [ ] T008 AppShell 顶栏与侧栏骨架：`apps/desktop/src/renderer/app-shell/AppShell.tsx` + `WorkbenchTopbar.tsx`（52px 顶栏：面包屑/状态胶囊/面板开关；品牌入侧栏头部；引擎/设置/工作空间入侧栏底部；data-* 按 `contracts/ui-contract.md` §3），更新 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`
+- [ ] T008 AppShell 顶栏与侧栏骨架：`apps/desktop/src/renderer/app-shell/AppShell.tsx` + `WorkbenchTopbar.tsx`（52px 顶栏：面包屑/状态胶囊/面板开关；品牌入侧栏头部；引擎/设置/工作空间入侧栏底部；`sessions/ChatPane.tsx` 移除 ChatHeader、模型/Agent 徽标不在顶栏；data-* 按 `contracts/ui-contract.md` §3），更新 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`
 - [ ] T009 启动回主页：`apps/desktop/src/renderer/sessions/session-actions.ts`（`restoreWorkspace` 不返回选中会话）与 `apps/desktop/src/renderer/App.tsx`（引擎 ready 后不自动选会话；恢复活动空间/列表）；单测 `apps/desktop/src/renderer/sessions/__tests__/session-actions.test.tsx` 更新（非削弱声明）
 - [ ] T010 scratch 会话聚合：`apps/desktop/src/renderer/sessions/useScratchSessions.ts`（≤20 并行 `chat.listSessions`、updatedAt desc、同值路径排序、单目录取最新、加载/错误态）＋单测 `apps/desktop/src/renderer/sessions/__tests__/use-scratch-sessions.test.tsx`；字段 `ScratchWorkspaceRef.path`（`data-model.md` §2.1）
 
@@ -74,7 +74,7 @@
 - [ ] T017 [US2] 消息/权限/工具/空态样式：`sessions/MessageItem.tsx`、`permissions/PermissionCard.tsx`、`sessions/parts/*`、`sessions/EmptyState.tsx`（扁平 assistant/用户气泡/14 圆角卡/状态 chip）＋测试更新
 - [ ] T018 [US2] Composer 单停止与工具排：`apps/desktop/src/renderer/sessions/Composer.tsx`（busy 仅 stop、排队/插话保留、Enter 逻辑不变、单行工具排、圆角 24）＋测试 `sessions/__tests__/composer.test.tsx` 与 visual 更新
 - [ ] T019 [US2] 上下文面板样式：`apps/desktop/src/renderer/context-panel/ContextPanel.tsx`/`UsageCard.tsx`（分区/紧凑行/状态 chip；scratch 来源显示「临时工作空间」）＋测试
-- [ ] T020 [US2] 视觉回归更新：`apps/desktop/src/renderer/sessions/__tests__/visual.test.tsx`、`settings/__tests__/settings-visual.test.tsx` 选择器/断言更新；1280 会话截图入库；仅跑受影响单测
+- [ ] T020 [US2] 视觉回归更新：`apps/desktop/src/renderer/sessions/__tests__/visual.test.tsx` 选择器/断言更新；1280 会话截图入库；仅跑受影响单测
 
 **Checkpoint**: US2 可独立演示（视觉基线一致）
 
@@ -86,7 +86,7 @@
 
 **Independent Test**: 1920 四栏、1560/1464/1280/1024 实测；1280 覆盖树；960 拦截；1280 预览降级截图
 
-- [ ] T021 [US3] 预览中栏与状态栏：`apps/desktop/src/renderer/files/FilePreview.tsx`（路径/体积/修改时间/刷新/复制绝对路径/外部打开/关闭；代码区；底部语言/编码/换行/只读）＋`files/format.ts`（`detectLanguage`/`detectEol`/`previewStatusMeta`）＋单测 `files/__tests__/preview-status.test.tsx`
+- [ ] T021 [US3] 预览中栏与状态栏：`apps/desktop/src/renderer/files/FilePreview.tsx`（路径/体积/修改时间/刷新/复制绝对路径/外部打开/关闭；代码区；底部语言/编码/换行/只读；图片/二进制显示类型与只读）＋`files/format.ts`（`detectLanguage`/`detectEol`/`previewStatusMeta`，字段见 `data-model.md` §4.4）＋单测 `files/__tests__/preview-status.test.tsx`
 - [ ] T022 [US3] 四栏布局与覆盖树：`apps/desktop/src/renderer/app-shell/AppShell.tsx`（预览列 560、会话保持挂载、<1784 覆盖树、<1000 守门/缩窗自动关闭、data-*）＋布局测试 `app-shell/__tests__/layout.test.ts` 扩展
 - [ ] T023 [US3] 文件面板/预览编排：`apps/desktop/src/renderer/files/FilePanel.tsx`（320/行高 29）、`files/useFiles.ts`（openFile 前置 `canPreview`；缩窗关闭协调）＋测试 `files/__tests__/file-panel.test.tsx`/`use-files.test.ts`
 - [ ] T024 [US3] 四栏/断点 E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US3 段（1920 四栏、1560/1464/1280/1024、覆盖树 Esc、<1000 拦截、1280 降级）＋截图 `files-1920.png`/`files-1280.png`/`files-overlay-1280.png`/`preview-blocked-960.png`；仅跑 `--grep "US3"`
@@ -106,7 +106,7 @@
 - [ ] T027 [US4] 侧栏 scratch 模式：`apps/desktop/src/renderer/sessions/SessionSidebar.tsx`/`App.tsx`（未选真实目录时聚合 scratch 会话；已选真实目录仅该目录；选中 scratch 会话 setActive+setActiveSession）＋测试
 - [ ] T028 [US4] scratch 生命周期 UI：`App.tsx`（移除当前 scratch → 主页；下次发送重建；目录缺失/引擎不可用跳过并提示；PII 标题/路径规则）＋测试 `sessions/__tests__/scratch-lifecycle.test.tsx`
 - [ ] T029 [US4] scratch E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US4 段（聚合/切换器标题/移除重建/重启/真实目录分离）＋截图；仅跑 `--grep "US4"`
-- [ ] T030 [US4] scratch 服务边界测试：`apps/desktop/src/main/workspace/__tests__/scratch.test.ts`（配额 20 淘汰、路径越界丢弃、损坏回退、remove 不删目录、setActive 排序）＋IPC 契约补充测试
+- [ ] T030 [US4] scratch IPC/兼容边界测试：`apps/desktop/src/main/ipc/__tests__/workspace.test.ts`（`workspaces:createScratch` 错误映射；旧 `ui-state.json`/缺失 `scratch-workspaces.json` 回退；remove scratch 不删除目录；getState 丢弃越界条目）＋preload 桥契约补充
 
 **Checkpoint**: US4 可独立演示（默认空间与最近会话）
 
@@ -118,7 +118,7 @@
 
 **Independent Test**: 1280/1024×768/960×640 打开；六项切换；Provider 认证方式一次；两入口打开同一模态
 
-- [ ] T031 [US5] 设置模态壳：`apps/desktop/src/renderer/settings/SettingsModal.tsx`（Modal 1024×640、max-width/max-height、左 nav 六项、内容滚动、Esc/焦点），替换 `SettingsDrawer.tsx` 并更新 `App.tsx`；测试 `settings/__tests__/settings-modal.test.tsx`
+- [ ] T031 [US5] 设置模态壳：`apps/desktop/src/renderer/settings/SettingsModal.tsx`（Modal 1024×640、max-width/max-height、左 nav 六项、内容滚动、Esc/焦点；`SettingsModalState.open`/`.activeTab` 字段见 `data-model.md` §4.3），替换 `SettingsDrawer.tsx` 并更新 `App.tsx`；测试 `settings/__tests__/settings-modal.test.tsx`
 - [ ] T032 [US5] Provider 行式布局：`apps/desktop/src/renderer/models/ProviderRow.tsx`（连接方式一行/凭证一行/头部操作；认证方式仅一次；移除分散按钮区）＋测试 `models/__tests__/provider-row.test.tsx` 更新
 - [ ] T033 [US5] 设置入口迁移：`apps/desktop/src/renderer/app-shell/AppShell.tsx`（侧栏底部齿轮）+ `App.tsx`（菜单 `app:navigateSettings` 同一模态）；移除顶栏设置；更新 `app-shell`/菜单测试
 - [ ] T034 [US5] 设置 E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US5 段（两入口/六项/Provider 认证一次/小窗滚动）＋截图 `settings-1280.png`；仅跑 `--grep "US5"`
@@ -132,10 +132,10 @@
 
 **Purpose**: 可访问性/响应式/性能/PII/构建探针/文档同步
 
-- [ ] T036 可访问性与对比度：扩展 `apps/desktop/e2e/us7-ui-ux.spec.ts`/`neutral-ui.spec.ts` 对比度探针（中性正文/次要/占位）、reduced-motion、焦点环、Esc/aria；补充组件测试
-- [ ] T037 响应式收尾：`apps/desktop/e2e/neutral-ui.spec.ts` 1024/960 三栏与折叠态、覆盖树焦点返回、预览拦截；截图 1024/960；无横向溢出断言
+- [ ] T036 可访问性与视觉合规：扩展 `apps/desktop/e2e/us7-ui-ux.spec.ts`/`neutral-ui.spec.ts` 对比度探针（中性正文/次要/占位）、reduced-motion、焦点环、Esc/aria；断言无 Qoder 素材/外部字体；补充组件测试
+- [ ] T037 响应式收尾：`apps/desktop/e2e/neutral-ui.spec.ts` 1024/960 三栏与折叠态、覆盖树焦点返回、预览拦截、长标题/路径/MIME 省略；截图 1024/960；无横向溢出断言
 - [ ] T038 性能证据：布局重算/scratch 聚合测量，输出 `.sdd/features/005-neutral-minimal-ui/acceptance/performance.json`（≤16ms/≤2s 目标；本地引擎基线）
-- [ ] T039 验收证据治理：最终截图集（home/chat/settings 1280、files 1920、files 1280 降级、overlay/blocked）尺寸/PII 校验；`.sdd/features/005-neutral-minimal-ui/acceptance/screenshots/` 入库；更新 `acceptance-matrix.md` 骨架（builder 初版，auditor 终审）
+- [ ] T039 验收证据治理：最终截图集（home/chat/settings 1280、files 1920、files 1280 降级、overlay/blocked）尺寸/PII 校验；`.sdd/features/005-neutral-minimal-ui/acceptance/screenshots/` 入库与清单 manifest（acceptance-matrix 由 auditor 终审生成）
 - [ ] T040 L4 与文档：`npm run build -w @riccon/desktop` + Electron 启动探针（隔离 XDG）+ `typecheck`/`lint`；README 特性范围/旅程数同步（如适用）
 
 ---
@@ -154,6 +154,23 @@
 | `HomeSuggestion.id/title/description/icon` | T005/T011 | T005/T011 |
 | `SettingsModalState.open/activeTab` | T031 | T031 |
 | `PreviewStatusMeta.language/encoding/eol/readOnly` | T021 | T021 |
+
+## Requirement Traceability
+
+| Requirement | Tasks |
+|---|---|
+| FR-036 | T003/T008/T015/T016/T017/T018/T019/T020/T036 |
+| FR-037 | T004/T021/T022/T023/T024/T025/T037 |
+| FR-038 | T031/T032/T033/T034/T035 |
+| FR-039 | T009/T011/T012/T013/T014/T018 |
+| FR-040 | T006/T007/T010/T026/T027/T028/T029/T030 |
+| FR-041 | T015/T016/T017/T018/T019/T020/T021/T023/T031/T032/T036 |
+| SC-019 | T020/T024/T036/T039 |
+| SC-020 | T022/T024/T037 |
+| SC-021 | T031/T032/T033/T034/T035 |
+| SC-022 | T011/T012/T013/T014/T026/T027/T028/T029/T038 |
+| NFR-013 | T003/T036 |
+| NFR-014 | T004/T022/T024/T037 |
 
 ## Batch Plan（每批 ≤5，MCP/子代理均适用）
 
