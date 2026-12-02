@@ -102,11 +102,14 @@ export default function App(): JSX.Element {
   const refreshDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const workspacePath = workspaceState?.activeWorkspacePath ?? null
+  const workspaceName =
+    workspacePath === null
+      ? null
+      : (workspaceState?.workspaces.find((workspace) => workspace.path === workspacePath)?.name ??
+        zhCN.scratch.label)
   const workspacePaths = workspaceState?.workspaces.map((workspace) => workspace.path) ?? []
   const workspacePathsKey = workspacePaths.join('|')
   const engineReady = engineState?.status === 'ready'
-  const workspaceStateRef = useRef<WorkspaceStateView | null>(null)
-  workspaceStateRef.current = workspaceState
   const selectionRestoredRef = useRef(false)
   const workspacePathsRef = useRef<string[]>([])
   workspacePathsRef.current = workspacePaths
@@ -376,30 +379,17 @@ export default function App(): JSX.Element {
     }
   }, [workspacePath, search, showArchived, reloadSessions, engineReady])
 
-  // 引擎首次就绪后恢复会话列表与选中（重启恢复：会话校验依赖引擎 ready）
+  // 引擎首次就绪后恢复会话列表（005 FR-039(c)：不自动打开上次会话，activeSessionID 保持 null）
   useEffect(() => {
     if (!engineReady || workspacePath === null || selectionRestoredRef.current) {
       return
     }
     selectionRestoredRef.current = true
-    const persisted =
-      workspaceStateRef.current?.activeSessionByWorkspace[workspacePath] ?? null
     void (async () => {
       try {
-        const selection = await actions.loadWorkspaceSelection(api, workspacePath, persisted)
-        store.mergeSessions(workspacePath, selection.sessions)
-        setActiveSessionID(selection.activeSessionID)
-        setWorkspaceState((previous) =>
-          previous === null
-            ? previous
-            : {
-                ...previous,
-                activeSessionByWorkspace: {
-                  ...previous.activeSessionByWorkspace,
-                  [workspacePath]: selection.activeSessionID
-                }
-              }
-        )
+        const sessions = await actions.listSessionsFiltered(api, workspacePath)
+        store.mergeSessions(workspacePath, sessions)
+        setActiveSessionID(null)
         setError(null)
       } catch (caught) {
         selectionRestoredRef.current = false
@@ -719,20 +709,6 @@ export default function App(): JSX.Element {
           {error.message}
         </div>
       ) : null}
-      <WorkspaceSwitcher
-        workspaces={workspaceState?.workspaces ?? []}
-        activeWorkspacePath={workspacePath}
-        permissionCountByWorkspace={chatState.permissionCountByWorkspace}
-        onSelect={(path) => {
-          void handleSelectWorkspace(path)
-        }}
-        onRemove={(path) => {
-          void handleRemoveWorkspace(path)
-        }}
-        onOpenDialog={() => {
-          void handleOpenWorkspace()
-        }}
-      />
       <SessionSidebar
         sessions={sessions}
         activeSessionID={activeSessionID}
@@ -756,6 +732,23 @@ export default function App(): JSX.Element {
     </div>
   )
 
+  const workspaceCard = (
+    <WorkspaceSwitcher
+      workspaces={workspaceState?.workspaces ?? []}
+      activeWorkspacePath={workspacePath}
+      permissionCountByWorkspace={chatState.permissionCountByWorkspace}
+      onSelect={(path) => {
+        void handleSelectWorkspace(path)
+      }}
+      onRemove={(path) => {
+        void handleRemoveWorkspace(path)
+      }}
+      onOpenDialog={() => {
+        void handleOpenWorkspace()
+      }}
+    />
+  )
+
   return (
     <>
       <AppShell
@@ -767,6 +760,12 @@ export default function App(): JSX.Element {
           void restart()
         }}
         onOpenSettings={() => setSettingsOpen(true)}
+        breadcrumb={{
+          workspace: workspaceName,
+          session: activeSession !== null ? actions.sessionTitle(activeSession) : null
+        }}
+        sessionStatus={activeSession !== null ? { status: activeSession.status } : null}
+        workspaceCard={workspaceCard}
         sidePanelView={sidePanelView}
         onToggleFiles={() => {
           setSidePanelView((view) => (view === 'files' ? 'context' : 'files'))

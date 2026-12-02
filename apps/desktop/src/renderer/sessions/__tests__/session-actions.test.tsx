@@ -144,16 +144,18 @@ describe('filters and fallback', () => {
 })
 
 describe('workspace restore and switching', () => {
-  it('restores the persisted active session without re-persisting', async () => {
+  it('restores the active workspace and session list without auto-opening a session (005 FR-039(c))', async () => {
     const api = makeApi()
     const result = await restoreWorkspace(api)
     expect(result.state.activeWorkspacePath).toBe('D:/ws/a')
-    expect(result.activeSessionID).toBe('ses_1')
     expect(api.chat.listSessions).toHaveBeenCalledWith({ directory: 'D:/ws/a' })
+    // 005：启动回主页/空态，不自动打开上次会话；列表仍恢复
+    expect(result.activeSessionID).toBeNull()
+    expect(result.sessions.map((item) => item.id)).toEqual(['ses_4', 'ses_2', 'ses_1'])
     expect(api.workspaces.setActiveSession).not.toHaveBeenCalled()
   })
 
-  it('falls back and persists when the persisted session is unavailable', async () => {
+  it('does not restore or persist the last selected session on startup (Q11-B)', async () => {
     const api = makeApi({
       state: {
         ...STATE,
@@ -161,11 +163,8 @@ describe('workspace restore and switching', () => {
       }
     })
     const result = await restoreWorkspace(api)
-    expect(result.activeSessionID).toBe('ses_4')
-    expect(api.workspaces.setActiveSession).toHaveBeenCalledWith({
-      workspacePath: 'D:/ws/a',
-      sessionID: 'ses_4'
-    })
+    expect(result.activeSessionID).toBeNull()
+    expect(api.workspaces.setActiveSession).not.toHaveBeenCalled()
   })
 
   it('does not block startup when listing sessions fails', async () => {

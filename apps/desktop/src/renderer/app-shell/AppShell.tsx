@@ -1,9 +1,7 @@
 import {
   AppstoreOutlined,
-  FolderOpenOutlined,
   LeftOutlined,
   MenuFoldOutlined,
-  MenuUnfoldOutlined,
   RightOutlined,
   SettingOutlined
 } from '@ant-design/icons'
@@ -11,15 +9,21 @@ import { Alert, Button, Spin, Tooltip, Typography } from 'antd'
 import React, { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { EngineRuntimeState, RError } from '@riccon/shared'
 import EmptyState from '../sessions/EmptyState'
+import WorkbenchTopbar, {
+  type WorkbenchBreadcrumb,
+  type WorkbenchSessionStatus
+} from './WorkbenchTopbar'
 
 /**
  * 002 三栏工作台骨架（T015，FR-034；.sdd/architecture.md §UI/UX 设计基线）：
- * - 顶栏（品牌 + 引擎状态 + 设置入口，保留 001 能力）+ 左栏（工作空间/会话占位）
- *   + 中栏（对话画布）+ 右栏（上下文面板占位：概览/权限/工具活动/附件/来源）
- * - 1024–1279 右栏折叠、<1024 侧栏可收起（初始折叠由装配层按视口决定；T039 完善交互记忆）
+ * - 005 T008：顶栏 52px 仅面包屑/状态胶囊/面板开关（WorkbenchTopbar）；
+ *   品牌入侧栏头部；引擎状态/设置齿轮/工作空间卡入侧栏底部
+ * - 左栏（工作空间/会话 + 底部工作空间卡） + 中栏（对话画布） + 右栏（上下文面板）
+ * - 1024–1279 右栏折叠、<1024 侧栏可收起（初始折叠由装配层按视口决定）
  * - 纯展示组件（SSR 可测）；不展示未实现能力入口；不使用 Qoder 素材
- * - 004 T009/T017：右栏视图 context|files（width 380，360–400）；中央画布文件预览主视图
+ * - 004 T009/T017：右栏视图 context|files；中央画布文件预览主视图
  *   （对话画布保持挂载并隐藏 → 返回时滚动位置自然保留）；预览头部/返回动作由 FilePreview 承载
+ *   （005 T022 将改为四栏共存）
  */
 
 export type SidePanelView = 'context' | 'files'
@@ -34,6 +38,12 @@ export interface AppShellProps {
   sidebar?: ReactNode
   chat?: ReactNode
   context?: ReactNode
+  /** 005 T008：侧栏底部工作空间卡（WorkspaceSwitcher）。 */
+  workspaceCard?: ReactNode
+  /** 005 T008：顶栏面包屑（工作空间 / 会话）。 */
+  breadcrumb?: WorkbenchBreadcrumb
+  /** 005 T008：顶栏会话状态胶囊（无活动会话时省略）。 */
+  sessionStatus?: WorkbenchSessionStatus | null
   /** 004：右栏视图（缺省 context；由装配层控制）。 */
   sidePanelView?: SidePanelView
   /** 004：右栏「工作区文件」内容（FilePanel）。 */
@@ -262,47 +272,22 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
   }
 
   return (
-    <main className="ric-app">
-      <header className="ric-topbar">
-        <div className="ric-topbar__brand">
-          <button
-            type="button"
-            className="ric-icon-button"
-            aria-label={sidebarOpen ? '收起侧栏' : '展开侧栏'}
-            aria-expanded={sidebarOpen}
-            onClick={() => {
-              sidebarManualRef.current = true
-              setSidebarOpen((open) => !open)
-            }}
-          >
-            {sidebarOpen ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
-          </button>
-          <span className="ric-brand">Riccon Studio</span>
-          <span className="ric-brand__subtitle">企业 Agent 客户端</span>
-        </div>
-        <div className="ric-topbar__actions">
-          <span className={`ric-status ric-status--${engine.tone}`} role="status">
-            {engine.text}
-          </span>
-          {props.onToggleFiles !== undefined ? (
-            <Tooltip
-              title={sidePanelView === 'files' ? '切换到上下文面板' : '打开工作区文件'}
-            >
-              <Button
-                size="small"
-                type="text"
-                icon={<FolderOpenOutlined />}
-                aria-label={sidePanelView === 'files' ? '切换到上下文面板' : '打开工作区文件'}
-                aria-pressed={sidePanelView === 'files'}
-                onClick={props.onToggleFiles}
-              />
-            </Tooltip>
-          ) : null}
-          <Button size="small" icon={<SettingOutlined />} onClick={props.onOpenSettings}>
-            设置
-          </Button>
-        </div>
-      </header>
+    <main
+      className="ric-app"
+      data-testid="app-shell"
+      data-layout-sidebar={sidebarOpen ? 'full' : 'hidden'}
+    >
+      <WorkbenchTopbar
+        breadcrumb={props.breadcrumb ?? { workspace: null, session: null }}
+        sidebarCollapsed={!sidebarOpen}
+        onToggleSidebar={() => {
+          sidebarManualRef.current = true
+          setSidebarOpen((open) => !open)
+        }}
+        onToggleFiles={props.onToggleFiles}
+        sidePanelView={sidePanelView}
+        sessionStatus={props.sessionStatus ?? null}
+      />
 
       <div className="ric-workspace">
         <aside
@@ -310,7 +295,46 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
           data-open={sidebarOpen ? 'true' : 'false'}
           aria-label="工作空间与会话"
         >
+          {sidebarOpen ? (
+            <div className="ric-sidebar__header">
+              <span className="ric-brand">Riccon Studio</span>
+              <button
+                type="button"
+                className="ric-icon-button"
+                aria-label="收起侧栏"
+                aria-expanded={true}
+                onClick={() => {
+                  sidebarManualRef.current = true
+                  setSidebarOpen(false)
+                }}
+              >
+                <MenuFoldOutlined />
+              </button>
+            </div>
+          ) : null}
           <div className="ric-sidebar__body">{props.sidebar ?? <SidebarPlaceholder />}</div>
+          {sidebarOpen ? (
+            <div className="ric-sidebar__footer">
+              {props.workspaceCard !== undefined ? (
+                <div className="ric-sidebar__workspace-card">{props.workspaceCard}</div>
+              ) : null}
+              <div className="ric-sidebar__engine">
+                <span className={`ric-status ric-status--${engine.tone}`} role="status">
+                  {engine.text}
+                </span>
+                <Tooltip title="设置">
+                  <button
+                    type="button"
+                    className="ric-icon-button"
+                    aria-label="设置"
+                    onClick={props.onOpenSettings}
+                  >
+                    <SettingOutlined />
+                  </button>
+                </Tooltip>
+              </div>
+            </div>
+          ) : null}
         </aside>
 
         <section className="ric-chat" aria-label="对话区">

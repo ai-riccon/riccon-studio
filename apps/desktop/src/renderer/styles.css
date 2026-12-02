@@ -69,6 +69,91 @@ body {
   gap: var(--ric-space-3);
 }
 
+/* 005 T008：壳层骨架（品牌入侧栏头部、顶栏面包屑/状态胶囊、侧栏底部引擎/设置）；视觉细化见 T015 */
+.ric-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--ric-space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.ric-topbar__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--ric-font-size-sidebar);
+  color: var(--ric-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ric-topbar__breadcrumb-session {
+  color: var(--ric-text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ric-session-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ric-surface-subtle);
+  white-space: nowrap;
+}
+
+.ric-session-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ric-text-tertiary);
+}
+
+.ric-session-pill[data-status='busy'] {
+  color: var(--ric-accent-ink);
+  background: var(--ric-accent-soft);
+}
+
+.ric-session-pill[data-status='busy']::before {
+  background: var(--ric-accent);
+}
+
+.ric-session-pill[data-status='retry']::before {
+  background: var(--ric-warning);
+}
+
+.ric-sidebar__header .ric-brand {
+  font-size: var(--ric-font-size-body);
+}
+
+.ric-sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-2);
+  padding: var(--ric-space-2) var(--ric-space-3) var(--ric-space-3);
+  border-top: 1px solid var(--ric-border);
+}
+
+.ric-sidebar__engine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ric-space-2);
+}
+
+.ric-sidebar[data-open='false'] .ric-sidebar__header,
+.ric-sidebar[data-open='false'] .ric-sidebar__footer {
+  display: none;
+}
+
 .ric-status {
   display: inline-flex;
   align-items: center;

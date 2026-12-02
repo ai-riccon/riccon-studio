@@ -183,6 +183,82 @@ describe('AppShell — three-pane skeleton', () => {
   })
 })
 
+describe('AppShell — 005 skeleton (T008)', () => {
+  it('moves brand into the sidebar header; topbar keeps breadcrumb/status/panel switch only', () => {
+    const html = render({
+      onToggleFiles: () => undefined,
+      breadcrumb: { workspace: 'ws-a', session: '会话 A' },
+      sessionStatus: { status: 'busy' }
+    })
+    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>') + '</header>'.length)
+    expect(header).toContain('data-testid="workbench-topbar"')
+    expect(header).toContain('aria-label="面包屑"')
+    expect(header).toContain('ws-a')
+    expect(header).toContain('会话 A')
+    expect(header).toContain('data-testid="session-status-pill"')
+    expect(header).toContain('data-status="busy"')
+    expect(header).toContain('运行中')
+    expect(header).toContain('aria-label="打开工作区文件"')
+    // 顶栏不再有品牌/副标题/设置按钮
+    expect(header).not.toContain('Riccon Studio')
+    expect(header).not.toContain('企业 Agent 客户端')
+    expect(header).not.toContain('aria-label="设置"')
+
+    // 品牌在侧栏头部；引擎状态与设置齿轮在侧栏底部
+    expect(html).toContain('ric-sidebar__header')
+    expect(html).toContain('Riccon Studio')
+    expect(html).toContain('ric-sidebar__footer')
+    expect(html).toContain('ric-sidebar__engine')
+    expect(html).toContain('aria-label="设置"')
+  })
+
+  it('exposes app-shell data-testid and data-layout-sidebar', () => {
+    const html = render()
+    expect(html).toContain('data-testid="app-shell"')
+    expect(html).toContain('data-layout-sidebar="full"')
+  })
+
+  it('shows a topbar expand entry and hides brand/footer when the sidebar is collapsed', () => {
+    const g = globalThis as { innerWidth?: number }
+    const previous = g.innerWidth
+    g.innerWidth = 960
+    let html: string
+    try {
+      html = render()
+    } finally {
+      if (previous === undefined) {
+        delete g.innerWidth
+      } else {
+        g.innerWidth = previous
+      }
+    }
+    expect(html).toContain('aria-label="展开侧栏"')
+    expect(html).toContain('data-layout-sidebar="hidden"')
+    expect(html).toContain('data-open="false"')
+    expect(html).not.toContain('Riccon Studio')
+    expect(html).not.toContain('aria-label="收起侧栏"')
+    expect(html).not.toContain('aria-label="设置"')
+  })
+
+  it('renders the workspace card and session status only when provided', () => {
+    const html = render({
+      workspaceCard: React.createElement('span', null, 'SLOT-WORKSPACE-CARD'),
+      breadcrumb: { workspace: null, session: null },
+      sessionStatus: { status: 'retry' }
+    })
+    expect(html).toContain('ric-sidebar__workspace-card')
+    expect(html).toContain('SLOT-WORKSPACE-CARD')
+    expect(html).toContain('data-status="retry"')
+    expect(html).toContain('重试中')
+
+    const plain = render()
+    expect(plain).not.toContain('data-testid="session-status-pill"')
+    expect(plain).not.toContain('ric-sidebar__workspace-card')
+    // 无面包屑数据时显示占位文案
+    expect(plain).toContain('工作空间')
+  })
+})
+
 describe('styles.css — layout contract', () => {
   it('uses theme tokens and implements FR-034 breakpoints', async () => {
     const stylesCss = await readFile(STYLES_CSS, 'utf8')
@@ -200,5 +276,10 @@ describe('styles.css — layout contract', () => {
     expect(stylesCss).toContain('@media (max-width: 1023px)')
     expect(stylesCss).toContain('prefers-reduced-motion')
     expect(stylesCss).toContain(':focus-visible')
+    // 005 T008：壳层骨架（侧栏头尾/顶栏面包屑/状态胶囊）
+    expect(stylesCss).toContain('.ric-sidebar__footer')
+    expect(stylesCss).toContain('.ric-sidebar__engine')
+    expect(stylesCss).toContain('.ric-session-pill')
+    expect(stylesCss).toContain('.ric-topbar__breadcrumb')
   })
 })

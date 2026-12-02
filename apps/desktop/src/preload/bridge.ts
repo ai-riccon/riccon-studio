@@ -86,6 +86,8 @@ export interface RicconBridge {
     setActiveSession(
       input: BridgeRequest<'workspaces:setActiveSession'>
     ): BridgeResponse<'workspaces:setActiveSession'>
+    /** 005：创建临时工作空间（mkdir + 索引 + 激活；无请求）。 */
+    createScratch(): BridgeResponse<'workspaces:createScratch'>
   }
   chat: {
     listSessions(input: BridgeRequest<'chat:listSessions'>): BridgeResponse<'chat:listSessions'>
@@ -197,7 +199,8 @@ export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): 
       add: (input) => call('workspaces:add', input),
       remove: (input) => call('workspaces:remove', input),
       setActive: (input) => call('workspaces:setActive', input),
-      setActiveSession: (input) => call('workspaces:setActiveSession', input)
+      setActiveSession: (input) => call('workspaces:setActiveSession', input),
+      createScratch: () => call('workspaces:createScratch')
     },
     chat: {
       listSessions: (input) => call('chat:listSessions', input),

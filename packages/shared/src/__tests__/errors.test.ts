@@ -67,3 +67,15 @@ describe('RErrorCode 003 model extension', () => {
     }
   })
 })
+
+describe('RErrorCode 005 workspace scratch extension', () => {
+  it('accepts WORKSPACE_SCRATCH_FAILED and keeps it structured', () => {
+    expectTypeOf<'WORKSPACE_SCRATCH_FAILED'>().toMatchTypeOf<RErrorCode>()
+    const error: RError = {
+      code: 'WORKSPACE_SCRATCH_FAILED',
+      message: '无法创建临时工作空间',
+      detail: 'mkdir failed'
+    }
+    expect(isRError(error)).toBe(true)
+  })
+})

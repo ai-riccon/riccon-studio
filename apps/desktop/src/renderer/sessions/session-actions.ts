@@ -171,7 +171,11 @@ export async function loadWorkspaceSelection(
   return { sessions, activeSessionID }
 }
 
-/** 启动恢复：activeWorkspacePath → 会话列表与选中会话；失败返回空列表与错误（不阻塞启动）。 */
+/**
+ * 启动恢复（005 FR-039(c) 替代 002 重启行为）：
+ * 恢复活动工作空间与会话列表，但**不自动选中/打开**上次会话（activeSessionID 恒 null）。
+ * 失败返回空列表与错误（不阻塞启动）。
+ */
 export async function restoreWorkspace(
   api: WorkspaceSessionApi
 ): Promise<WorkspaceLoadResult & { error?: RError }> {
@@ -181,12 +185,8 @@ export async function restoreWorkspace(
     return { state, sessions: [], activeSessionID: null }
   }
   try {
-    const selection = await loadWorkspaceSelection(
-      api,
-      workspacePath,
-      state.activeSessionByWorkspace[workspacePath] ?? null
-    )
-    return { state, ...selection }
+    const sessions = await listSessionsFiltered(api, workspacePath)
+    return { state, sessions, activeSessionID: null }
   } catch (error) {
     if (isRError(error)) {
       return { state, sessions: [], activeSessionID: null, error }

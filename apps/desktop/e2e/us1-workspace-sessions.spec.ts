@@ -159,7 +159,7 @@ test('US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目
   }
 })
 
-test('US1：重启恢复活动工作空间与选中会话、归档状态持久', async ({
+test('US1：重启恢复活动工作空间与会话列表、不自动打开会话、归档状态持久', async ({
   app,
   window,
   userDataDir,
@@ -190,7 +190,7 @@ test('US1：重启恢复活动工作空间与选中会话、归档状态持久',
     await expect(sessionItem(window, '恢复会话一')).toHaveCount(0)
     await expect(sessionItem(window, '恢复目标')).toHaveAttribute('aria-current', 'true')
 
-    // 关闭并重启（同一 userData/XDG → 恢复上次空间与会话）
+    // 关闭并重启（同一 userData/XDG → 恢复上次空间与列表；005 FR-039(c) 不自动打开会话）
     await stopElectronApp(app, stateDir)
 
     const relaunched = await launchElectronApp({
@@ -203,15 +203,24 @@ test('US1：重启恢复活动工作空间与选中会话、归档状态持久',
       await restartedWindow.waitForLoadState('domcontentloaded')
       await waitEngineReady(restartedWindow)
 
+      // 活动工作空间与侧栏列表恢复
       await expect(workspaceItem(restartedWindow, 'ws-a')).toHaveAttribute(
         'aria-pressed',
         'true'
       )
       await expect(sessionItem(restartedWindow, '恢复目标')).toBeVisible()
+      // 启动不自动打开上次会话（005 替代 002 行为，非削弱）
+      await expect(sessionItem(restartedWindow, '恢复目标')).not.toHaveAttribute(
+        'aria-current',
+        'true'
+      )
+      // 可手动打开
+      await sessionItem(restartedWindow, '恢复目标').click()
       await expect(sessionItem(restartedWindow, '恢复目标')).toHaveAttribute(
         'aria-current',
         'true'
       )
+      await expect(restartedWindow.getByTestId('chat-pane')).toBeVisible({ timeout: 15_000 })
 
       await restartedWindow.getByLabel('显示已归档').click()
       await expect(sessionItem(restartedWindow, '恢复会话一')).toBeVisible()
