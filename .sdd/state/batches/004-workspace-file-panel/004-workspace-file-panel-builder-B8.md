@@ -85,6 +85,14 @@
   - checklist 门：`file-panel.md` 47/47、`requirements.md` 16/16 → PASS 自动继续（未修改 checklist）
   - 范围偏差说明：skill 默认语义为「执行全部任务」，本批按简报以 User Input 显式收窄至 T029–T032；skill 结束未误执行/未触碰本批外任务（符合 R-SKL-06 记档偏差）
 
+## Deviations
+
+- D-B8-1（T031 最小接线）：新增局部 token `--ric-text-muted`（#646b78）与 `--ric-warning-text`（#8f5d12）于 `apps/desktop/src/renderer/theme/tokens.css`——T031 原文允许“必要时新增局部 token”；`--ric-text-tertiary`（占位/禁用）与 `--ric-warning`（边框/图标）语义保持不变。
+- D-B8-2（T029 新增断言口径）：us7 第二 Tab 焦点环断言采用「`outlineStyle ≠ none` 且宽度 ≥2px」而非写死 `2px`——AntD Button 使用自身 focus-visible 环（真实 Electron 实测 2.66667px）；首 Tab 精确 `2px`、Esc 关闭、对比度断言均原样保留。属新增断言的口径选择，**不构成对任何既有断言的削弱**。
+- D-B8-3（T032 既有用例重写）：`use-files.test.ts` 既有用例「reloads the current directory after a file disappeared (refresh drops the entry)」按 T032 行为重写为「自动刷新移除条目」并新增无循环断言；**非削弱**（由手动 refresh 改为自动触发，且断言更强：自动刷新 + 读取/列表无额外循环 + 竞态丢弃）。
+- D-B8-4（T031 E2E 副作用）：`file-panel.spec.ts` 全套运行重生成 `performance.json`（T027 证据）与 13 张 004 验收截图；performance 阈值/断言未改且 `pass=true`；截图按 T031 要求重拍（含未直接受色值影响的检查点，属全套运行的正常重拍）。
+- D-B8-5（002 截图恢复）：us7 运行改写 9 个 002 acceptance PNG（既有截图副作用），已用 `git show HEAD:<path>` 全部恢复（`git status` 0 变更），未纳入提交。
+
 ## 问题与风险
 
 - 未决问题：无
