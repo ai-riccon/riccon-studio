@@ -1,0 +1,47 @@
+# 过程证据审计（skill-audit）
+
+- 项目：`D:\Development\riccon-studio`
+- 特性：`001-desktop-shell`
+- 会话目录：`C:\Users\<user>\.qoder-cn\projects\D--Development-riccon-studio`
+- 结论：**PASS**（FAIL 0 / WARN 18 / PASS 9 / UNVERIFIED 0）
+
+## skill-runs 逐行
+| 时间 | 角色 | skill | 声明通道 | 匹配调用 | 判定 | 说明 |
+|---|---|---|---|---|---|---|
+| 2026-12-01 22:05 | lead | speckit-specify | - | c11359a9-338e-4e8e-b858-5a3a60ed20d7.jsonl@2026-12-01T14:16:07.802Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 22:15 | lead | speckit-clarify | - | c11359a9-338e-4e8e-b858-5a3a60ed20d7.jsonl@2026-12-01T14:16:58.725Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 22:30 | lead | speckit-plan | - | c11359a9-338e-4e8e-b858-5a3a60ed20d7.jsonl@2026-12-01T14:17:42.016Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 22:50 | lead | speckit-checklist | - | c11359a9-338e-4e8e-b858-5a3a60ed20d7.jsonl@2026-12-01T14:20:09.557Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 23:05 | lead | speckit-tasks | - | c11359a9-338e-4e8e-b858-5a3a60ed20d7.jsonl@2026-12-01T14:22:38.292Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 23:15 | lead | speckit-analyze | - | c11359a9-338e-4e8e-b858-5a3a60ed20d7.jsonl@2026-12-01T14:23:29.384Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 22:35 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T14:25:29.627Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 22:45 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T14:36:29.966Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 22:55 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T14:44:48.950Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 23:05 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T14:44:48.950Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 23:10 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T15:06:19.407Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 23:20 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T15:06:19.407Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 23:40 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T15:12:37.376Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-01 23:55 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T15:30:45.173Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-02 00:35 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T16:16:11.613Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-02 01:15 | builder | speckit-implement | - | 2001b4cb-530b-5005-a426-3279c11be2b6.jsonl@2026-12-01T16:16:11.613Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-02 00:12 | auditor | speckit-converge | - | 9cfd7de9-4a6d-5689-a412-0b3837973cc7.jsonl@2026-12-01T15:54:04.528Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-02 01:20 | auditor | speckit-converge | - | 9cfd7de9-4a6d-5689-a412-0b3837973cc7.jsonl@2026-12-01T15:54:04.528Z | WARN | 缺通道字段但存在调用（请补正） |
+
+## 批次报告逐份
+| 批次 | 声明 | 匹配调用 | 判定 | 说明 |
+|---|---|---|---|---|
+| 001-B1.md | degraded(Agent子代理宿主展开)（子代理宿主将 skill 展开为协议指令；协议已逐条真实执行，非摘要近似 | 有 | PASS | 报告声称已调用且有匹配会话调用 |
+| 001-B2.md | + IpcEventMap 3 事件 + 常量清单 + 双向编译期断言 + 运行时守卫 | 有 | PASS | 报告声称已调用且有匹配会话调用 |
+| 001-B3.md | 注册与调用/状态广播/取消订阅 | 有 | PASS | 报告声称已调用且有匹配会话调用 |
+| 001-B4.md | degraded(Agent子代理宿主展开)（协议逐条真实执行 | 有 | PASS | 报告声称已调用且有匹配会话调用 |
+| 001-B5.md | degraded(Agent子代理宿主展开)（协议逐条真实执行 | 有 | PASS | 报告声称已调用且有匹配会话调用 |
+| 001-B6.md | degraded(Agent子代理宿主展开)（协议逐条真实执行 | 有 | PASS | 报告声称已调用且有匹配会话调用 |
+| 001-B7.md | 缺 sourceUrl / URL 非法（非 HTTPS 且非 localhost）→ 可读提示，不联网。 | 有 | PASS | 报告声称已调用且有匹配会话调用 |
+| 001-B8.md | + 三平台构建配置 + 文档 + 打包 smoke（T032–T035）；本报告随 docs(state) 提交 | 有 | PASS | 报告声称已调用且有匹配会话调用 |
+| 001-B9.md | degraded(Agent子代理宿主展开)（协议逐条真实执行 | 有 | PASS | 报告声称已调用且有匹配会话调用 |
+
+## 处置
+- FAIL：阻断门③；由 lead 追加更正/事故记录，或用户书面豁免。
+- WARN：channel 误标/缺字段；更正或在 process-audit 中登记。
+- UNVERIFIED：无会话日志，不得默认通过；须用户裁决。
+
