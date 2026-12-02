@@ -1,0 +1,9 @@
+# us1 E2E 复跑第 2 轮（flake 判定，R-TST-04）
+# 时间：2026-12-02 05:17 左右；HEAD dda2cb1；命令：cd apps/desktop && npx playwright test --config e2e/playwright.config.ts us1-workspace-sessions
+
+Running 2 tests using 1 worker
+
+  ok 1 e2e\us1-workspace-sessions.spec.ts:63:1 › US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目录 (7.4s)
+  ok 2 e2e\us1-workspace-sessions.spec.ts:152:1 › US1：重启恢复活动工作空间与选中会话、归档状态持久 (6.3s)
+
+  2 passed (14.1s)

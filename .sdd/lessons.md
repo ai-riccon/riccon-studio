@@ -43,3 +43,33 @@
 - **现象**：official 更新源最初硬编码占位 `updates.riccon.example`，默认通道检查失败且无可读指引。
 - **证据**：converge R1 F6；B10 改为 `RICCON_UPDATE_URL` 可配置 + 未配置提示。
 - **建议**：凡"外部地址/密钥/证书"类配置，验收要求：可配置、未配置有可读提示、文档记录——三者缺一即差距。
+
+### L009 · UI 参照必须“实窗截图 + tokens”，测试绿≠视觉对
+- **现象**：002 首版 UI 虽通过组件测试/E2E，但截图审阅发现右栏折叠后无展开入口、引擎注入长 system 文本铺满、横幅与顶栏状态矛盾、滚动条过重。
+- **证据**：B9 报告 0C/0H 自检 vs lead 逐张审阅 4 项缺陷 → T048。
+- **建议**：UI 特性批次必须包含“lead/审计逐张看截图”环节；参照 Qoder 实窗采样 tokens，明确折叠态仍有入口、长系统消息折叠、状态文案与真实状态一致；测试断言不能替代视觉审阅。
+
+### L010 · 多 role=status 会破坏 E2E 定位器
+- **现象**：ConnectionBanner 与顶栏引擎状态均为 `role=status`，`getByRole('status')` strict-mode 冲突；US1 首次失败、复跑偶发。
+- **证据**：B10 后全 002 E2E 首轮 6/8，错误原文 `strict mode violation: getByRole('status') resolved to 2 elements`；T045 收窄 `.ric-status` 修复。
+- **建议**：E2E 引擎状态一律用稳定类/测试 id（`.ric-status`），不按 role 盲取；新增 role=status 时同步检查既有 locator。
+
+### L011 · opencode 2.4.3 集成事实集中登记
+- **现象**：多个假设由实测修正：`session.idle` 不触发（用 execution.*）、`message.list` cursor 不能与 order 同传（cursor.next=更早页）、`session.list` archived 缺省返回全部（需显式 false）、删除后为纯文本 not found、`experimental.session.import` 可 1000 条 <1s、synthetic 不落盘。
+- **证据**：B1/B2/B5/B10/B13 批次报告与 converge 证据。
+- **建议**：后续 003–005 直接复用 reference-opencode 记忆；凡涉及会话/消息/权限分页的 plan 先核对上述事实，避免重复试错。
+
+### L012 · Windows 临时目录 EBUSY 是环境 flake，不是产品失败
+- **现象**：E2E 清理 `rmdir` 偶发 EBUSY（外部扫描器/句柄短暂锁定）；R1、B13、L5 收尾均出现但断言阶段已通过。
+- **证据**：converge R1 E2E 6/8；US1 复跑 2/2×2；B13 等待进程退出 + detached 延迟清理后两轮绿。
+- **建议**：E2E 清理统一“先关应用/引擎→等待退出→retry→detached 兜底”；报告注明空目录延迟清理，不误判为产品缺陷。
+
+### L013 · 壳替换必须同步旧特性 E2E
+- **现象**：002 三栏壳替换 001 `.app-shell__*` DOM，001 `us1-shell-engine` 实测失败（1 failed + 3 did not run），B11 前未被发现。
+- **证据**：B12 报告；T049 选择器适配 + 重启证据改为 PID 变化（非削弱）。
+- **建议**：跨特性 UI 迁移批次必须跑旧特性 E2E；选择器更新保留原断言意图，删除不可观察的诊断 UI 断言须以更强功能证据替代并声明。
+
+### L014 · FR-008/FR-009 类“可观察细节”要单独验收
+- **现象**：实现 6 批/E2E 全绿，但 converge R1 仍发现消息角色/时间缺失（HIGH）与 step 状态不可见（MEDIUM）。
+- **证据**：converge R1 T050/T051；R2 修复后关闭。
+- **建议**：验收矩阵对每个 FR 的“显示/可见”子句逐项截图核对（角色、时间、step、错误摘要），不得以功能链路可用代替展示细节。

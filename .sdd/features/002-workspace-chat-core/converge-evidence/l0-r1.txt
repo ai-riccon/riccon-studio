@@ -1,0 +1,9 @@
+# L0+L1 targeted — 2026-12-02T05:18:35+08:00 — HEAD dda2cb1f2a27d3380a702cc1039d7b512503558d
+## npm run typecheck
+> @riccon/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+## npm run lint
+> riccon-studio@0.1.0 lint
+> eslint .
+

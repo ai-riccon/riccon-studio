@@ -1,7 +1,21 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, Menu, safeStorage, session, shell } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  safeStorage,
+  session,
+  shell,
+  type OpenDialogOptions
+} from 'electron'
 import type { AppInfo, AppSettingsPatch, IpcEventChannel } from '@riccon/shared'
+import { createAttachmentService } from './chat/attachments'
+import { resolveChatConnection } from './chat/connection'
+import { ChatEventLog, createChatEventBridge } from './chat/event-bridge'
+import { createChatGateway } from './chat/gateway'
 import { EngineLifecycle } from './engine/lifecycle'
 import {
   locateEngine,
@@ -11,11 +25,13 @@ import {
 } from './engine/locate'
 import { buildAppMenuTemplate } from './menu/app-menu'
 import { registerAppIpc } from './ipc/app'
+import { registerChatIpc } from './ipc/chat'
 import {
   EngineModeController,
   registerEngineIpc,
   registerEngineModeIpc
 } from './ipc/engine'
+import { registerWorkspaceIpc, type WorkspaceDialog } from './ipc/workspace'
 import { IpcRegistry, type IpcTransport } from './ipc/registry'
 import { registerUpdateIpc, sharedEngineUpdateLock } from './ipc/update'
 import { writeCrashLog } from './settings/privacy'
@@ -23,6 +39,7 @@ import { createSecureStorage } from './settings/secure'
 import { SettingsStore } from './settings/store'
 import { AppUpdateManager } from './updater/app-update'
 import { cleanupIncompleteDownloads, resolveRuntimeEngineBinary } from './updater/engine-update'
+import { createWorkspaceService } from './workspace/service'
 
 /**
  * 主进程入口（T011/T023）：
@@ -39,6 +56,7 @@ let mainWindow: BrowserWindow | null = null
 let lifecycle: EngineLifecycle | null = null
 let modeController: EngineModeController | null = null
 let disposeEngineIpc: (() => void) | null = null
+let disposeChatIpc: (() => void) | null = null
 
 function requireLifecycle(): EngineLifecycle {
   if (lifecycle === null) {
@@ -277,6 +295,46 @@ async function bootstrap(): Promise<void> {
   )
   registry.register('workspaces:list', async () => settingsStore.listWorkspaces())
 
+  // 002：聊天传输装配（gateway/事件桥/附件/工作空间 IPC；连接与凭证仅在 main）
+  const showOpenDialog: WorkspaceDialog['showOpenDialog'] = async (options) => {
+    const dialogOptions: OpenDialogOptions = {
+      ...(options.title !== undefined ? { title: options.title } : {}),
+      properties: [...options.properties] as OpenDialogOptions['properties']
+    }
+    const result =
+      mainWindow !== null && !mainWindow.isDestroyed()
+        ? await dialog.showOpenDialog(mainWindow, dialogOptions)
+        : await dialog.showOpenDialog(dialogOptions)
+    return { canceled: result.canceled, filePaths: result.filePaths }
+  }
+  const resolveConnection = async (): Promise<{ baseUrl: string; headers: Record<string, string> }> =>
+    await resolveChatConnection({
+      getRuntimeState: () => controller.getState(),
+      getEndpoint: () => requireLifecycle().getEndpoint(),
+      readSettings: () => settingsStore.getView(),
+      getSecret: () => settingsStore.getSecret()
+    })
+  const workspaceService = createWorkspaceService({ userDataDir })
+  const chatGateway = createChatGateway({ getConnection: resolveConnection })
+  const eventBridge = createChatEventBridge({
+    getConnection: resolveConnection,
+    getEngineState: () => controller.getState(),
+    onBatch: (batch) => {
+      broadcast('chat:events', batch)
+    },
+    onConnection: (state) => {
+      broadcast('chat:connection', state)
+    },
+    logger: new ChatEventLog({ logDir: join(userDataDir, 'logs') })
+  })
+  const attachmentService = createAttachmentService({ dialog: { showOpenDialog } })
+  registerWorkspaceIpc(registry, { service: workspaceService, dialog: { showOpenDialog } })
+  registerChatIpc(registry, {
+    gateway: chatGateway,
+    attachments: attachmentService,
+    eventBridge
+  })
+
   disposeEngineIpc = registerEngineIpc(registry, controller, broadcast)
   registerEngineModeIpc(registry, {
     controller,
@@ -306,6 +364,16 @@ async function bootstrap(): Promise<void> {
     applyAppUpdate: () => appUpdate.applyDownloadedUpdate()
   })
   registry.install()
+
+  // 引擎状态驱动事件桥：ready 订阅 / 非 ready 停订阅 / failed 可操作错误
+  const unsubscribeChatEngine = controller.subscribe((state) => {
+    eventBridge.handleEngineState(state)
+  })
+  eventBridge.handleEngineState(controller.getState())
+  disposeChatIpc = () => {
+    unsubscribeChatEngine()
+    void eventBridge.stop()
+  }
 
   Menu.setApplicationMenu(
     Menu.buildFromTemplate(
@@ -364,6 +432,7 @@ if (!gotSingleInstanceLock) {
     event.preventDefault()
     quitting = true
     disposeEngineIpc?.()
+    disposeChatIpc?.()
     modeController?.dispose()
     void lifecycle.stop().finally(() => {
       app.quit()

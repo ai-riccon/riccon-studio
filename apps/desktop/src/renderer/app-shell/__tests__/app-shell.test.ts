@@ -1,0 +1,104 @@
+import { readFile } from 'node:fs/promises'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import type { EngineRuntimeState } from '@riccon/shared'
+import AppShell, { type AppShellProps } from '../AppShell'
+
+const STYLES_CSS = new URL('../../styles.css', import.meta.url)
+
+/**
+ * T015 三栏骨架（FR-034）：三栏区域/占位/断点/引擎状态与设置入口保留；无 Qoder 素材。
+ * node + renderToStaticMarkup 做结构断言（交互与视觉细节归 T039/E2E）。
+ */
+
+const READY: EngineRuntimeState = {
+  status: 'ready',
+  mode: 'bundled',
+  version: '2.4.3',
+  url: 'http://127.0.0.1:4096',
+  restarts: 0
+}
+
+function render(overrides: Partial<AppShellProps> = {}): string {
+  return renderToStaticMarkup(
+    React.createElement(AppShell, {
+      engineState: READY,
+      onOpenSettings: () => undefined,
+      ...overrides
+    })
+  )
+}
+
+describe('AppShell — three-pane skeleton', () => {
+  it('renders topbar, three regions and honest placeholders', () => {
+    const html = render()
+    expect(html).toContain('Riccon Studio')
+    expect(html).toContain('设置')
+    expect(html).toContain('ric-sidebar')
+    expect(html).toContain('ric-chat')
+    expect(html).toContain('ric-context')
+    expect(html).toContain('尚无工作空间')
+    expect(html).toContain('选择或新建会话开始对话')
+
+    for (const section of ['会话概览', '待处理权限', '工具活动', '附件', '来源']) {
+      expect(html).toContain(section)
+    }
+  })
+
+  it('keeps engine state and settings entry from 001', () => {
+    expect(render()).toContain('引擎就绪（v2.4.3）')
+    expect(render({ engineState: { status: 'starting', mode: 'bundled', restarts: 0 } })).toContain(
+      '引擎启动中'
+    )
+    expect(render({ engineState: null, engineLoading: true })).toContain('正在获取引擎状态')
+
+    const failed = render({
+      engineState: { status: 'failed', mode: 'bundled', restarts: 0 },
+      engineError: { code: 'ENGINE_START_FAILED', message: '引擎启动失败告警' }
+    })
+    expect(failed).toContain('引擎启动失败告警')
+    expect(failed).toContain('重试')
+
+    expect(render({ engineState: { status: 'stopped', mode: 'bundled', restarts: 0 } })).toContain(
+      '启动引擎'
+    )
+  })
+
+  it('renders provided slot content instead of placeholders', () => {
+    const html = render({
+      sidebar: React.createElement('span', null, 'SLOT-SIDEBAR'),
+      chat: React.createElement('span', null, 'SLOT-CHAT'),
+      context: React.createElement('span', null, 'SLOT-CONTEXT')
+    })
+    expect(html).toContain('SLOT-SIDEBAR')
+    expect(html).toContain('SLOT-CHAT')
+    expect(html).toContain('SLOT-CONTEXT')
+    expect(html).not.toContain('尚无工作空间')
+  })
+
+  it('provides accessible labels and no Qoder branding/assets', () => {
+    const html = render()
+    expect(html).toContain('aria-label="收起侧栏"')
+    expect(html).toContain('aria-label="收起上下文面板"')
+    expect(html).toContain('aria-label="工作空间与会话"')
+    expect(html).toContain('aria-label="对话区"')
+    expect(html).toContain('aria-label="上下文面板"')
+    expect(html.toLowerCase()).not.toContain('qoder')
+  })
+})
+
+describe('styles.css — layout contract', () => {
+  it('uses theme tokens and implements FR-034 breakpoints', async () => {
+    const stylesCss = await readFile(STYLES_CSS, 'utf8')
+    expect(stylesCss).toContain('var(--ric-canvas)')
+    expect(stylesCss).toContain('var(--ric-sidebar-width)')
+    expect(stylesCss).toContain('var(--ric-context-width)')
+    // T048①：1024–1279 折叠由 data-open + 窄轨入口实现（不再依赖 1279 媒体查询）
+    expect(stylesCss).toMatch(/\.ric-context\[data-open='false'\]/)
+    expect(stylesCss).toContain('var(--ric-context-rail-width)')
+    expect(stylesCss).toContain('@media (max-width: 1023px)')
+    expect(stylesCss).toContain('prefers-reduced-motion')
+    expect(stylesCss).toContain(':focus-visible')
+  })
+})

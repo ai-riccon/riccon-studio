@@ -1,0 +1,9 @@
+# R2 L0 — 2026-12-02T05:53:50+08:00 — HEAD bcee4bba49f106ef303173f7742c05ecafacf494
+## typecheck
+> @riccon/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+## lint
+> riccon-studio@0.1.0 lint
+> eslint .
+

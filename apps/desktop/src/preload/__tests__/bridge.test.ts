@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   IPC_INVOKE_CHANNELS,
   type AppSettingsPatch,
+  type ChatConnectionState,
+  type ChatEventBatch,
   type RError
 } from '@riccon/shared'
 import { createRicconBridge, type IpcInvoke, type IpcSubscribe } from '../bridge'
@@ -18,11 +20,18 @@ function makeInvoke(recorded: RecordedCall[], result: unknown = { ok: true }): I
   }
 }
 
+const workspaceState = {
+  workspaces: [],
+  activeWorkspacePath: null,
+  activeSessionByWorkspace: {}
+}
+
 describe('createRicconBridge surface (contract-only exposure)', () => {
   it('maps every bridge method to exactly one contract channel', async () => {
     const recorded: RecordedCall[] = []
     const bridge = createRicconBridge(makeInvoke(recorded), () => () => undefined)
 
+    // 001 表面
     await bridge.settings.get()
     await bridge.settings.update({ update: { autoCheck: false } } satisfies AppSettingsPatch)
     await bridge.privacy.setConsent({ telemetry: true })
@@ -39,12 +48,55 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     await bridge.app.openLogs()
     await bridge.workspaces.list()
 
+    // 002 工作空间
+    await bridge.workspaces.getState()
+    await bridge.workspaces.openDialog()
+    await bridge.workspaces.add({ path: 'D:/ws/a' })
+    await bridge.workspaces.remove({ path: 'D:/ws/b' })
+    await bridge.workspaces.setActive({ path: 'D:/ws/a' })
+    await bridge.workspaces.setActiveSession({ workspacePath: 'D:/ws/a', sessionID: 'ses_1' })
+
+    // 002 会话与消息
+    await bridge.chat.listSessions({ directory: 'D:/ws/a', search: 'x', archived: false })
+    await bridge.chat.createSession({ directory: 'D:/ws/a', title: '新会话' })
+    await bridge.chat.updateSession({ sessionID: 'ses_1', title: '重命名' })
+    await bridge.chat.deleteSession({ sessionID: 'ses_1' })
+    await bridge.chat.listMessages({ sessionID: 'ses_1', limit: 50 })
+    await bridge.chat.sendPrompt({ sessionID: 'ses_1', text: '你好', delivery: 'queue' })
+    await bridge.chat.interrupt({ sessionID: 'ses_1' })
+    await bridge.chat.refresh({ directory: 'D:/ws/a', sessionID: 'ses_1' })
+
+    // 002 权限
+    await bridge.chat.listPendingPermissions({ directory: 'D:/ws/a' })
+    await bridge.chat.replyPermission({
+      sessionID: 'ses_1',
+      requestID: 'per_1',
+      decision: 'always',
+      message: '允许'
+    })
+    await bridge.chat.listSavedPermissions({ directory: 'D:/ws/a' })
+    await bridge.chat.removeSavedPermission({ id: 'sav_1' })
+
+    // 002 附件与连接
+    await bridge.chat.pickAttachments({ workspacePath: 'D:/ws/a' })
+    await bridge.chat.getConnection()
+
     const channels = recorded.map((call) => call.channel)
     expect([...channels].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
     expect(new Set(channels).size).toBe(IPC_INVOKE_CHANNELS.length)
 
     const updateCall = recorded.find((call) => call.channel === 'settings:update')
     expect(updateCall?.payload).toEqual({ update: { autoCheck: false } })
+
+    const openDialogCall = recorded.find((call) => call.channel === 'workspaces:openDialog')
+    expect(openDialogCall?.payload).toBeUndefined()
+
+    const sendPromptCall = recorded.find((call) => call.channel === 'chat:sendPrompt')
+    expect(sendPromptCall?.payload).toEqual({
+      sessionID: 'ses_1',
+      text: '你好',
+      delivery: 'queue'
+    })
   })
 
   it('subscribes to exactly the contract event channels and returns unsubscribe', () => {
@@ -67,22 +119,39 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
       state: vi.fn(),
       progress: vi.fn(),
       error: vi.fn(),
-      navigate: vi.fn()
+      navigate: vi.fn(),
+      chatEvents: vi.fn(),
+      chatConnection: vi.fn()
     }
     const offState = bridge.onEngineStateChanged(listeners.state)
     bridge.onUpdateProgress(listeners.progress)
     bridge.onAppError(listeners.error)
     bridge.onNavigateSettings(listeners.navigate)
+    bridge.onChatEvents(listeners.chatEvents)
+    bridge.onChatConnection(listeners.chatConnection)
 
     expect(subscriptions.map((item) => item.channel)).toEqual([
       'engine:stateChanged',
       'update:progress',
       'app:error',
-      'app:navigateSettings'
+      'app:navigateSettings',
+      'chat:events',
+      'chat:connection'
     ])
 
     subscriptions[3]?.listener({ tab: 'about' })
     expect(listeners.navigate).toHaveBeenCalledWith({ tab: 'about' })
+
+    const batch: ChatEventBatch = {
+      seq: 7,
+      events: [{ type: 'text.delta', sessionID: 's', messageID: 'm', ordinal: 1, delta: 'hi' }]
+    }
+    subscriptions[4]?.listener(batch)
+    expect(listeners.chatEvents).toHaveBeenCalledWith(batch)
+
+    const connection: ChatConnectionState = { status: 'connected', reconnected: true }
+    subscriptions[5]?.listener(connection)
+    expect(listeners.chatConnection).toHaveBeenCalledWith(connection)
 
     offState()
     subscriptions[0]?.unsubscribe()
@@ -93,5 +162,22 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     const rerror: RError = { code: 'ENGINE_START_FAILED', message: '引擎启动失败', action: 'retry' }
     const bridge = createRicconBridge(makeInvoke([], rerror), () => () => undefined)
     expect(await bridge.engine.getState()).toBe(rerror)
+  })
+
+  it('routes 002 workspace/chat commands to their contract channels', async () => {
+    const recorded: RecordedCall[] = []
+    const bridge = createRicconBridge(makeInvoke(recorded, workspaceState), () => () => undefined)
+
+    const state = await bridge.workspaces.getState()
+    expect(state).toEqual(workspaceState)
+
+    await bridge.chat.refresh({ directory: 'D:/ws/a' })
+    await bridge.chat.pickAttachments({ workspacePath: 'D:/ws/a' })
+
+    expect(recorded).toEqual([
+      { channel: 'workspaces:getState', payload: undefined },
+      { channel: 'chat:refresh', payload: { directory: 'D:/ws/a' } },
+      { channel: 'chat:pickAttachments', payload: { workspacePath: 'D:/ws/a' } }
+    ])
   })
 })

@@ -20,8 +20,10 @@
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
+    "@ant-design/icons": "5.6.1",
     "@ant-design/v5-patch-for-react-19": "^1.0.3",
     "@playwright/test": "1.65.1",
+    "@tanstack/react-virtual": "3.14.31",
     "@riccon/shared": "*",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -32,6 +34,8 @@
     "electron-vite": "^4.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
     "vite": "^6.4.6",
     "vitest": "^5.1.2"
   }

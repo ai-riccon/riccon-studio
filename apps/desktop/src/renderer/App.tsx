@@ -1,1 +1,672 @@
-export { default } from './app-shell/App'
+import { Input, Modal, message } from 'antd'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type JSX
+} from 'react'
+import {
+  isRError,
+  type AttachmentRef,
+  type ChatEventBatch,
+  type PermissionDecision,
+  type PermissionRequestView,
+  type RError,
+  type SessionView,
+  type WorkspaceStateView
+} from '@riccon/shared'
+import AppShell from './app-shell/AppShell'
+import { useEngine } from './app-shell/useEngine'
+import ContextPanel from './context-panel/ContextPanel'
+import { overlayToMessage } from './events/apply'
+import { createChatStore } from './events/store'
+import {
+  selectPendingPermissions,
+  selectSessionMessages,
+  selectSessionPermissionCount,
+  selectSessions
+} from './events/selectors'
+import SettingsDrawer from './settings/SettingsDrawer'
+import ChatPane from './sessions/ChatPane'
+import ConnectionBanner from './sessions/ConnectionBanner'
+import SessionSidebar from './sessions/SessionSidebar'
+import WorkspaceSwitcher from './sessions/WorkspaceSwitcher'
+import * as actions from './sessions/session-actions'
+import type { WorkspaceLoadResult, WorkspaceSessionApi } from './sessions/session-actions'
+
+/**
+ * 002 应用入口（US1/US2，T017/T018/T021/T023）：
+ * - 工作空间最近列表/切换/打开/移除（原生目录对话框；E2E 经 workspaces:add 注入）
+ * - 会话列表分组/搜索/已归档筛选；新建/重命名/归档/删除（二次确认）
+ * - 启动恢复 activeWorkspacePath + activeSessionByWorkspace（校验/回退并持久化）
+ * - 对话面板：历史分页/虚拟滚动 + 流式覆盖 + execution 终态/消息落盘快照刷新
+ */
+
+type PromptState = { mode: 'create' } | { mode: 'rename'; session: SessionView } | null
+
+export default function App(): JSX.Element {
+  const api = useMemo(() => window.riccon as unknown as WorkspaceSessionApi, [])
+  const refreshRef = useRef<() => void>(() => undefined)
+  const store = useMemo(
+    () =>
+      createChatStore({
+        onRefresh: () => {
+          refreshRef.current()
+        }
+      }),
+    []
+  )
+  const chatState = useSyncExternalStore(store.subscribe, store.getState, store.getState)
+
+  const { state: engineState, loading, error: engineError, restarting, restart } = useEngine()
+  const [workspaceState, setWorkspaceState] = useState<WorkspaceStateView | null>(null)
+  const [activeSessionID, setActiveSessionID] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [showArchived, setShowArchived] = useState(false)
+  const [sessionsLoading, setSessionsLoading] = useState(false)
+  const [error, setError] = useState<RError | null>(null)
+  const [promptState, setPromptState] = useState<PromptState>(null)
+  const [promptTitle, setPromptTitle] = useState('')
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsTab, setSettingsTab] = useState<'engine' | 'update' | 'privacy' | 'about'>(
+    'engine'
+  )
+  /** 消息落盘/生成终态触发 chat:refresh 后 +1 → ChatPane 合并最新一页（工具名/终态补齐）。 */
+  const [chatRefreshToken, setChatRefreshToken] = useState(0)
+  const [composerAttachments, setComposerAttachments] = useState<AttachmentRef[]>([])
+  const refreshDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const workspacePath = workspaceState?.activeWorkspacePath ?? null
+  const workspacePaths = workspaceState?.workspaces.map((workspace) => workspace.path) ?? []
+  const workspacePathsKey = workspacePaths.join('|')
+  const engineReady = engineState?.status === 'ready'
+  const workspaceStateRef = useRef<WorkspaceStateView | null>(null)
+  workspaceStateRef.current = workspaceState
+  const selectionRestoredRef = useRef(false)
+  const workspacePathsRef = useRef<string[]>([])
+  workspacePathsRef.current = workspacePaths
+  const previousConnectionStatusRef = useRef<string | null>(null)
+
+  const handleChatError = useCallback((caught: unknown) => {
+    if (isRError(caught)) {
+      setError(caught)
+      message.error(caught.message)
+    }
+  }, [])
+
+  const refreshWorkspacePermissions = useCallback(
+    async (paths: string[]): Promise<void> => {
+      await Promise.all(
+        paths.map(async (path) => {
+          try {
+            const result = await window.riccon.chat.listPendingPermissions({ directory: path })
+            if (!isRError(result)) {
+              store.hydrateWorkspacePermissions(path, result)
+            }
+          } catch {
+            // 单空间失败不阻塞其他空间；事件/重连会再次补齐
+          }
+        })
+      )
+    },
+    [store]
+  )
+
+  const applyLoadResult = useCallback(
+    (result: WorkspaceLoadResult) => {
+      setWorkspaceState(result.state)
+      setActiveSessionID(result.activeSessionID)
+      setSearch('')
+      setShowArchived(false)
+      setError(null)
+      if (result.state.activeWorkspacePath !== null) {
+        store.mergeSessions(result.state.activeWorkspacePath, result.sessions)
+        void refreshWorkspacePermissions([result.state.activeWorkspacePath])
+      }
+    },
+    [store, refreshWorkspacePermissions]
+  )
+
+  const reloadSessions = useCallback(
+    async (
+      directory: string,
+      options: { search?: string; archived?: boolean } = {}
+    ): Promise<SessionView[]> => {
+      setSessionsLoading(true)
+      try {
+        const sessions = await actions.listSessionsFiltered(api, directory, {
+          search: options.search ?? search,
+          archived: options.archived ?? showArchived
+        })
+        store.mergeSessions(directory, sessions)
+        return sessions
+      } catch (caught) {
+        handleChatError(caught)
+        return []
+      } finally {
+        setSessionsLoading(false)
+      }
+    },
+    [api, store, search, showArchived, handleChatError]
+  )
+
+  // 启动恢复（activeWorkspacePath + 选中会话；失败不阻塞）
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const restored = await actions.restoreWorkspace(api)
+        if (!alive) {
+          return
+        }
+        setWorkspaceState(restored.state)
+        setActiveSessionID(restored.activeSessionID)
+        if (restored.state.activeWorkspacePath !== null) {
+          store.mergeSessions(restored.state.activeWorkspacePath, restored.sessions)
+        }
+        if (restored.error !== undefined) {
+          setError(restored.error)
+        }
+      } catch (caught) {
+        if (alive) {
+          handleChatError(caught)
+        }
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [api, store, handleChatError])
+
+  // 初始化连接状态（T048③）：renderer 重载后主进程事件桥可能已 connected 且无新推送，
+  // 主动读取一次，避免横幅长期停留在“正在连接引擎…”。
+  useEffect(() => {
+    let alive = true
+    void window.riccon.chat
+      .getConnection()
+      .then((connection) => {
+        if (alive && !isRError(connection)) {
+          store.applyConnection(connection)
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [store])
+
+  // 事件/连接订阅（main 批处理事件 → 单一 store）
+  useEffect(() => {
+    const offEvents = window.riccon.onChatEvents((batch: ChatEventBatch) => {
+      store.applyBatch(batch)
+      // message.updated：消息已落盘 → 拉快照补齐完整 parts/工具名（T023）；
+      // 防抖避免同一消息多次 content.updated 造成重复刷新。
+      if (batch.events.some((event) => event.type === 'message.updated')) {
+        if (refreshDebounceRef.current !== null) {
+          clearTimeout(refreshDebounceRef.current)
+        }
+        refreshDebounceRef.current = setTimeout(() => {
+          refreshDebounceRef.current = null
+          refreshRef.current()
+        }, 120)
+      }
+    })
+    const offConnection = window.riccon.onChatConnection((connection) => {
+      store.applyConnection(connection)
+    })
+    return () => {
+      if (refreshDebounceRef.current !== null) {
+        clearTimeout(refreshDebounceRef.current)
+        refreshDebounceRef.current = null
+      }
+      offEvents()
+      offConnection()
+    }
+  }, [store])
+
+  // 启动/最近工作空间变化：对每个最近空间拉取待处理权限（≤10，跨空间角标）
+  useEffect(() => {
+    if (!engineReady || workspacePathsKey.length === 0) {
+      return
+    }
+    void refreshWorkspacePermissions(workspacePathsKey.split('|'))
+  }, [engineReady, workspacePathsKey, refreshWorkspacePermissions])
+
+  // 连接恢复（双路径）：reconnected=true 或 非 connected→connected（引擎重启）都补齐权限
+  useEffect(() => {
+    const status = chatState.connection.status
+    const previous = previousConnectionStatusRef.current
+    if (previous !== null && previous !== 'connected' && status === 'connected') {
+      void refreshWorkspacePermissions(workspacePathsRef.current)
+    }
+    previousConnectionStatusRef.current = status
+  }, [chatState.connection, refreshWorkspacePermissions])
+
+  // 搜索（引擎 search，防抖）/ 已归档筛选变化 → 重新查询（引擎就绪后才可查询）
+  useEffect(() => {
+    if (workspacePath === null || !engineReady) {
+      return
+    }
+    const timer = setTimeout(
+      () => {
+        void reloadSessions(workspacePath)
+      },
+      search.trim().length > 0 ? 200 : 0
+    )
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [workspacePath, search, showArchived, reloadSessions, engineReady])
+
+  // 引擎首次就绪后恢复会话列表与选中（重启恢复：会话校验依赖引擎 ready）
+  useEffect(() => {
+    if (!engineReady || workspacePath === null || selectionRestoredRef.current) {
+      return
+    }
+    selectionRestoredRef.current = true
+    const persisted =
+      workspaceStateRef.current?.activeSessionByWorkspace[workspacePath] ?? null
+    void (async () => {
+      try {
+        const selection = await actions.loadWorkspaceSelection(api, workspacePath, persisted)
+        store.mergeSessions(workspacePath, selection.sessions)
+        setActiveSessionID(selection.activeSessionID)
+        setWorkspaceState((previous) =>
+          previous === null
+            ? previous
+            : {
+                ...previous,
+                activeSessionByWorkspace: {
+                  ...previous.activeSessionByWorkspace,
+                  [workspacePath]: selection.activeSessionID
+                }
+              }
+        )
+        setError(null)
+      } catch (caught) {
+        selectionRestoredRef.current = false
+        handleChatError(caught)
+      }
+    })()
+  }, [engineReady, workspacePath, api, store, handleChatError])
+
+  refreshRef.current = () => {
+    if (workspacePath === null) {
+      return
+    }
+    void window.riccon.chat
+      .refresh({
+        directory: workspacePath,
+        ...(activeSessionID !== null ? { sessionID: activeSessionID } : {})
+      })
+      .then((result) => {
+        if (!isRError(result)) {
+          store.hydrate(result)
+          setChatRefreshToken((token) => token + 1)
+          // 快照 counts 可能包含非当前会话的待处理权限：同步 hydrate 条目，避免「有角标无卡片」
+          void refreshWorkspacePermissions([result.workspacePath])
+        }
+      })
+      .catch(() => undefined)
+  }
+
+  useEffect(() => {
+    const off = window.riccon.onNavigateSettings((payload) => {
+      setSettingsTab(payload.tab)
+      setSettingsOpen(true)
+    })
+    return off
+  }, [])
+
+  const updateActiveSelection = (path: string, sessionID: string | null): void => {
+    setActiveSessionID(sessionID)
+    setWorkspaceState((previous) =>
+      previous === null
+        ? previous
+        : {
+            ...previous,
+            activeSessionByWorkspace: {
+              ...previous.activeSessionByWorkspace,
+              [path]: sessionID
+            }
+          }
+    )
+  }
+
+  const handleOpenWorkspace = async (): Promise<void> => {
+    try {
+      const result = await actions.openWorkspace(api)
+      if (result !== null) {
+        applyLoadResult(result)
+      }
+    } catch (caught) {
+      handleChatError(caught)
+    }
+  }
+
+  const handleSelectWorkspace = async (path: string): Promise<void> => {
+    if (workspaceState === null || path === workspaceState.activeWorkspacePath) {
+      return
+    }
+    try {
+      applyLoadResult(await actions.selectWorkspace(api, workspaceState, path))
+    } catch (caught) {
+      handleChatError(caught)
+    }
+  }
+
+  const handleRemoveWorkspace = async (path: string): Promise<void> => {
+    try {
+      const result = await actions.removeWorkspace(api, path)
+      setWorkspaceState(result.state)
+      if (result.activeCleared) {
+        setActiveSessionID(null)
+        store.mergeSessions(path, [])
+      }
+    } catch (caught) {
+      handleChatError(caught)
+    }
+  }
+
+  const handleSelectSession = async (sessionID: string): Promise<void> => {
+    if (workspacePath === null) {
+      return
+    }
+    try {
+      await actions.selectSession(api, workspacePath, sessionID)
+      updateActiveSelection(workspacePath, sessionID)
+      // 切换会话时补齐该空间待处理权限（快照 counts 与卡片条目保持一致）
+      void refreshWorkspacePermissions([workspacePath])
+    } catch (caught) {
+      handleChatError(caught)
+    }
+  }
+
+  const openCreatePrompt = (): void => {
+    setPromptState({ mode: 'create' })
+    setPromptTitle('')
+  }
+
+  const openRenamePrompt = (session: SessionView): void => {
+    setPromptState({ mode: 'rename', session })
+    setPromptTitle(session.title)
+  }
+
+  const submitPrompt = async (): Promise<void> => {
+    if (workspacePath === null || promptState === null) {
+      return
+    }
+    try {
+      if (promptState.mode === 'create') {
+        const session = await actions.createSession(api, {
+          directory: workspacePath,
+          title: promptTitle
+        })
+        updateActiveSelection(workspacePath, session.id)
+        setSearch('')
+        setShowArchived(false)
+        await reloadSessions(workspacePath, { search: '', archived: false })
+      } else {
+        await actions.renameSession(api, promptState.session.id, promptTitle)
+        await reloadSessions(workspacePath)
+      }
+      setPromptState(null)
+      setPromptTitle('')
+    } catch (caught) {
+      handleChatError(caught)
+    }
+  }
+
+  const handleArchive = async (session: SessionView): Promise<void> => {
+    if (workspacePath === null) {
+      return
+    }
+    try {
+      const result = await actions.setSessionArchived(api, {
+        directory: workspacePath,
+        session,
+        archived: !session.archived,
+        currentSessionID: activeSessionID
+      })
+      updateActiveSelection(workspacePath, result.activeSessionID)
+      if (showArchived) {
+        await reloadSessions(workspacePath, { archived: true })
+      } else {
+        store.mergeSessions(workspacePath, result.sessions)
+      }
+    } catch (caught) {
+      handleChatError(caught)
+    }
+  }
+
+  const handleDelete = (session: SessionView): void => {
+    Modal.confirm({
+      title: '删除会话？',
+      content: `「${actions.sessionTitle(session)}」将被永久删除，此操作不可恢复。`,
+      okText: '删除',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      onOk: async () => {
+        if (workspacePath === null) {
+          return
+        }
+        try {
+          const result = await actions.deleteSessionFlow(api, {
+            directory: workspacePath,
+            session,
+            currentSessionID: activeSessionID
+          })
+          updateActiveSelection(workspacePath, result.activeSessionID)
+          if (showArchived) {
+            await reloadSessions(workspacePath, { archived: true })
+          } else {
+            store.mergeSessions(workspacePath, result.sessions)
+          }
+        } catch (caught) {
+          // T052：引擎端已不存在（并发删除）→ 重载列表/选中回退，并保留「已不存在」提示
+          if (isRError(caught) && caught.code === 'CHAT_SESSION_NOT_FOUND') {
+            try {
+              const selection = await actions.loadWorkspaceSelection(
+                api,
+                workspacePath,
+                activeSessionID
+              )
+              updateActiveSelection(workspacePath, selection.activeSessionID)
+              if (showArchived) {
+                await reloadSessions(workspacePath, { archived: true })
+              } else {
+                store.mergeSessions(workspacePath, selection.sessions)
+              }
+            } catch {
+              // 刷新失败不覆盖原始「已不存在」错误提示
+            }
+          }
+          handleChatError(caught)
+        }
+      }
+    })
+  }
+
+  const handleDecidePermission = async (
+    request: PermissionRequestView,
+    decision: PermissionDecision
+  ): Promise<boolean> => {
+    try {
+      const result = await window.riccon.chat.replyPermission({
+        sessionID: request.sessionID,
+        requestID: request.id,
+        decision
+      })
+      if (isRError(result)) {
+        message.error(result.message)
+        return false
+      }
+      await refreshWorkspacePermissions(workspacePathsRef.current)
+      refreshRef.current()
+      return true
+    } catch (caught) {
+      if (isRError(caught)) {
+        message.error(caught.message)
+      }
+      return false
+    }
+  }
+
+  const sessions = workspacePath !== null ? selectSessions(chatState, workspacePath) : []
+  const activeSession =
+    activeSessionID === null ? null : (sessions.find((session) => session.id === activeSessionID) ?? null)
+  const busy =
+    activeSession !== null &&
+    (activeSession.status === 'busy' || activeSession.status === 'retry')
+  const liveOverlays =
+    activeSessionID === null
+      ? []
+      : Object.values(chatState.streaming)
+          .filter((overlay) => overlay.sessionID === activeSessionID)
+          .map(overlayToMessage)
+  const activePendingPermissions =
+    activeSessionID === null ? [] : selectPendingPermissions(chatState, activeSessionID)
+  const contextMessages =
+    activeSessionID === null ? [] : selectSessionMessages(chatState, activeSessionID)
+  const permissionCountBySession: Record<string, number> = {}
+  for (const session of sessions) {
+    permissionCountBySession[session.id] = selectSessionPermissionCount(chatState, session.id)
+  }
+
+  const sidebar = (
+    <div className="ric-sidebar__stack">
+      {error !== null ? (
+        <div className="ric-sidebar__error" role="alert">
+          {error.message}
+        </div>
+      ) : null}
+      <WorkspaceSwitcher
+        workspaces={workspaceState?.workspaces ?? []}
+        activeWorkspacePath={workspacePath}
+        permissionCountByWorkspace={chatState.permissionCountByWorkspace}
+        onSelect={(path) => {
+          void handleSelectWorkspace(path)
+        }}
+        onRemove={(path) => {
+          void handleRemoveWorkspace(path)
+        }}
+        onOpenDialog={() => {
+          void handleOpenWorkspace()
+        }}
+      />
+      <SessionSidebar
+        sessions={sessions}
+        activeSessionID={activeSessionID}
+        search={search}
+        showArchived={showArchived}
+        loading={sessionsLoading}
+        disabled={workspacePath === null || engineState?.status !== 'ready'}
+        permissionCountBySession={permissionCountBySession}
+        onSearchChange={setSearch}
+        onToggleArchived={() => setShowArchived((value) => !value)}
+        onCreate={openCreatePrompt}
+        onSelectSession={(sessionID) => {
+          void handleSelectSession(sessionID)
+        }}
+        onRename={openRenamePrompt}
+        onArchive={(session) => {
+          void handleArchive(session)
+        }}
+        onDelete={handleDelete}
+      />
+    </div>
+  )
+
+  return (
+    <>
+      <AppShell
+        engineState={engineState}
+        engineLoading={loading}
+        engineError={engineError}
+        restarting={restarting}
+        onRestart={() => {
+          void restart()
+        }}
+        onOpenSettings={() => setSettingsOpen(true)}
+        sidebar={sidebar}
+        context={
+          <ContextPanel
+            session={activeSession}
+            messages={contextMessages}
+            pendingPermissions={activePendingPermissions}
+            attachments={composerAttachments}
+            workspacePath={workspacePath}
+            sessionCount={sessions.length}
+          />
+        }
+        chat={
+          activeSession !== null ? (
+            <div className="ric-chat-stack">
+              <ConnectionBanner
+                connection={chatState.connection}
+                engineReady={engineReady}
+                onRetry={() => {
+                  void restart()
+                }}
+              />
+              <ChatPane
+                session={activeSession}
+                busy={busy}
+                liveOverlays={liveOverlays}
+                pendingPermissions={activePendingPermissions}
+                onDecidePermission={handleDecidePermission}
+                refreshToken={chatRefreshToken}
+                onAfterSend={() => refreshRef.current()}
+                onAttachmentsChange={setComposerAttachments}
+              />
+            </div>
+          ) : chatState.connection.status !== 'connected' ? (
+            <div className="ric-chat-stack">
+              <ConnectionBanner
+                connection={chatState.connection}
+                engineReady={engineReady}
+                onRetry={() => {
+                  void restart()
+                }}
+              />
+            </div>
+          ) : undefined
+        }
+      />
+      <Modal
+        open={promptState !== null}
+        title={promptState?.mode === 'rename' ? '重命名会话' : '新建会话'}
+        okText="确定"
+        cancelText="取消"
+        onOk={() => {
+          void submitPrompt()
+        }}
+        onCancel={() => {
+          setPromptState(null)
+          setPromptTitle('')
+        }}
+      >
+        <Input
+          aria-label="会话标题"
+          placeholder="会话标题（可留空自动命名）"
+          value={promptTitle}
+          maxLength={120}
+          onChange={(event) => setPromptTitle(event.target.value)}
+          onPressEnter={() => {
+            void submitPrompt()
+          }}
+        />
+      </Modal>
+      <SettingsDrawer
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        activeTab={settingsTab}
+        onTabChange={setSettingsTab}
+        workspacePath={workspacePath}
+      />
+    </>
+  )
+}
