@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T11:20:00+08:00",
+  "updated_at": "2026-12-02T11:40:00+08:00",
   "active": {
     "kind": "feature",
     "id": "002-workspace-chat-core",
     "feature_dir": "specs/002-workspace-chat-core",
     "branch": "master",
     "phase": "delivered",
-    "gate": "门③通过并交付（Converged R2 @bcee4bb；合并 de0128f；L3 516/517、L4 build+probe+pack+产物运行、L5 21/21；验收 25/25；UX 0C/0H/1M/3L）；交付后 v2.1.4 更正：process-audit 记录（历史 FAIL 已更正）+ state-lint PASS；v2.1.5：FR 来源/状态回写（001 6 + 002 16 = 22 全局 FR；001 spec-local FR-021/022 澄清）；v2.1.6：doc-lint PASS（2 特性 / 22 全局 FR + 14 SC）",
-    "next": "用户新开会话选择下一特性（003/004/005）；本仓库已按 v2.1.6 完成 002 交付后证据/状态更正（process-audit 历史 FAIL 已更正 + state-lint/doc-lint PASS + FR 来源/状态回写）；新特性需新 builder 会话（R-SES-02）"
+    "gate": "门③通过并交付（Converged R2 @bcee4bb；合并 de0128f；L3 516/517、L4 build+probe+pack+产物运行、L5 21/21；验收 25/25；UX 0C/0H/1M/3L）；交付后 v2.1.4 更正：process-audit 记录（历史 FAIL 已更正）+ state-lint PASS；v2.1.5：FR 来源/状态回写（001 6 + 002 16 = 22 全局 FR；001 spec-local FR-021/022 澄清）；v2.1.6：doc-lint PASS（2 特性 / 22 全局 FR + 14 SC）；v2.1.7：SC/NFR 来源/状态回写（SC 14 已交付/11 规划；NFR 8 已交付/2 进行中/2 规划）",
+    "next": "用户新开会话选择下一特性（003/004/005）；本仓库已按 v2.1.7 完成交付后证据/状态更正（process-audit + state-lint/doc-lint PASS + FR/SC/NFR 状态回写）；新特性需新 builder 会话（R-SES-02）"
   },
   "head": "de0128f",
   "baseline": { "tier": "L3+L4+L5", "passed": 516, "total": 517, "at": "2026-12-02T06:18:00+08:00", "head": "bcee4bb", "note": "002 终局：L3 516/517（1 skipped）；L4 build+probe 813ms+pack --dir 674MB+产物运行 1952ms；L5 001+002 21/21；Converged R2" },
@@ -21,7 +21,8 @@
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "002-workspace-chat-core 交付完成（Converged R2，审计 HEAD bcee4bb，合并 de0128f）；后续特性需新开会话与新 builder（R-SES-02）" },
     { "date": "2026-12-02", "gate": "v2.1.4", "type": "standing", "text": "采用 v2.1.4 机检：每批重新调用 Skill 工具；门③运行 state-lint/skill-audit 并签 process-audit；FAIL 阻断；002/001 交付后证据更正已入 state-log 与 skill-runs 更正段" },
     { "date": "2026-12-02", "gate": "v2.1.5", "type": "standing", "text": "G3 校验 spec FR 编号与 .sdd 语义一致（spec-local 用 LOCAL-*）；门③回写交付特性覆盖的全局 FR 来源/状态；001 FR-021/022 为 spec-local，全局 FR-021/022 仍规划" },
-    { "date": "2026-12-02", "gate": "v2.1.6", "type": "standing", "text": "采用 doc-lint.mjs 机检已交付特性引用的全局 FR 状态与 FR/SC 编号占用；门③材料增 doc-lint 输出；riccon-studio 2 特性/22 FR+14 SC PASS" }
+    { "date": "2026-12-02", "gate": "v2.1.6", "type": "standing", "text": "采用 doc-lint.mjs 机检已交付特性引用的全局 FR 状态与 FR/SC 编号占用；门③材料增 doc-lint 输出；riccon-studio 2 特性/22 FR+14 SC PASS" },
+    { "date": "2026-12-02", "gate": "v2.1.7", "type": "standing", "text": "requirements SC/NFR 表增加来源特性/状态列；门③回写 SC/NFR；doc-lint 校验 SC 已交付、NFR 非规划（进行中允许）；riccon-studio 14 SC/11 NFR 引用 PASS" }
   ],
   "risk_watch": []
 }

@@ -42,3 +42,8 @@
 - 证据：`.sdd/state/doc-lint-2026-12-02.txt`（PASS：22 FR + 14 SC，0 fail/0 warn）；001 spec-local SC-004~006 已标注，全局 SC-010 验收行已补；002 补 SC-006 定义。
 - 规则：v2.1.6 doc-lint 扩展 FR/SC；L017。
 - 下一步：新特性 003/004/005 按 v2.1.6 执行。
+
+## 2026-12-02 11:40 sc-nfr-status — SC/NFR 来源/状态回写 + doc-lint 扩展
+- 证据：requirements SC 25 行、NFR 12 行回写来源/状态（SC 14 已交付/11 规划；NFR 8 已交付/2 进行中/2 规划）；doc-lint PASS（22 FR/14 SC/11 NFR）；state-lint PASS。
+- 规则：v2.1.7（SC/NFR 列 + doc-lint SC/NFR 状态检查）。
+- 下一步：新特性 003/004/005 按 v2.1.7 执行。

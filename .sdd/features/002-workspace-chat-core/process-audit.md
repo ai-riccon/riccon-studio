@@ -49,3 +49,4 @@
 - `doc-lint.mjs`：**PASS**——002 引用的 16 个全局 FR 均已回写为“已交付”；001 引用的 6 个全局 FR 同样通过（2 特性 / 22 FR）。
 - 输出：`../../state/doc-lint-2026-12-02.txt`。本检查用于防止“交付了但 requirements 状态未回写”；001 的 spec-local FR-021/022 不在全局引用行，不参与本检查。
 - FR/SC 扩展后复核（同日）：doc-lint 同时检查 FR/SC 编号；001 SC 4 + 002 SC 10 全部通过，SC 段定义与“事实源引用”一致；001 spec-local SC-004~006 已标注、不占全局编号。
+- v2.1.7 SC/NFR 扩展后复核：doc-lint 同时检查 SC/NFR 状态；001 NFR 5（1 进行中）、002 NFR 6（1 进行中），SC 14 全部已交付；0 fail/0 warn。

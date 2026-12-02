@@ -90,3 +90,4 @@
 - **现象**：001 spec 将“单实例/隐私默认/外部 server”定义为 SC-004~006，但 `.sdd` 全局 SC-004~006 是“工作空间隔离/对话流式/权限审批”（002）；001 验收矩阵按本地 SC 报 6/6，掩盖全局 SC-010（更新源/遥测）缺行；002 spec 引用了 SC-006 但未定义（SC 段定义 9/10）。
 - **证据**：`specs/001-desktop-shell/spec.md` SC 段与 Addendum；`.sdd/features/001-desktop-shell/acceptance/acceptance-matrix.md` SC 行/汇总；`specs/002-workspace-chat-core/spec.md` SC 段。
 - **建议**：G3 的编号语义校验同时覆盖 SC（不只 FR）；SC 表增加“来源特性/状态”列后，doc-lint 扩展到 SC；spec 的 SC 定义必须与“事实源引用”一致。
+- **v2.1.7 已实施**：requirements SC/NFR 表已加“来源特性/状态”列并回写；doc-lint 扩展为 SC 必须已交付、NFR 不得为规划（进行中允许部分覆盖）。
