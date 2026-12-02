@@ -1,5 +1,6 @@
 import {
   AppstoreOutlined,
+  ArrowLeftOutlined,
   LeftOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -17,7 +18,11 @@ import EmptyState from '../sessions/EmptyState'
  *   + 中栏（对话画布）+ 右栏（上下文面板占位：概览/权限/工具活动/附件/来源）
  * - 1024–1279 右栏折叠、<1024 侧栏可收起（初始折叠由装配层按视口决定；T039 完善交互记忆）
  * - 纯展示组件（SSR 可测）；不展示未实现能力入口；不使用 Qoder 素材
+ * - 004 T009：右栏视图 context|files（width 380，360–400）；中央画布文件预览主视图
+ *   （对话画布保持挂载并隐藏 → 返回时滚动位置自然保留）；返回按钮交由容器触发
  */
+
+export type SidePanelView = 'context' | 'files'
 
 export interface AppShellProps {
   engineState: EngineRuntimeState | null
@@ -29,6 +34,16 @@ export interface AppShellProps {
   sidebar?: ReactNode
   chat?: ReactNode
   context?: ReactNode
+  /** 004：右栏视图（缺省 context；由装配层控制）。 */
+  sidePanelView?: SidePanelView
+  /** 004：右栏「工作区文件」内容（FilePanel）。 */
+  files?: ReactNode
+  /** 004：中央画布文件预览内容（FilePreview）。 */
+  filePreview?: ReactNode
+  /** 004：预览是否占据中央画布（对话画布隐藏但保持挂载）。 */
+  previewActive?: boolean
+  /** 004：关闭预览返回对话。 */
+  onCloseFilePreview?: () => void
 }
 
 type EngineTone = 'ready' | 'processing' | 'error' | 'default'
@@ -121,6 +136,14 @@ function ContextPlaceholder(): React.JSX.Element {
   )
 }
 
+function FilesPlaceholder(): React.JSX.Element {
+  return (
+    <div className="ric-context__placeholder">
+      <EmptyState title="工作区文件" description="打开工作空间后浏览与预览文件" />
+    </div>
+  )
+}
+
 export default function AppShell(props: AppShellProps): React.JSX.Element {
   const [sidebarOpen, setSidebarOpen] = useState(() => initialPanelOpen('sidebarOpen'))
   const [contextOpen, setContextOpen] = useState(() => initialPanelOpen('contextOpen'))
@@ -163,6 +186,10 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
   }, [])
 
   const engine = describeEngine(props.engineState, props.engineLoading === true)
+  const sidePanelView: SidePanelView = props.sidePanelView ?? 'context'
+  const previewOpen =
+    props.previewActive === true && props.filePreview !== undefined && props.filePreview !== null
+  const panelLabel = sidePanelView === 'files' ? '工作区文件' : '上下文'
 
   let chatBody: ReactNode
   if (props.engineLoading === true) {
@@ -260,22 +287,41 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
         </aside>
 
         <section className="ric-chat" aria-label="对话区">
-          {chatBody}
+          <div className="ric-chat__body" hidden={previewOpen}>
+            {chatBody}
+          </div>
+          {previewOpen ? (
+            <section className="ric-chat__preview" aria-label="文件预览">
+              <header className="ric-chat__preview-header">
+                <button
+                  type="button"
+                  className="ric-icon-button"
+                  aria-label="返回对话"
+                  title="返回对话"
+                  onClick={props.onCloseFilePreview}
+                >
+                  <ArrowLeftOutlined />
+                </button>
+                <span className="ric-chat__preview-title">文件预览</span>
+              </header>
+              <div className="ric-chat__preview-body">{props.filePreview}</div>
+            </section>
+          ) : null}
         </section>
 
         <aside
-          className="ric-context"
+          className={`ric-context${sidePanelView === 'files' ? ' ric-context--files' : ''}`}
           data-open={contextOpen ? 'true' : 'false'}
-          aria-label="上下文面板"
+          aria-label={sidePanelView === 'files' ? '工作区文件面板' : '上下文面板'}
         >
           {contextOpen ? (
             <>
               <div className="ric-context__header">
-                <span className="ric-context__title">上下文</span>
+                <span className="ric-context__title">{panelLabel}</span>
                 <button
                   type="button"
                   className="ric-icon-button"
-                  aria-label="收起上下文面板"
+                  aria-label={sidePanelView === 'files' ? '收起工作区文件面板' : '收起上下文面板'}
                   aria-expanded={true}
                   onClick={() => {
                     contextManualRef.current = true
@@ -286,7 +332,9 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
                 </button>
               </div>
               <div className="ric-context__body">
-                {props.context ?? <ContextPlaceholder />}
+                {sidePanelView === 'files'
+                  ? (props.files ?? <FilesPlaceholder />)
+                  : (props.context ?? <ContextPlaceholder />)}
               </div>
             </>
           ) : (
@@ -295,9 +343,9 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
                 type="button"
                 className="ric-context__rail-toggle"
                 data-testid="context-rail-toggle"
-                aria-label="展开上下文面板"
+                aria-label={sidePanelView === 'files' ? '展开工作区文件面板' : '展开上下文面板'}
                 aria-expanded={false}
-                title="展开上下文面板"
+                title={sidePanelView === 'files' ? '展开工作区文件面板' : '展开上下文面板'}
                 onClick={() => {
                   contextManualRef.current = true
                   setContextOpen(true)
@@ -306,7 +354,7 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
                 <LeftOutlined />
               </button>
               <span className="ric-context__rail-label" aria-hidden="true">
-                上下文
+                {panelLabel}
               </span>
             </div>
           )}

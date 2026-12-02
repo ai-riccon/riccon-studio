@@ -35,12 +35,12 @@
 
 **Purpose**: 文件服务双后端、IPC 注册与装配、AppShell 容器；完成前不得开始用户故事
 
-- [ ] T005 [P] 实现 `FileService` 与本地后端：`apps/desktop/src/main/files/service.ts`、`local-backend.ts`（readdir/stat/按上限读取/realpath；`directory=''` 根路径；`FileListResult.entries` 过滤 `.git`/`node_modules`；`FileFindResult.truncated`（>50）；读取目录返回 `FILE_UNSUPPORTED`；list/find/read 映射为 `FileListResult`/`FileFindResult`/`FilePreviewView`，字段见 `data-model.md` §1），单测 `apps/desktop/src/main/files/__tests__/local-backend.test.ts`、`service.test.ts`
-- [ ] T006 [P] 实现引擎后端：`apps/desktop/src/main/files/engine-backend.ts`（注入 `client.file.list/find/read`；`limit=50`；过滤 `.git`/`node_modules`；`FileFindResult.truncated`；`FilePreviewView.size`/`.modifiedAt`=null；读后截断/二进制/超限；读取目录返回 `FILE_UNSUPPORTED`），fake client 单测 `apps/desktop/src/main/files/__tests__/engine-backend.test.ts`；执行 B1 探针 P1–P5 并记录到批次报告
-- [ ] T007 注册 `files:*` IPC：`apps/desktop/src/main/ipc/files.ts`（白名单/输入校验/活动工作空间校验/错误规范化 `FILE_INVALID_INPUT`/`FILE_PATH_DENIED`/`FILE_NOT_FOUND`/`FILE_UNSUPPORTED`/`FILE_ENGINE_UNAVAILABLE`；`reveal/open` 外部模式返回 `FILE_UNSUPPORTED`），契约测试 `apps/desktop/src/main/ipc/__tests__/files.test.ts` 与 registry 测试更新
-- [ ] T008 主进程装配与菜单：`apps/desktop/src/main/index.ts` 注入 FileService（模式/连接/workspaceService）、注册 files IPC；`apps/desktop/src/main/menu/app-menu.ts` 新增「打开工作区文件」`CmdOrCtrl+Shift+E` 并发送 `app:navigateFiles`；菜单单测 `apps/desktop/src/main/menu/__tests__/app-menu.test.ts`
-- [ ] T009 AppShell 容器扩展：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 右栏视图 `'context' \| 'files'`、文件预览主视图状态（返回恢复对话/滚动位置）、面板宽度 360–400；更新 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`、`responsive.test.tsx`
-- [ ] T010 i18n 与渲染工具：`apps/desktop/src/renderer/i18n/zh-CN.ts` 文件面板文案；`apps/desktop/src/renderer/files/format.ts`（formatBytes/路径展示/复制路径组合）＋单测 `apps/desktop/src/renderer/files/__tests__/format.test.ts`
+- [X] T005 [P] 实现 `FileService` 与本地后端：`apps/desktop/src/main/files/service.ts`、`local-backend.ts`（readdir/stat/按上限读取/realpath；`directory=''` 根路径；`FileListResult.entries` 过滤 `.git`/`node_modules`；`FileFindResult.truncated`（>50）；读取目录返回 `FILE_UNSUPPORTED`；list/find/read 映射为 `FileListResult`/`FileFindResult`/`FilePreviewView`，字段见 `data-model.md` §1），单测 `apps/desktop/src/main/files/__tests__/local-backend.test.ts`、`service.test.ts`
+- [X] T006 [P] 实现引擎后端：`apps/desktop/src/main/files/engine-backend.ts`（注入 `client.file.list/find/read`；`limit=50`；过滤 `.git`/`node_modules`；`FileFindResult.truncated`；`FilePreviewView.size`/`.modifiedAt`=null；读后截断/二进制/超限；读取目录返回 `FILE_UNSUPPORTED`），fake client 单测 `apps/desktop/src/main/files/__tests__/engine-backend.test.ts`；执行 B1 探针 P1–P5 并记录到批次报告
+- [X] T007 注册 `files:*` IPC：`apps/desktop/src/main/ipc/files.ts`（白名单/输入校验/活动工作空间校验/错误规范化 `FILE_INVALID_INPUT`/`FILE_PATH_DENIED`/`FILE_NOT_FOUND`/`FILE_UNSUPPORTED`/`FILE_ENGINE_UNAVAILABLE`；`reveal/open` 外部模式返回 `FILE_UNSUPPORTED`），契约测试 `apps/desktop/src/main/ipc/__tests__/files.test.ts` 与 registry 测试更新
+- [X] T008 主进程装配与菜单：`apps/desktop/src/main/index.ts` 注入 FileService（模式/连接/workspaceService）、注册 files IPC；`apps/desktop/src/main/menu/app-menu.ts` 新增「打开工作区文件」`CmdOrCtrl+Shift+E` 并发送 `app:navigateFiles`；菜单单测 `apps/desktop/src/main/menu/__tests__/app-menu.test.ts`
+- [X] T009 AppShell 容器扩展：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 右栏视图 `'context' \| 'files'`、文件预览主视图状态（返回恢复对话/滚动位置）、面板宽度 360–400；更新 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts`、`responsive.test.tsx`
+- [X] T010 i18n 与渲染工具：`apps/desktop/src/renderer/i18n/zh-CN.ts` 文件面板文案；`apps/desktop/src/renderer/files/format.ts`（formatBytes/路径展示/复制路径组合）＋单测 `apps/desktop/src/renderer/files/__tests__/format.test.ts`
 
 **Checkpoint**: 双后端与容器就绪，可开始 US1–US4
 

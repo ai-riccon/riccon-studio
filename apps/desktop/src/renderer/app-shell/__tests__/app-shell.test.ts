@@ -86,6 +86,46 @@ describe('AppShell — three-pane skeleton', () => {
     expect(html).toContain('aria-label="上下文面板"')
     expect(html.toLowerCase()).not.toContain('qoder')
   })
+
+  it('switches the right panel to the workspace files view (T009)', () => {
+    const html = render({
+      sidePanelView: 'files',
+      files: React.createElement('span', null, 'SLOT-FILES'),
+      context: React.createElement('span', null, 'SLOT-CONTEXT')
+    })
+    expect(html).toContain('SLOT-FILES')
+    expect(html).not.toContain('SLOT-CONTEXT')
+    expect(html).toContain('工作区文件')
+    expect(html).toContain('ric-context--files')
+    expect(html).toContain('aria-label="工作区文件面板"')
+    expect(html).toContain('aria-label="收起工作区文件面板"')
+  })
+
+  it('renders an honest files placeholder without a files slot', () => {
+    const html = render({ sidePanelView: 'files' })
+    expect(html).toContain('打开工作空间后浏览与预览文件')
+  })
+
+  it('keeps the chat mounted but hidden while a file preview is active (T009)', () => {
+    const html = render({
+      chat: React.createElement('span', null, 'SLOT-CHAT'),
+      previewActive: true,
+      filePreview: React.createElement('span', null, 'SLOT-PREVIEW')
+    })
+    expect(html).toContain('SLOT-CHAT')
+    expect(html).toMatch(/class="ric-chat__body" hidden=""/)
+    expect(html).toContain('SLOT-PREVIEW')
+    expect(html).toContain('文件预览')
+    expect(html).toContain('aria-label="返回对话"')
+    expect(html).toContain('aria-label="文件预览"')
+  })
+
+  it('does not render the preview container when the preview is inactive', () => {
+    const html = render({ filePreview: React.createElement('span', null, 'SLOT-PREVIEW') })
+    expect(html).not.toContain('SLOT-PREVIEW')
+    expect(html).not.toContain('aria-label="文件预览"')
+    expect(html).not.toContain('hidden=""')
+  })
 })
 
 describe('styles.css — layout contract', () => {
@@ -94,6 +134,11 @@ describe('styles.css — layout contract', () => {
     expect(stylesCss).toContain('var(--ric-canvas)')
     expect(stylesCss).toContain('var(--ric-sidebar-width)')
     expect(stylesCss).toContain('var(--ric-context-width)')
+    // 004 T009：文件面板 360–400 与中央预览主视图
+    expect(stylesCss).toContain('var(--ric-context-files-width)')
+    expect(stylesCss).toContain('.ric-context--files')
+    expect(stylesCss).toContain('.ric-chat__preview')
+    expect(stylesCss).toContain('.ric-chat__body[hidden]')
     // T048①：1024–1279 折叠由 data-open + 窄轨入口实现（不再依赖 1279 媒体查询）
     expect(stylesCss).toMatch(/\.ric-context\[data-open='false'\]/)
     expect(stylesCss).toContain('var(--ric-context-rail-width)')

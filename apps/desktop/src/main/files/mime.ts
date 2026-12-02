@@ -41,6 +41,39 @@ export function detectImageMime(bytes: Uint8Array): FileImageMime | null {
   return null
 }
 
+const EXTENSION_MIME_HINTS: Readonly<Record<string, string>> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+  ico: 'image/x-icon',
+  pdf: 'application/pdf',
+  zip: 'application/zip',
+  gz: 'application/gzip',
+  tar: 'application/x-tar',
+  '7z': 'application/x-7z-compressed',
+  rar: 'application/vnd.rar',
+  exe: 'application/octet-stream',
+  dll: 'application/octet-stream',
+  wasm: 'application/wasm',
+  mp4: 'video/mp4',
+  mp3: 'audio/mpeg',
+  woff: 'font/woff',
+  woff2: 'font/woff2'
+}
+
+/** 由文件名扩展名推断 MIME 提示（data-model §FilePreviewView mimeHint；未知返回 null）。 */
+export function inferMimeHint(fileName: string): string | null {
+  const dot = fileName.lastIndexOf('.')
+  if (dot < 0 || dot === fileName.length - 1) {
+    return null
+  }
+  const extension = fileName.slice(dot + 1).toLowerCase()
+  return EXTENSION_MIME_HINTS[extension] ?? null
+}
+
 /** 首 8KB 含 NUL 或 UTF-8 解码失败 → 二进制。 */
 export function isLikelyBinary(bytes: Uint8Array): boolean {
   const probe = bytes.subarray(0, BINARY_PROBE_BYTES)

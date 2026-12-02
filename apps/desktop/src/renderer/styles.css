@@ -229,6 +229,46 @@ body {
   max-width: 640px;
 }
 
+/* 004 T009：中央画布主视图切换（预览打开时对话画布保持挂载并隐藏 → 滚动位置保留） */
+.ric-chat__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ric-chat__body[hidden] {
+  display: none;
+}
+
+.ric-chat__preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ric-surface);
+}
+
+.ric-chat__preview-header {
+  display: flex;
+  align-items: center;
+  gap: var(--ric-space-2);
+  padding: var(--ric-space-2) var(--ric-space-4);
+  border-bottom: 1px solid var(--ric-divider);
+}
+
+.ric-chat__preview-title {
+  font-size: var(--ric-font-size-meta);
+  font-weight: 600;
+  color: var(--ric-section-title);
+}
+
+.ric-chat__preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
 .ric-chat__spin-anchor {
   width: 200px;
   height: 60px;
@@ -246,6 +286,13 @@ body {
 .ric-context[data-open='false'] {
   width: var(--ric-context-rail-width);
   min-width: var(--ric-context-rail-width);
+}
+
+/* 004 T009：右栏「工作区文件」视图宽度 360–400 */
+.ric-context--files {
+  width: var(--ric-context-files-width);
+  min-width: var(--ric-context-files-width-min);
+  max-width: var(--ric-context-files-width-max);
 }
 
 /* 折叠态窄轨：保留可见展开入口（T048①，1024/960 可手动展开） */

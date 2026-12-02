@@ -61,6 +61,10 @@
   --ric-sidebar-width-min: 240px;
   --ric-context-width: 340px;
   --ric-context-width-min: 300px;
+  /* 004：工作区文件面板 360–400（architecture §UI/UX 右栏视图） */
+  --ric-context-files-width: 380px;
+  --ric-context-files-width-min: 360px;
+  --ric-context-files-width-max: 400px;
   --ric-chat-min-width: 640px;
   --ric-sidebar-rail-width: 48px;
   --ric-context-rail-width: 36px;

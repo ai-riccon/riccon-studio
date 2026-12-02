@@ -171,5 +171,29 @@ export const zhCN = {
     followDefault: '跟随默认模型',
     temporaryHint: '临时选择仅用于本次新建，不写回默认设置。',
     temporaryAria: '本次新建模型'
+  },
+  /** 004：工作区文件面板与预览文案（architecture §UI/UX「工作区文件面板」）。 */
+  files: {
+    panelTitle: '工作区文件',
+    filterPlaceholder: '筛选文件…',
+    refresh: '刷新',
+    empty: '暂无文件',
+    emptyHint: '工作空间为空或尚未加载',
+    noWorkspace: '尚未打开工作空间',
+    loadError: '加载文件失败',
+    retry: '重试',
+    searchTruncated: '仅显示前 50 条',
+    truncated: '已截断',
+    binary: '二进制文件',
+    binaryHint: '二进制文件，暂不支持预览',
+    tooLarge: '图片超过 10MB',
+    copyPath: '复制路径',
+    copyRelativePath: '复制相对路径',
+    reveal: '在文件资源管理器中显示',
+    openWithSystem: '用系统应用打开',
+    backToChat: '返回对话',
+    previewTitle: '文件预览',
+    copied: '已复制',
+    copyFailed: '复制失败'
   }
 } as const
