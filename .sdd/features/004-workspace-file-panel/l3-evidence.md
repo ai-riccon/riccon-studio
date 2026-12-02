@@ -59,3 +59,4 @@
 - 命令：`npx playwright test --config .sdd/features/004-workspace-file-panel/converge-evidence/playwright.acceptance.config.ts`
 - 结果：**6 passed (26.0s)**（真实 Electron + 真实 opencode 引擎；含真实外部 server 模式；`scale:'css'` 截图）
 - 说明：定向验收仅覆盖 FR-016(a–l)/SC-008 审计检查点，不构成第二次全套 E2E。
+- **L5b 方式说明**：被测对象为 Electron 桌面应用，Playwright MCP 浏览器无法附加 Electron 窗口；审计验收采用真实 Electron + 真实引擎的 Playwright 脚本执行同等用户操作（点击/输入/键盘/导航）并逐检查点截图（与 003 先例一致），UX 评审基于这些截图与 L5a 套件截图。
