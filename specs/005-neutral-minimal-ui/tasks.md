@@ -74,7 +74,8 @@
 - [ ] T017 [US2] 消息/权限/工具/空态样式：`sessions/MessageItem.tsx`、`permissions/PermissionCard.tsx`、`sessions/parts/*`、`sessions/EmptyState.tsx`（扁平 assistant/用户气泡/14 圆角卡/状态 chip）＋测试更新
 - [ ] T018 [US2] Composer 单停止与工具排：`apps/desktop/src/renderer/sessions/Composer.tsx`（busy 仅 stop、排队/插话保留、Enter 逻辑不变、单行工具排、圆角 24）＋测试 `sessions/__tests__/composer.test.tsx` 与 visual 更新
 - [ ] T019 [US2] 上下文面板样式：`apps/desktop/src/renderer/context-panel/ContextPanel.tsx`/`UsageCard.tsx`（分区/紧凑行/状态 chip；scratch 来源显示「临时工作空间」）＋测试
-- [ ] T020 [US2] 视觉回归更新：`apps/desktop/src/renderer/sessions/__tests__/visual.test.tsx` 选择器/断言更新；1280 会话截图入库；仅跑受影响单测
+- [ ] T020 [US2] 视觉回归更新：`apps/desktop/src/renderer/sessions/__tests__/visual.test.tsx` 选择器/断言更新；新增/更新 `neutral-ui.spec.ts` US2 会话截图 `chat-1280.png`（含权限卡/工具卡/Composer 状态）；仅跑受影响单测与定向 E2E
+- [ ] T041 [US2] 修正 B3 视觉偏差：`AppShell.tsx` 外层改为「侧栏全高 + 主区列（52px 顶栏 + workarea）」，顶栏不横跨侧栏；侧栏头部加品牌 R mark；`home/suggestions.ts` 与 i18n 主页副标题/卡描述对齐 A-home 原型；更新 app-shell/home 测试与 `home-1280.png`（1280×800）
 
 **Checkpoint**: US2 可独立演示（视觉基线一致）
 
@@ -159,12 +160,12 @@
 
 | Requirement | Tasks |
 |---|---|
-| FR-036 | T003/T008/T015/T016/T017/T018/T019/T020/T036 |
+| FR-036 | T003/T008/T015/T016/T017/T018/T019/T020/T036/T041 |
 | FR-037 | T004/T021/T022/T023/T024/T025/T037 |
 | FR-038 | T031/T032/T033/T034/T035 |
-| FR-039 | T009/T011/T012/T013/T014/T018 |
+| FR-039 | T009/T011/T012/T013/T014/T018/T041 |
 | FR-040 | T006/T007/T010/T026/T027/T028/T029/T030 |
-| FR-041 | T015/T016/T017/T018/T019/T020/T021/T023/T031/T032/T036 |
+| FR-041 | T015/T016/T017/T018/T019/T020/T021/T023/T031/T032/T036/T041 |
 | SC-019 | T020/T024/T036/T039 |
 | SC-020 | T022/T024/T037 |
 | SC-021 | T031/T032/T033/T034/T035 |
@@ -179,7 +180,7 @@
 | B1 | T001–T005 | Setup：类型/契约/主题/布局/文案 |
 | B2 | T006–T010 | Foundational：scratch 服务/IPC/顶栏骨架/启动回主页/聚合 |
 | B3 | T011–T015 | US1 主页 + US2 壳层样式起步 |
-| B4 | T016–T020 | US2 组件视觉与回归 |
+| B4 | T016–T020 + T041 | US2 组件视觉与回归 + B3 壳层/文案修正 |
 | B5 | T021–T025 | US3 四栏/预览/断点/E2E |
 | B6 | T026–T030 | US4 scratch UI/边界 + US5 起步 |
 | B7 | T031–T035 | US5 设置模态/Provider/入口/E2E |

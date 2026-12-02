@@ -1,0 +1,12 @@
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\neutral-ui.spec.ts:121:1 › US1：启动回主页/建议卡填标题/发送创建临时会话/重启仍主页 (5.0s)
+
+  1 passed (5.5s)
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\us7-ui-ux.spec.ts:194:1 › US7：三档截图/关键状态/键盘焦点/Esc/对比度 (17.0s)
+
+  1 passed (17.4s)

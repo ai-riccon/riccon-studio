@@ -134,3 +134,9 @@
 - 范围：T011–T015（HomeView/主页发送/Composer 状态/neutral-ui US1 E2E/壳层样式）。
 - 验证：L0 + L1 全量（基线 884）+ E2E neutral-ui US1 + us7 定向；构建先行；不跑全套。
 - 下一步：等待回调 → lead 核验（L1/E2E/勾选/范围/PII 截图）→ B4。
+
+## 2026-12-03 00:44 verify — B3 核验通过（含视觉发现 F1）
+- 证据：B3 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B3.md`；commit `43fb54e`（代码/测试/截图/tasks）+ `4e79ef1`（报告/skill-runs）；工作树干净。
+- Lead 独立复跑：L0 PASS；L1 **900/900**（desktop 813 + shared 87；日志 `.sdd/state/verify-005-B3.log`）；E2E neutral-ui US1 1/1（5.0s）+ us7 1/1（17.0s）（日志 `.sdd/state/verify-005-B3-e2e.log`；002 截图已 restore）。
+- 截图：`home-1280.png` IHDR 1280×800，无 PII；目视发现 F1：**顶栏横跨整个应用（品牌不在侧栏最顶）**，与 architecture/方案 A 侧栏全高不符；主页副标题/建议卡描述与原型文案有偏差。已追加 T041（B4）修正。
+- 下一步：派发 B4（T016–T020 + T041；幂等号 005-B4）。
