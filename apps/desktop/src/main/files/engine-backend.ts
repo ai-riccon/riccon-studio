@@ -14,7 +14,8 @@ import type { FileBackend } from './service'
  * 004 引擎 fs 后端（external server 模式；research R1–R4/R6）：
  * - 注入 getConnection + createClient（默认 @opencode/client ESM 动态 import）
  * - client.file.list/find/read；location.directory 固定为活动工作空间（服务端解析相对路径）
- * - limit+1 请求以判定 truncated（返回前截到 limit）；过滤 .git/node_modules
+ * - find 限定 type='file'（T030，与本地后端语义对齐）并防御性过滤目录条目
+ * - limit+1 请求以判定 truncated（返回前截到 limit；T030 以过滤后条目计算）；过滤 .git/node_modules
  * - 外部无 size/modifiedAt（null）；read 全量字节后按上限截断/二进制/图片判定
  * - 读取目录 → FILE_UNSUPPORTED；不存在 → FILE_NOT_FOUND；连接/客户端失败 → FILE_ENGINE_UNAVAILABLE
  */
@@ -221,15 +222,18 @@ export function createEngineFileBackend(options: EngineFileBackendOptions): File
       let response: { data: EngineFileEntry[] }
       try {
         // 多取 1 条判定 truncated（引擎按 limit 截断；P2 探针验证上限语义）
+        // T030：限定 type='file'，与本地后端（仅返回文件）语义对齐；US3 结果均可打开预览
         response = await client.file.find({
           location: { directory: rootDir },
           query,
+          type: 'file',
           limit: limit + 1
         })
       } catch (error) {
         throw mapEngineFileError(error)
       }
-      const all = toEntryViews(response.data ?? [])
+      // T030 防御：即便引擎忽略 type/返回目录条目，也仅保留文件；truncated 以过滤后条目计算
+      const all = toEntryViews(response.data ?? []).filter((entry) => entry.type === 'file')
       const truncated = all.length > limit
       return { query, entries: all.slice(0, limit), truncated }
     },

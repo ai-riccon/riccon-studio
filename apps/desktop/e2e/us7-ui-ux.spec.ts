@@ -317,6 +317,30 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
     })
     expect(firstFocus.label).toBe('收起侧栏')
     expect(firstFocus.outline).toBe('2px')
+
+    // 004 T013 顶栏新增「打开工作区文件」入口（AppShell 状态 → 文件按钮 → 设置）：
+    // 第二 Tab 命中文件按钮（aria-label + 2px 焦点环）；第三 Tab 才是「设置」
+    await window.keyboard.press('Tab')
+    const secondFocus = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        document: {
+          activeElement: { getAttribute(name: string): string | null } | null
+        }
+        getComputedStyle(element: unknown): { outlineWidth: string; outlineStyle: string }
+      }
+      const active = view.document.activeElement
+      const style = active === null ? null : view.getComputedStyle(active)
+      return {
+        label: active === null ? null : active.getAttribute('aria-label'),
+        outlineWidth: style?.outlineWidth ?? '',
+        outlineStyle: style?.outlineStyle ?? ''
+      }
+    })
+    expect(secondFocus.label).toBe('打开工作区文件')
+    // 焦点环可见（AntD Button 自带 focus-visible 环，宽度随 Chromium 版本；>=2px 且非 none）
+    expect(secondFocus.outlineStyle).not.toBe('none')
+    expect(Number.parseFloat(secondFocus.outlineWidth)).toBeGreaterThanOrEqual(2)
+
     await window.keyboard.press('Tab')
     expect(
       await window.evaluate(() => {

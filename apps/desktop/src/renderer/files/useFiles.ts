@@ -20,6 +20,7 @@ import { filterVisibleEntries } from './FileTree'
  *   过期响应丢弃；图片 Blob URL 在关闭/切换/刷新/工作空间变化时回收
  * - T019 搜索编排：300ms 防抖、≥1 字符（去空白）、请求版本号丢弃过期响应；
  *   结果替换树（mode='search'）、清空恢复树；失败复用 error + 刷新重试
+ * - T032 文件消失：预览读取 FILE_NOT_FOUND → 保留错误提示与重试，同时自动重载所在目录
  * - 会话内内存状态，不持久化
  * 控制器与 React 解耦（createFilesController），供 node 环境单测；useFiles 仅为订阅壳。
  */
@@ -306,6 +307,19 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
   const isPreviewCurrent = (seq: number, requestGeneration: number): boolean =>
     requestGeneration === generation && preview.requestSeq === seq
 
+  /**
+   * T032（Edge Cases/design Q19）：文件在列表与读取之间被删除 → 提示 FILE_NOT_FOUND 的同时
+   * 自动重载该文件所在目录（根层为根目录），移除幽灵条目；预览错误与重试保留。
+   * 仅目录加载不触发预览读取，且受既有代际/请求序号约束（无循环请求、过期响应丢弃）。
+   */
+  const refreshDirectoryAfterNotFound = (path: string, error: RError): void => {
+    if (error.code !== 'FILE_NOT_FOUND' || directory === null) {
+      return
+    }
+    const separator = path.lastIndexOf('/')
+    void loadDirectory(separator === -1 ? '' : path.slice(0, separator))
+  }
+
   const loadPreview = async (
     target: FileTarget,
     seq: number,
@@ -339,6 +353,7 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
           imageUrl: null
         }
         notify()
+        refreshDirectoryAfterNotFound(target.path, result)
         return
       }
       let imageUrl: string | null = null
@@ -362,15 +377,17 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
       if (!isPreviewCurrent(seq, requestGeneration)) {
         return
       }
+      const error = isRError(caught) ? caught : PREVIEW_ERROR_FALLBACK
       preview = {
         status: 'error',
         target,
         preview: null,
-        error: isRError(caught) ? caught : PREVIEW_ERROR_FALLBACK,
+        error,
         requestSeq: seq,
         imageUrl: null
       }
       notify()
+      refreshDirectoryAfterNotFound(target.path, error)
     }
   }
 

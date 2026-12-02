@@ -132,6 +132,7 @@ describe('engine file backend — list/find', () => {
     expect(findCalls[0]).toEqual({
       location: { directory: 'D:/ws/a' },
       query: 'file',
+      type: 'file',
       limit: 3
     })
     expect(limited.entries).toHaveLength(2)
@@ -142,6 +143,43 @@ describe('engine file backend — list/find', () => {
     // fake 返回 limit+1 条（6）→ 仍截断
     expect(exact.entries).toHaveLength(5)
     expect(exact.truncated).toBe(true)
+  })
+
+  it('requests files only and defensively drops directory entries from the results', async () => {
+    // T030：即便引擎忽略 type 返回目录，结果仅保留文件；truncated 以过滤后条目计算
+    const { client, findCalls } = makeClient({
+      find: async () => ({
+        data: [
+          entry('match-dir', 'directory'),
+          entry('match-a.txt', 'file'),
+          entry('match-b-dir', 'directory')
+        ]
+      })
+    })
+    const backend = makeBackend(client)
+
+    const result = await backend.find({ rootDir: 'D:/ws/a', query: 'match', limit: 2 })
+    expect(findCalls[0]).toEqual({
+      location: { directory: 'D:/ws/a' },
+      query: 'match',
+      type: 'file',
+      limit: 3
+    })
+    // 原始返回 3 条（>2），过滤后仅 1 个文件 → 不得误报 truncated
+    expect(result.entries).toEqual([{ path: 'match-a.txt', name: 'match-a.txt', type: 'file' }])
+    expect(result.truncated).toBe(false)
+
+    // 过滤后超过 limit 才标记截断：limit=1，引擎多返回目录 + 2 个文件
+    const mixed = makeBackend(
+      makeClient({
+        find: async () => ({
+          data: [entry('dir-only', 'directory'), entry('a.txt', 'file'), entry('b.txt', 'file')]
+        })
+      }).client
+    )
+    const truncated = await mixed.find({ rootDir: 'D:/ws/a', query: 'txt', limit: 1 })
+    expect(truncated.entries).toEqual([{ path: 'a.txt', name: 'a.txt', type: 'file' }])
+    expect(truncated.truncated).toBe(true)
   })
 
   it('reports no truncation when the engine returns at most limit entries', async () => {

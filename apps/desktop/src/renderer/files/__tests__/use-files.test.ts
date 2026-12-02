@@ -597,7 +597,7 @@ describe('files controller — open file preview', () => {
     expect(controller.getPreviewState().preview?.path).toBe('README.md')
   })
 
-  it('reloads the current directory after a file disappeared (refresh drops the entry)', async () => {
+  it('automatically reloads the file directory after FILE_NOT_FOUND and drops the missing entry', async () => {
     const list = vi
       .fn<(input: FilesListInput) => Promise<FileListResult>>()
       .mockResolvedValueOnce(listResult({ directory: 'D:/ws' }, [file('README.md')]))
@@ -614,14 +614,70 @@ describe('files controller — open file preview', () => {
 
     controller.openFile(file('README.md'))
     await flush()
+    // 错误提示保留（重试入口仍在）
     expect(controller.getPreviewState().status).toBe('error')
     expect(controller.getPreviewState().error?.code).toBe('FILE_NOT_FOUND')
 
-    // 文件消失后刷新当前目录：条目被移除（不残留幽灵行）
-    controller.refresh()
-    await flush()
-    expect(controller.getState().childrenByPath['']).toEqual([])
+    // T032：无需手动刷新——根层文件消失自动重载根目录，条目被移除（不残留幽灵行）
     expect(list).toHaveBeenCalledTimes(2)
+    expect(list).toHaveBeenLastCalledWith({ directory: 'D:/ws' })
+    expect(controller.getState().childrenByPath['']).toEqual([])
+
+    // 无循环请求：目录重载不再触发额外列表/读取
+    await flush()
+    expect(list).toHaveBeenCalledTimes(2)
+    expect(read).toHaveBeenCalledTimes(1)
+  })
+
+  it('reloads the containing directory (not the root) for a nested vanished file', async () => {
+    const list = vi.fn(async (input: FilesListInput) =>
+      input.path === 'src'
+        ? listResult(input, [file('src/other.ts')])
+        : listResult(input, [directory('src')])
+    )
+    const read = vi.fn<() => Promise<FileTextPreview | RError>>().mockResolvedValueOnce({
+      code: 'FILE_NOT_FOUND',
+      message: '文件或目录不存在'
+    })
+    const controller = createFilesController({ list, read, directory: 'D:/ws' })
+
+    controller.setActive(true)
+    await flush()
+
+    controller.openFile(file('src/gone.ts'))
+    await flush()
+
+    expect(controller.getPreviewState().error?.code).toBe('FILE_NOT_FOUND')
+    expect(list).toHaveBeenLastCalledWith({ directory: 'D:/ws', path: 'src' })
+    expect(controller.getState().childrenByPath['src']).toEqual([file('src/other.ts')])
+  })
+
+  it('drops the auto-refresh response after a workspace switch (race)', async () => {
+    const pending = deferred<FileListResult | RError>()
+    const list = vi
+      .fn<(input: FilesListInput) => Promise<FileListResult | RError>>()
+      .mockResolvedValueOnce(listResult({ directory: 'D:/a' }, [file('README.md')]))
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(listResult({ directory: 'D:/b' }, [file('b.txt')]))
+    const read = vi.fn<() => Promise<FileTextPreview | RError>>().mockResolvedValueOnce({
+      code: 'FILE_NOT_FOUND',
+      message: '文件或目录不存在'
+    })
+    const controller = createFilesController({ list, read, directory: 'D:/a' })
+
+    controller.setActive(true)
+    await flush()
+    controller.openFile(file('README.md'))
+    await flush()
+    expect(list).toHaveBeenCalledTimes(2) // 自动目录重载在途
+
+    controller.setDirectory('D:/b')
+    pending.resolve(listResult({ directory: 'D:/a' }, [file('a.txt')]))
+    await flush()
+
+    // 旧工作空间的自动刷新响应被代际守卫丢弃；预览重置为 idle
+    expect(controller.getState().childrenByPath['']).toEqual([file('b.txt')])
+    expect(controller.getPreviewState().status).toBe('idle')
   })
 
   it('surfaces RError results and recovers through refreshPreview', async () => {

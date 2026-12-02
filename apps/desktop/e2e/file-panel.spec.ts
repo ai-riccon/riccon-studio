@@ -107,6 +107,67 @@ async function openFilesPanel(window: Page): Promise<void> {
   await expect(window.getByPlaceholder('筛选文件…')).toBeVisible()
 }
 
+interface ContrastItem {
+  selector: string
+  label: string
+}
+
+/**
+ * T031：WCAG AA 对比度探针——前景取计算色，背景沿祖先链取首个不透明底色，
+ * 覆盖白底（预览头部/正文）与 surface-subtle 底（不可预览说明/搜索超限提示）。
+ */
+async function measureContrasts(
+  window: Page,
+  items: ContrastItem[]
+): Promise<Array<ContrastItem & { ratio: number }>> {
+  return await window.evaluate((list) => {
+    interface ElementLike {
+      parentElement: ElementLike | null
+    }
+    const view = globalThis as unknown as {
+      document: { querySelector(selector: string): ElementLike | null }
+      getComputedStyle(element: unknown): { color: string; backgroundColor: string }
+    }
+    const parseColor = (value: string): { rgb: [number, number, number]; alpha: number } => {
+      const match = /rgba?\(([^)]+)\)/.exec(value)
+      const parts = (match?.[1] ?? '0,0,0').split(',').map((item) => Number.parseFloat(item))
+      return {
+        rgb: [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0],
+        alpha: parts.length > 3 ? parts[3] ?? 1 : 1
+      }
+    }
+    const luminance = (rgb: [number, number, number]): number => {
+      const channel = (value: number): number => {
+        const normalized = value / 255
+        return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4
+      }
+      return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2])
+    }
+    const effectiveBackground = (element: ElementLike): [number, number, number] => {
+      let current: ElementLike | null = element
+      while (current !== null) {
+        const { rgb, alpha } = parseColor(view.getComputedStyle(current).backgroundColor)
+        if (alpha > 0.5) {
+          return rgb
+        }
+        current = current.parentElement
+      }
+      return [255, 255, 255]
+    }
+    return list.map(({ selector, label }) => {
+      const element = view.document.querySelector(selector)
+      if (element === null) {
+        return { ratio: 0, label, selector }
+      }
+      const foreground = parseColor(view.getComputedStyle(element).color).rgb
+      const background = effectiveBackground(element)
+      const light = Math.max(luminance(foreground), luminance(background))
+      const dark = Math.min(luminance(foreground), luminance(background))
+      return { ratio: (light + 0.05) / (dark + 0.05), label, selector }
+    })
+  }, items)
+}
+
 test.beforeAll(async () => {
   await mkdir(acceptanceDir, { recursive: true })
 })
@@ -642,8 +703,53 @@ test('US5：键盘打开预览/Esc 返回/焦点可见/对比度与 1024×768 �
     expect(contrast.previewText).toBeGreaterThanOrEqual(4.5)
     expect(contrast.treeName).toBeGreaterThanOrEqual(4.5)
 
+    // T031：预览次级文字（面包屑根/元信息/行号）各自底色实测 ≥4.5
+    const previewContrasts = await measureContrasts(window, [
+      { selector: '.ric-file-preview__crumb-root', label: 'preview-crumb-root' },
+      { selector: '.ric-file-preview__meta', label: 'preview-meta' },
+      { selector: '.ric-file-preview__line-number', label: 'preview-line-number' }
+    ])
+    for (const probe of previewContrasts) {
+      expect(probe.ratio, `contrast ${probe.label}`).toBeGreaterThanOrEqual(4.5)
+    }
+
     // 键盘打开预览 + 树行焦点环取证（不调用 blur 版 screenshot helper）
     await window.screenshot({ path: path.join(acceptanceDir, 'us5-keyboard-preview-1280.png') })
+
+    // T031：截断提示（白底）≥4.5
+    await window.locator('.ric-file-tree [data-path="big.txt"]').click()
+    await expect(preview).toHaveAttribute('data-kind', 'text')
+    await expect(preview.locator('.ric-file-preview__notice')).toBeVisible()
+    const noticeContrasts = await measureContrasts(window, [
+      { selector: '.ric-file-preview__notice', label: 'preview-notice' }
+    ])
+    for (const probe of noticeContrasts) {
+      expect(probe.ratio, `contrast ${probe.label}`).toBeGreaterThanOrEqual(4.5)
+    }
+
+    // T031：不可预览详情/路径（surface-subtle 底）≥4.5
+    await window.locator('.ric-file-tree [data-path="tool.exe"]').click()
+    await expect(preview).toHaveAttribute('data-kind', 'binary')
+    await expect(preview.locator('.ric-file-preview__details')).toBeVisible()
+    const unavailableContrasts = await measureContrasts(window, [
+      { selector: '.ric-file-preview__details', label: 'preview-details' },
+      { selector: '.ric-file-preview__path', label: 'preview-path' }
+    ])
+    for (const probe of unavailableContrasts) {
+      expect(probe.ratio, `contrast ${probe.label}`).toBeGreaterThanOrEqual(4.5)
+    }
+
+    // T031：搜索超限提示（surface-subtle 底）≥4.5；随后清空恢复树
+    await window.getByPlaceholder('筛选文件…').fill('match-file')
+    await expect(window.locator('.ric-file-search__notice')).toBeVisible({ timeout: 15_000 })
+    const searchNoticeContrasts = await measureContrasts(window, [
+      { selector: '.ric-file-search__notice', label: 'search-notice' }
+    ])
+    for (const probe of searchNoticeContrasts) {
+      expect(probe.ratio, `contrast ${probe.label}`).toBeGreaterThanOrEqual(4.5)
+    }
+    await window.getByPlaceholder('筛选文件…').fill('')
+    await expect(window.locator('.ric-file-tree')).toBeVisible()
 
     // Esc 返回对话（预览关闭、对话画布恢复、树状态保留）
     await window.keyboard.press('Escape')

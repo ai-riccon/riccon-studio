@@ -410,7 +410,8 @@ body {
   border-left: 2px solid var(--ric-warning);
   border-radius: var(--ric-radius-control);
   background: var(--ric-surface-subtle);
-  color: var(--ric-text-secondary);
+  /* T031：warning 文字在 subtle 底不足 AA → 深色变体（5.17:1） */
+  color: var(--ric-warning-text);
   font-size: 12px;
 }
 
@@ -2113,7 +2114,8 @@ body {
 
 .ric-file-preview__crumb-root {
   flex: none;
-  color: var(--ric-text-tertiary);
+  /* T031：WCAG AA（白底 5.36:1）；tertiary 保持占位/禁用语义 */
+  color: var(--ric-text-muted);
 }
 
 .ric-file-preview__crumb-sep {
@@ -2138,7 +2140,8 @@ body {
   flex: none;
   overflow: hidden;
   max-width: 40%;
-  color: var(--ric-text-tertiary);
+  /* T031：WCAG AA（白底 5.36:1） */
+  color: var(--ric-text-muted);
   font-size: var(--ric-font-size-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2164,7 +2167,8 @@ body {
   padding: var(--ric-space-2) var(--ric-space-4);
   border-bottom: 1px solid var(--ric-divider);
   background: var(--ric-surface);
-  color: var(--ric-warning);
+  /* T031：warning 仅用于边框/图标；文字用深色变体满足 AA（白底 5.61:1） */
+  color: var(--ric-warning-text);
   font-size: var(--ric-font-size-meta);
 }
 
@@ -2191,7 +2195,8 @@ body {
   width: 56px;
   padding-right: var(--ric-space-2);
   background: var(--ric-surface);
-  color: var(--ric-text-tertiary);
+  /* T031：WCAG AA（行号白底 5.36:1） */
+  color: var(--ric-text-muted);
   font-size: 11.5px;
   text-align: right;
   user-select: none;
@@ -2275,7 +2280,8 @@ body {
 .ric-file-preview__details,
 .ric-file-preview__path {
   margin: 0;
-  color: var(--ric-text-tertiary);
+  /* T031：WCAG AA（surface-subtle 底 4.94:1） */
+  color: var(--ric-text-muted);
   font-size: var(--ric-font-size-meta);
   word-break: break-all;
 }

@@ -24,6 +24,9 @@
   --ric-section-title: #6b7280;
   --ric-danger: #d14343;
   --ric-warning: #b7791f;
+  /* 004 T031：文件面板文字对比度（WCAG AA ≥4.5:1；tertiary 保留占位/禁用语义） */
+  --ric-text-muted: #646b78;
+  --ric-warning-text: #8f5d12;
   --ric-scrollbar-thumb: #c3d8cd;
 
   /* 字体（系统 UI 栈；无外部字体） */
