@@ -17,7 +17,7 @@ Added sections:
   - 项目特有条款（技术栈与版本基线 / 安全与秘密管理 / 数据与审计保留 / 部署形态与边界）
   - 治理（修订流程、合规核对、版本策略）
 Removed sections: 无
-Deferred TODOs: 无（批准日期以门①通过日为准；当前 2026-12-01 为草案日期）
+Deferred TODOs: 无（批准日期 2026-12-01，门①通过）
 Source: .sdd/templates/constitution-template.md + 四轮 grilling 决策 + .sdd/requirements.md + .sdd/architecture.md
 -->
 
@@ -76,4 +76,4 @@ Agent 引擎强绑定 opencode：**不 fork、不魔改** opencode 源码；业�
 
 ---
 
-**版本**：v1.0.0 ｜ **批准日期**：2026-12-01（门①待批准） ｜ **修订记录**：v1.0.0 — 2026-12-01 — 初始宪法（模板八原则具体化 + 新增 IX 上游绑定 + 项目特有条款）
+**版本**：v1.0.0 ｜ **批准日期**：2026-12-01（门①通过） ｜ **修订记录**：v1.0.0 — 2026-12-01 — 初始宪法（模板八原则具体化 + 新增 IX 上游绑定 + 项目特有条款）
