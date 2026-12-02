@@ -166,3 +166,9 @@
 - 截图：files-1920 **1920×1080**、files-1280/overlay 1280×800、preview-blocked-960 960×640、home/chat 1280×800；目视四栏/覆盖树/拦截正确，无 PII；T042 计时与 720 列已生效。
 - 旁路：E2E 产生的 002/004 截图与 performance.json 已 restore/clean（0 diff）；`.qoder/repowiki/knowledge/.zh.tmp-*` 为主机临时目录未入库。
 - 下一步：派发 B6（T026–T030；幂等号 005-B6）。
+
+## 2026-12-03 01:34 implement-dispatch — B6 派发（接续 builder 会话）
+- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B6`；开工 HEAD `895c184`。
+- 范围：T026–T030（切换器 scratch 分组/侧栏 scratch 模式/生命周期/ US4 E2E/ IPC 兼容边界）。
+- 验证：L0 + L1 全量（基线 904）+ L2 ipc-contract+workspace-session + E2E neutral-ui US1|US4 + us7 定向；构建先行。
+- 下一步：等待回调 → lead 核验（scratch 聚合/移除重建/重启/PII/L1/L2/E2E）→ B7。
