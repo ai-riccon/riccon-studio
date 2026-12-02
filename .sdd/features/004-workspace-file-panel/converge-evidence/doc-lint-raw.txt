@@ -1,0 +1,7 @@
+DOC-LINT FAIL — 4 个已交付特性 / 28 FR / 16 SC / 19 NFR 引用 ｜ 2 fail, 0 warn  (@D:\Development\riccon-studio)
+- 001-desktop-shell: FR 6（未交付 0，缺失 0，本地占用 0）｜ SC 4（未交付 0，缺失 0，本地占用 0）｜ NFR 5（规划 0，缺失 0，进行中 1）
+- 002-workspace-chat-core: FR 16（未交付 0，缺失 0，本地占用 0）｜ SC 10（未交付 0，缺失 0，本地占用 0）｜ NFR 6（规划 0，缺失 0，进行中 1）
+- 003-model-and-usage: FR 3（未交付 0，缺失 0，本地占用 0）｜ SC 1（未交付 0，缺失 0，本地占用 0）｜ NFR 4（规划 0，缺失 0，进行中 1）
+- 004-workspace-file-panel: FR 3（未交付 1，缺失 0，本地占用 0）｜ SC 1（未交付 1，缺失 0，本地占用 0）｜ NFR 4（规划 0，缺失 0，进行中 0）
+- [FAIL] feature.statusFR.004-workspace-file-panel: 004-workspace-file-panel 已交付但引用的全局 FR 未回写为已交付：FR-016(进行中/004) — D:\Development\riccon-studio\specs\004-workspace-file-panel\spec.md
+- [FAIL] feature.statusSC.004-workspace-file-panel: 004-workspace-file-panel 已交付但引用的全局 SC 未回写为已交付：SC-008(进行中/004) — D:\Development\riccon-studio\specs\004-workspace-file-panel\spec.md

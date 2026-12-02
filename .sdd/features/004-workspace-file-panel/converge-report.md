@@ -66,3 +66,68 @@
 - final block：**未开始**（按协议 Tasks appended 后不执行 L3/L4/L5）
 - 同 HEAD 复核：`git rev-parse HEAD` = `2061d4f7f86e431b6776b8dc9c03cf855791079e`（与开工一致；L3/L4/L5 未执行，无跨 HEAD 风险）
 - 工作树披露：Skill 调用期间宿主自更新产生 `.qoder/skills/*`（9 个 SKILL.md）与 `.specify/*`（integration 1.4.6→1.4.7、manifest、markdown_sections.py）修改；**非本审计写入、未提交**，留待 lead 处置（不影响 004 代码/测试/规格）。
+
+## R2
+
+- 审计会话：spec-auditor 子会话 `2181efe2-3abc-5eeb-acf8-605177545b6e`（新开会话，全量磁盘重读，无对话记忆；来源 lead 会话 `85541337-bc22-44b3-af1c-68a84e22e7b7`）；轮次 **converge-R2**（幂等号 converge-R2）
+- 执行 HEAD：`088d3ffb7b21860fe55849a3d381cbf9fede0a3a`（开工 `git rev-parse HEAD` 复核一致；产品/测试代码最后提交 `ea92565`，其后仅 `.sdd` 证据与状态提交；审计期间 lead 零提交）
+- 分支：`004-workspace-file-panel`
+- 任务范围：converge R2 → **Converged** → 终局 L3/L4/L5（各一次、同 HEAD）→ E2E 验收/UX → process-audit
+- skill 真实执行：**是**（Skill 工具 `speckit-converge` @2026-12-02T14:23:46Z=22:23 本地；args `feature=specs/004-workspace-file-panel; round=converge-R2; head=088d3ff`；`check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` ok，`FEATURE_DIR=D:\Development\riccon-studio\specs\004-workspace-file-panel`；`.specify/extensions.yml` `hooks: {}` → no-op）｜skill-runs 第 24 行（22:23）
+
+### 1. R1 findings 复核（F1–F4 → T029–T032）
+
+| # | R1 发现 | 修复任务 | R2 复核证据（代码/测试/E2E/报告） | 判定 |
+|---|---|---|---|---|
+| F1 | 002 us7 Tab 序列与 004 顶栏新入口不兼容 | T029 | `e2e/us7-ui-ux.spec.ts:318–369`：首 Tab「收起侧栏」精确 2px；第二 Tab「打开工作区文件」（aria-label + outlineStyle≠none 且 ≥2px）；第三 Tab「设置」；Esc 关闭设置与 4 项对比度断言原样保留（未削弱）。`AppShell.tsx:288–301` 按钮真实存在。L5 us7 **1/1 通过（22.0s）**；B8 连续两轮 1/1；lead 复跑 12 passed | PASS |
+| F2 | 外部模式 `file.find` 未限定文件 | T030 | `main/files/engine-backend.ts:226–238`：传 `type:'file'`；防御过滤 `type!=='file'`；`truncated` 以过滤后条目计算。单测 `engine-backend.test.ts:148–183`（请求含 type、目录防御、过滤后 truncated 语义）；B8 真实引擎探针（query='src' 无 type 返回 `directory:src\`，type='file' 仅文件） | PASS |
+| F3 | WCAG AA 对比度未满足 | T031 | `theme/tokens.css:28–29` 新局部 token（`--ric-text-muted:#646b78`、`--ric-warning-text:#8f5d12`；tertiary 语义保留）；`styles.css:2115–2198,407` 7 元素替换；E2E `file-panel.spec.ts:707–750` 有效背景对比度探针断言 ≥4.5（L5 US5 通过）。独立复算：muted 白底 **5.36**/subtle 底 **4.94**；warning-text 白底 **5.61**/subtle 底 **5.17** | PASS |
+| F4 | 文件消失不自动刷新目录 | T032 | `renderer/files/useFiles.ts:310–321,346–356`：`FILE_NOT_FOUND` 时自动重载所在目录（根层为根），保留错误/重试；代际/请求序号防竞态。单测 `use-files.test.ts:600–681`（自动刷新移除条目 + 无循环 + 嵌套目录 + 工作空间切换竞态）；**审计验收真实操作**（删除文件→点击→错误卡 + 行自动消失，`FR-016-i-1/i-2.png`） | PASS |
+
+- **tasks.md 校验**：32/32 `[X]`；R2 全程未写入，sha256 `78e315ecf3c1756a5990db27cc2c92f819076f3b980616ff3f8f857ce7fa070e`（Converged 分支要求逐字节不变：满足）。
+
+### 2. R1 观察项与 B8 移交项判定（不追加任务）
+
+| # | 观察项 | R2 判定 | 理由/证据 |
+|---|---|---|---|
+| 1 | D6 本地 list/find 跳过符号链接 | 不追加 | 规格仅要求拒绝符号链接逃逸（FR-016(h)/Edge Cases），未要求展示工作空间内符号链接；安全保守口径，YAGNI |
+| 2 | 预览逐行 DOM 无虚拟化 | 不追加 | 文本硬上限 256KB；性能样本 pass（文本预览 78–161ms）；极端多行残余风险已登记 UX/性能观察 |
+| 3 | 长 MIME 省略 | 不追加 | 完整 `mimeHint` 在正文 details 展示（`FilePreview.tsx:152–167`），信息不丢失；UX LOW 登记 |
+| 4 | 1024 隐藏次级 meta | 不追加 | 既定响应式取舍（container ≤560px 隐藏 meta、保留面包屑）；1024 无横向溢出（`FR-016-l-1.png`）；UX LOW 登记 |
+| 5 | 截图设备像素宽度（DPR 1.5） | 不追加（验收规范化） | 非产品缺陷；L5a 套件截图移入 `acceptance/suite-output/` 并规范化至 1280/1024 宽（14 张 1.24MB）；FR 命名审计截图以 `scale:'css'` 直出（19 张 0.70MB） |
+| 6 | performance.json 样本差异 | 不追加 | 以最终 L5 落盘 `performance.json` 为准（pass=true，137/96.5/83.3/117.3/90/329ms） |
+| B8-1 | `__crumb-sep`（aria-hidden 装饰 2.54:1） | **不追加** | WCAG 1.4.3 对纯装饰文本豁免；分隔信息由布局/面包屑段承载，非信息载体 |
+| B8-2 | `__placeholder`（secondary on subtle ≈4.45:1） | **不追加** | 常态不可达：`filePreviewActive = status !== 'idle'`（`App.tsx:121`），loading/error/ready 均有专属分支，placeholder 仅防御性 fallback，不影响用户可见状态 |
+
+### 3. 横向回归复核
+
+- **AppShell 顶栏入口**：头部按钮 + 菜单项 `app-menu-open-files`（label「打开工作区文件」、accelerator `CmdOrCtrl+Shift+E`）+ `app:navigateFiles` 订阅接线完整；审计验收记录 menu item JSON 并实测切换（`FR-016-a-3.png`）。
+- **002 壳受影响面**：us7 全套 1/1（22.0s）通过，首 Tab/Esc/对比度断言保留；L5 全套 001+002 共 21 passed，无回归。
+- **files IPC 契约**：5 invoke + 1 event 白名单；`ipc-contract` L1 16/16 + L2 7/7；IPC files 9/9；错误码 5 类无 `FILE_TOO_LARGE`。
+- **只读/安全**：files 域 grep 零写/零 console/logger（`security-grep.txt`）；path.test 14 例（绝对/盘符/UNC/`..`/NUL/realpath 逃逸）；read-only.test 2 例；预览 Blob URL 回收、不落盘。
+
+### 4. 终局执行（Converged 后，同一 HEAD 088d3ff）
+
+- **L3**：`npm run typecheck && npm run lint && npm run test:unit && npm run test:integration` → typecheck/lint PASS；unit **830/830**（desktop 746 + shared 84）；integration **22 passed +1 skipped**（7 文件）；合计 **852 passed / +1 skipped**。22:26:44→22:27:58。
+- **L4**：`npm run build -w @riccon/desktop` PASS；启动探针 title=Riccon Studio、引擎就绪（v2.4.3）、首窗+就绪 **945ms**、cleanup done。
+- **L5**：`npm run test:e2e -w @riccon/desktop` → **41 passed (3.6m)**（001 13 / 002 8 / 003 9 / 004 11；真实 Electron+引擎、隔离 XDG；us7 1/1、file-panel 11/11）。22:28:28→22:32:03。
+- **审计验收（定向）**：6 passed（26.0s），含真实外部 server 模式（浏览/预览/搜索、无 size/mtime）；`scale:'css'` 截图。
+- **验收矩阵**：`acceptance/acceptance-matrix.md` FR-016 a–l 12/12 + SC-008 7/7 + NFR 4；**PASS 23 / FAIL 0 / BLOCKED 0**；截图 33 张 1.94MB（≤100 张/≤20MB，宽度 ≤1280px，无 PII）。
+- **UX**：`acceptance/ux-review.md` **0 CRITICAL / 0 HIGH / 1 MEDIUM / 4 LOW**（不阻断门③）。
+- **process-audit**：`process-audit.md` — skill-audit **PASS**（24/24）、state-lint **PASS**、doc-lint **FAIL 2**（FR-016/SC-008 门③状态未回写）→ **总判定 FAIL，阻断门③**；lead 回写 `.sdd/requirements.md` 后复跑 doc-lint 预期 PASS。功能/验收结论不受影响。
+
+### 5. R2 计数与终态
+
+- 检查项：FR-016 子项 12；SC-008 指标组 7；US1–US4 验收场景 17；Edge Cases 12；plan 决策/边界 10；宪法 9 原则 + 项目条款
+- Findings：**0**（missing 0 / partial 0 / contradicts 0 / unrequested 0）；CRITICAL 0 / HIGH 0 / MEDIUM 0 / LOW 0
+- **终态：Converged**（tasks.md 逐字节未变；无追加任务）
+- 证据路径：本报告、`l3-evidence.md`、`acceptance/{acceptance-matrix.md,ux-review.md,screenshots/,suite-output/,performance.json}`、`process-audit.md`、`converge-evidence/`、`skill-runs` 第 24 行
+
+### 6. 自检
+
+- 未修改产品/测试/构建/事实源/spec/plan/checklists：**是**；tasks.md 未改（sha256 一致）；唯一 `.sdd` 写入为本轮证据/评审/状态材料
+- 未执行修复：**是**（仅审计；发现 0 项需修复）
+- 结论区分实测/推断：**是**（F1–F4 代码+测试+E2E 实测；观察项为静态/规格判定；外部断开错误分支标注证据层级）
+- 未夸大：**是**（loading 瞬态无稳定截图、外部引擎断开为集成证据、UX 1 MEDIUM/4 LOW、process-audit doc-lint FAIL 均如实记录）
+- 证据治理披露：首轮 `FR-016-a-2` 含用户临时目录路径（PII）已用 `D:\riccon-acceptance-tmp` 重拍；`FR-016-k-1` 焦点环过渡瞬时黑色已等待终值重拍；最终截图无 PII
+- 同 HEAD 复核：`git rev-parse HEAD` = `088d3ffb7b21860fe55849a3d381cbf9fede0a3a`（L3/L4/L5 全程一致）

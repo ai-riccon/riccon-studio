@@ -1,7 +1,7 @@
 {
   "feature": "004-workspace-file-panel",
   "task": "T027",
-  "generatedAt": "2026-12-02T14:14:30.288Z",
+  "generatedAt": "2026-12-02T14:29:00.996Z",
   "method": "Playwright 驱动真实 Electron + 真实 opencode 引擎；Date.now() 环绕 UI 动作 + 10ms 轮询目标可见（含 IPC/渲染开销，保守上界）；窗口内容尺寸 1280×800",
   "environment": {
     "platform": "win32",
@@ -19,90 +19,90 @@
   },
   "samples": {
     "openPanelMs": [
-      128
+      137
     ],
     "refreshRootMs": [
-      86,
-      84
+      101,
+      92
     ],
     "expandDirectoryMs": [
-      84,
-      53,
-      76
+      89,
+      78,
+      83
     ],
     "textPreviewMs": [
-      85,
-      65,
-      70
+      113,
+      78,
+      161
     ],
     "imagePreviewMs": [
-      205,
-      65,
+      110,
+      87,
       73
     ],
     "searchMs": [
-      332,
-      327,
-      318
+      329,
+      331,
+      327
     ]
   },
   "summary": {
     "openPanel": {
       "samples": [
-        128
+        137
       ],
-      "min": 128,
-      "max": 128,
-      "mean": 128
+      "min": 137,
+      "max": 137,
+      "mean": 137
     },
     "refreshRoot": {
       "samples": [
-        86,
-        84
+        101,
+        92
       ],
-      "min": 84,
-      "max": 86,
-      "mean": 85
+      "min": 92,
+      "max": 101,
+      "mean": 96.5
     },
     "expandDirectory": {
       "samples": [
-        84,
-        53,
-        76
+        89,
+        78,
+        83
       ],
-      "min": 53,
-      "max": 84,
-      "mean": 71
+      "min": 78,
+      "max": 89,
+      "mean": 83.3
     },
     "textPreview": {
       "samples": [
-        85,
-        65,
-        70
+        113,
+        78,
+        161
       ],
-      "min": 65,
-      "max": 85,
-      "mean": 73.3
+      "min": 78,
+      "max": 161,
+      "mean": 117.3
     },
     "imagePreview": {
       "samples": [
-        205,
-        65,
+        110,
+        87,
         73
       ],
-      "min": 65,
-      "max": 205,
-      "mean": 114.3
+      "min": 73,
+      "max": 110,
+      "mean": 90
     },
     "search": {
       "samples": [
-        332,
-        327,
-        318
+        329,
+        331,
+        327
       ],
-      "min": 318,
-      "max": 332,
-      "mean": 325.7
+      "min": 327,
+      "max": 331,
+      "mean": 329
     }
   },
   "pass": true

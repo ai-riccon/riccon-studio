@@ -11,3 +11,10 @@
 - 裁决接受：D-B8-1 局部 token；D-B8-2 us7 第二 Tab 焦点环断言口径（首 Tab 精确 2px/Esc/对比度保留，非削弱）；D-B8-3 T032 用例由手动 refresh 重写为自动刷新语义（断言更强）；D-B8-4 全套 E2E 正常重拍；D-B8-5 002 截图恢复。
 - 观察移交 R2：`__crumb-sep`（aria-hidden 装饰 2.54:1）与 `__placeholder`（≈4.45:1）是否追加；R1 观察 #5 截图 DPR 宽度规范化归验收阶段。
 - 下一步：新开 spec-auditor 会话（`list_agents` 取当前 ID）执行 converge R2 + 终局 L3/L4/L5 + 验收/UX + process-audit；审计窗口内 lead 零提交。
+
+## 2026-12-02 22:33 converge-dispatch — 004 converge R2 派发（新开 spec-auditor 会话）
+- 会话：`2181efe2-3abc-5eeb-acf8-605177545b6e`（agent `ce72dd67-43fb-4724-9235-1ee094b97583`，MCP 新开，supervise 回调本会话）；轮次幂等号 converge-R2；**开工 HEAD `088d3ff`**（产品 81e6851 + 状态提交）。
+- 范围：R1 findings F1–F4 → T029–T032 修复对位复核 + R1 观察 6 项/B8 移交 2 项判定 → Converged 后终局 L3/L4/L5（各一次、同 HEAD、真实引擎隔离 XDG）→ 验收（FR-016 a–l/SC-008，截图 ≤1280 宽、≤100 张/20MB、无 PII）→ UX（0C/0H，M≤5）→ skill-audit/state-lint/doc-lint + process-audit；报告 converge-report R2 段/l3-evidence/acceptance/process-audit。
+- 宿主限制处置：委派会话创建被拒（nestedDelegationEnabled=false，工具不可写）→ 用户开启「允许多层委派」后创建成功；旧 lead 首次失败留下的空白会话 `5cdc3bff`（preparationState=failed）请用户关闭，不重发。
+- 窗口纪律：派发后 lead 零提交；current.json/state-log 台账更新在报告落盘后随门③材料提交。
+- 下一步：等待 auditor R2 报告（supervise 回调或 read/wait 核查）→ 核验报告/计数/HEAD 一致性 → Converged 则准备门③；Tasks appended 则新开/接续 builder 修复批。

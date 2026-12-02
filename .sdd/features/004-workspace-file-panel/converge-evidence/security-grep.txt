@@ -1,0 +1,29 @@
+# FR-016(h) 安全/只读命令证据（converge R2，HEAD 088d3ff）
+## 1) files 域零写/零控制台（main + renderer，排除 __tests__）
+$ grep -rn "writeFile|fs\.write|experimental\.fs|console\.|logger" apps/desktop/src/main/files apps/desktop/src/renderer/files --include=*.ts --include=*.tsx | grep -v __tests__
+(no matches)
+
+## 2) IPC 白名单（5 invoke + 1 event，无写通道）
+180:  'files:list': {
+184:  'files:read': { request: { directory: string; path: string }; response: FilePreviewView }
+185:  'files:find': {
+190:  'files:reveal': { request: FileTarget; response: { ok: boolean } }
+192:  'files:open': { request: FileTarget; response: { ok: boolean } }
+215:  'app:navigateFiles': Record<string, never>
+269:  'files:list',
+270:  'files:read',
+271:  'files:find',
+272:  'files:reveal',
+273:  'files:open'
+285:  'app:navigateFiles'
+
+## 3) 路径守卫/活动工作空间/零写单测（L3 日志节选）
+ ✓ src/main/files/__tests__/local-backend.test.ts (9 tests) 334ms
+ ✓ src/renderer/files/__tests__/use-files.test.ts (34 tests) 708ms
+ ✓ src/main/files/__tests__/read-only.test.ts (2 tests) 134ms
+ ✓ src/main/files/__tests__/path.test.ts (14 tests) 44ms
+ ✓ src/main/files/__tests__/engine-backend.test.ts (14 tests) 42ms
+ ✓ src/main/ipc/__tests__/files.test.ts (9 tests) 15ms
+ ✓ src/__tests__/files.test.ts (5 tests) 8ms
+ ✓ src/__tests__/ipc-contract.test.ts (16 tests) 18ms
+ ✓ tests/integration/ipc-contract.test.ts (7 tests) 21ms

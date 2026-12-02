@@ -1,0 +1,12 @@
+
+Running 6 tests using 1 worker
+
+  ok 1 .sdd\features\004-workspace-file-panel\converge-evidence\acceptance-004.spec.ts:149:1 › 验收 FR-016(a/b/c/d/e/f/g/h)：1280 主流程逐检查点 (9.9s)
+[acceptance] menu item = {"id":"app-menu-open-files","label":"打开工作区文件","accelerator":"CmdOrCtrl+Shift+E"}
+  ok 2 .sdd\features\004-workspace-file-panel\converge-evidence\acceptance-004.spec.ts:228:1 › 验收 FR-016(a)：应用菜单入口与右栏视图切换 (2.4s)
+  ok 3 .sdd\features\004-workspace-file-panel\converge-evidence\acceptance-004.spec.ts:264:1 › 验收 FR-016(i)：文件消失 → 错误提示 + 目录自动刷新移除条目 (2.1s)
+  ok 4 .sdd\features\004-workspace-file-panel\converge-evidence\acceptance-004.spec.ts:294:1 › 验收 FR-016(i)：切换工作空间清空预览并重载文件树 (2.7s)
+  ok 5 .sdd\features\004-workspace-file-panel\converge-evidence\acceptance-004.spec.ts:349:1 › 验收 FR-016(k/l)：1280 键盘焦点 + 1024×768 响应式无破版 (2.8s)
+  ok 6 .sdd\features\004-workspace-file-panel\converge-evidence\acceptance-004.spec.ts:430:1 › 验收 FR-016(j)：外部 server 模式浏览/预览/搜索（真实引擎，无本地元数据） (4.9s)
+
+  6 passed (26.0s)
