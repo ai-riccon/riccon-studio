@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T19:50:00+08:00",
+  "updated_at": "2026-12-02T19:52:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
     "feature_dir": "specs/004-workspace-file-panel",
     "branch": "004-workspace-file-panel",
-    "phase": "tasks",
-    "gate": "门②通过（2026-12-02；testing-standards v1.5.0 一并批准）",
-    "next": "执行 /speckit-tasks（feature=specs/004-workspace-file-panel；输入 spec/plan/research/data-model/contracts/quickstart + 2 checklists；约束 ≤8 任务/批、Setup/Foundational 先行）→ G3 /speckit-analyze"
+    "phase": "analyze",
+    "gate": "tasks 完成（28 任务/7 批 B1–B7；Data Model Field Coverage 12 行；E2E 预算合规）",
+    "next": "执行 G3 /speckit-analyze（feature=specs/004-workspace-file-panel；核对 FR/SC 覆盖、字段引用、IPC/类型一致性、安全/测试档位），0 CRITICAL/0 HIGH 后进入 implement"
   },
   "head": "b967951",
   "baseline": { "tier": "L3+L4+L5", "passed": 672, "total": 673, "at": "2026-12-02T17:35:00+08:00", "head": "805396b", "note": "003 终局（交付于 master 5d89292）：L3 672 passed + 1 skipped；L4 build+PASS（启动探针 805ms/pack smoke/产物探针 7840ms）；L5 全量 E2E 30/30（2.9m）；性能 667/578/26ms；验收矩阵 FR 3/3 SC 1/1（37 行 0 FAIL）；UX 0C/0H/2M/5L" },
