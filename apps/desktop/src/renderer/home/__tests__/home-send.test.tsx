@@ -69,7 +69,6 @@ describe('sendHomePrompt', () => {
       text: '  你好  ',
       activeWorkspacePath: 'D:/ws/a',
       realWorkspacePaths: ['D:/ws/a'],
-      scratchWorkspacePaths: []
     })
 
     expect(deps.createScratch).not.toHaveBeenCalled()
@@ -79,18 +78,18 @@ describe('sendHomePrompt', () => {
     expect(outcome.workspaceState).toBeNull()
   })
 
-  it('reuses an active indexed scratch workspace', async () => {
+  it('creates a new scratch per session even when another scratch is active (FR-040(a))', async () => {
     const deps = makeDeps()
     const outcome = await sendHomePrompt(deps, {
       text: '继续',
       activeWorkspacePath: SCRATCH.path,
-      realWorkspacePaths: [],
-      scratchWorkspacePaths: [SCRATCH.path]
+      realWorkspacePaths: []
     })
 
-    expect(deps.createScratch).not.toHaveBeenCalled()
+    // 一会话一目录：主页发送不复用已索引 scratch
+    expect(deps.createScratch).toHaveBeenCalledTimes(1)
     expect(deps.createSession).toHaveBeenCalledWith({ directory: SCRATCH.path, title: '' })
-    expect(outcome.workspaceState).toBeNull()
+    expect(outcome.workspaceState).toEqual(SCRATCH_STATE)
   })
 
   it('creates a scratch workspace when no workspace is active', async () => {
@@ -99,7 +98,6 @@ describe('sendHomePrompt', () => {
       text: '第一条消息',
       activeWorkspacePath: null,
       realWorkspacePaths: [],
-      scratchWorkspacePaths: []
     })
 
     expect(deps.createScratch).toHaveBeenCalledTimes(1)
@@ -118,7 +116,6 @@ describe('sendHomePrompt', () => {
       text: '重建',
       activeWorkspacePath: 'D:/userdata/scratch/gone',
       realWorkspacePaths: [],
-      scratchWorkspacePaths: [SCRATCH.path]
     })
     expect(deps.createScratch).toHaveBeenCalledTimes(1)
     expect(outcome.workspaceState).toEqual(SCRATCH_STATE)
@@ -137,7 +134,6 @@ describe('sendHomePrompt', () => {
         text: 'x',
         activeWorkspacePath: null,
         realWorkspacePaths: [],
-        scratchWorkspacePaths: []
       })
     ).rejects.toEqual(failure)
     expect(deps.createSession).not.toHaveBeenCalled()
@@ -156,7 +152,6 @@ describe('sendHomePrompt', () => {
         text: 'x',
         activeWorkspacePath: 'D:/ws/a',
         realWorkspacePaths: ['D:/ws/a'],
-        scratchWorkspacePaths: []
       })
     ).rejects.toEqual(createError)
 
@@ -171,7 +166,6 @@ describe('sendHomePrompt', () => {
         text: 'x',
         activeWorkspacePath: 'D:/ws/a',
         realWorkspacePaths: ['D:/ws/a'],
-        scratchWorkspacePaths: []
       })
     ).rejects.toEqual(sendError)
   })
@@ -183,7 +177,6 @@ describe('sendHomePrompt', () => {
         text: '   ',
         activeWorkspacePath: 'D:/ws/a',
         realWorkspacePaths: ['D:/ws/a'],
-        scratchWorkspacePaths: []
       })
     ).rejects.toMatchObject({ code: 'CHAT_INVALID_INPUT' })
     expect(deps.createSession).not.toHaveBeenCalled()
@@ -196,7 +189,6 @@ describe('sendHomePrompt', () => {
         text: 'x',
         activeWorkspacePath: 'D:/ws/a',
         realWorkspacePaths: ['D:/ws/a'],
-        scratchWorkspacePaths: []
       })
     ).rejects.toMatchObject({ code: 'CHAT_INVALID_INPUT' })
   })

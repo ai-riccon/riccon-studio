@@ -104,11 +104,11 @@
 
 **Independent Test**: 无目录发送 → 最近出现；切换真实目录 → 分离；移除 → 重建；重启仍在
 
-- [ ] T026 [US4] 切换器 scratch 分组：`apps/desktop/src/renderer/sessions/WorkspaceSwitcher.tsx`（真实工作空间 + 临时空间分组；scratch 显示会话标题/兜底「临时工作空间 · MM-DD HH:mm」；可移除；不显示路径）＋测试
-- [ ] T027 [US4] 侧栏 scratch 模式：`apps/desktop/src/renderer/sessions/SessionSidebar.tsx`/`App.tsx`（未选真实目录时聚合 scratch 会话；已选真实目录仅该目录；选中 scratch 会话 setActive+setActiveSession）＋测试
-- [ ] T028 [US4] scratch 生命周期 UI：`App.tsx`（移除当前 scratch → 主页；下次发送重建；目录缺失/引擎不可用跳过并提示；PII 标题/路径规则）＋测试 `sessions/__tests__/scratch-lifecycle.test.tsx`
-- [ ] T029 [US4] scratch E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US4 段（聚合/切换器标题/移除重建/重启/真实目录分离）＋截图；仅跑 `--grep "US4"`
-- [ ] T030 [US4] scratch IPC/兼容边界测试：`apps/desktop/src/main/ipc/__tests__/workspace.test.ts`（`workspaces:createScratch` 错误映射；旧 `ui-state.json`/缺失 `scratch-workspaces.json` 回退；remove scratch 不删除目录；getState 丢弃越界条目）＋preload 桥契约补充
+- [X] T026 [US4] 切换器 scratch 分组：`apps/desktop/src/renderer/sessions/WorkspaceSwitcher.tsx`（真实工作空间 + 临时空间分组；scratch 显示会话标题/兜底「临时工作空间 · MM-DD HH:mm」；可移除；不显示路径）＋测试
+- [X] T027 [US4] 侧栏 scratch 模式：`apps/desktop/src/renderer/sessions/SessionSidebar.tsx`/`App.tsx`（未选真实目录时聚合 scratch 会话；已选真实目录仅该目录；选中 scratch 会话 setActive+setActiveSession）＋测试
+- [X] T028 [US4] scratch 生命周期 UI：`App.tsx`（移除当前 scratch → 主页；下次发送重建；目录缺失/引擎不可用跳过并提示；PII 标题/路径规则）＋测试 `sessions/__tests__/scratch-lifecycle.test.tsx`
+- [X] T029 [US4] scratch E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US4 段（聚合/切换器标题/移除重建/重启/真实目录分离）＋截图；仅跑 `--grep "US4"`
+- [X] T030 [US4] scratch IPC/兼容边界测试：`apps/desktop/src/main/ipc/__tests__/workspace.test.ts`（`workspaces:createScratch` 错误映射；旧 `ui-state.json`/缺失 `scratch-workspaces.json` 回退；remove scratch 不删除目录；getState 丢弃越界条目）＋preload 桥契约补充
 
 **Checkpoint**: US4 可独立演示（默认空间与最近会话）
 

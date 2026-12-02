@@ -30,12 +30,17 @@ export function createInitialScratchSessionsState(): ScratchSessionsState {
 }
 
 export interface ScratchSessionsListApi {
-  listSessions(input: { directory: string }): Promise<SessionPageView | RError>
+  listSessions(input: {
+    directory: string
+    archived?: boolean
+  }): Promise<SessionPageView | RError>
 }
 
 export interface LoadScratchSessionsInput {
   workspaces: readonly ScratchWorkspaceRef[]
   listSessions: ScratchSessionsListApi['listSessions']
+  /** 005 T027：已归档视图（每目录仅取最新；归档语义由引擎过滤）。 */
+  archived?: boolean
 }
 
 function normalizeFailure(error: unknown): RError {
@@ -66,7 +71,10 @@ export async function loadScratchSessions(
   const results = await Promise.all(
     workspaces.map(async (workspace): Promise<DirectoryResult> => {
       try {
-        const page = await input.listSessions({ directory: workspace.path })
+        const page = await input.listSessions({
+          directory: workspace.path,
+          ...(input.archived === true ? { archived: true } : {})
+        })
         if (isRError(page)) {
           return { session: null, error: page }
         }
@@ -112,6 +120,8 @@ export async function loadScratchSessions(
 
 export interface ScratchSessionsControllerOptions {
   listSessions: ScratchSessionsListApi['listSessions']
+  /** 005 T027：已归档视图。 */
+  archived?: boolean
 }
 
 export interface ScratchSessionsController {
@@ -179,7 +189,8 @@ export function createScratchSessionsController(
       void (async () => {
         const result = await loadScratchSessions({
           workspaces: snapshot,
-          listSessions: options.listSessions
+          listSessions: options.listSessions,
+          ...(options.archived === true ? { archived: true } : {})
         })
         if (runGeneration !== generation) {
           return
@@ -212,6 +223,8 @@ export interface UseScratchSessionsOptions {
   workspaces: readonly ScratchWorkspaceRef[]
   /** 仅在未选真实目录（含查看临时会话）时为 true。 */
   active: boolean
+  /** 005 T027：已归档视图（列表仅包含 archived）。 */
+  archived?: boolean
   /** 测试注入；缺省走 preload 桥。 */
   listSessions?: ScratchSessionsListApi['listSessions']
 }
@@ -220,9 +233,10 @@ export function useScratchSessions(options: UseScratchSessionsOptions): ScratchS
   const controller = useMemo(
     () =>
       createScratchSessionsController({
-        listSessions: options.listSessions ?? defaultListSessions
+        listSessions: options.listSessions ?? defaultListSessions,
+        ...(options.archived === true ? { archived: true } : {})
       }),
-    [options.listSessions]
+    [options.listSessions, options.archived]
   )
   const state = useSyncExternalStore(controller.subscribe, controller.getState, controller.getState)
 

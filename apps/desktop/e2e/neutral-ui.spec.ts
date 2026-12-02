@@ -519,3 +519,187 @@ test('US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图', as
     await workspace.cleanup()
   }
 })
+
+async function sendFromHome(window: Page, text: string): Promise<void> {
+  const input = window.getByLabel('消息输入')
+  await input.fill(text)
+  await input.press('Enter')
+  await expect(window.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+  await expect(
+    window.locator('[data-testid="message-item"][data-role="assistant"]').first()
+  ).toBeVisible({ timeout: 20_000 })
+}
+
+async function renameActiveSession(window: Page, title: string): Promise<void> {
+  await window.locator('.ric-session__more').first().click()
+  await window.getByRole('menuitem', { name: '重命名' }).click()
+  await window.getByLabel('会话标题').fill(title)
+  await window.getByRole('button', { name: /确\s*定/ }).click()
+  await expect(window.locator('.ant-modal')).toBeHidden({ timeout: 10_000 })
+  await expect(window.getByTestId('session-item').filter({ hasText: title })).toBeVisible({
+    timeout: 20_000
+  })
+}
+
+test('US4：临时空间聚合/切换器标题/移除重建/重启/真实目录分离', async ({
+  app,
+  window,
+  userDataDir,
+  stateDir
+}) => {
+  const mockServer = mock
+  expect(mockServer).not.toBeNull()
+
+  let currentApp: ElectronApplication = app
+  const relaunch = async (): Promise<Page> => {
+    currentApp = await launchElectronApp({
+      userDataDir,
+      stateDir,
+      enginePort: await allocateFreePort(),
+      extraEnv: { XDG_CONFIG_HOME: CONFIG_ROOT }
+    })
+    const page = await currentApp.firstWindow()
+    await page.waitForLoadState('domcontentloaded')
+    await waitEngineReady(page)
+    return page
+  }
+
+  try {
+    await waitEngineReady(window)
+    await resizeWindow(app, window, 1280, 800)
+    await expect(window.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+    await waitModelsLoaded(window)
+    await waitConnectionSettled(window)
+
+    // 1) 主页发送 → 临时空间 + 会话甲；重命名以便聚合断言
+    await sendFromHome(window, '第一个临时会话')
+    await renameActiveSession(window, '临时会话甲')
+
+    // 2) 重启回主页；再次发送 → 会话乙
+    await stopElectronApp(currentApp, stateDir)
+    const second = await relaunch()
+    await resizeWindow(currentApp, second, 1280, 800)
+    try {
+      await expect(second.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+      await waitModelsLoaded(second)
+      await waitConnectionSettled(second)
+      // 重启后「最近」仍聚合会话甲
+      await expect(
+        second.getByTestId('session-item').filter({ hasText: '临时会话甲' })
+      ).toBeVisible({ timeout: 20_000 })
+      // 切换器临时空间分组显示会话标题（不显示路径）
+      await expect(second.getByTestId('scratch-workspace-group')).toBeVisible()
+      await expect(
+        second.getByTestId('scratch-workspace-item').filter({ hasText: '临时会话甲' })
+      ).toBeVisible()
+
+      await sendFromHome(second, '第二个临时会话')
+      await renameActiveSession(second, '临时会话乙')
+
+      // 3) 两个临时会话在侧栏「最近」聚合，按 updatedAt desc（乙在前）
+      const titles = second.getByTestId('session-item')
+      await expect(titles.filter({ hasText: '临时会话甲' })).toBeVisible({ timeout: 20_000 })
+      await expect(titles.filter({ hasText: '临时会话乙' })).toBeVisible()
+      await expect
+        .poll(
+          async () =>
+            await titles.evaluateAll((nodes: Array<{ getAttribute(name: string): string | null }>) =>
+              nodes.map((node) => node.getAttribute('data-session-title'))
+            ),
+          { timeout: 20_000, intervals: [250] }
+        )
+        .toEqual(['临时会话乙', '临时会话甲'])
+      // 切换器列出两个临时空间（标题，无路径）
+      await expect(second.getByTestId('scratch-workspace-item')).toHaveCount(2)
+      await expect(
+        second.getByTestId('scratch-workspace-item').filter({ hasText: '临时会话乙' })
+      ).toBeVisible()
+
+      // 截图：最近聚合 + 切换器标题（无 PII）
+      await second.screenshot({
+        path: path.join(screenshotsDir, 'scratch-recent-1280.png'),
+        scale: 'css'
+      })
+
+      // 4) 选中临时空间甲 → 打开其会话
+      await second
+        .getByTestId('scratch-workspace-item')
+        .filter({ hasText: '临时会话甲' })
+        .click()
+      await expect(second.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+      await expect(second.getByText('临时会话甲').first()).toBeVisible()
+
+      // 5) 移除当前临时空间甲 → 回主页；乙仍在
+      await second.getByLabel('移除临时空间 临时会话甲').click()
+      await expect(second.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+      await expect(
+        second.getByTestId('session-item').filter({ hasText: '临时会话甲' })
+      ).toHaveCount(0, { timeout: 20_000 })
+      await expect(
+        second.getByTestId('session-item').filter({ hasText: '临时会话乙' })
+      ).toBeVisible()
+
+      // 6) 下次发送重建临时空间（新会话）
+      await sendFromHome(second, '重建临时会话')
+      await expect(second.getByTestId('session-item')).toHaveCount(2, { timeout: 20_000 })
+
+      // 7) 重启仍在（乙 + 重建设话）
+      await stopElectronApp(currentApp, stateDir)
+      const third = await relaunch()
+      try {
+        await expect(third.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+        await expect(
+          third.getByTestId('session-item').filter({ hasText: '临时会话乙' })
+        ).toBeVisible({ timeout: 20_000 })
+        await expect(third.getByTestId('session-item')).toHaveCount(2)
+
+        // 8) 真实目录会话不混入：添加真实工作空间 → 选择 → 侧栏仅真实目录会话
+        const workspace: TempWorkspace = await createTempWorkspace({
+          modelServer: { baseURL: mockServer?.baseURL ?? '' }
+        })
+        try {
+          expect(
+            await third.evaluate(
+              async (targetPath) =>
+                await (
+                  globalThis as unknown as {
+                    riccon: { workspaces: { add(input: { path: string }): Promise<unknown> } }
+                  }
+                ).riccon.workspaces.add({ path: targetPath }),
+              workspace.path
+            )
+          ).not.toHaveProperty('code')
+          await third.reload({ waitUntil: 'domcontentloaded' })
+          await waitEngineReady(third)
+          await selectWorkspace(third, path.basename(workspace.path))
+
+          // 真实目录无会话 → 最近为空；临时会话不混入
+          await expect(
+            third.getByTestId('session-item').filter({ hasText: '临时会话乙' })
+          ).toHaveCount(0)
+          await third.getByRole('button', { name: '新建会话' }).click()
+          await third.getByLabel('会话标题').fill('真实目录会话')
+          await third.getByRole('button', { name: /确\s*定/ }).click()
+          await expect(third.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+          await expect(
+            third.getByTestId('session-item').filter({ hasText: '真实目录会话' })
+          ).toBeVisible()
+          await expect(
+            third.getByTestId('session-item').filter({ hasText: '临时会话乙' })
+          ).toHaveCount(0)
+          // 切换器仍保留临时空间分组（真实 + 临时并存）
+          await expect(third.getByTestId('scratch-workspace-group')).toBeVisible()
+        } finally {
+          await workspace.cleanup()
+        }
+      } finally {
+        await stopElectronApp(currentApp, stateDir)
+      }
+    } finally {
+      // 兜底：停止当前实例（可能已停止）
+      await stopElectronApp(currentApp, stateDir)
+    }
+  } finally {
+    mock?.reset()
+  }
+})

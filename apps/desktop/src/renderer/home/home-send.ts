@@ -7,10 +7,9 @@ import {
 } from '@riccon/shared'
 
 /**
- * 005 T012 主页发送编排（FR-039(d)、FR-040(a)、research R7）：
+ * 005 T012/T029 主页发送编排（FR-039(d)、FR-040(a)、research R7）：
  * - 有真实活动目录 → 直接在该目录建会话；
- * - 活动路径为已索引 scratch → 复用该临时空间；
- * - 否则 `workspaces.createScratch()` → 在新 scratch 目录建会话 → 发送；
+ * - 否则始终 `workspaces.createScratch()`（每会话一目录）→ 新 scratch 目录建会话 → 发送；
  * - 会话标题留空（引擎自动命名）；createSession 内部由 actions 持久化选中会话。
  * 失败以 RError 抛出（不在此吞错）：调用方保留草稿并提示。
  */
@@ -26,7 +25,6 @@ export interface HomeSendInput {
   text: string
   activeWorkspacePath: string | null
   realWorkspacePaths: readonly string[]
-  scratchWorkspacePaths: readonly string[]
 }
 
 export interface HomeSendOutcome {
@@ -48,9 +46,10 @@ export async function sendHomePrompt(
   let directory = input.activeWorkspacePath
   let workspaceState: WorkspaceStateView | null = null
   const activeIsReal = directory !== null && input.realWorkspacePaths.includes(directory)
-  const activeIsScratch = directory !== null && input.scratchWorkspacePaths.includes(directory)
 
-  if (!activeIsReal && !activeIsScratch) {
+  // 005 T029 修正：未选真实目录时始终为新会话创建独立 scratch（FR-040(a) 一会话一目录）；
+  // 已索引的临时空间仅在用户主动打开其会话时复用（不在主页发送路径上）。
+  if (!activeIsReal) {
     const created = await deps.createScratch()
     if (isRError(created)) {
       throw created

@@ -252,6 +252,23 @@ export async function selectWorkspace(
   return { state, ...selection }
 }
 
+/**
+ * 005 T026/T028：选择临时工作空间 → setActive + 打开其（唯一）最新会话；无会话则回主页。
+ * 目录缺失/引擎不可用时 listSessions 抛 RError（调用方提示并回主页）。
+ */
+export async function selectScratchWorkspace(
+  api: WorkspaceSessionApi,
+  workspacePath: string
+): Promise<WorkspaceLoadResult> {
+  const state = unwrap(await api.workspaces.setActive({ path: workspacePath }))
+  const sessions = await listSessionsFiltered(api, workspacePath)
+  const target = sessions.find((session) => !session.archived) ?? null
+  if (target !== null) {
+    await persistActiveSession(api, workspacePath, target.id)
+  }
+  return { state, sessions, activeSessionID: target?.id ?? null }
+}
+
 /** 移除最近项；移除活动空间时清空选中。 */
 export async function removeWorkspace(
   api: WorkspaceSessionApi,

@@ -264,7 +264,9 @@ export const zhCN = {
     label: '临时工作空间',
     fallbackTitle: (stamp: string): string => `临时工作空间 · ${stamp}`,
     createFailed: '无法创建临时空间，请重试',
-    emptyHint: '发送第一条消息后会自动创建临时空间'
+    emptyHint: '发送第一条消息后会自动创建临时空间',
+    unavailableCount: (count: number): string => `${count} 个临时空间暂不可用，已跳过`,
+    selectFailed: '无法打开临时空间，请重试'
   },
   /** 005：四栏布局与预览守门（FR-037）。 */
   layout: {

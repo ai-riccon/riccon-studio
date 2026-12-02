@@ -54,6 +54,10 @@ import WorkspaceSwitcher from './sessions/WorkspaceSwitcher'
 import { useScratchSessions } from './sessions/useScratchSessions'
 import * as actions from './sessions/session-actions'
 import type { WorkspaceLoadResult, WorkspaceSessionApi } from './sessions/session-actions'
+import {
+  buildScratchSwitcherItems,
+  filterScratchSessions
+} from './sessions/scratch-mode'
 
 /**
  * 002 应用入口（US1/US2，T017/T018/T021/T023）：
@@ -123,7 +127,6 @@ export default function App(): JSX.Element {
       : (workspaceState?.workspaces.find((workspace) => workspace.path === workspacePath)?.name ??
         zhCN.scratch.label)
   const workspacePaths = workspaceState?.workspaces.map((workspace) => workspace.path) ?? []
-  const scratchPaths = workspaceState?.scratchWorkspaces.map((workspace) => workspace.path) ?? []
   const workspacePathsKey = workspacePaths.join('|')
   const engineReady = engineState?.status === 'ready'
   /** 005：活动路径是否为真实目录（否则处于 scratch 模式：含 null 与临时空间）。 */
@@ -153,17 +156,18 @@ export default function App(): JSX.Element {
   /** 本地（bundled）工作空间才展示「用系统应用打开」；外部模式由 main 拒绝。 */
   const localFileActions = engineState?.mode === 'bundled'
 
-  /** 005 T012：scratch 模式聚合全部临时会话（重启后侧栏「最近」；≤20 并行）。 */
+  /** 005 T012/T027：scratch 模式聚合全部临时会话（重启后侧栏「最近」；≤20 并行；归档视图按引擎过滤）。 */
   const scratchSessionsState = useScratchSessions({
     workspaces: workspaceState?.scratchWorkspaces ?? [],
-    active: engineReady === true && scratchActive
+    active: engineReady === true && scratchActive,
+    archived: scratchActive ? showArchived : undefined
   })
   /**
    * 005：scratch 模式下侧栏聚合全部临时会话；当前活动目录的 store 会话优先覆盖
    * （主页首次发送后立即可见，无需等待聚合刷新）。
    */
   const realSessions = workspacePath !== null ? selectSessions(chatState, workspacePath) : []
-  const sessions = useMemo(() => {
+  const scratchMergedSessions = useMemo(() => {
     if (!scratchActive) {
       return realSessions
     }
@@ -180,6 +184,38 @@ export default function App(): JSX.Element {
         (a.directory < b.directory ? -1 : a.directory > b.directory ? 1 : 0)
     )
   }, [scratchActive, realSessions, scratchSessionsState.sessions])
+  /** 005 T027：scratch 模式本地标题搜索 + 已归档过滤；真实目录保持 002 引擎语义。 */
+  const sessions = useMemo(
+    () =>
+      scratchActive
+        ? filterScratchSessions(scratchMergedSessions, { query: search, showArchived })
+        : scratchMergedSessions,
+    [scratchActive, scratchMergedSessions, search, showArchived]
+  )
+  /** 005 T026：切换器临时空间条目（标题优先，时间戳兜底；不含路径展示）。 */
+  const scratchSwitcherItems = useMemo(
+    () =>
+      buildScratchSwitcherItems(
+        workspaceState?.scratchWorkspaces ?? [],
+        scratchMergedSessions
+      ),
+    [workspaceState?.scratchWorkspaces, scratchMergedSessions]
+  )
+
+  /** 005 T028：聚合中单条临时空间失败（目录缺失/引擎不可用）→ 跳过并提示一次。 */
+  const scratchWarningRef = useRef('')
+  useEffect(() => {
+    const failed = scratchSessionsState.failedCount
+    if (!scratchActive || failed === 0) {
+      scratchWarningRef.current = ''
+      return
+    }
+    const signature = `${failed}:${scratchSessionsState.error?.code ?? ''}`
+    if (scratchWarningRef.current !== signature) {
+      scratchWarningRef.current = signature
+      void message.warning(zhCN.scratch.unavailableCount(failed))
+    }
+  }, [scratchActive, scratchSessionsState.failedCount, scratchSessionsState.error])
 
   /** T022：复制文本（renderer Clipboard API；不经过 main）。 */
   const copyTextToClipboard = async (text: string): Promise<void> => {
@@ -418,9 +454,9 @@ export default function App(): JSX.Element {
     previousConnectionStatusRef.current = status
   }, [chatState.connection, refreshWorkspacePermissions])
 
-  // 搜索（引擎 search，防抖）/ 已归档筛选变化 → 重新查询（引擎就绪后才可查询）
+  // 搜索（引擎 search，防抖）/ 已归档筛选变化 → 重新查询（真实目录 002 语义；scratch 本地过滤）
   useEffect(() => {
-    if (workspacePath === null || !engineReady) {
+    if (workspacePath === null || !engineReady || scratchActive) {
       return
     }
     const timer = setTimeout(
@@ -432,7 +468,7 @@ export default function App(): JSX.Element {
     return () => {
       clearTimeout(timer)
     }
-  }, [workspacePath, search, showArchived, reloadSessions, engineReady])
+  }, [workspacePath, search, showArchived, reloadSessions, engineReady, scratchActive])
 
   // 引擎首次就绪后恢复会话列表（005 FR-039(c)：不自动打开上次会话，activeSessionID 保持 null）
   // 仅启动时执行一次：无活动工作空间也标记完成，避免首次 scratch/目录激活时误清空用户选择。
@@ -594,8 +630,7 @@ export default function App(): JSX.Element {
         {
           text,
           activeWorkspacePath: workspacePath,
-          realWorkspacePaths: workspacePaths,
-          scratchWorkspacePaths: scratchPaths
+          realWorkspacePaths: workspacePaths
         }
       )
       if (outcome.workspaceState !== null) {
@@ -644,10 +679,33 @@ export default function App(): JSX.Element {
       const result = await actions.removeWorkspace(api, path)
       setWorkspaceState(result.state)
       if (result.activeCleared) {
+        // 005 T028：移除当前临时空间 → 主页；下次发送自动重建
         setActiveSessionID(null)
+        setSearch('')
+        setShowArchived(false)
         store.mergeSessions(path, [])
       }
     } catch (caught) {
+      handleChatError(caught)
+    }
+  }
+
+  /** 005 T026：选中临时空间 → setActive + 打开其最新会话；无会话回主页。 */
+  const handleSelectScratchWorkspace = async (path: string): Promise<void> => {
+    try {
+      const result = await actions.selectScratchWorkspace(api, path)
+      setWorkspaceState(result.state)
+      store.mergeSessions(path, result.sessions)
+      setActiveSessionID(result.activeSessionID)
+      setSearch('')
+      setShowArchived(false)
+      void refreshWorkspacePermissions([path])
+    } catch (caught) {
+      // 目录缺失/引擎失败：跳过该临时空间并提示，不阻塞真实工作空间
+      setActiveSessionID(null)
+      if (isRError(caught)) {
+        void message.error(zhCN.scratch.selectFailed)
+      }
       handleChatError(caught)
     }
   }
@@ -901,12 +959,19 @@ export default function App(): JSX.Element {
   const workspaceCard = (
     <WorkspaceSwitcher
       workspaces={workspaceState?.workspaces ?? []}
+      scratchWorkspaces={scratchSwitcherItems}
       activeWorkspacePath={workspacePath}
       permissionCountByWorkspace={chatState.permissionCountByWorkspace}
       onSelect={(path) => {
         void handleSelectWorkspace(path)
       }}
       onRemove={(path) => {
+        void handleRemoveWorkspace(path)
+      }}
+      onSelectScratch={(path) => {
+        void handleSelectScratchWorkspace(path)
+      }}
+      onRemoveScratch={(path) => {
         void handleRemoveWorkspace(path)
       }}
       onOpenDialog={() => {

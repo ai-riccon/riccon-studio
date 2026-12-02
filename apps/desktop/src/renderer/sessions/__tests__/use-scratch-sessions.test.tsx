@@ -75,8 +75,19 @@ describe('loadScratchSessions', () => {
     expect(listSessions).not.toHaveBeenCalled()
   })
 
-  it('caps the fan-out at MAX_SCRATCH_WORKSPACES (20)', async () => {
-    const workspaces = Array.from({ length: MAX_SCRATCH_WORKSPACES + 5 }, (_, index) =>
+  it('passes archived=true to listSessions for the archived view (T027)', async () => {
+    const listSessions = vi.fn(
+      async (_input: { directory: string; archived?: boolean }) => page([])
+    )
+    await loadScratchSessions({
+      workspaces: [scratch('D:/scratch/a', 1)],
+      listSessions,
+      archived: true
+    })
+    expect(listSessions).toHaveBeenCalledWith({ directory: 'D:/scratch/a', archived: true })
+  })
+
+  it('caps the fan-out at MAX_SCRATCH_WORKSPACES (20)', async () => {    const workspaces = Array.from({ length: MAX_SCRATCH_WORKSPACES + 5 }, (_, index) =>
       scratch(`D:/scratch/w${String(index).padStart(2, '0')}`, index)
     )
     const listSessions = vi.fn(async (_input: { directory: string }) => page([]))

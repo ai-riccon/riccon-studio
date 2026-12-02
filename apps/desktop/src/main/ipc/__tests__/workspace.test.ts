@@ -134,6 +134,29 @@ describe('registerWorkspaceIpc', () => {
     expect(service.createScratchWorkspace).toHaveBeenCalledTimes(1)
   })
 
+  it('passes scratch workspaces through getState and delegates scratch paths (T030)', async () => {
+    const { registry, service } = makeRegistry()
+    vi.mocked(service.getState).mockResolvedValueOnce(SCRATCH_STATE)
+    await expect(registry.dispatch('workspaces:getState', undefined)).resolves.toEqual(
+      SCRATCH_STATE
+    )
+
+    await registry.dispatch('workspaces:remove', { path: SCRATCH_WORKSPACE.path })
+    expect(service.removeWorkspace).toHaveBeenCalledWith(SCRATCH_WORKSPACE.path)
+
+    await registry.dispatch('workspaces:setActive', { path: SCRATCH_WORKSPACE.path })
+    expect(service.setActiveWorkspace).toHaveBeenCalledWith(SCRATCH_WORKSPACE.path)
+
+    await registry.dispatch('workspaces:setActiveSession', {
+      workspacePath: SCRATCH_WORKSPACE.path,
+      sessionID: 'ses_scratch'
+    })
+    expect(service.setActiveSession).toHaveBeenCalledWith(
+      SCRATCH_WORKSPACE.path,
+      'ses_scratch'
+    )
+  })
+
   it('normalizes scratch creation failures to RError', async () => {
     const { registry, service } = makeRegistry()
     const failed: RError = {

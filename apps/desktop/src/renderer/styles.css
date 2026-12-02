@@ -3025,6 +3025,23 @@ body {
   color: var(--ric-text-tertiary);
 }
 
+/* 005 T026：切换器临时空间分组（标题/选中 pill） */
+.ric-workspaces__group {
+  margin-top: 6px;
+}
+
+.ric-workspaces__group-title {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ric-text-secondary);
+}
+
+.ric-workspaces__item[data-active='true'] .ric-workspaces__select {
+  background: var(--ric-active);
+}
+
 /* ------------------------------------------------------------------ */
 /* 005 T022/T023/T042：四栏预览 / 文件树 320 / 覆盖树 / 720 列          */
 /* ------------------------------------------------------------------ */
