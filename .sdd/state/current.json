@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T22:07:00+08:00",
+  "updated_at": "2026-12-02T22:10:00+08:00",
   "active": {
     "kind": "feature",
     "id": "004-workspace-file-panel",
@@ -8,12 +8,12 @@
     "branch": "004-workspace-file-panel",
     "phase": "implement",
     "gate": "converge R1 = Tasks appended（F1 HIGH/1、F2–F4 MEDIUM/3 → T029–T032）；审计证据提交 7577515/07d6687/e3173b9",
-    "next": "新开 builder 会话派发 B8（T029–T032 修复）→ 核验 → 新 auditor 会话 converge R2 → Converged 后终局 L3/L4/L5 + 验收 + process-audit"
+    "next": "主编排已交接新 spec-lead 会话；等待 B8（builder 9f3ac4c3，T029–T032）完成 → 核验 → converge R2（新 auditor ce72dd67）→ 终局/验收/process-audit → 门③"
   },
   "head": "ce6cf27",
   "baseline": { "tier": "L0+L1+L2+build", "passed": 651, "total": 651, "at": "2026-12-02T19:52:00+08:00", "head": "6815740", "note": "004 首批基线：typecheck/lint PASS；L1 desktop 574 + shared 77 = 651 passed；L2 21 passed + 1 skipped（7 files，37.7s）；build PASS（renderer 2992.11 kB）；日志 .sdd/state/baseline-004-2026-12-02.log" },
   "sessions": [
-    { "role": "builder", "sessionId": "e1ff7566-57c7-502e-a5eb-96df0b939e00", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 7, "status": "stopped", "last_batch": "004-B7" },
+    { "role": "builder", "sessionId": "9f3ac4c3-9c21-5988-a4d5-6b2c030bea8d", "ref": null, "feature": "004-workspace-file-panel", "phase": "implement", "batches": 8, "status": "running", "last_batch": "004-B8" },
     { "role": "auditor", "sessionId": "8fc65c19-c050-53ae-a5c1-61e20f6f90ed", "ref": null, "feature": "004-workspace-file-panel", "phase": "converge", "batches": 1, "status": "stopped", "last_batch": "converge-R1" }
   ],
   "decisions": [

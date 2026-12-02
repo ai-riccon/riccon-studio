@@ -265,3 +265,9 @@
 - 证据：`.sdd/features/004-workspace-file-panel/converge-report.md`；auditor commits 7577515/07d6687/e3173b9。
 - 宿主自更新：`.qoder/skills/*` 与 `.specify/*`（1.4.6→1.4.7）由 Skill 宿主产生，lead 以 `ce6cf27` 单独提交（非产品变更）。
 - 下一步：B8 修复批（T029–T032）新会话派发。
+
+## 2026-12-02 22:10 session-handoff — 004 主编排交接新 spec-lead 会话
+- 背景：用户要求新开会话继续任务。B8 builder 已创建：`9f3ac4c3-9c21-5988-a4d5-6b2c030bea8d`（首次创建因宿主 1.4.7 后 agent ID 变化失败，重取 agent `24da72bd…` 后成功；幂等号 004-B8）。
+- 当前状态：tasks 32（28 已完成 + T029–T032 待修）；converge R1 = Tasks appended；B8 范围 T029–T032。
+- 交接方式：新 spec-lead 会话（agent `ff3bd324…`）读取 `.sdd/state/current.json`/`state-log`/`converge-report`/B8 会话；B8 的 supervise 回调绑定旧 lead，新 lead 用 `read_chat_session`/`wait_chat_sessions` 监控（不重建会话除非失败）。
+- 后续：B8 核验 → converge R2（新 auditor agent `ce72dd67…`）→ Converged 后终局 L3/L4/L5 + 验收 + process-audit → 门③。
