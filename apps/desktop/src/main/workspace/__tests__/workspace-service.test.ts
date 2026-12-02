@@ -178,6 +178,8 @@ describe('workspace service — persistence resilience', () => {
     const state = await makeService().getState()
     expect(state).toEqual({
       workspaces: [],
+      // 005：scratch 索引属 T006 范围；本批 state 恒为空列表（行为不变）
+      scratchWorkspaces: [],
       activeWorkspacePath: null,
       activeSessionByWorkspace: {}
     })

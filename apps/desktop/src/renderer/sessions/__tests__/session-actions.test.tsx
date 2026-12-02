@@ -42,6 +42,8 @@ const STATE: WorkspaceStateView = {
     { path: 'D:/ws/a', name: 'a', lastOpenedAt: '2026-12-02T00:00:02.000Z' },
     { path: 'D:/ws/b', name: 'b', lastOpenedAt: '2026-12-02T00:00:01.000Z' }
   ],
+  // 005：scratch 聚合属后续批次；既有用例保持空列表
+  scratchWorkspaces: [],
   activeWorkspacePath: 'D:/ws/a',
   activeSessionByWorkspace: { 'D:/ws/a': 'ses_1', 'D:/ws/b': null }
 }

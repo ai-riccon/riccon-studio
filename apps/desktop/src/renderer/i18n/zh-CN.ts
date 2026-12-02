@@ -213,5 +213,71 @@ export const zhCN = {
     modifiedAt: (value: string): string => `修改于 ${value}`,
     copied: '已复制',
     copyFailed: '复制失败'
+  },
+  /** 005：主页（FR-039；ChatGPT 式问候 + 四建议卡 + 居中 Composer）。 */
+  home: {
+    greeting: '今天想让 Agent 做什么？',
+    subtitle: '从建议卡开始，或直接输入你的问题；发送后自动创建会话。',
+    composerPlaceholder: '给 Agent 发送消息…',
+    suggestionHint: '点击建议卡填入标题，不会自动发送',
+    suggestions: {
+      'explain-code': {
+        title: '解释这个代码库',
+        description: '快速了解项目结构、关键模块与技术栈'
+      },
+      'fix-build': {
+        title: '修复失败的构建',
+        description: '定位编译或测试错误并给出修复方案'
+      },
+      'release-notes': {
+        title: '生成发布说明',
+        description: '从最近的变更记录整理本版本发布说明'
+      },
+      'meeting-notes': {
+        title: '整理会议纪要',
+        description: '把原始记录整理成结构化的会议纪要'
+      }
+    }
+  },
+  /** 005：统一设置模态（FR-038；左侧六项导航）。 */
+  settings: {
+    title: '设置',
+    navAria: '设置导航',
+    tabs: {
+      engine: '引擎',
+      update: '更新',
+      models: '模型',
+      privacy: '隐私',
+      permissions: '权限规则',
+      about: '关于'
+    }
+  },
+  /** 005：默认临时工作空间（FR-040；展示名一律用会话标题，不显示绝对路径）。 */
+  scratch: {
+    label: '临时工作空间',
+    fallbackTitle: (stamp: string): string => `临时工作空间 · ${stamp}`,
+    createFailed: '无法创建临时空间，请重试',
+    emptyHint: '发送第一条消息后会自动创建临时空间'
+  },
+  /** 005：四栏布局与预览守门（FR-037）。 */
+  layout: {
+    fileTree: '文件树',
+    fileTreeOverlayAria: '文件树（覆盖层）',
+    toggleFileTree: '切换文件树',
+    toggleContext: '切换上下文面板',
+    previewBlocked: '窗口过窄，请扩大窗口后再打开预览',
+    previewClosed: '窗口过窄，预览已关闭'
+  },
+  /** 005：文件预览状态栏（FR-037(e)）。 */
+  preview: {
+    statusBar: {
+      language: '语言',
+      encoding: '编码',
+      eol: '换行',
+      readOnly: '只读',
+      utf8: 'UTF-8',
+      lf: 'LF',
+      crlf: 'CRLF'
+    }
   }
 } as const

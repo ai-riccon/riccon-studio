@@ -24,11 +24,11 @@
 
 **Purpose**: 共享类型/契约、主题 tokens、布局纯函数、文案与建议卡配置
 
-- [ ] T001 [P] 新增 scratch 共享类型与常量：`packages/shared/src/chat.ts`（`MAX_SCRATCH_WORKSPACES=20`、`ScratchWorkspaceRef`、`CreateScratchWorkspaceResult`、`WorkspaceStateView.scratchWorkspaces`），单测 `packages/shared/src/__tests__/chat-types.test.ts`；字段以 `data-model.md` §1/§2.1/§2.3/§3.1 为准（`ScratchWorkspaceRef.path`/`.scratchId`/`.createdAt`/`.lastOpenedAt`、`WorkspaceStateView.scratchWorkspaces`、`CreateScratchWorkspaceResult.state`/`.workspace`）
-- [ ] T002 [P] 扩展 IPC 契约：`packages/shared/src/ipc-contract.ts` 新增 `workspaces:createScratch`（request/response）与白名单，更新 `packages/shared/src/__tests__/ipc-contract.test.ts`；响应见 `contracts/ipc-contract.md` §2
-- [ ] T003 [P] 方案 A 主题双源：`apps/desktop/src/renderer/theme/tokens.css`（保留旧变量名改值 + 新布局/色板变量）与 `apps/desktop/src/renderer/theme/theme.ts`（`RICCON_TOKENS`/AntD token），更新 `apps/desktop/src/renderer/theme/__tests__/theme.test.ts`（含「仅浅色、深色 tokens 预留不实现」断言）；值以 `data-model.md` §1 与 architecture §UI/UX tokens 为准
-- [ ] T004 [P] 布局纯函数：`apps/desktop/src/renderer/app-shell/layout.ts`（`computeWorkbenchLayout`、`WORKBENCH` 常量、`describeLayout`）＋单测 `apps/desktop/src/renderer/app-shell/__tests__/layout.test.ts` 覆盖 1784/1560/1464/1248/1000/1024 边界与主页/预览/手动覆盖；字段见 `data-model.md` §4.1
-- [ ] T005 [P] 文案与建议卡：`apps/desktop/src/renderer/i18n/zh-CN.ts` 新增主页/设置/scratch/四栏/预览状态栏文案；`apps/desktop/src/renderer/home/suggestions.ts` 四卡（id/title/description/icon），字段见 `data-model.md` §4.2；单测 `apps/desktop/src/renderer/home/__tests__/suggestions.test.ts`
+- [X] T001 [P] 新增 scratch 共享类型与常量：`packages/shared/src/chat.ts`（`MAX_SCRATCH_WORKSPACES=20`、`ScratchWorkspaceRef`、`CreateScratchWorkspaceResult`、`WorkspaceStateView.scratchWorkspaces`），单测 `packages/shared/src/__tests__/chat-types.test.ts`；字段以 `data-model.md` §1/§2.1/§2.3/§3.1 为准（`ScratchWorkspaceRef.path`/`.scratchId`/`.createdAt`/`.lastOpenedAt`、`WorkspaceStateView.scratchWorkspaces`、`CreateScratchWorkspaceResult.state`/`.workspace`）
+- [X] T002 [P] 扩展 IPC 契约：`packages/shared/src/ipc-contract.ts` 新增 `workspaces:createScratch`（request/response）与白名单，更新 `packages/shared/src/__tests__/ipc-contract.test.ts`；响应见 `contracts/ipc-contract.md` §2
+- [X] T003 [P] 方案 A 主题双源：`apps/desktop/src/renderer/theme/tokens.css`（保留旧变量名改值 + 新布局/色板变量）与 `apps/desktop/src/renderer/theme/theme.ts`（`RICCON_TOKENS`/AntD token），更新 `apps/desktop/src/renderer/theme/__tests__/theme.test.ts`（含「仅浅色、深色 tokens 预留不实现」断言）；值以 `data-model.md` §1 与 architecture §UI/UX tokens 为准
+- [X] T004 [P] 布局纯函数：`apps/desktop/src/renderer/app-shell/layout.ts`（`computeWorkbenchLayout`、`WORKBENCH` 常量、`describeLayout`）＋单测 `apps/desktop/src/renderer/app-shell/__tests__/layout.test.ts` 覆盖 1784/1560/1464/1248/1000/1024 边界与主页/预览/手动覆盖；字段见 `data-model.md` §4.1
+- [X] T005 [P] 文案与建议卡：`apps/desktop/src/renderer/i18n/zh-CN.ts` 新增主页/设置/scratch/四栏/预览状态栏文案；`apps/desktop/src/renderer/home/suggestions.ts` 四卡（id/title/description/icon），字段见 `data-model.md` §4.2；单测 `apps/desktop/src/renderer/home/__tests__/suggestions.test.ts`
 
 ---
 

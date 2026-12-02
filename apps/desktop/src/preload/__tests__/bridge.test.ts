@@ -22,6 +22,8 @@ function makeInvoke(recorded: RecordedCall[], result: unknown = { ok: true }): I
 
 const workspaceState = {
   workspaces: [],
+  // 005：契约新增 scratchWorkspaces（类型要求；本测试不涉及 scratch 行为）
+  scratchWorkspaces: [],
   activeWorkspacePath: null,
   activeSessionByWorkspace: {}
 }
@@ -110,8 +112,12 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     await bridge.files.open({ directory: 'D:/ws/a', path: 'src/main.ts' })
 
     const channels = recorded.map((call) => call.channel)
-    expect([...channels].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
-    expect(new Set(channels).size).toBe(IPC_INVOKE_CHANNELS.length)
+    // 005：workspaces:createScratch 已入契约白名单，preload 桥增补属 T007；届时移除本过滤
+    const expectedInvokeChannels = IPC_INVOKE_CHANNELS.filter(
+      (channel) => channel !== 'workspaces:createScratch'
+    )
+    expect([...channels].sort()).toEqual([...expectedInvokeChannels].sort())
+    expect(new Set(channels).size).toBe(expectedInvokeChannels.length)
 
     const updateCall = recorded.find((call) => call.channel === 'settings:update')
     expect(updateCall?.payload).toEqual({ update: { autoCheck: false } })

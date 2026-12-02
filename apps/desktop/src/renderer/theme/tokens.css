@@ -1,33 +1,48 @@
 /*
- * riccon Studio 主题 tokens（浅色暖纸基线，唯一来源 .sdd/architecture.md §UI/UX 设计基线）。
- * 仅使用系统字体；不使用 Qoder logo/图标/素材；深色 tokens 预留（002 不实现）。
+ * riccon Studio 主题 tokens（005 方案 A · 中性极简浅色基线；
+ * 唯一来源 .sdd/architecture.md §UI/UX 设计基线（方案 A）。
+ * 保留 002/004 既有变量名并改值（降低 styles.css 回归面）；新增方案 A 色板与布局变量。
+ * 仅使用系统字体；不使用 Qoder logo/图标/素材；仅浅色，深色 tokens 预留不实现。
  */
 :root {
   color-scheme: light;
 
-  /* 色彩 */
-  --ric-canvas: #fbfaf5;
-  --ric-topbar: #ebebc7;
-  --ric-sidebar: #e1e4d2;
-  --ric-sidebar-active: #e4e6cf;
+  /* 色彩（方案 A 中性色板） */
+  --ric-canvas: #ffffff;
+  --ric-topbar: #ffffff;
+  --ric-sidebar: #f7f7f8;
+  --ric-sidebar-active: #e7e7e9;
   --ric-surface: #ffffff;
-  --ric-surface-subtle: #f5f6f2;
-  --ric-bubble-user: #f2f4f2;
-  --ric-text: #1f2328;
-  --ric-text-secondary: #6b7280;
-  --ric-text-tertiary: #9ca3af;
-  --ric-border: #e7e5da;
-  --ric-divider: #f0efe8;
+  --ric-surface-subtle: #f4f4f5;
+  --ric-bubble-user: #f3f3f4;
+  --ric-text: #111113;
+  --ric-text-secondary: #5f6066;
+  --ric-text-tertiary: #93949b;
+  --ric-border: #e6e6e9;
+  --ric-divider: #efeff1;
   --ric-accent: #0e9f6e;
-  --ric-accent-soft: #ddf3e9;
-  --ric-action-strong: #1f2328;
-  --ric-section-title: #6b7280;
+  --ric-accent-soft: #e3f5ec;
+  --ric-action-strong: #131316;
+  --ric-section-title: #5f6066;
   --ric-danger: #d14343;
-  --ric-warning: #b7791f;
+  --ric-warning: #a8690f;
+
+  /* 005 新增色板变量（architecture §视觉 tokens） */
+  --ric-bg-subtle: #f4f4f5;
+  --ric-hover: #ececee;
+  --ric-active: #e7e7e9;
+  --ric-primary: #131316;
+  --ric-border-soft: #efeff1;
+  --ric-border-strong: #d7d7db;
+  --ric-accent-ink: #0a7353;
+  --ric-glyph-bg: #f0f0f2;
+  --ric-glyph-fg: #3a3b40;
+  --ric-scroll-thumb: #dcdce0;
+
   /* 004 T031：文件面板文字对比度（WCAG AA ≥4.5:1；tertiary 保留占位/禁用语义） */
-  --ric-text-muted: #646b78;
+  --ric-text-muted: #5f6066;
   --ric-warning-text: #8f5d12;
-  --ric-scrollbar-thumb: #c3d8cd;
+  --ric-scrollbar-thumb: #dcdce0;
 
   /* 字体（系统 UI 栈；无外部字体） */
   --ric-font-family:
@@ -44,7 +59,7 @@
   --ric-line-height-body: 1.6;
   --ric-font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
 
-  /* 间距 / 圆角 / 阴影 / 动效 */
+  /* 间距 / 圆角 / 阴影 / 动效（方案 A：控件 8 / 卡片 14 / 气泡 18 / Composer 24 / 模态 16） */
   --ric-space-1: 4px;
   --ric-space-2: 8px;
   --ric-space-3: 12px;
@@ -53,28 +68,40 @@
   --ric-space-6: 24px;
   --ric-space-8: 32px;
   --ric-radius-control: 8px;
-  --ric-radius-card: 12px;
-  --ric-radius-bubble: 16px;
-  --ric-shadow-card: 0 1px 2px rgb(20 24 18 / 4%);
+  --ric-radius-card: 14px;
+  --ric-radius-bubble: 18px;
+  --ric-radius-composer: 24px;
+  --ric-radius-modal: 16px;
+  --ric-shadow-card: 0 1px 2px rgba(16, 17, 20, 0.04);
+  --ric-shadow-composer: 0 14px 34px rgba(16, 17, 20, 0.08), 0 2px 8px rgba(16, 17, 20, 0.04);
+  --ric-shadow-modal: 0 24px 90px rgba(10, 10, 12, 0.24);
   --ric-motion: 160ms ease-out;
+  --ric-motion-fast: 140ms ease-out;
 
-  /* 布局尺寸（FR-034） */
-  --ric-topbar-height: 40px;
-  --ric-sidebar-width: 288px;
+  /* 布局尺寸（FR-036(b)/FR-037；断点矩阵见 contracts/ui-contract.md §2） */
+  --ric-topbar-height: 52px;
+  --ric-sidebar-width: 264px;
   --ric-sidebar-width-min: 240px;
-  --ric-context-width: 340px;
+  --ric-context-width: 320px;
   --ric-context-width-min: 300px;
-  /* 004：工作区文件面板 360–400（architecture §UI/UX 右栏视图） */
+  /* 004：工作区文件面板 360–400（T021/T023 迁移为新 320 文件树列后收口） */
   --ric-context-files-width: 380px;
   --ric-context-files-width-min: 360px;
   --ric-context-files-width-max: 400px;
   --ric-chat-min-width: 640px;
   --ric-sidebar-rail-width: 48px;
-  --ric-context-rail-width: 36px;
+  --ric-context-rail-width: 40px;
+  /* 005 新增布局变量（data-model §1 常量） */
+  --ric-content-max-width: 720px;
+  --ric-file-tree-width: 320px;
+  --ric-preview-width: 560px;
+  --ric-preview-min-width: 360px;
+  --ric-preview-block-width: 1000px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --ric-motion: 0ms;
+    --ric-motion-fast: 0ms;
   }
 }

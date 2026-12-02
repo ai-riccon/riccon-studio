@@ -15,12 +15,14 @@ import { registerWorkspaceIpc, type WorkspaceDialog } from '../workspace'
 
 const EMPTY_STATE: WorkspaceStateView = {
   workspaces: [],
+  scratchWorkspaces: [],
   activeWorkspacePath: null,
   activeSessionByWorkspace: {}
 }
 
 const ADDED_STATE: WorkspaceStateView = {
   workspaces: [{ path: 'D:/ws/a', name: 'a', lastOpenedAt: '2026-12-02T00:00:00.000Z' }],
+  scratchWorkspaces: [],
   activeWorkspacePath: 'D:/ws/a',
   activeSessionByWorkspace: {}
 }
@@ -47,11 +49,15 @@ function makeRegistry(dialog: WorkspaceDialog = makeDialog({ canceled: true, fil
 }
 
 describe('registerWorkspaceIpc', () => {
-  it('registers every 002 workspaces:* contract channel (001 workspaces:list excluded)', () => {
+  it('registers every 002 workspaces:* contract channel (001 list excluded)', () => {
     const { registry } = makeRegistry()
     const registered = new Set(registry.registeredChannels())
     const workspaceChannels = IPC_INVOKE_CHANNELS.filter(
-      (channel) => channel.startsWith('workspaces:') && channel !== 'workspaces:list'
+      (channel) =>
+        channel.startsWith('workspaces:') &&
+        channel !== 'workspaces:list' &&
+        // 005：workspaces:createScratch 已入契约白名单，handler 注册属 T007；届时移除本排除
+        channel !== 'workspaces:createScratch'
     )
     for (const channel of workspaceChannels) {
       expect(registered.has(channel)).toBe(true)

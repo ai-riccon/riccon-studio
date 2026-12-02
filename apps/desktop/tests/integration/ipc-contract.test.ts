@@ -55,6 +55,14 @@ function asRError(value: unknown): RError {
   return value as RError
 }
 
+/**
+ * 005：workspaces:createScratch 已入 shared 契约白名单，preload 桥面增补属 T007；
+ * 桥面覆盖断言暂排除该通道，T007 完成后移除过滤（恢复全量覆盖）。
+ */
+function expectedInvokeChannels(): string[] {
+  return IPC_INVOKE_CHANNELS.filter((channel) => channel !== 'workspaces:createScratch')
+}
+
 beforeAll(async () => {
   userDataDir = await mkdtemp(join(tmpdir(), 'riccon-ipc-contract-'))
 })
@@ -186,7 +194,7 @@ describe('IPC contract integration', () => {
     bridge.onModelsInvalidate(() => undefined)
     bridge.onNavigateFiles(() => undefined)
 
-    expect([...invoked].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
+    expect([...invoked].sort()).toEqual([...expectedInvokeChannels()].sort())
     const eventChannels = new Set(IPC_EVENT_CHANNELS as readonly string[])
     for (const channel of invoked) {
       expect(eventChannels.has(channel)).toBe(false)
@@ -226,6 +234,8 @@ describe('002 chat/workspace IPC registration (T012 assembly smoke)', () => {
     const registry = new IpcRegistry({ handle: (channel) => mounted.push(channel) })
     const emptyState = {
       workspaces: [],
+      // 005：WorkspaceStateView 新增字段（T006 前恒为空列表）
+      scratchWorkspaces: [],
       activeWorkspacePath: null,
       activeSessionByWorkspace: {}
     }
@@ -277,7 +287,10 @@ describe('002 chat/workspace IPC registration (T012 assembly smoke)', () => {
     const expected = IPC_INVOKE_CHANNELS.filter(
       (channel) =>
         channel.startsWith('chat:') ||
-        (channel.startsWith('workspaces:') && channel !== 'workspaces:list')
+        (channel.startsWith('workspaces:') &&
+          channel !== 'workspaces:list' &&
+          // 005：createScratch handler 注册属 T007；届时移除本排除
+          channel !== 'workspaces:createScratch')
     )
     // install 挂载全白名单；注册面仅覆盖本装配的 002 通道
     expect([...mounted].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())

@@ -10,6 +10,7 @@ import type {
   ChatSwitchAgentInput,
   ChatSwitchModelInput,
   CreateCredentialInput,
+  CreateScratchWorkspaceResult,
   CredentialView,
   DeliveryMode,
   MessagePageView,
@@ -66,6 +67,8 @@ const REQUIRED_INVOKE_CHANNELS = [
   'workspaces:remove',
   'workspaces:setActive',
   'workspaces:setActiveSession',
+  // 005 默认临时工作空间
+  'workspaces:createScratch',
   // 002 会话与消息
   'chat:listSessions',
   'chat:createSession',
@@ -171,6 +174,16 @@ describe('IPC payload types (contracts/ipc-contract.md §类型)', () => {
     expectTypeOf<IpcInvokeMap['workspaces:openDialog']['response']>().toEqualTypeOf<
       WorkspaceStateView | null
     >()
+  })
+
+  it('declares the 005 workspaces:createScratch channel (contracts §2)', () => {
+    // request 为 undefined；response 为 { state, workspace }
+    expectTypeOf<IpcInvokeMap['workspaces:createScratch']['request']>().toEqualTypeOf<undefined>()
+    expectTypeOf<IpcInvokeMap['workspaces:createScratch']['response']>().toEqualTypeOf<
+      CreateScratchWorkspaceResult
+    >()
+    expect(isIpcInvokeChannel('workspaces:createScratch')).toBe(true)
+    expect(isIpcEventChannel('workspaces:createScratch')).toBe(false)
   })
 
   it('declares session/message channels with paged response types', () => {

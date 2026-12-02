@@ -15,6 +15,12 @@ import type { RErrorAction, WorkspaceRef } from './engine'
 /** 最近工作空间上限（FR-005）。 */
 export const MAX_WORKSPACES = 10
 
+/**
+ * 005：临时工作空间独立配额（FR-040(e)，ADR-010）。
+ * 超限按 lastOpenedAt 淘汰最旧索引；不删除目录内容；不计入 MAX_WORKSPACES。
+ */
+export const MAX_SCRATCH_WORKSPACES = 20
+
 /** 单条消息附件数量上限（G1 决议）。 */
 export const MAX_ATTACHMENTS = 10
 
@@ -52,11 +58,35 @@ export const MODEL_LIST_PAGE_SIZE = 500
 /* 工作空间与 UI 状态视图                                              */
 /* ------------------------------------------------------------------ */
 
-/** workspaces:getState / 变更类命令响应。 */
+/**
+ * 005：临时工作空间索引条目（data-model §2.1，ADR-010）。
+ * path 必须 resolve 后位于 `<userData>/scratch` 下；scratchId 为 UUID（目录末段）；
+ * 展示名不存于此结构（由会话标题派生，避免标题变更不同步）。
+ */
+export interface ScratchWorkspaceRef {
+  /** 绝对路径；唯一；位于 `<userData>/scratch` 下。 */
+  path: string
+  /** UUID（main 生成）；唯一；目录末段。 */
+  scratchId: string
+  /** ISO 创建时间。 */
+  createdAt: string
+  /** ISO 最近激活/创建时间（排序与淘汰用）。 */
+  lastOpenedAt: string
+}
+
+/** workspaces:getState / 变更类命令响应（005 起含 scratchWorkspaces，旧数据缺失按 []）。 */
 export interface WorkspaceStateView {
   workspaces: WorkspaceRef[]
+  /** 005：临时工作空间（≤MAX_SCRATCH_WORKSPACES，按 lastOpenedAt desc）。 */
+  scratchWorkspaces: ScratchWorkspaceRef[]
   activeWorkspacePath: string | null
   activeSessionByWorkspace: Record<string, string | null>
+}
+
+/** 005：workspaces:createScratch 响应（contracts/ipc-contract.md §2）。 */
+export interface CreateScratchWorkspaceResult {
+  state: WorkspaceStateView
+  workspace: ScratchWorkspaceRef
 }
 
 /* ------------------------------------------------------------------ */

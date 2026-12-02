@@ -193,6 +193,8 @@ export function createWorkspaceService(options: WorkspaceServiceOptions): Worksp
         : null
     return {
       workspaces,
+      // 005：scratch 索引读写/识别由 T006 实现；本批保持既有行为不变（空列表）。
+      scratchWorkspaces: [],
       activeWorkspacePath,
       activeSessionByWorkspace: { ...uiState.activeSessionByWorkspace }
     }
