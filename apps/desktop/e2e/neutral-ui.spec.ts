@@ -314,3 +314,208 @@ test('US1：启动回主页/建议卡填标题/发送创建临时会话/重启�
     mock?.reset()
   }
 })
+
+interface RectLike {
+  width: number
+  left: number
+  right: number
+}
+
+async function measureWorkarea(
+  window: Page
+): Promise<{
+  chat: RectLike
+  preview: RectLike | null
+  tree: RectLike | null
+  sidebar: RectLike | null
+}> {
+  return await window.evaluate(() => {
+    const view = globalThis as unknown as {
+      document: { querySelector(selector: string): Element | null }
+    }
+    const rect = (selector: string): RectLike | null => {
+      const element = view.document.querySelector(selector) as unknown as {
+        getBoundingClientRect(): RectLike
+      } | null
+      if (element === null) {
+        return null
+      }
+      const box = element.getBoundingClientRect()
+      return { width: box.width, left: box.left, right: box.right }
+    }
+    return {
+      chat: rect('[data-testid="chat-column"]') as RectLike,
+      preview: rect('[data-testid="preview-column"]'),
+      tree: rect('[data-testid="file-tree-column"], [data-testid="file-tree-overlay"]'),
+      sidebar: rect('.ric-sidebar')
+    }
+  })
+}
+
+test('US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图', async ({ app, window }) => {
+  const mockServer = mock
+  expect(mockServer).not.toBeNull()
+  const workspace: TempWorkspace = await createTempWorkspace({
+    modelServer: { baseURL: mockServer?.baseURL ?? '' },
+    permissions: [{ action: 'read', resource: '*', effect: 'allow' }]
+  })
+  await workspace.writeFile('README.md', '# US3\npreview line\n')
+  await workspace.writeFile('src/app.ts', 'export const app = 1\n')
+  const workspaceName = path.basename(workspace.path)
+  const workarea = '.ric-workspace'
+
+  try {
+    await waitEngineReady(window)
+    await resizeWindow(app, window, 1920, 1080)
+    expect(
+      await window.evaluate(
+        async (targetPath) =>
+          await (
+            globalThis as unknown as {
+              riccon: { workspaces: { add(input: { path: string }): Promise<unknown> } }
+            }
+          ).riccon.workspaces.add({ path: targetPath }),
+        workspace.path
+      )
+    ).not.toHaveProperty('code')
+    await window.reload({ waitUntil: 'domcontentloaded' })
+    await waitEngineReady(window)
+    await selectWorkspace(window, workspaceName)
+    await waitConnectionSettled(window)
+    await waitModelsLoaded(window)
+
+    // 显式新建会话（四栏截图含会话列）
+    await window.getByRole('button', { name: '新建会话' }).click()
+    await window.getByLabel('会话标题').fill('文件预览')
+    await window.getByRole('button', { name: /确\s*定/ }).click()
+    await expect(window.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+    await expect(window.locator('.ant-modal')).toBeHidden({ timeout: 10_000 })
+
+    // 打开文件面板并选中文件 → 预览独立中栏
+    await window.getByRole('button', { name: '打开工作区文件' }).click()
+    const tree = window.locator('.ric-file-tree').first()
+    await expect(tree).toBeVisible({ timeout: 15_000 })
+    await tree.locator('[data-path="README.md"]').click()
+    await expect(window.getByTestId('preview-column')).toBeVisible()
+    await expect(window.locator('.ric-file-preview')).toContainText('preview line')
+
+    // 1920：四栏（侧栏 264 + 会话≥640 + 预览 560 + 文件树 320）
+    const layout = window.locator(workarea)
+    await expect(layout).toHaveAttribute('data-preview-open', 'true')
+    await expect(layout).toHaveAttribute('data-file-tree-mode', 'column')
+    await expect(window.getByTestId('file-tree-column')).toBeVisible()
+    await expect(window.getByTestId('chat-column')).toBeVisible()
+    const fourColumn = await measureWorkarea(window)
+    // SC-020 误差 ≤1px（Electron 内容缩放下为小数）
+    expect(fourColumn.chat.width).toBeGreaterThanOrEqual(639)
+    expect(fourColumn.preview?.width ?? 0).toBeGreaterThanOrEqual(559)
+    expect(fourColumn.preview?.width ?? 0).toBeLessThanOrEqual(561)
+    expect(fourColumn.tree?.width ?? 0).toBeGreaterThanOrEqual(319)
+    expect(fourColumn.tree?.width ?? 0).toBeLessThanOrEqual(321)
+    expect(fourColumn.sidebar?.width ?? 0).toBeGreaterThanOrEqual(263)
+    expect(fourColumn.sidebar?.width ?? 0).toBeLessThanOrEqual(265)
+    await window.screenshot({
+      path: path.join(screenshotsDir, 'files-1920.png'),
+      scale: 'css'
+    })
+
+    // 1560：收文件树（会话≥736）
+    await resizeWindow(app, window, 1560, 800)
+    await expect(layout).toHaveAttribute('data-file-tree-mode', 'hidden')
+    const at1560 = await measureWorkarea(window)
+    expect(at1560.chat.width).toBeGreaterThanOrEqual(735)
+    expect(at1560.preview?.width ?? 0).toBeGreaterThanOrEqual(559)
+
+    // 1464：会话 640–735
+    await resizeWindow(app, window, 1464, 800)
+    const at1464 = await measureWorkarea(window)
+    expect(at1464.chat.width).toBeGreaterThanOrEqual(639)
+    expect(at1464.chat.width).toBeLessThan(737)
+
+    // 1248：侧栏 48 窄轨
+    await resizeWindow(app, window, 1248, 800)
+    await expect(layout).toHaveAttribute('data-layout-sidebar', 'rail')
+    const at1248 = await measureWorkarea(window)
+    expect(at1248.chat.width).toBeGreaterThanOrEqual(639)
+    expect(at1248.preview?.width ?? 0).toBeGreaterThanOrEqual(559)
+
+    // 1024：侧栏隐藏 + 预览 clamp(360, 1024-640, 560)=384
+    await resizeWindow(app, window, 1024, 768)
+    await expect(layout).toHaveAttribute('data-layout-sidebar', 'hidden')
+    await expect(layout).toHaveAttribute('data-preview-width', '384')
+    const at1024 = await measureWorkarea(window)
+    expect(at1024.chat.width).toBeGreaterThanOrEqual(640)
+
+    // 1280：预览降级态（文件树收起）+ 截图
+    await resizeWindow(app, window, 1280, 800)
+    await expect(layout).toHaveAttribute('data-file-tree-mode', 'hidden')
+    await window.screenshot({
+      path: path.join(screenshotsDir, 'files-1280.png'),
+      scale: 'css'
+    })
+
+    // 覆盖式文件树：打开 → 不遮会话 → 截图 → Esc 关闭且焦点返回触发按钮
+    const toggle = window.getByRole('button', { name: '切换文件树' })
+    await toggle.click()
+    const overlay = window.getByTestId('file-tree-overlay')
+    await expect(overlay).toBeVisible()
+    const overlayRects = await measureWorkarea(window)
+    expect(overlayRects.tree?.width ?? 0).toBeGreaterThanOrEqual(319)
+    expect(overlayRects.tree?.width ?? 0).toBeLessThanOrEqual(321)
+    expect(overlayRects.tree?.left ?? 0).toBeGreaterThanOrEqual(
+      (overlayRects.chat?.right ?? 0) - 1
+    )
+    await window.screenshot({
+      path: path.join(screenshotsDir, 'files-overlay-1280.png'),
+      scale: 'css'
+    })
+    await window.keyboard.press('Escape')
+    await expect(overlay).toHaveCount(0)
+    await expect
+      .poll(
+        async () =>
+          await window.evaluate(() => {
+            const view = globalThis as unknown as {
+              document: { activeElement: { getAttribute(name: string): string | null } | null }
+            }
+            return view.document.activeElement?.getAttribute('aria-label') ?? null
+          }),
+        { timeout: 5_000, intervals: [100] }
+      )
+      .toBe('切换文件树')
+
+    // 重开覆盖树 → 选中另一文件 → 覆盖树关闭且预览刷新
+    await toggle.click()
+    await expect(overlay).toBeVisible()
+    await overlay.locator('[data-path="src"]').click()
+    await overlay.locator('[data-path="src/app.ts"]').click()
+    await expect(overlay).toHaveCount(0)
+    await expect(window.locator('.ric-file-preview')).toContainText('export const app = 1')
+
+    // <1000：预览打开时缩窗 → 自动关闭 + 提示
+    await resizeWindow(app, window, 960, 640)
+    await expect(window.getByText('窗口过窄，预览已关闭')).toBeVisible({ timeout: 10_000 })
+    await expect(layout).toHaveAttribute('data-preview-open', 'false')
+    await expect(window.getByTestId('preview-column')).toHaveCount(0)
+    // 等待自动关闭提示消失，确保截图捕捉「打开被拒绝」提示
+    await expect(window.getByText('窗口过窄，预览已关闭')).toBeHidden({ timeout: 8_000 })
+
+    // <1000 打开预览被拒绝 + 提示（文件面板仍可用）
+    const blockedTree = window.locator('.ric-file-tree').first()
+    await expect(blockedTree).toBeVisible({ timeout: 15_000 })
+    await blockedTree.locator('[data-path="README.md"]').click()
+    await expect(window.getByText('窗口过窄，请扩大窗口后再打开预览')).toBeVisible({
+      timeout: 10_000
+    })
+    await expect(window.getByTestId('preview-column')).toHaveCount(0)
+    // 等待 toast 入场动画完成后再截图（避免 opacity 过渡期）
+    await window.waitForTimeout(350)
+    await window.screenshot({
+      path: path.join(screenshotsDir, 'preview-blocked-960.png'),
+      scale: 'css'
+    })
+  } finally {
+    mock?.reset()
+    await workspace.cleanup()
+  }
+})

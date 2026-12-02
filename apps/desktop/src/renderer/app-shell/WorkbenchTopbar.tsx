@@ -1,12 +1,12 @@
 import { FolderOpenOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
 import { Button, Tooltip } from 'antd'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import type { SessionRunStatus } from '@riccon/shared'
 
 /**
- * 005 T008 工作台顶栏（FR-036(c)、contracts/ui-contract.md §3）：
- * 仅面包屑（工作空间 / 会话）+ 会话状态胶囊 + 面板开关；品牌/引擎/设置移至侧栏。
- * 侧栏收起时在顶栏左侧提供「展开侧栏」入口（键盘可达）。
+ * 005 工作台顶栏（FR-036(c)、contracts/ui-contract.md §3；T042 运行计时）：
+ * 仅面包屑（工作空间 / 会话）+ 会话状态胶囊（圆点 + 文案 + 计时）+ 面板开关；
+ * 品牌/引擎/设置移至侧栏。侧栏收起时提供「展开侧栏」入口（键盘可达）。
  */
 
 export interface WorkbenchBreadcrumb {
@@ -16,8 +16,8 @@ export interface WorkbenchBreadcrumb {
 
 export interface WorkbenchSessionStatus {
   status: SessionRunStatus
-  /** 运行中计时文案（可选；由上层按需提供）。 */
-  elapsedLabel?: string
+  /** 运行开始时间（busy/retry 计时；缺省不显示计时）。 */
+  startedAt?: number
 }
 
 export interface WorkbenchTopbarProps {
@@ -27,6 +27,11 @@ export interface WorkbenchTopbarProps {
   onToggleFiles?: () => void
   sidePanelView: 'context' | 'files'
   sessionStatus?: WorkbenchSessionStatus | null
+  /** 面板开关自定义文案/按下态（预览态「切换文件树」）。 */
+  panelToggleLabel?: string
+  panelTogglePressed?: boolean
+  /** 触发按钮引用（覆盖树关闭后焦点返回）。 */
+  panelToggleRef?: React.Ref<HTMLElement>
 }
 
 const STATUS_TEXT: Record<SessionRunStatus, string> = {
@@ -35,10 +40,40 @@ const STATUS_TEXT: Record<SessionRunStatus, string> = {
   retry: '重试中'
 }
 
+/** 运行计时（原型口径：`XmYYs`，如 1m09s）。 */
+export function formatElapsed(milliseconds: number): string {
+  const totalSeconds = Number.isFinite(milliseconds)
+    ? Math.max(0, Math.floor(milliseconds / 1000))
+    : 0
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${minutes}m${String(seconds).padStart(2, '0')}s`
+}
+
 export default function WorkbenchTopbar(props: WorkbenchTopbarProps): React.JSX.Element {
   const status = props.sessionStatus ?? null
+  const running = status !== null && (status.status === 'busy' || status.status === 'retry')
+  const [now, setNow] = useState<number>(() => Date.now())
+
+  useEffect(() => {
+    if (!running || status?.startedAt === undefined) {
+      return
+    }
+    setNow(Date.now())
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [running, status?.startedAt])
+
+  const elapsedLabel =
+    running && status?.startedAt !== undefined
+      ? formatElapsed(now - status.startedAt)
+      : undefined
+
   const filesLabel =
-    props.sidePanelView === 'files' ? '切换到上下文面板' : '打开工作区文件'
+    props.panelToggleLabel ??
+    (props.sidePanelView === 'files' ? '切换到上下文面板' : '打开工作区文件')
+  const pressed = props.panelTogglePressed ?? props.sidePanelView === 'files'
+
   return (
     <header className="ric-topbar ric-workbench-topbar" data-testid="workbench-topbar">
       <div className="ric-topbar__left">
@@ -78,17 +113,18 @@ export default function WorkbenchTopbar(props: WorkbenchTopbarProps): React.JSX.
             role="status"
           >
             {STATUS_TEXT[status.status]}
-            {status.elapsedLabel !== undefined ? ` · ${status.elapsedLabel}` : ''}
+            {elapsedLabel !== undefined ? ` · ${elapsedLabel}` : ''}
           </span>
         ) : null}
         {props.onToggleFiles !== undefined ? (
           <Tooltip title={filesLabel}>
             <Button
+              ref={props.panelToggleRef as React.Ref<HTMLButtonElement>}
               size="small"
               type="text"
               icon={<FolderOpenOutlined />}
               aria-label={filesLabel}
-              aria-pressed={props.sidePanelView === 'files'}
+              aria-pressed={pressed}
               onClick={props.onToggleFiles}
             />
           </Tooltip>

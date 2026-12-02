@@ -76,7 +76,7 @@
 - [X] T019 [US2] 上下文面板样式：`apps/desktop/src/renderer/context-panel/ContextPanel.tsx`/`UsageCard.tsx`（分区/紧凑行/状态 chip；scratch 来源显示「临时工作空间」）＋测试
 - [X] T020 [US2] 视觉回归更新：`apps/desktop/src/renderer/sessions/__tests__/visual.test.tsx` 选择器/断言更新；新增/更新 `neutral-ui.spec.ts` US2 会话截图 `chat-1280.png`（含权限卡/工具卡/Composer 状态）；仅跑受影响单测与定向 E2E
 - [X] T041 [US2] 修正 B3 视觉偏差：`AppShell.tsx` 外层改为「侧栏全高 + 主区列（52px 顶栏 + workarea）」，顶栏不横跨侧栏；侧栏头部加品牌 R mark；`home/suggestions.ts` 与 i18n 主页副标题/卡描述对齐 A-home 原型；更新 app-shell/home 测试与 `home-1280.png`（1280×800）
-- [ ] T042 [US2] 顶栏运行计时与聊天 720 列：`WorkbenchTopbar` busy 计时（`0m00s`，App 传 busy/startedAt 或内部过渡计时）；`.ric-chat` 会话线程/Composer/权限区 max-width 720 居中；更新 app-shell/styles/visual/neutral-ui 断言与 `chat-1280.png`（1280×800，无 PII）
+- [X] T042 [US2] 顶栏运行计时与聊天 720 列：`WorkbenchTopbar` busy 计时（`0m00s`，App 传 busy/startedAt 或内部过渡计时）；`.ric-chat` 会话线程/Composer/权限区 max-width 720 居中；更新 app-shell/styles/visual/neutral-ui 断言与 `chat-1280.png`（1280×800，无 PII）
 
 **Checkpoint**: US2 可独立演示（视觉基线一致）
 
@@ -88,11 +88,11 @@
 
 **Independent Test**: 1920 四栏、1560/1464/1280/1024 实测；1280 覆盖树；960 拦截；1280 预览降级截图
 
-- [ ] T021 [US3] 预览中栏与状态栏：`apps/desktop/src/renderer/files/FilePreview.tsx`（路径/体积/修改时间/刷新/复制绝对路径/外部打开/关闭；代码区；底部语言/编码/换行/只读；图片/二进制显示类型与只读）＋`files/format.ts`（`detectLanguage`/`detectEol`/`previewStatusMeta`，字段见 `data-model.md` §4.4）＋单测 `files/__tests__/preview-status.test.tsx`
-- [ ] T022 [US3] 四栏布局与覆盖树：`apps/desktop/src/renderer/app-shell/AppShell.tsx`（预览列 560、会话保持挂载、<1784 覆盖树、<1000 守门/缩窗自动关闭、data-*）＋布局测试 `app-shell/__tests__/layout.test.ts` 扩展
-- [ ] T023 [US3] 文件面板/预览编排：`apps/desktop/src/renderer/files/FilePanel.tsx`（320/行高 29）、`files/useFiles.ts`（openFile 前置 `canPreview`；缩窗关闭协调）＋测试 `files/__tests__/file-panel.test.tsx`/`use-files.test.ts`
-- [ ] T024 [US3] 四栏/断点 E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US3 段（1920 四栏、1560/1464/1280/1024、覆盖树 Esc、<1000 拦截、1280 降级）＋截图 `files-1920.png`/`files-1280.png`/`files-overlay-1280.png`/`preview-blocked-960.png`；仅跑 `--grep "US3"`
-- [ ] T025 [US3] 既有文件测试更新：`apps/desktop/e2e/file-panel.spec.ts` 与 `us7-ui-ux.spec.ts` 的预览/顶栏断言更新（预览可见、树覆盖、data-*），仅跑受影响 spec；声明非削弱
+- [X] T021 [US3] 预览中栏与状态栏：`apps/desktop/src/renderer/files/FilePreview.tsx`（路径/体积/修改时间/刷新/复制绝对路径/外部打开/关闭；代码区；底部语言/编码/换行/只读；图片/二进制显示类型与只读）＋`files/format.ts`（`detectLanguage`/`detectEol`/`previewStatusMeta`，字段见 `data-model.md` §4.4）＋单测 `files/__tests__/preview-status.test.tsx`
+- [X] T022 [US3] 四栏布局与覆盖树：`apps/desktop/src/renderer/app-shell/AppShell.tsx`（预览列 560、会话保持挂载、<1784 覆盖树、<1000 守门/缩窗自动关闭、data-*）＋布局测试 `app-shell/__tests__/layout.test.ts` 扩展
+- [X] T023 [US3] 文件面板/预览编排：`apps/desktop/src/renderer/files/FilePanel.tsx`（320/行高 29）、`files/useFiles.ts`（openFile 前置 `canPreview`；缩窗关闭协调）＋测试 `files/__tests__/file-panel.test.tsx`/`use-files.test.ts`
+- [X] T024 [US3] 四栏/断点 E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US3 段（1920 四栏、1560/1464/1280/1024、覆盖树 Esc、<1000 拦截、1280 降级）＋截图 `files-1920.png`/`files-1280.png`/`files-overlay-1280.png`/`preview-blocked-960.png`；仅跑 `--grep "US3"`
+- [X] T025 [US3] 既有文件测试更新：`apps/desktop/e2e/file-panel.spec.ts` 与 `us7-ui-ux.spec.ts` 的预览/顶栏断言更新（预览可见、树覆盖、data-*），仅跑受影响 spec；声明非削弱
 
 **Checkpoint**: US3 可独立演示（四栏与降级）
 

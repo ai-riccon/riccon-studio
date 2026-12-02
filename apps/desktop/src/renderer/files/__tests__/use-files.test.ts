@@ -479,6 +479,40 @@ describe('files controller — open file preview', () => {
     expect(controller.getPreviewState()).toEqual(createInitialFilePreviewState())
   })
 
+  it('blocks preview below 1000px via canPreview and notifies (T023)', async () => {
+    const read = vi.fn(async () => textPreview('src/hello.ts'))
+    const onPreviewBlocked = vi.fn()
+    const controller = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws',
+      canPreview: () => false,
+      onPreviewBlocked
+    })
+
+    controller.openFile(file('src/hello.ts'))
+    await flush()
+    expect(onPreviewBlocked).toHaveBeenCalledTimes(1)
+    expect(read).not.toHaveBeenCalled()
+    expect(controller.getPreviewState().status).toBe('idle')
+    // 未选中/未记录目标（拒绝打开）
+    expect(controller.getState().selectedPath).toBeNull()
+    expect(controller.getPreviewState().target).toBeNull()
+  })
+
+  it('opens preview when canPreview allows it', async () => {
+    const read = vi.fn(async () => textPreview('src/hello.ts'))
+    const controller = createFilesController({
+      list: emptyList(),
+      read,
+      directory: 'D:/ws',
+      canPreview: () => true
+    })
+    controller.openFile(file('src/hello.ts'))
+    await flush()
+    expect(controller.getPreviewState().status).toBe('ready')
+  })
+
   it('loads a text preview, selects the file and records the target', async () => {
     const read = vi.fn(async () => textPreview('src/hello.ts'))
     const controller = createFilesController({

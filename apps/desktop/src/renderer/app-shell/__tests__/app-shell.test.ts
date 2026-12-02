@@ -122,21 +122,58 @@ describe('AppShell — three-pane skeleton', () => {
     expect(render()).not.toContain('aria-label="打开工作区文件"')
   })
 
-  it('keeps the chat mounted but hidden while a file preview is active (T017)', () => {
+  it('keeps the chat visible beside the preview column (T022)', () => {
     const html = render({
       chat: React.createElement('span', null, 'SLOT-CHAT'),
       previewActive: true,
-      filePreview: React.createElement('span', null, 'SLOT-PREVIEW')
+      filePreview: React.createElement('span', null, 'SLOT-PREVIEW'),
+      onToggleFiles: () => undefined
     })
     expect(html).toContain('SLOT-CHAT')
-    expect(html).toMatch(/class="ric-chat__body" hidden=""/)
     expect(html).toContain('SLOT-PREVIEW')
+    // 会话列不再 hidden（FR-037(a)）
+    expect(html).not.toContain('hidden=""')
+    expect(html).toContain('data-testid="preview-column"')
     expect(html).toContain('aria-label="文件预览"')
-    // T017：返回/面包屑等头部动作由 FilePreview 承载，容器不再渲染重复头部
-    expect(html).not.toContain('ric-chat__preview-header')
+    expect(html).toContain('data-preview-open="true"')
+    expect(html).toContain('data-preview-width="560"')
+    // 1280 预览态：侧栏 rail + 文件树 hidden（可覆盖）
+    expect(html).toContain('data-layout-sidebar="rail"')
+    expect(html).toContain('data-file-tree-mode="hidden"')
+    expect(html).toContain('aria-label="切换文件树"')
+    // 预览态右栏不渲染上下文面板（FR-037(f)）
+    expect(html).not.toContain('aria-label="上下文面板"')
   })
 
-  it('integrates the FilePreview header and actions in the central canvas (T017)', () => {
+  it('renders the four-column file tree at >=1784 (T022)', () => {
+    const g = globalThis as { innerWidth?: number }
+    const previous = g.innerWidth
+    g.innerWidth = 1920
+    let html: string
+    try {
+      html = render({
+        chat: React.createElement('span', null, 'SLOT-CHAT'),
+        previewActive: true,
+        filePreview: React.createElement('span', null, 'SLOT-PREVIEW'),
+        files: React.createElement('span', null, 'SLOT-FILES')
+      })
+    } finally {
+      if (previous === undefined) {
+        delete g.innerWidth
+      } else {
+        g.innerWidth = previous
+      }
+    }
+    expect(html).toContain('data-file-tree-mode="column"')
+    expect(html).toContain('data-testid="file-tree-column"')
+    expect(html).toContain('SLOT-FILES')
+    expect(html).toContain('SLOT-CHAT')
+    expect(html).toContain('data-layout-sidebar="full"')
+    // 文件树列已常驻 → 顶栏不显示覆盖树开关
+    expect(html).not.toContain('aria-label="切换文件树"')
+  })
+
+  it('integrates the FilePreview header and actions in the preview column (T021)', () => {
     const preview: FileTextPreview = {
       path: 'src/hello.ts',
       name: 'hello.ts',
@@ -159,17 +196,18 @@ describe('AppShell — three-pane skeleton', () => {
           requestSeq: 1
         },
         localActions: true,
-        onBack: () => undefined,
+        onClose: () => undefined,
         onRefresh: () => undefined,
         onCopyPath: () => undefined,
-        onCopyRelativePath: () => undefined,
         onOpenWithSystem: () => undefined
       })
     })
-    expect(html).toMatch(/class="ric-chat__body" hidden=""/)
+    expect(html).not.toContain('hidden=""')
     expect(html).toContain('ric-file-preview')
-    expect(html).toContain('aria-label="返回对话"')
+    expect(html).toContain('aria-label="关闭预览"')
     expect(html).toContain('aria-label="复制路径"')
+    expect(html).toContain('aria-label="用系统应用打开"')
+    expect(html).toContain('data-testid="preview-statusbar"')
     expect(html).toContain('src')
     expect(html).toContain('hello.ts')
     expect(html).toContain('export const hello = 1')
@@ -179,7 +217,7 @@ describe('AppShell — three-pane skeleton', () => {
     const html = render({ filePreview: React.createElement('span', null, 'SLOT-PREVIEW') })
     expect(html).not.toContain('SLOT-PREVIEW')
     expect(html).not.toContain('aria-label="文件预览"')
-    expect(html).not.toContain('hidden=""')
+    expect(html).not.toContain('data-testid="preview-column"')
   })
 })
 
@@ -264,6 +302,14 @@ describe('AppShell — 005 skeleton (T008)', () => {
     expect(html).toMatch(/class="ric-context" data-open="false"/)
   })
 
+  it('shows the running elapsed timer on the session pill (T042)', () => {
+    const html = render({
+      sessionStatus: { status: 'busy', startedAt: Date.now() - 69_000 }
+    })
+    expect(html).toContain('运行中 · ')
+    expect(html).toMatch(/运行中 · \d+m\d{2}s/)
+  })
+
   it('lays out a full-height sidebar beside a main column (T041)', () => {
     const html = render()
     expect(html).toContain('ric-main')
@@ -285,11 +331,11 @@ describe('styles.css — layout contract', () => {
     expect(stylesCss).toContain('var(--ric-canvas)')
     expect(stylesCss).toContain('var(--ric-sidebar-width)')
     expect(stylesCss).toContain('var(--ric-context-width)')
-    // 004 T009：文件面板 360–400 与中央预览主视图
-    expect(stylesCss).toContain('var(--ric-context-files-width)')
+    // 005 T023：文件树固定 320（004 的 360–400 band 已迁移）
+    expect(stylesCss).toContain('var(--ric-file-tree-width)')
     expect(stylesCss).toContain('.ric-context--files')
     expect(stylesCss).toContain('.ric-chat__preview')
-    expect(stylesCss).toContain('.ric-chat__body[hidden]')
+    expect(stylesCss).toContain('.ric-file-tree-overlay')
     // T048①：1024–1279 折叠由 data-open + 窄轨入口实现（不再依赖 1279 媒体查询）
     expect(stylesCss).toMatch(/\.ric-context\[data-open='false'\]/)
     expect(stylesCss).toContain('var(--ric-context-rail-width)')

@@ -133,13 +133,12 @@ describe('styles.css accessibility/responsive contract', () => {
     expect(css).toContain('::-webkit-scrollbar-thumb')
   })
 
-  it('declares the 360–400 files panel width band (004 T009)', async () => {
+  it('declares the 320px file tree width (005 T023 migration)', async () => {
     const tokens = await readFile(new URL('../../theme/tokens.css', import.meta.url), 'utf8')
-    expect(tokens).toContain('--ric-context-files-width: 380px')
-    expect(tokens).toContain('--ric-context-files-width-min: 360px')
-    expect(tokens).toContain('--ric-context-files-width-max: 400px')
+    expect(tokens).toContain('--ric-file-tree-width: 320px;')
+    // 004 的 380/360/400 band 已移除
+    expect(tokens).not.toContain('--ric-context-files-width')
     const css = await readFile(STYLES_CSS, 'utf8')
-    expect(css).toMatch(/\.ric-context--files\s*{[^}]*--ric-context-files-width-min/s)
-    expect(css).toMatch(/\.ric-context--files\s*{[^}]*--ric-context-files-width-max/s)
+    expect(css).toMatch(/\.ric-context--files\s*{[^}]*var\(--ric-file-tree-width\)/s)
   })
 })

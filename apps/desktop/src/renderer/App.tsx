@@ -103,6 +103,10 @@ export default function App(): JSX.Element {
   const [chatRefreshToken, setChatRefreshToken] = useState(0)
   const [composerAttachments, setComposerAttachments] = useState<AttachmentRef[]>([])
   const refreshDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** 005 T022：文件选择令牌（+1 → AppShell 关闭覆盖式文件树）。 */
+  const [treeOverlayCloseToken, setTreeOverlayCloseToken] = useState(0)
+  /** 005 T042：运行中计时起点（busy/retry 时由顶栏格式化）。 */
+  const [busyStartedAt, setBusyStartedAt] = useState<number | null>(null)
   /** 005：主页模型目录/默认模型（只读 chip 与「无启用模型」引导）。 */
   const [homeModels, setHomeModels] = useState<ModelView[]>([])
   const [homeDefaultModel, setHomeDefaultModel] = useState<{
@@ -130,10 +134,17 @@ export default function App(): JSX.Element {
   const workspacePathsRef = useRef<string[]>([])
   workspacePathsRef.current = workspacePaths
   const previousConnectionStatusRef = useRef<string | null>(null)
-  /** 004 T013：文件面板树加载编排（仅文件视图可见时加载；工作空间切换重置）。 */
+  /** 004 T013：文件面板树加载编排（文件视图可见或预览打开时加载；工作空间切换重置）。 */
   const filesView = useFiles({
     directory: workspacePath,
-    active: sidePanelView === 'files'
+    active: sidePanelView === 'files',
+    canPreview: () => {
+      const width = (globalThis as { innerWidth?: number }).innerWidth
+      return typeof width !== 'number' || width >= 1000
+    },
+    onPreviewBlocked: () => {
+      void message.warning(zhCN.layout.previewBlocked)
+    }
   })
   /** 004 T017：预览状态驱动中央画布主视图；关闭后对话画布恢复（保持挂载 → 滚动位置保留）。 */
   const filePreviewState = filesView.previewState
@@ -831,6 +842,15 @@ export default function App(): JSX.Element {
   const busy =
     activeSession !== null &&
     (activeSession.status === 'busy' || activeSession.status === 'retry')
+
+  // 005 T042：运行中计时起点（顶栏胶囊显示 0m00s 起）
+  useEffect(() => {
+    if (busy) {
+      setBusyStartedAt((previous) => previous ?? Date.now())
+    } else {
+      setBusyStartedAt(null)
+    }
+  }, [busy])
   const liveOverlays =
     activeSessionID === null
       ? []
@@ -910,8 +930,20 @@ export default function App(): JSX.Element {
           workspace: workspaceName,
           session: activeSession !== null ? actions.sessionTitle(activeSession) : null
         }}
-        sessionStatus={activeSession !== null ? { status: activeSession.status } : null}
+        sessionStatus={
+          activeSession !== null
+            ? {
+                status: activeSession.status,
+                ...(busyStartedAt !== null ? { startedAt: busyStartedAt } : {})
+              }
+            : null
+        }
         isHome={activeSession === null}
+        onPreviewTooNarrow={() => {
+          filesView.closePreview()
+          void message.warning(zhCN.layout.previewClosed)
+        }}
+        treeOverlayCloseToken={treeOverlayCloseToken}
         workspaceCard={workspaceCard}
         sidePanelView={sidePanelView}
         onToggleFiles={() => {
@@ -923,13 +955,10 @@ export default function App(): JSX.Element {
             <FilePreview
               state={filePreviewState}
               localActions={localFileActions}
-              onBack={filesView.closePreview}
+              onClose={filesView.closePreview}
               onRefresh={filesView.refreshPreview}
               onCopyPath={() => {
                 void copyPreviewPath(false)
-              }}
-              onCopyRelativePath={() => {
-                void copyPreviewPath(true)
               }}
               onOpenWithSystem={() => {
                 void openPreviewWithSystem()
@@ -943,7 +972,11 @@ export default function App(): JSX.Element {
             workspacePath={workspacePath}
             onRefresh={filesView.refresh}
             onToggleExpand={filesView.toggleExpand}
-            onSelect={filesView.openFile}
+            onSelect={(entry) => {
+              filesView.openFile(entry)
+              // 005 T022：选中文件后关闭覆盖式文件树（四栏列/右侧面板不受影响）
+              setTreeOverlayCloseToken((token) => token + 1)
+            }}
             onQueryChange={filesView.setQuery}
             localActions={localFileActions}
             onFileAction={(action, entry) => {

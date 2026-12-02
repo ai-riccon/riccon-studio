@@ -51,10 +51,9 @@ function render(overrides: Partial<FilePreviewProps> = {}): string {
   const props: FilePreviewProps = {
     state: readyState(TEXT),
     localActions: true,
-    onBack: () => undefined,
+    onClose: () => undefined,
     onRefresh: () => undefined,
     onCopyPath: () => undefined,
-    onCopyRelativePath: () => undefined,
     onOpenWithSystem: () => undefined,
     ...overrides
   }
@@ -182,20 +181,30 @@ describe('FilePreview — binary and too-large states', () => {
     expect(html).toContain('图片超过 10MB，暂不支持预览')
     expect(html).toContain('image/png')
     expect(html).not.toContain('用系统应用打开')
-    // 复制路径在外部模式仍可用
+    // 005 T021：复制绝对路径在外部模式仍可用；相对路径复制移至树/右键菜单
     expect(html).toContain('aria-label="复制路径"')
-    expect(html).toContain('aria-label="复制相对路径"')
+    expect(html).not.toContain('aria-label="复制相对路径"')
+    // 非文本状态栏：类型 + 只读（无编码/换行）
+    expect(html).toContain('data-testid="preview-statusbar"')
+    expect(html).toContain('只读')
   })
 })
 
 describe('FilePreview — actions and lifecycle states', () => {
-  it('offers back/refresh/copy and the local system-open action', () => {
+  it('offers close/refresh/copy-absolute and the local system-open action', () => {
     const html = render()
-    expect(html).toContain('aria-label="返回对话"')
+    expect(html).toContain('aria-label="关闭预览"')
     expect(html).toContain('aria-label="刷新"')
     expect(html).toContain('aria-label="复制路径"')
-    expect(html).toContain('aria-label="复制相对路径"')
     expect(html).toContain('aria-label="用系统应用打开"')
+    // 相对路径复制不在预览头保留（FR-037(d)）
+    expect(html).not.toContain('aria-label="复制相对路径"')
+    // 文本状态栏：语言/编码/换行/只读
+    expect(html).toContain('data-testid="preview-statusbar"')
+    expect(html).toContain('TypeScript')
+    expect(html).toContain('UTF-8')
+    expect(html).toContain('LF')
+    expect(html).toContain('只读')
   })
 
   it('renders a loading state with the pending target breadcrumb', () => {

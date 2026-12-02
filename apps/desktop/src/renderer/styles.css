@@ -366,11 +366,11 @@ body {
   min-width: var(--ric-context-rail-width);
 }
 
-/* 004 T009：右栏「工作区文件」视图宽度 360–400 */
+/* 005 T023：文件树/面板固定 320（原 004 的 360–400 band 已迁移） */
 .ric-context--files {
-  width: var(--ric-context-files-width);
-  min-width: var(--ric-context-files-width-min);
-  max-width: var(--ric-context-files-width-max);
+  width: var(--ric-file-tree-width);
+  min-width: var(--ric-file-tree-width);
+  max-width: var(--ric-file-tree-width);
 }
 
 /* 折叠态窄轨：保留可见展开入口（T048①，1024/960 可手动展开） */
@@ -3023,4 +3023,186 @@ body {
   font-size: 11.5px;
   font-weight: 500;
   color: var(--ric-text-tertiary);
+}
+
+/* ------------------------------------------------------------------ */
+/* 005 T022/T023/T042：四栏预览 / 文件树 320 / 覆盖树 / 720 列          */
+/* ------------------------------------------------------------------ */
+
+/* 侧栏模式（full / rail / hidden）——border 计入宽度，保证断点数学（会话 ≥640/736） */
+.ric-sidebar,
+.ric-context,
+.ric-chat__preview {
+  box-sizing: border-box;
+}
+
+.ric-sidebar[data-mode='rail'] {
+  width: var(--ric-sidebar-rail-width);
+  min-width: var(--ric-sidebar-rail-width);
+}
+
+.ric-sidebar[data-mode='hidden'] {
+  width: 0;
+  min-width: 0;
+  border-right: 0;
+  overflow: hidden;
+  transition: none;
+}
+
+.ric-sidebar[data-mode='hidden'] > * {
+  display: none;
+}
+
+/* 四栏：会话列保持可见且 ≥640（布局数学由 layout.ts 保证） */
+.ric-workspace[data-preview-open='true'] .ric-chat {
+  min-width: var(--ric-chat-min-width);
+}
+
+/* 005 T042：会话线程/权限区/Composer max-width 720 居中 */
+.ric-messages__plain,
+.ric-messages__inner {
+  max-width: var(--ric-content-max-width);
+}
+
+.ric-permissions {
+  width: 100%;
+  max-width: var(--ric-content-max-width);
+  margin: 14px auto 0;
+  padding: 0;
+}
+
+.ric-composer {
+  width: calc(100% - 48px);
+  max-width: var(--ric-content-max-width);
+  margin: 8px auto 16px;
+}
+
+/* 预览列（独立中栏；不隐藏会话） */
+.ric-chat__preview {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ric-surface);
+  border-left: 1px solid var(--ric-divider);
+  container-type: inline-size;
+}
+
+.ric-file-preview__header {
+  height: 52px;
+  gap: 10px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--ric-divider);
+}
+
+.ric-file-preview__meta {
+  font-size: 11.5px;
+  color: var(--ric-text-secondary);
+  white-space: nowrap;
+}
+
+.ric-file-preview__statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 16px;
+  border-top: 1px solid var(--ric-divider);
+  color: var(--ric-text-secondary);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 覆盖式文件树：覆盖预览右侧 320，不遮会话；Esc/外点关闭 */
+.ric-file-tree-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: var(--ric-file-tree-width);
+  background: var(--ric-surface);
+  border-left: 1px solid var(--ric-border);
+  box-shadow: -8px 0 24px rgb(16 17 20 / 10%);
+}
+
+.ric-file-tree-overlay:focus-visible {
+  outline: 2px solid var(--ric-accent);
+  outline-offset: -2px;
+}
+
+.ric-file-tree-overlay__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--ric-divider);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ric-file-tree-overlay__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+}
+
+.ric-file-tree-column .ric-context__body {
+  padding: 8px 10px;
+}
+
+/* 005 T023：文件树/面板 320、行高 29、选中 pill */
+.ric-files {
+  gap: 8px;
+}
+
+.ric-files__toolbar .ant-input-affix-wrapper {
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: var(--ric-surface-subtle);
+  box-shadow: none;
+}
+
+.ric-files__toolbar .ant-input-affix-wrapper:focus-within {
+  box-shadow: 0 0 0 2px var(--ric-accent-soft);
+}
+
+.ric-file-tree .ant-tree .ant-tree-node-content-wrapper {
+  min-height: 29px;
+  line-height: 29px;
+  border-radius: 8px;
+}
+
+.ric-file-tree .ant-tree .ant-tree-node-content-wrapper:hover {
+  background: var(--ric-hover);
+}
+
+.ric-file-tree .ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected {
+  background: var(--ric-active);
+  color: var(--ric-text);
+}
+
+.ric-file-tree__row {
+  height: 29px;
+}
+
+.ric-file-search__row {
+  height: 29px;
+  border-radius: 8px;
+}
+
+.ric-file-search__row:hover {
+  background: var(--ric-hover);
+}
+
+.ric-file-search__row[data-selected='true'] {
+  background: var(--ric-active);
 }

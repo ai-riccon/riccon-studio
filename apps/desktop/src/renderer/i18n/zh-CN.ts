@@ -201,6 +201,7 @@ export const zhCN = {
     reveal: '在文件资源管理器中显示',
     openWithSystem: '用系统应用打开',
     backToChat: '返回对话',
+    closePreview: '关闭预览',
     previewTitle: '文件预览',
     previewLoading: '正在加载预览…',
     previewError: '预览失败',
