@@ -136,3 +136,9 @@
 - 审计窗口纪律：派发后 lead 零提交；台账会话 ID 在报告落盘后补记。
 - 已知关注：files-1024 非预览文件面板聊天 440px（002 chat min 640 旧基线）/真实工作空间来源路径 PII/无显式回主页/遗留同目录多会话/`.qoder` 临时目录。
 - 下一步：等待 auditor 报告（supervise 回调或 read/wait 核查）。
+
+## 2026-12-03 02:55 converge-verify — R1 Tasks appended（T044–T047）
+- 审计：会话 `6e4f9985-c10e-50f0-ac22-7d4a92068dcf`；HEAD `dbd51c8`；报告 `.sdd/features/005-neutral-minimal-ui/converge-report.md` R1；探针 `acceptance/audit/converge-probes/`；提交 `c282716`（docs-only，产品 HEAD 未变）。
+- 发现：T044 HIGH 设置模态焦点/Esc（两入口均需先点内部）；T045 HIGH scratch 内新建会话复用当前目录（1 索引/2 会话）；T046 HIGH 预览态手动展开侧栏 1280→1464/1024→1288 横向溢出；T047 MEDIUM 无工作空间新建会话静默无操作。
+- 判定接受；关注项 ①–⑤ 均判非规格违规（UX 观察/旧数据/范围外）。lead 核验报告/探针与 audit HEAD 一致。
+- 下一步：新开 builder B9 修复 T044–T047（幂等号 005-B9）→ 接续原 auditor 会话 R2。
