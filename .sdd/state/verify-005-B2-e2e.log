@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 e2e\us1-workspace-sessions.spec.ts:162:1 › US1：重启恢复活动工作空间与会话列表、不自动打开会话、归档状态持久 (6.2s)
+  ok 2 e2e\us7-ui-ux.spec.ts:194:1 › US7：三档截图/关键状态/键盘焦点/Esc/对比度 (16.9s)
+
+  2 passed (23.6s)

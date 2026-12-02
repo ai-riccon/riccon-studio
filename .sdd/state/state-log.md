@@ -121,3 +121,10 @@
 - 范围：T006–T010（scratch 服务/IPC+preload/D2 恢复/AppShell 顶栏骨架/启动回主页/scratch 聚合 hook）。
 - 档位：L0 + L1 全量（基线 854）+ L2 ipc-contract+workspace-session + E2E us7/us1 重启定向；不跑全套。
 - 下一步：等待回调 → lead 核验（D2 恢复、L1/L2/E2E、勾选、范围）→ B3。
+
+## 2026-12-03 00:30 verify — B2 核验通过
+- 证据：B2 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B2.md`；commit `4d49b55`（代码/测试/tasks）+ `d645add`（报告/skill-runs）；工作树干净。
+- Lead 独立复跑：L0 typecheck/lint PASS；L1 **884/884**（desktop 797 + shared 87；日志 `.sdd/state/verify-005-B2.log`）；L2 ipc-contract+workspace-session **9/9**；E2E us7 **1/1（16.9s）** + us1 重启 **1/1（6.2s）**（日志 `.sdd/state/verify-005-B2-e2e.log`；002 截图副作用已 restore，0 diff）。
+- D2 已恢复：3 处全通道断言移除排除并覆盖 createScratch；`.sdd` 事实源/spec/plan/data-model/contracts 零修改。
+- 新风险：D1 scratch 目录缺失清理归 T028；D3 ChatHeader 组件暂留待 T020；D4 顶栏计时接线归 T015/T017；D5 运行期工作空间选中仍沿用 002。
+- 下一步：派发 B3（T011–T015，幂等号 005-B3）。
