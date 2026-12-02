@@ -97,3 +97,8 @@
 - 真实 Skill 调用 `/speckit-analyze`（hooks no-op；check-prerequisites -RequireSpec -RequireTasks ok）；报告落盘 `.sdd/features/005-neutral-minimal-ui/analyze-report.md`。
 - G3 前自检修正 F1–F6：字段引用（HomeSuggestion/SettingsModalState/PreviewStatusMeta/CreateScratchResult）、T020 顺序、T030 去重、T039 职责、ChatHeader/图片状态栏/深色预留/长文本/素材断言任务增补；最终 0 CRITICAL/0 HIGH/0 MEDIUM，覆盖率 100%（12 需求/40 任务）。
 - 下一步：首批前基线（L0/L1）→ MCP 新开 spec-builder 派发 B1（T001–T005）。
+
+## 2026-12-03 00:01 baseline — 005 首批前基线
+- L0：`npm run typecheck` PASS、`npm run lint` PASS（head 9b8c913）。
+- L1：desktop 746/746 + shared 84/84 = **830/830**（89 test files）；原始输出 `.sdd/state/baseline-005-2026-12-02.log`。
+- 下一步：MCP 新开 spec-builder 派发 B1（T001–T005，幂等号 005-B1）。
