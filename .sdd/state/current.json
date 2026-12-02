@@ -1,49 +1,24 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T01:45:00+08:00",
+  "updated_at": "2026-12-02T09:37:00+08:00",
   "active": {
     "kind": "feature",
     "id": "002-workspace-chat-core",
     "feature_dir": "specs/002-workspace-chat-core",
-    "branch": "002-workspace-chat-core",
-    "phase": "gate3",
-    "gate": "Converge R2 **Converged** @bcee4bb；终局 L3 516/517（1 skipped）、L4 build+probe 813ms+pack --dir 674MB+产物运行 1952ms、L5 001+002 21/21；验收 FR 16/16 + SC 9/9（25/25 PASS）；UX 0C/0H/1M/3L；截图 36 张/2.62MB；tasks 52/52",
-    "next": "门③：向用户提交评审摘要与材料链接，等待明确「通过」→ 按 R-GIT-03 本地合并 master 并删除分支"
+    "branch": "master",
+    "phase": "delivered",
+    "gate": "门③通过并交付（Converged R2 @bcee4bb；L3 516/517、L4 build+probe+pack+产物运行、L5 21/21；验收 25/25；UX 0C/0H/1M/3L）",
+    "next": "用户新开会话选择下一特性（003/004/005）；新会话读 current.json 恢复，需新开 builder 会话（R-SES-02）"
   },
-  "head": "95255b0",
-  "baseline": { "tier": "L0+L1+L2", "passed": 192, "total": 193, "at": "2026-12-02T01:45:00+08:00", "head": "9073816", "note": "002 实现基线：L0 typecheck+lint PASS；L1 179/179（19 files）；L2 13 passed + 1 skipped（5 files）；L3/L5 终局 auditor" },
+  "head": "bcee4bb",
+  "baseline": { "tier": "L3+L4+L5", "passed": 516, "total": 517, "at": "2026-12-02T06:18:00+08:00", "head": "bcee4bb", "note": "002 终局：L3 516/517（1 skipped）；L4 build+probe 813ms+pack --dir 674MB+产物运行 1952ms；L5 001+002 21/21；Converged R2" },
   "sessions": [
-    { "role": "builder", "sessionId": "031d16fd-3518-5ac9-a310-f799845bd0c0", "ref": "spec-builder: 002/converge-fix #B13", "feature": "002-workspace-chat-core", "phase": "converge-fix", "batches": 13, "status": "idle", "last_batch": "002-B13 (T050-T052) 核验通过" },
-    { "role": "auditor", "sessionId": "57ec7257-da5a-5e8c-ab0e-a11e2e20a2ef", "ref": "spec-auditor: 002/converge #R2", "feature": "002-workspace-chat-core", "phase": "converge", "batches": 2, "status": "idle", "last_batch": "R2 Converged + 验收 + L3/L4/L5" }
+    { "role": "builder", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null },
+    { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
   ],
   "decisions": [
-    { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）；002 实现阶段需新开 builder 会话（R-SES-02 不同特性）" },
-    { "date": "2026-12-02", "gate": "G1", "type": "machine", "text": "002 clarify 5 问全部事实源代答：编号冲突修正（FR-030~032/SC-013~016 回写 .sdd）；重连快照=列表+当前会话消息+待处理权限+运行状态；归档用「已归档」筛选；重启恢复上次空间+会话；附件默认 10 个/20MB 无类型白名单" },
-    { "date": "2026-12-02", "gate": "G2", "type": "machine", "text": "002 checklist 40/40 通过；回源补强：生成中默认 queue、跨工作空间权限角标、非法载荷容错、模型/Agent 范围声明；无用户豁免" },
-    { "date": "2026-12-02", "gate": "门②修改", "type": "user", "text": "UI/UX 参照 Qoder 桌面版：全局视觉基线；暖纸浅色；三栏（右栏=002 上下文：概览/权限/工具活动/附件/来源）；Qoder 风格+riccon 品牌，不使用 Qoder 素材；仅浅色，深色 tokens 预留" },
-    { "date": "2026-12-02", "gate": "门②", "type": "user", "text": "门②通过（含 Qoder 参照 UI/UX 修订）；进入 tasks → G3 analyze → 基线 → 分批实现" },
-    { "date": "2026-12-02", "gate": "converge R2", "type": "machine", "text": "Converge R2 Converged @bcee4bb；L3 516/517、L4 build+probe+pack+产物运行、L5 21/21；验收 25/25；UX 0C/0H/1M/3L（MEDIUM=右栏消息计数不一致，backlog；LOW=错误重复/横幅文案/工具错误折叠）" }
+    { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）" },
+    { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "002-workspace-chat-core 交付完成（Converged R2，审计 HEAD bcee4bb，合并待 finalize）；后续特性需新开会话与新 builder（R-SES-02）" }
   ],
-  "risk_watch": [
-    "002 converge 必查：SSE 无重放 → 事件+快照刷新兜底（events store 单点收敛）",
-    "002 前置：L2/E2E 需 fetch-engine 产物（resources/engine/win32-x64/opencode.exe v2.4.3）+ Electron 已下载",
-    "002 环境：用户既有 opencode 进程基线 6 个，禁止误杀；独立 userData/XDG/RICCON_ENGINE_PORT",
-    "002 参考实现：riccon-demo（D:/Development/opencode-demo）会话/消息/权限/事件转发为最小参考，但需按 spec 全新实现",
-    "002 G1 引擎事实：SDK 提供 permission.request.list + permission.saved.list/update/remove；message.list 支持 limit/cursor；session.list 支持 search/archived/directory；session.prompt files 仅 uri（无客户端限制）；SSE 无重放",
-    "002 E2E spike：2.4.3 实测 session.idle 不触发，生成终态用 session.execution.succeeded/failed/interrupted；mock provider 配置可用（providers/package/baseURL），provider 注册约 1s 预热；shell 工具 action=shell",
-    "002 UI/UX 验收：Qoder 实窗为参照（暖纸/三栏/扁平消息/右栏分区）；证据=1280/1024/960 截图 + 关键状态 + UX checklist 0C/0H；不复制 Qoder logo/素材；3 档响应式与对比度/焦点为评审重点",
-    "002 B1 风险：L4 仅 build（无 Electron 启动探针/打包 smoke）→ converge 必查；tool 事件 2.4.3 不含工具名 → name 占位 + message.updated 补齐（FR-010 终态必须有名）；RErrorCode 扩展在 B2 T007",
-    "002 B2 实现假设：message.list desc 的 cursor.next 作为更早页（T021 真实引擎验证）；permission.request.list 无 createdAt → 快照 0/UI 不展示；session 快照无 retry 详情 → 实时 status 修正；main/chat 尚未装配（T012）→ L4 运行时加载 converge 必查",
-    "002 B3 注意：chat:refresh activeSession 仅首屏 50 → T016 增加 getSession 回退；事件桥 disconnected→connected 与 reconnected 双路径刷新 → T034；未引用 renderer/app-shell/App.tsx 删除 → T045；L4 运行时/打包 smoke 与真实引擎事件桥端到端 converge 必查",
-    "002 B4 事实：2.4.3 session.list 未传 archived 时返回全部 → gateway 默认 archived=false 已修正；session.get 删除后为纯文本 not found → 映射 CHAT_SESSION_NOT_FOUND；重启恢复在引擎 ready 后补做；US1 E2E 经 preload workspaces:add 注入目录、其余走真实 UI；L5 终局需重跑 001+002 全套",
-    "002 B5 事实：message.list cursor 不能与 order 同传；首屏 desc、后续仅 cursor，cursor.next=更早页已实测；message.updated 采用整快照刷新（120ms 防抖，无单条 get 通道）→ 高频流式性能 converge 观察；cursor.previous 未使用；1000 条种子仍归 T043",
-    "002 B6 事项：E2E 附件注入仅 process.defaultApp=true + env，打包环境关闭；queue/steer 按文本收敛（同文本并发按到达顺序匹配，YAGNI）；builder 尾部清理系统临时目录被沙箱拒绝（非产品路径），遗留空目录 %TEMP%/riccon-e2e-workspace-QtYPI1 不影响仓库/用户数据",
-    "002 B7 事项：权限页签为 renderer 本地 activeKey（SettingsTab IPC 未扩，不影响功能）；SC-014 E2E 预热后 <1s，结构性时延未单独埋点；always 规则 resource 由引擎推导（如 echo *），UI 原样展示；引擎注入长 system/synthetic 文本 → T045 评估折叠；2 个空临时目录被 OS 占用",
-    "002 B8 事项：连接刷新双路径（reconnected / disconnected→connected）+ activeSession 非首屏水合补入；无 activeSession 时 ConnectionBanner 仅占位（converge 可复核无会话断线）；主题仅 light token 收口，视觉组件/右栏留 B9；1 个空临时目录被 OS 占用",
-    "002 B9 截图审阅（lead）：暖纸三栏/权限卡/错误卡良好；4 项缺陷 → T048：① 1024/960 右栏折叠后无展开入口（CSS display:none 隐藏 toggle）；② 引擎注入长 system/synthetic 文本铺满消息区；③ 1280-empty 出现“引擎未连接”与顶栏“引擎就绪”矛盾（disconnected 文案未结合 engine 状态）；④ 滚动条过重；另空态截图含新建 Modal（证据质量问题，auditor 重拍）",
-    "002 B10 核验：T048 截图修复已确认（右栏窄轨可展开/长 system 折叠/横幅文案/细滚动条）；1000 条 import 实测 837/874ms、打开 38/47ms；全 002 E2E 独立首轮 6/8：US1 EBUSY 清理 flake 1 次 + US1 status-locator strict-mode（ConnectionBanner role=status 与顶栏重复）→ T045 修复；US5 首轮一次性横幅超时（builder 复跑通过，converge 观察）；builder 再次出现“操作未获得授权”（系统临时目录/进程清理，非产品路径）",
-    "002 B11/001 E2E 阻塞：001 `us1-shell-engine.spec.ts` 仍断言 `.app-shell__header/__home/__footer`，002 已换 `.ric-*` 三栏壳 → 实测失败（1 failed + 3 did not run）；新增 T049/B12 更新选择器（重启计数断言改为引擎就绪+PID 变化，非削弱）；001 覆盖不得删除",
-    "002 预收敛（lead）：tasks 49/49；001 E2E 13/13；002 E2E 8/8（US6-long import 880ms/打开 54ms）；L1 420+69、L2 20+1、L4 build；审计窗口开始后 lead 不得提交（状态已在派发前提交）；converge 需终局 L3+L4 pack smoke+L5（001+002）",
-    "002 门③已知非阻断：UX MEDIUM #1 右栏「消息 N 条」与聊天区可见消息计数不一致（协议消息/窗口加载时序），建议 backlog；LOW #2 引擎失败三处提示重复、#3 重连横幅未写“事件流”、#4 工具错误需滚动；NSIS 未构建（--dir 打包+产物运行已覆盖；投产前补签名/NSIS）"
-  ]
+  "risk_watch": []
 }
