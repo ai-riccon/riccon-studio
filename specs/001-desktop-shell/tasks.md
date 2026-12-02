@@ -152,7 +152,7 @@ description: "Task list for 001-desktop-shell"
 - [x] T037 引擎更新安装与回滚完成后自动重启引擎（等待就绪并刷新运行版本，失败给出可读原因）并补充 L2/E2E 断言 per FR-003 / US2/AC2 (partial)
 - [x] T038 外部 server 模式下灰置引擎更新检查/安装/回滚入口并显示原因说明；后端 update:check 在 external 模式返回可读不可用 per FR-004 (partial)
 - [x] T039 补齐客户端更新安装步骤（下载完成后按用户确认执行 quitAndInstall/退出安装，进度与文案同步）并补充单测 per FR-019 (partial)
-- [x] T040 外部 server 连通测试校验 opencode 服务身份与版本兼容（非 opencode 或版本不兼容返回可读原因）并补充测试 per SC-006 / Edge Case (partial)
+- [x] T040 外部 server 连通测试校验 opencode 服务身份与版本兼容（非 opencode 或版本不兼容返回可读原因）并补充测试 per SC-006（spec-local：外部 server）/ Edge Case (partial)
 - [x] T041 将 official 更新源占位 URL 替换为可配置/真实来源（或明确“官方源未配置”提示与文档），保证默认通道可诊断 per FR-003 / FR-019 (partial)
 - [x] T042 打包 smoke 覆盖 NSIS 安装包（electron-builder --win 安装包 + 启动/卸载探针）或经用户批准调整 T035 口径 per T035 (partial)
 - [x] T043 切换 external 模式前检查未完成引擎更新任务并拒绝（data-model 校验规则）并补充单测 per plan: data-model 校验规则 (missing)
