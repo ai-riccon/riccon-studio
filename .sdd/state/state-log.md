@@ -185,3 +185,11 @@
 - 范围：T031–T035（设置模态/Provider 行式/侧栏齿轮+菜单入口/设置 E2E/视觉与 us8 更新）。
 - 验证：L0 + L1 全量（基线 923）+ E2E neutral-ui US5 + us8 + us7 定向；构建先行；不跑全套。
 - 下一步：等待回调 → lead 核验（模态/两入口/小窗/Provider 认证一次/PII/L1/E2E）→ B8。
+
+## 2026-12-03 02:22 verify — B7 核验通过（含菜单设置项缺口 T043）
+- 证据：B7 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B7.md`；commit `7319087` + `ade1dd4`。
+- Lead 独立复跑：L0 PASS；L1 **924/924**（desktop 837 + shared 87）；E2E neutral-ui US5 **1/1**、us8 **9/9**、us7 **1/1**（日志 `.sdd/state/verify-005-B7*.log`；002/003 截图与 performance 已恢复/移出仓库）。
+- 截图：settings-1280 1280×800，无 PII；目视设置模态 1024×640、六项左导航、Provider 行式（认证方式一次）。
+- 缺口：应用菜单无独立「设置」项（D3 暂用「关于」）→ T043（B8）；嵌套 dialog role → T036。
+- 权限事件：B7 批量删除 003 截图被宿主安全策略拒绝（R-MCP-03），改用移出仓库临时目录，无产品影响。
+- 下一步：派发 B8（T036–T040 + T043；幂等号 005-B8）。

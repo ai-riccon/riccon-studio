@@ -139,6 +139,7 @@
 - [ ] T038 性能证据：布局重算/scratch 聚合测量，输出 `.sdd/features/005-neutral-minimal-ui/acceptance/performance.json`（≤16ms/≤2s 目标；本地引擎基线）
 - [ ] T039 验收证据治理：最终截图集（home/chat/settings 1280、chat 上下文展开版（非用户目录）、files 1920、files 1280 降级、overlay/blocked）尺寸/PII 校验；`.sdd/features/005-neutral-minimal-ui/acceptance/screenshots/` 入库与清单 manifest（acceptance-matrix 由 auditor 终审生成）
 - [ ] T040 L4 与文档：`npm run build -w @riccon/desktop` + Electron 启动探针（隔离 XDG）+ `typecheck`/`lint`；README 特性范围/旅程数同步（如适用）
+- [ ] T043 [US5] 应用菜单独立「设置」入口：`apps/desktop/src/main/menu/app-menu.ts` 新增顶层「设置」菜单项（无快捷键，点击 `onSettings` → `app:navigateSettings`），保留「关于」；更新菜单单测与 `neutral-ui.spec.ts` US5 菜单入口（由「关于」改为「设置」）；重跑 US5 定向
 
 ---
 
@@ -163,13 +164,13 @@
 |---|---|
 | FR-036 | T003/T008/T015/T016/T017/T018/T019/T020/T036/T041/T042 |
 | FR-037 | T004/T021/T022/T023/T024/T025/T037 |
-| FR-038 | T031/T032/T033/T034/T035 |
+| FR-038 | T031/T032/T033/T034/T035/T043 |
 | FR-039 | T009/T011/T012/T013/T014/T018/T041/T042 |
 | FR-040 | T006/T007/T010/T026/T027/T028/T029/T030 |
 | FR-041 | T015/T016/T017/T018/T019/T020/T021/T023/T031/T032/T036/T041 |
 | SC-019 | T020/T024/T036/T039 |
 | SC-020 | T022/T024/T037 |
-| SC-021 | T031/T032/T033/T034/T035 |
+| SC-021 | T031/T032/T033/T034/T035/T043 |
 | SC-022 | T011/T012/T013/T014/T026/T027/T028/T029/T038 |
 | NFR-013 | T003/T036 |
 | NFR-014 | T004/T022/T024/T037 |
@@ -185,13 +186,13 @@
 | B5 | T021–T025 + T042 | US3 四栏/预览/断点/E2E + 顶栏计时/720 列 |
 | B6 | T026–T030 | US4 scratch UI/边界 + US5 起步 |
 | B7 | T031–T035 | US5 设置模态/Provider/入口/E2E |
-| B8 | T036–T040 | Polish：a11y/响应式/性能/PII/L4 |
+| B8 | T036–T040 + T043 | Polish：a11y/响应式/性能/PII/L4 + 菜单设置项 |
 
 ## Dependencies & Execution Order
 
 - Setup（T001–T005）→ Foundational（T006–T010）：类型/契约先于服务；主题/布局先于壳层。
 - US1（T011–T014）依赖 T008–T010；US2（T015–T020）依赖 T008/T003；US3（T021–T025）依赖 T004/T008/T021；US4（T026–T030）依赖 T006/T009/T015/T016；US5（T031–T035）依赖 T008/T009。
-- Polish（T036–T040）依赖全部用户故事。
+- Polish（T036–T040 + T043）依赖全部用户故事。
 - 每批结束 L1 全量 + L2 闭包；E2E 仅受影响 spec；**全套 E2E 仅 converge 终局一次**。
 
 ## Notes
