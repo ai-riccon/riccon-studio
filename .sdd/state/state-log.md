@@ -142,3 +142,9 @@
 - 发现：T044 HIGH 设置模态焦点/Esc（两入口均需先点内部）；T045 HIGH scratch 内新建会话复用当前目录（1 索引/2 会话）；T046 HIGH 预览态手动展开侧栏 1280→1464/1024→1288 横向溢出；T047 MEDIUM 无工作空间新建会话静默无操作。
 - 判定接受；关注项 ①–⑤ 均判非规格违规（UX 观察/旧数据/范围外）。lead 核验报告/探针与 audit HEAD 一致。
 - 下一步：新开 builder B9 修复 T044–T047（幂等号 005-B9）→ 接续原 auditor 会话 R2。
+
+## 2026-12-03 02:57 implement-dispatch — B9 converge-fix 派发（新开 builder 会话）
+- 会话：`7c928204-d55d-5c99-abb5-982d7f7b19d8`（spec-builder，MCP 新开，supervise）；幂等号 `005-B9`；开工 HEAD `b858a1e`。
+- 范围：T044 设置焦点/Esc、T045 scratch 新建独立目录、T046 预览态展开溢出、T047 无工作空间新建禁用。
+- 验证：L0 + L1 全量（基线 925）+ L2 ipc-contract/workspace-session + E2E neutral-ui 8 + us7 定向；构建先行；不跑全套。
+- 下一步：等待回调 → lead 核验 → 接续 auditor `6e4f9985` 执行 R2。
