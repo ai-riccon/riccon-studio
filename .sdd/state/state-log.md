@@ -67,3 +67,8 @@
 ## 2026-12-02 23:48 specify — 005 spec 落盘
 - 真实 Skill 调用 `/speckit-specify`（hooks no-op；resolve-template ok）；`specs/005-neutral-minimal-ui/spec.md`（US1–US5、FR-036~041 子项、SC-019~022、Edge/Assumptions/Out of Scope）与 `checklists/requirements.md`（16/16）落盘；`.specify/feature.json` 钉住 005。
 - 下一步：G1 `/speckit-clarify`（≤5 问；事实源可答者代答并记录依据）。
+
+## 2026-12-02 23:49 clarify — G1 完成（5 问代答）
+- 真实 Skill 调用 `/speckit-clarify`（hooks no-op；check-prerequisites ok）；5 问全部由事实源代答并记录依据：<1000 缩窗自动关闭预览、scratch 配额 20、scratch 聚合按 updatedAt 降序、设置模态 max-height 内部滚动、主页无模型禁用发送+引导。
+- 更新 spec：Clarifications、FR-037(g)/FR-038(a)/FR-039(f)/FR-040(b)(e)、Edge Cases、SC-020/021/022、Assumptions；requirements checklist 16/16 保持。
+- 下一步：`/speckit-plan`（技术约束/测试标准/架构/ADR 细化）。
