@@ -51,6 +51,89 @@ describe('FilePanel — shell and toolbar', () => {
   })
 })
 
+describe('FilePanel — search view (T020)', () => {
+  const MATCHES: FileEntryView[] = [
+    { path: 'many/match-a.txt', name: 'match-a.txt', type: 'file' },
+    { path: 'src/nested/match-b.ts', name: 'match-b.ts', type: 'file' }
+  ]
+
+  it('replaces the tree with flat relative-path results', () => {
+    const html = render({
+      view: makeView({
+        mode: 'search',
+        query: 'match',
+        searchResults: MATCHES,
+        selectedPath: 'many/match-a.txt'
+      })
+    })
+    expect(html).toContain('aria-label="搜索结果"')
+    expect(html).toContain('data-path="many/match-a.txt"')
+    expect(html).toContain('data-path="src/nested/match-b.ts"')
+    expect(html).toContain('data-selected="true"')
+    expect(html).not.toContain('class="ric-file-tree"')
+  })
+
+  it('shows the over-limit hint when results are truncated', () => {
+    const html = render({
+      view: makeView({
+        mode: 'search',
+        query: 'match',
+        searchResults: MATCHES,
+        searchTruncated: true
+      })
+    })
+    expect(html).toContain('仅显示前 50 条，请细化关键词')
+  })
+
+  it('shows the empty-result guidance', () => {
+    const html = render({
+      view: makeView({ mode: 'search', query: 'zzz', searchResults: [] })
+    })
+    expect(html).toContain('无匹配文件')
+    expect(html).toContain('尝试其他关键词，或清空筛选恢复文件树')
+    expect(html).not.toContain('ric-file-search')
+  })
+
+  it('shows a non-blocking spinner while the initial search is pending', () => {
+    const html = render({
+      view: makeView({
+        mode: 'search',
+        query: 'needle',
+        searching: true,
+        searchResults: []
+      })
+    })
+    expect(html).toContain('正在搜索…')
+    expect(html).toContain('aria-busy="true"')
+  })
+
+  it('keeps previous results visible while a newer query is in flight', () => {
+    const html = render({
+      view: makeView({
+        mode: 'search',
+        query: 'match-x',
+        searching: true,
+        searchResults: MATCHES
+      })
+    })
+    expect(html).toContain('data-path="many/match-a.txt"')
+    expect(html).toContain('aria-busy="true"')
+  })
+
+  it('shows the search error with a retry action', () => {
+    const html = render({
+      view: makeView({
+        mode: 'search',
+        query: 'match',
+        error: { code: 'FILE_ENGINE_UNAVAILABLE', message: '引擎不可用' }
+      })
+    })
+    expect(html).toContain('搜索文件失败')
+    expect(html).toContain('引擎不可用')
+    expect(html).toMatch(/重\s*试/)
+  })
+})
+
 describe('FilePanel — loading/empty/error states', () => {
   it('shows a loading state while the root directory is pending', () => {
     const html = render({ view: makeView({ loadingPaths: [''] }) })

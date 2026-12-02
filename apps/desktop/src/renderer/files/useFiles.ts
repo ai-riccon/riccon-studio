@@ -2,6 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import {
   isRError,
   type FileEntryView,
+  type FileFindResult,
   type FileImageMime,
   type FileListResult,
   type FilePreviewView,
@@ -17,9 +18,16 @@ import { filterVisibleEntries } from './FileTree'
  * - 工作空间切换重置（清空缓存/展开/选中/错误）；手动刷新重载根目录
  * - T016 预览生命周期：status/target/preview/error/requestSeq；打开/刷新/关闭；
  *   过期响应丢弃；图片 Blob URL 在关闭/切换/刷新/工作空间变化时回收
+ * - T019 搜索编排：300ms 防抖、≥1 字符（去空白）、请求版本号丢弃过期响应；
+ *   结果替换树（mode='search'）、清空恢复树；失败复用 error + 刷新重试
  * - 会话内内存状态，不持久化
  * 控制器与 React 解耦（createFilesController），供 node 环境单测；useFiles 仅为订阅壳。
  */
+
+/** 搜索防抖窗口（design-decisions Q13）。 */
+export const SEARCH_DEBOUNCE_MS = 300
+/** 搜索结果上限（contracts/ipc-contract.md files:find；数据模型 FileFindResult）。 */
+export const SEARCH_RESULT_LIMIT = 50
 
 export interface FilePanelState {
   /** 树视图 / 搜索视图（US3 T019 接通搜索；B3 恒为 tree）。 */
@@ -36,6 +44,8 @@ export interface FilePanelState {
   searchResults: FileEntryView[]
   /** 搜索结果是否超过上限（US3 接通）。 */
   searchTruncated: boolean
+  /** 搜索请求进行中（含 300ms 防抖窗口；T020 细 spinner 不遮罩）。 */
+  searching: boolean
   /** 选中文件相对路径。 */
   selectedPath: string | null
   /** 当前错误（加载失败；null 表示无错误）。 */
@@ -51,6 +61,7 @@ export function createInitialFilePanelState(): FilePanelState {
     query: '',
     searchResults: [],
     searchTruncated: false,
+    searching: false,
     selectedPath: null,
     error: null
   }
@@ -105,6 +116,17 @@ export interface FilesReadApi {
   read(input: FilesReadInput): Promise<FilePreviewView | RError>
 }
 
+export interface FilesFindInput {
+  directory: string
+  query: string
+  limit?: number
+}
+
+/** files:find 的最小依赖面（preload 桥或测试 fake）。 */
+export interface FilesFindApi {
+  find(input: FilesFindInput): Promise<FileFindResult | RError>
+}
+
 export type CreateObjectUrl = (bytes: Uint8Array, mime: FileImageMime) => string
 export type RevokeObjectUrl = (url: string) => void
 
@@ -132,6 +154,8 @@ function defaultObjectUrlApi(): {
 export interface FilesControllerOptions {
   list: FilesListApi['list']
   read?: FilesReadApi['read']
+  /** 文件名搜索（files:find）；缺省时搜索以 INTERNAL 错误呈现。 */
+  find?: FilesFindApi['find']
   /** 初始工作空间绝对路径（null=无活动工作空间）。 */
   directory?: string | null
   /** 测试注入 Blob URL 工厂（缺省使用 globalThis.URL/Blob）。 */
@@ -165,6 +189,7 @@ export interface FilesController {
 
 const LOAD_ERROR_FALLBACK: RError = { code: 'INTERNAL', message: '加载文件失败' }
 const PREVIEW_ERROR_FALLBACK: RError = { code: 'INTERNAL', message: '预览失败' }
+const SEARCH_ERROR_FALLBACK: RError = { code: 'INTERNAL', message: '搜索文件失败' }
 
 export function createFilesController(options: FilesControllerOptions): FilesController {
   let directory: string | null = options.directory ?? null
@@ -175,6 +200,9 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
   const listeners = new Set<() => void>()
   let state = createInitialFilePanelState()
   let preview = createInitialFilePreviewState()
+  /** 防抖定时器与搜索请求版本号（版本变化即丢弃在途响应）。 */
+  let searchTimer: ReturnType<typeof setTimeout> | null = null
+  let searchVersion = 0
   const defaults = defaultObjectUrlApi()
   const createObjectUrl = options.createObjectUrl ?? defaults.create
   const revokeObjectUrl = options.revokeObjectUrl ?? defaults.revoke
@@ -199,6 +227,80 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
     if (preview.imageUrl !== null) {
       revokeObjectUrl?.(preview.imageUrl)
     }
+  }
+
+  const cancelPendingSearch = (): void => {
+    if (searchTimer !== null) {
+      clearTimeout(searchTimer)
+      searchTimer = null
+    }
+  }
+
+  /** 执行 files:find；版本号/代际任一过期即丢弃响应（含错误）。 */
+  const runSearch = async (
+    targetDirectory: string,
+    rawQuery: string,
+    version: number,
+    requestGeneration: number
+  ): Promise<void> => {
+    const isCurrent = (): boolean =>
+      version === searchVersion && requestGeneration === generation
+    const find = options.find
+    if (find === undefined) {
+      if (isCurrent()) {
+        patch({ searching: false, error: SEARCH_ERROR_FALLBACK })
+      }
+      return
+    }
+    try {
+      const result = await find({
+        directory: targetDirectory,
+        query: rawQuery.trim(),
+        limit: SEARCH_RESULT_LIMIT
+      })
+      if (!isCurrent()) {
+        return
+      }
+      if (isRError(result)) {
+        patch({ searching: false, error: result })
+        return
+      }
+      patch({
+        searching: false,
+        error: null,
+        // 隐藏规则与排序为客户端展示口径（backend 已过滤；research R2 不二次改写匹配语义）
+        searchResults: filterVisibleEntries(result.entries),
+        searchTruncated: result.truncated
+      })
+    } catch (caught) {
+      if (!isCurrent()) {
+        return
+      }
+      patch({
+        searching: false,
+        error: isRError(caught) ? caught : SEARCH_ERROR_FALLBACK
+      })
+    }
+  }
+
+  /** 进入搜索视图并调度（防抖或立即，刷新重试走立即）。 */
+  const beginSearch = (query: string, immediate: boolean): void => {
+    if (directory === null) {
+      return
+    }
+    cancelPendingSearch()
+    const version = ++searchVersion
+    const requestGeneration = generation
+    const targetDirectory = directory
+    patch({ mode: 'search', searching: true, error: null })
+    if (immediate) {
+      void runSearch(targetDirectory, query, version, requestGeneration)
+      return
+    }
+    searchTimer = setTimeout(() => {
+      searchTimer = null
+      void runSearch(targetDirectory, query, version, requestGeneration)
+    }, SEARCH_DEBOUNCE_MS)
   }
 
   const isPreviewCurrent = (seq: number, requestGeneration: number): boolean =>
@@ -364,6 +466,8 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
       directory = next
       generation += 1
       requestSeq.clear()
+      cancelPendingSearch()
+      searchVersion += 1
       resetPreview()
       reset()
       if (active && directory !== null) {
@@ -385,10 +489,16 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
       }
       generation += 1
       requestSeq.clear()
+      cancelPendingSearch()
+      searchVersion += 1
+      // 搜索视图刷新 = 重载根目录 + 立即重跑当前搜索（搜索失败重试复用同一路径）
+      const wasSearching = state.mode === 'search' && state.query.trim().length > 0
+      const preservedQuery = state.query
       state = {
         ...createInitialFilePanelState(),
-        query: state.query,
-        selectedPath: state.selectedPath
+        query: preservedQuery,
+        selectedPath: state.selectedPath,
+        mode: wasSearching ? 'search' : 'tree'
       }
       const previewTarget = preview.target
       if (previewTarget !== null) {
@@ -410,6 +520,9 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
         notify()
       }
       loadRoot()
+      if (wasSearching) {
+        beginSearch(preservedQuery, true)
+      }
     },
     toggleExpand: (path) => {
       if (state.expandedPaths.includes(path)) {
@@ -450,8 +563,33 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
       startPreview(target)
     },
     setQuery: (query) => {
-      // US3 T019 在此触发防抖搜索与 mode 切换；B3 仅保持输入受控。
-      patch({ query })
+      const trimmed = query.trim()
+      if (trimmed.length === 0) {
+        // 清空恢复树视图；作废在途搜索与防抖定时器
+        cancelPendingSearch()
+        searchVersion += 1
+        patch({
+          query,
+          mode: 'tree',
+          searchResults: [],
+          searchTruncated: false,
+          searching: false,
+          error: null
+        })
+        if (
+          directory !== null &&
+          state.childrenByPath[''] === undefined &&
+          !state.loadingPaths.includes('')
+        ) {
+          // 搜索失败可能掩盖了根目录加载错误；恢复树时若根层从未成功加载则重试
+          loadRoot()
+        }
+        return
+      }
+      if (query !== state.query) {
+        patch({ query })
+      }
+      beginSearch(query, false)
     }
   }
 }
@@ -476,9 +614,9 @@ export interface UseFilesResult {
 }
 
 /** preload 桥（renderer 唯一通信入口）；经 globalThis 取用以便测试 tsconfig 无 DOM lib。 */
-function bridgeFilesApi(): FilesListApi & FilesReadApi {
+function bridgeFilesApi(): FilesListApi & FilesReadApi & FilesFindApi {
   const holder = globalThis as unknown as {
-    riccon?: { files?: FilesListApi & FilesReadApi }
+    riccon?: { files?: FilesListApi & FilesReadApi & FilesFindApi }
   }
   const files = holder.riccon?.files
   if (files === undefined) {
@@ -494,6 +632,7 @@ export function useFiles(options: UseFilesOptions): UseFilesResult {
       createFilesController({
         list: (input) => bridgeFilesApi().list(input),
         read: (input) => bridgeFilesApi().read(input),
+        find: (input) => bridgeFilesApi().find(input),
         directory: null
       }),
     // 控制器生命周期 = 组件生命周期；工作空间/可见性经 setDirectory/setActive 同步

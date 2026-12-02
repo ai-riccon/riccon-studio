@@ -382,6 +382,71 @@ body {
   min-height: 0;
 }
 
+.ric-files__search-spinner {
+  font-size: 11px;
+  color: var(--ric-text-tertiary);
+}
+
+/* 004 T020：搜索视图（平铺相对路径替换树；超限提示；细 spinner 不遮罩） */
+.ric-file-search {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ric-space-1);
+  min-height: 0;
+}
+
+.ric-file-search__notice {
+  flex: none;
+  padding: var(--ric-space-1) var(--ric-space-2);
+  border-left: 2px solid var(--ric-warning);
+  border-radius: var(--ric-radius-control);
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  font-size: 12px;
+}
+
+.ric-file-search__list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ric-file-search__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 var(--ric-space-2);
+  border: 0;
+  border-radius: var(--ric-radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ric-font-size-sidebar);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ric-file-search__row:hover {
+  background: var(--ric-surface-subtle);
+}
+
+.ric-file-search__row[data-selected='true'] {
+  background: var(--ric-accent-soft);
+  font-weight: 600;
+}
+
+.ric-file-search__path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .ric-file-tree {
   flex: 1;
   min-height: 0;

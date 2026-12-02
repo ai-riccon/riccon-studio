@@ -1,18 +1,28 @@
-import { ReloadOutlined, SearchOutlined } from '@ant-design/icons'
+import {
+  CodeOutlined,
+  FileImageOutlined,
+  FileOutlined,
+  FileTextOutlined,
+  FolderOutlined,
+  LoadingOutlined,
+  ReloadOutlined,
+  SearchOutlined
+} from '@ant-design/icons'
 import { Alert, Button, Input } from 'antd'
 import React from 'react'
 import type { FileEntryView } from '@riccon/shared'
 import { zhCN } from '../i18n/zh-CN'
 import EmptyState from '../sessions/EmptyState'
-import FileTree from './FileTree'
+import FileTree, { fileIconKind, type FileIconKind } from './FileTree'
 import type { FilePanelState } from './useFiles'
 
 /**
- * 004 T012 右栏「工作区文件」面板壳（FR-016；design-decisions Q1/Q13/Q19）：
+ * 004 T012/T020 右栏「工作区文件」面板壳（FR-016；design-decisions Q12/Q13/Q19）：
  * - 标题（视觉标题由 AppShell 面板头承载；此处 h2 仅供可访问性）+「筛选文件…」输入 + 刷新
+ * - T020 搜索视图：结果平铺相对路径替换树；超 50 提示；空结果引导；失败错误 + 重试（复用 onRefresh）
+ * - 搜索中细 spinner（输入后缀 + 空态）不遮罩；清空恢复树
  * - 空态：无活动工作空间 / 加载中 / 空目录；错误态：错误说明 + 重试（复用 EmptyState 基座）
  * - 工作空间切换重置由 useFiles 编排（setDirectory），本组件只消费状态
- * - B3：输入仅保持受控（搜索行为 T019/T020 接通）；文件点击仅选中（预览 T015+）
  */
 
 export interface FilePanelProps {
@@ -24,9 +34,9 @@ export interface FilePanelProps {
   onRefresh: () => void
   /** 展开/折叠目录（懒加载由 useFiles 编排）。 */
   onToggleExpand: (path: string) => void
-  /** 点击文件（B3 选中）。 */
+  /** 点击文件（树或搜索结果 → 打开预览）。 */
   onSelect: (entry: FileEntryView) => void
-  /** 搜索输入变化（T019 接通搜索；B3 仅受控）。 */
+  /** 搜索输入变化（300ms 防抖由 useFiles 编排）。 */
   onQueryChange: (query: string) => void
 }
 
@@ -36,13 +46,69 @@ function readInputValue(event: { target: unknown }): string {
   return typeof target.value === 'string' ? target.value : ''
 }
 
+/** 搜索结果行图标（与 FileTree 同一分类口径，仅作辅助）。 */
+const RESULT_ICON_BY_KIND: Record<FileIconKind, typeof FileOutlined> = {
+  directory: FolderOutlined,
+  image: FileImageOutlined,
+  code: CodeOutlined,
+  text: FileTextOutlined,
+  file: FileOutlined
+}
+
+interface SearchResultsProps {
+  entries: readonly FileEntryView[]
+  selectedPath: string | null
+  truncated: boolean
+  onSelect: (entry: FileEntryView) => void
+}
+
+function SearchResults(props: SearchResultsProps): React.JSX.Element {
+  return (
+    <div className="ric-file-search">
+      {props.truncated ? (
+        <div className="ric-file-search__notice" role="status">
+          {zhCN.files.searchTruncatedHint}
+        </div>
+      ) : null}
+      <ul className="ric-file-search__list" aria-label={zhCN.files.searchResultsAria}>
+        {props.entries.map((entry) => {
+          const kind = fileIconKind(entry)
+          const Icon = RESULT_ICON_BY_KIND[kind]
+          return (
+            <li key={entry.path}>
+              <button
+                type="button"
+                className="ric-file-search__row"
+                data-path={entry.path}
+                data-file-type={entry.type}
+                data-selected={entry.path === props.selectedPath ? 'true' : 'false'}
+                title={entry.path}
+                onClick={() => {
+                  props.onSelect(entry)
+                }}
+              >
+                <Icon
+                  className={`ric-file-tree__icon ric-file-tree__icon--${kind}`}
+                  aria-hidden="true"
+                />
+                <span className="ric-file-search__path">{entry.path}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
 export default function FilePanel(props: FilePanelProps): React.JSX.Element {
   const rootEntries = props.view.childrenByPath['']
   const rootLoading = props.view.loadingPaths.includes('')
+  const searchMode = props.view.mode === 'search'
   const busy =
     props.workspacePath !== null &&
     props.view.error === null &&
-    (rootLoading || rootEntries === undefined)
+    (searchMode ? props.view.searching : rootLoading || rootEntries === undefined)
 
   const tree = (
     <FileTree
@@ -68,7 +134,7 @@ export default function FilePanel(props: FilePanelProps): React.JSX.Element {
       <Alert
         type="error"
         showIcon
-        message={zhCN.files.loadError}
+        message={searchMode ? zhCN.files.searchError : zhCN.files.loadError}
         description={props.view.error.message}
         action={
           <Button size="small" danger onClick={props.onRefresh}>
@@ -77,6 +143,23 @@ export default function FilePanel(props: FilePanelProps): React.JSX.Element {
         }
       />
     )
+  } else if (searchMode) {
+    if (props.view.searching && props.view.searchResults.length === 0) {
+      body = <EmptyState tone="loading" title={zhCN.files.searching} />
+    } else if (props.view.searchResults.length === 0) {
+      body = (
+        <EmptyState title={zhCN.files.searchEmpty} description={zhCN.files.searchEmptyHint} />
+      )
+    } else {
+      body = (
+        <SearchResults
+          entries={props.view.searchResults}
+          selectedPath={props.view.selectedPath}
+          truncated={props.view.searchTruncated}
+          onSelect={props.onSelect}
+        />
+      )
+    }
   } else if (rootEntries === undefined) {
     body = <EmptyState tone="loading" title={zhCN.files.loading} />
   } else if (rootEntries.length === 0) {
@@ -97,6 +180,14 @@ export default function FilePanel(props: FilePanelProps): React.JSX.Element {
           aria-label={zhCN.files.filterPlaceholder}
           value={props.view.query}
           disabled={props.workspacePath === null}
+          suffix={
+            props.view.searching ? (
+              <LoadingOutlined
+                className="ric-files__search-spinner"
+                aria-label={zhCN.files.searching}
+              />
+            ) : undefined
+          }
           onChange={(event) => {
             props.onQueryChange(readInputValue(event))
           }}

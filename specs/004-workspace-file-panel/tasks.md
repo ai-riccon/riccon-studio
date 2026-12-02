@@ -82,9 +82,9 @@
 
 **Independent Test**: 输入唯一文件名样本查看结果/超限提示/清空恢复/失败重试
 
-- [ ] T019 [US3] 实现搜索编排：`apps/desktop/src/renderer/files/useFiles.ts`（300ms 防抖、≥1 字符、结果替换树、`truncated` 提示、错误+重试、请求序号；`FilePanelState.query`/`.searchResults`/`.searchTruncated`/`.selectedPath`）；单测 `apps/desktop/src/renderer/files/__tests__/use-files.test.ts`（字段 `FileFindResult.query`/`.entries`/`.truncated`）
-- [ ] T020 [US3] 接通搜索 UI：`apps/desktop/src/renderer/files/FilePanel.tsx`（输入/清空/空结果/超 50 提示/失败重试）；测试 `apps/desktop/src/renderer/files/__tests__/file-panel.test.tsx`
-- [ ] T021 [US3] 搜索 E2E：`apps/desktop/e2e/file-panel.spec.ts` 增加唯一文件名/空结果/超限提示用例；仅跑 `--grep "US3"`，截图入库
+- [X] T019 [US3] 实现搜索编排：`apps/desktop/src/renderer/files/useFiles.ts`（300ms 防抖、≥1 字符、结果替换树、`truncated` 提示、错误+重试、请求序号；`FilePanelState.query`/`.searchResults`/`.searchTruncated`/`.selectedPath`）；单测 `apps/desktop/src/renderer/files/__tests__/use-files.test.ts`（字段 `FileFindResult.query`/`.entries`/`.truncated`）
+- [X] T020 [US3] 接通搜索 UI：`apps/desktop/src/renderer/files/FilePanel.tsx`（输入/清空/空结果/超 50 提示/失败重试）；测试 `apps/desktop/src/renderer/files/__tests__/file-panel.test.tsx`
+- [X] T021 [US3] 搜索 E2E：`apps/desktop/e2e/file-panel.spec.ts` 增加唯一文件名/空结果/超限提示用例；仅跑 `--grep "US3"`，截图入库
 
 **Checkpoint**: US3 可独立演示（搜索）
 

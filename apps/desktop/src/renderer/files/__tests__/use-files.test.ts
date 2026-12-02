@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   FileEntryView,
+  FileFindResult,
   FileImageMime,
   FileImagePreview,
   FileListResult,
@@ -11,6 +12,8 @@ import {
   createFilesController,
   createInitialFilePanelState,
   createInitialFilePreviewState,
+  SEARCH_DEBOUNCE_MS,
+  type FilesFindInput,
   type FilesListInput
 } from '../useFiles'
 
@@ -213,13 +216,226 @@ describe('files controller — refresh and errors', () => {
   })
 })
 
-describe('files controller — query input (search wired in T019)', () => {
-  it('keeps the query controlled while staying in tree mode for B3', () => {
-    const list = vi.fn(async (input: FilesListInput) => listResult(input, []))
-    const controller = createFilesController({ list, directory: 'D:/ws' })
-    controller.setQuery('needle')
-    expect(controller.getState().query).toBe('needle')
+describe('files controller — filename search (T019)', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('debounces 300ms, requires non-space input and trims the query', async () => {
+    vi.useFakeTimers()
+    const find = vi.fn(async (input: FilesFindInput) => ({
+      query: input.query,
+      entries: [file('unique-needle.txt')],
+      truncated: false
+    }))
+    const controller = createFilesController({ list: emptyList(), find, directory: 'D:/ws' })
+
+    controller.setQuery('   ')
     expect(controller.getState().mode).toBe('tree')
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS * 2)
+    expect(find).not.toHaveBeenCalled()
+
+    controller.setQuery('  needle  ')
+    expect(controller.getState()).toMatchObject({
+      mode: 'search',
+      query: '  needle  ',
+      searching: true
+    })
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS - 1)
+    expect(find).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(find).toHaveBeenCalledTimes(1)
+    expect(find).toHaveBeenCalledWith({ directory: 'D:/ws', query: 'needle', limit: 50 })
+    expect(controller.getState()).toMatchObject({
+      searching: false,
+      searchResults: [file('unique-needle.txt')],
+      searchTruncated: false,
+      error: null
+    })
+  })
+
+  it('only issues the latest query when typing rapidly', async () => {
+    vi.useFakeTimers()
+    const find = vi.fn(async (input: FilesFindInput) => ({
+      query: input.query,
+      entries: [file(`${input.query}.txt`)],
+      truncated: false
+    }))
+    const controller = createFilesController({ list: emptyList(), find, directory: 'D:/ws' })
+
+    controller.setQuery('m')
+    await vi.advanceTimersByTimeAsync(100)
+    controller.setQuery('ma')
+    await vi.advanceTimersByTimeAsync(100)
+    controller.setQuery('match')
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+
+    expect(find).toHaveBeenCalledTimes(1)
+    expect(find).toHaveBeenCalledWith({ directory: 'D:/ws', query: 'match', limit: 50 })
+    expect(controller.getState().searchResults).toEqual([file('match.txt')])
+  })
+
+  it('replaces the tree with results, flags truncation and filters hidden paths', async () => {
+    vi.useFakeTimers()
+    const find = vi.fn(async () => ({
+      query: 'match',
+      entries: [
+        file('node_modules/pkg/hidden.txt'),
+        file('many/match-a.txt'),
+        file('many/match-b.txt')
+      ],
+      truncated: true
+    }))
+    const controller = createFilesController({
+      list: emptyList(),
+      find,
+      directory: 'D:/ws'
+    })
+    controller.setQuery('match')
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+
+    const state = controller.getState()
+    expect(state.mode).toBe('search')
+    expect(state.searchTruncated).toBe(true)
+    expect(state.searchResults.map((entry) => entry.path)).toEqual([
+      'many/match-a.txt',
+      'many/match-b.txt'
+    ])
+  })
+
+  it('drops a response whose query was superseded while in flight', async () => {
+    vi.useFakeTimers()
+    const stale = deferred<FileFindResult | RError>()
+    const fresh = deferred<FileFindResult | RError>()
+    const find = vi
+      .fn<(input: FilesFindInput) => Promise<FileFindResult | RError>>()
+      .mockReturnValueOnce(stale.promise)
+      .mockReturnValueOnce(fresh.promise)
+    const controller = createFilesController({ list: emptyList(), find, directory: 'D:/ws' })
+
+    controller.setQuery('a')
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+    controller.setQuery('ab')
+    expect(controller.getState().searching).toBe(true)
+
+    stale.resolve({ query: 'a', entries: [file('a.txt')], truncated: false })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(controller.getState().searchResults).toEqual([])
+
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+    fresh.resolve({ query: 'ab', entries: [file('ab.txt')], truncated: false })
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(controller.getState().searchResults).toEqual([file('ab.txt')])
+    expect(controller.getState().searching).toBe(false)
+  })
+
+  it('surfaces RError and retries the active search through refresh', async () => {
+    vi.useFakeTimers()
+    const find = vi
+      .fn<(input: FilesFindInput) => Promise<FileFindResult | RError>>()
+      .mockResolvedValueOnce({ code: 'FILE_ENGINE_UNAVAILABLE', message: '引擎不可用' })
+      .mockResolvedValueOnce({
+        query: 'needle',
+        entries: [file('needle.txt')],
+        truncated: false
+      })
+    const controller = createFilesController({ list: emptyList(), find, directory: 'D:/ws' })
+
+    controller.setQuery('needle')
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+    expect(controller.getState()).toMatchObject({
+      mode: 'search',
+      searching: false,
+      error: { code: 'FILE_ENGINE_UNAVAILABLE', message: '引擎不可用' }
+    })
+
+    controller.refresh()
+    expect(controller.getState()).toMatchObject({
+      mode: 'search',
+      searching: true,
+      error: null
+    })
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(find).toHaveBeenCalledTimes(2)
+    expect(controller.getState()).toMatchObject({
+      searchResults: [file('needle.txt')],
+      searching: false,
+      error: null
+    })
+  })
+
+  it('normalizes thrown search failures into an INTERNAL error', async () => {
+    vi.useFakeTimers()
+    const find = vi.fn<(input: FilesFindInput) => Promise<FileFindResult | RError>>()
+    find.mockRejectedValueOnce(new Error('通道异常'))
+    const controller = createFilesController({ list: emptyList(), find, directory: 'D:/ws' })
+
+    controller.setQuery('boom')
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+
+    expect(controller.getState().searching).toBe(false)
+    expect(controller.getState().error?.code).toBe('INTERNAL')
+  })
+
+  it('clears pending debounce and restores the tree when the query is cleared', async () => {
+    vi.useFakeTimers()
+    const find = vi.fn(async () => ({
+      query: 'needle',
+      entries: [file('needle.txt')],
+      truncated: false
+    }))
+    const controller = createFilesController({ list: emptyList(), find, directory: 'D:/ws' })
+
+    controller.setQuery('needle')
+    controller.setQuery('')
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS * 2)
+    expect(find).not.toHaveBeenCalled()
+    expect(controller.getState()).toMatchObject({
+      mode: 'tree',
+      query: '',
+      searchResults: [],
+      searchTruncated: false,
+      searching: false
+    })
+
+    controller.setQuery('needle')
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+    expect(controller.getState().searchResults).toEqual([file('needle.txt')])
+
+    controller.setQuery('')
+    expect(controller.getState()).toMatchObject({
+      mode: 'tree',
+      searchResults: [],
+      searchTruncated: false
+    })
+  })
+
+  it('resets the search state and drops late responses on workspace switch', async () => {
+    vi.useFakeTimers()
+    const pending = deferred<FileFindResult | RError>()
+    const find = vi
+      .fn<(input: FilesFindInput) => Promise<FileFindResult | RError>>()
+      .mockReturnValueOnce(pending.promise)
+    const controller = createFilesController({ list: emptyList(), find, directory: 'D:/a' })
+
+    controller.setQuery('x')
+    await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS)
+    controller.setDirectory('D:/b')
+
+    expect(controller.getState()).toMatchObject({
+      mode: 'tree',
+      query: '',
+      searchResults: [],
+      searchTruncated: false,
+      searching: false
+    })
+
+    pending.resolve({ query: 'x', entries: [file('x.txt')], truncated: false })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(controller.getState().searchResults).toEqual([])
   })
 })
 

@@ -304,3 +304,85 @@ test('US2：大文本截断提示、图片内嵌与二进制说明', async ({ ap
     await workspace.cleanup()
   }
 })
+
+/**
+ * 004 US3 E2E（T021，FR-016 / SC-008 搜索部分）：
+ * 「筛选文件…」→ 300ms 防抖后按文件名全工作空间搜索，结果平铺相对路径并替换树；
+ * 唯一文件名可打开预览；清空恢复树；无匹配显示引导；>50 显示超限提示。
+ */
+
+test('US3：唯一文件名搜索返回结果、可打开预览并清空恢复树', async ({ app, window }) => {
+  await waitEngineReady(window)
+  await resizeWindow(app, window, 1280, 800)
+
+  const workspace = await createTempWorkspace({})
+  try {
+    await seedFilesWorkspace(workspace)
+    await openWorkspace(window, workspace.path)
+    await openFilesPanel(window)
+
+    const filter = window.getByPlaceholder('筛选文件…')
+    const rows = window.locator('.ric-file-search__row')
+    await filter.fill('unique-needle')
+
+    await expect(rows).toHaveCount(1)
+    const needle = window.locator('.ric-file-search__row[data-path="unique-needle.txt"]')
+    await expect(needle).toBeVisible()
+    // 搜索结果替换树视图
+    await expect(window.locator('.ric-file-tree')).toHaveCount(0)
+    await screenshot(window, 'us3-search-unique-1280.png')
+
+    // 点击结果打开中央预览
+    await needle.click()
+    const preview = window.locator('.ric-file-preview')
+    await expect(preview).toHaveAttribute('data-kind', 'text')
+    await expect(preview.locator('.ric-file-preview__line-text').first()).toHaveText('needle')
+
+    // 清空恢复树
+    await filter.fill('')
+    await expect(window.locator('.ric-file-tree')).toBeVisible()
+    await expect(rows).toHaveCount(0)
+    await expect(window.locator('[data-path="README.md"]')).toBeVisible()
+  } finally {
+    await workspace.cleanup()
+  }
+})
+
+test('US3：无匹配时显示空结果引导', async ({ app, window }) => {
+  await waitEngineReady(window)
+  await resizeWindow(app, window, 1280, 800)
+
+  const workspace = await createTempWorkspace({})
+  try {
+    await seedFilesWorkspace(workspace)
+    await openWorkspace(window, workspace.path)
+    await openFilesPanel(window)
+
+    await window.getByPlaceholder('筛选文件…').fill('zzz-no-such-file')
+    await expect(window.getByText('无匹配文件')).toBeVisible()
+    await expect(window.locator('.ric-file-search__row')).toHaveCount(0)
+    await screenshot(window, 'us3-search-empty-1280.png')
+  } finally {
+    await workspace.cleanup()
+  }
+})
+
+test('US3：超过 50 条时显示前 50 条与细化提示', async ({ app, window }) => {
+  await waitEngineReady(window)
+  await resizeWindow(app, window, 1280, 800)
+
+  const workspace = await createTempWorkspace({})
+  try {
+    await seedFilesWorkspace(workspace)
+    await openWorkspace(window, workspace.path)
+    await openFilesPanel(window)
+
+    await window.getByPlaceholder('筛选文件…').fill('match-file')
+    const rows = window.locator('.ric-file-search__row')
+    await expect(rows).toHaveCount(50, { timeout: 15_000 })
+    await expect(window.getByText('仅显示前 50 条，请细化关键词')).toBeVisible()
+    await screenshot(window, 'us3-search-truncated-1280.png')
+  } finally {
+    await workspace.cleanup()
+  }
+})
