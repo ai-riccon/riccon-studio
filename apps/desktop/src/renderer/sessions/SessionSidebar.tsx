@@ -1,12 +1,13 @@
 import { PlusOutlined } from '@ant-design/icons'
-import { Button, Empty, Spin } from 'antd'
+import { Empty, Spin } from 'antd'
 import React from 'react'
 import type { SessionView } from '@riccon/shared'
 import SessionItem from './SessionItem'
 import SessionSearch from './SessionSearch'
 
 /**
- * 会话侧栏（T017）：分组（运行中/最近）、搜索、已归档筛选、选中 pill、待审批角标。
+ * 会话侧栏（T017；005 T016 方案 A 样式）：
+ * 分组（运行中/最近）、搜索、已归档筛选、选中 pill、运行脉冲、待审批角标。
  * 纯展示组件；数据/动作由 App 注入（引擎查询与状态收敛在 App/session-actions）。
  */
 
@@ -53,18 +54,15 @@ export default function SessionSidebar(props: SessionSidebarProps): React.JSX.El
 
   return (
     <section className="ric-sessions" aria-label="会话列表">
-      <div className="ric-sidebar__section-header">
-        <span className="ric-sidebar__title">会话</span>
-        <Button
-          size="small"
-          type="text"
-          icon={<PlusOutlined />}
-          aria-label="新建会话"
-          onClick={props.onCreate}
-        >
-          新建
-        </Button>
-      </div>
+      <button
+        type="button"
+        className="ric-sidebar__new"
+        aria-label="新建会话"
+        onClick={props.onCreate}
+      >
+        <PlusOutlined aria-hidden="true" />
+        <span>新建会话</span>
+      </button>
 
       <SessionSearch
         value={props.search}
@@ -85,7 +83,12 @@ export default function SessionSidebar(props: SessionSidebarProps): React.JSX.El
         ) : (
           groups.map((group) => (
             <div key={group.title} className="ric-sessions__group">
-              <div className="ric-sessions__group-title">{group.title}</div>
+              <div className="ric-sessions__group-title" data-running={group.title === '运行中'}>
+                {group.title === '运行中' ? (
+                  <span className="ric-sessions__pulse" aria-hidden="true" />
+                ) : null}
+                <span>{group.title}</span>
+              </div>
               <ul className="ric-sessions__group-list">
                 {group.items.map((session) => (
                   <SessionItem

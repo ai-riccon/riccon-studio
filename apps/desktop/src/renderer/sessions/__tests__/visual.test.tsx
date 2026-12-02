@@ -2,16 +2,15 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { MessageView } from '@riccon/shared'
-import ChatHeader, { formatElapsed, workspaceLabel } from '../ChatHeader'
 import Composer from '../Composer'
 import MessageItem, { formatMessageTime } from '../MessageItem'
 import SessionItem from '../SessionItem'
 import SessionSidebar from '../SessionSidebar'
 
 /**
- * T037 视觉细化（结构断言；像素级观感由 E2E 三档截图复核）：
- * 对话头部面包屑/状态 pill/运行计时；assistant 扁平头像+已处理+工具活动折叠；
- * user 气泡；选中 pill；Composer 深色圆形发送。
+ * US2 视觉细化（结构断言；像素级观感由 E2E 截图复核）：
+ * 005 T020：ChatHeader 已删除（T008 起无引用，面包屑/状态由 WorkbenchTopbar 承载）；
+ * assistant 扁平头像+已处理+工具活动折叠；user 气泡；选中 pill/运行脉冲；Composer 深色圆形发送。
  */
 
 function message(overrides: Partial<MessageView> = {}): MessageView {
@@ -23,43 +22,6 @@ function message(overrides: Partial<MessageView> = {}): MessageView {
     ...overrides
   }
 }
-
-describe('ChatHeader', () => {
-  it('formats elapsed time like Qoder (1m09s) and workspace label', () => {
-    expect(formatElapsed(0)).toBe('0m00s')
-    expect(formatElapsed(69_000)).toBe('1m09s')
-    expect(formatElapsed(60 * 60 * 1000)).toBe('60m00s')
-    expect(workspaceLabel('D:\\ws\\alpha')).toBe('alpha')
-    expect(workspaceLabel('/home/user/ws/')).toBe('ws')
-  })
-
-  it('renders breadcrumb, idle pill and action slot', () => {
-    const html = renderToStaticMarkup(
-      React.createElement(ChatHeader, {
-        title: '会话',
-        directory: 'D:/ws/alpha',
-        busy: false,
-        actions: React.createElement('button', { 'aria-label': '操作' }, '…')
-      })
-    )
-    expect(html).toContain('alpha')
-    expect(html).toContain('/')
-    expect(html).toContain('会话')
-    expect(html).toContain('空闲')
-    expect(html).toContain('ric-chat-header__dot')
-    expect(html).toContain('aria-label="操作"')
-  })
-
-  it('shows running status with elapsed timer while busy', () => {
-    const startedAt = Date.now() - 69_000
-    const html = renderToStaticMarkup(
-      React.createElement(ChatHeader, { title: '会话', directory: 'D:/ws/a', busy: true, startedAt })
-    )
-    expect(html).toContain('正在执行中')
-    expect(html).toMatch(/\d+m\d{2}s/)
-    expect(html).toContain('data-testid="generation-running"')
-  })
-})
 
 describe('MessageItem — assistant flat layout', () => {
   it('renders avatar/name and processed chip for completed tool messages', () => {
@@ -241,6 +203,10 @@ describe('Sidebar visual hooks & Composer send button', () => {
     expect(html).toContain('data-active="true"')
     expect(html).toContain('运行中')
     expect(html).toContain('ric-session__select')
+    // 005 T016：运行中分组脉冲 + 会话行运行脉冲（不只靠颜色）
+    expect(html).toContain('ric-sessions__pulse')
+    expect(html).toContain('ric-session__pulse')
+    expect(html).toContain('ric-sidebar__new')
   })
 
   it('uses dark circular send button styling hook', () => {
@@ -258,6 +224,28 @@ describe('Sidebar visual hooks & Composer send button', () => {
     )
     expect(html).toContain('ric-composer__send')
     expect(html).toContain('aria-label="发送消息"')
+  })
+
+  it('shows only the stop action while streaming (T018)', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(Composer, {
+        busy: true,
+        mode: 'queue',
+        onModeChange: vi.fn(),
+        attachments: [],
+        onPickAttachments: vi.fn(),
+        onRemoveAttachment: vi.fn(),
+        onSend: async () => true,
+        onStop: vi.fn()
+      })
+    )
+    expect(html).toContain('data-testid="composer-stop"')
+    expect(html).toContain('aria-label="中断生成"')
+    expect(html).not.toContain('data-testid="composer-send"')
+    expect(html).not.toContain('aria-label="发送消息"')
+    // 排队/插话切换保留
+    expect(html).toContain('aria-label="队列投递"')
+    expect(html).toContain('aria-label="插话投递"')
   })
 
   it('SessionItem exposes selected state for pill styling', () => {

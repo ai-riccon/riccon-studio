@@ -217,8 +217,9 @@ export const zhCN = {
   /** 005：主页（FR-039；ChatGPT 式问候 + 四建议卡 + 居中 Composer）。 */
   home: {
     greeting: '今天想让 Agent 做什么？',
-    subtitle: '从建议卡开始，或直接输入你的问题；发送后自动创建会话。',
-    composerPlaceholder: '给 Agent 发送消息…',
+    subtitle:
+      '描述任务或直接提问，Riccon 会在工作区中读取文件、调用工具并执行。',
+    composerPlaceholder: '给 Agent 发消息，描述你想完成的任务…',
     suggestionHint: '点击建议卡填入标题，不会自动发送',
     engineNotReady: '引擎尚未就绪，请稍候…',
     attachmentsAfterFirst: '发送第一条消息后可用附件',
@@ -228,19 +229,19 @@ export const zhCN = {
     suggestions: {
       'explain-code': {
         title: '解释这个代码库',
-        description: '快速了解项目结构、关键模块与技术栈'
+        description: '梳理 src/ 的模块与调用关系'
       },
       'fix-build': {
         title: '修复失败的构建',
-        description: '定位编译或测试错误并给出修复方案'
+        description: '定位失败用例并给出补丁'
       },
       'release-notes': {
         title: '生成发布说明',
-        description: '从最近的变更记录整理本版本发布说明'
+        description: '按提交记录起草 changelog'
       },
       'meeting-notes': {
         title: '整理会议纪要',
-        description: '把原始记录整理成结构化的会议纪要'
+        description: '把讨论提炼成行动项'
       }
     }
   },

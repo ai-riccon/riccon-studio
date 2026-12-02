@@ -334,13 +334,13 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
         outlineStyle: style?.outlineStyle ?? ''
       }
     })
-    // 005 T008：顶栏仅面包屑/状态胶囊/面板开关；首个可聚焦为面板开关
-    expect(firstFocus.label).toBe('打开工作区文件')
-    // 焦点环可见（AntD Button 自带 focus-visible 环；宽度随 Chromium/缩放变化；>=2px 且非 none）
+    // 005 T041：侧栏在先（DOM 顺序 = 侧栏 → 主区顶栏），首个可聚焦为「收起侧栏」
+    expect(firstFocus.label).toBe('收起侧栏')
+    // 焦点环可见（语义保持：非 none 且 >=2px；宽度随 Chromium/缩放变化）
     expect(firstFocus.outlineStyle).not.toBe('none')
     expect(Number.parseFloat(firstFocus.outlineWidth)).toBeGreaterThanOrEqual(2)
 
-    // 第二 Tab 命中侧栏头部「收起侧栏」（品牌/收起按钮在侧栏，焦点环可见）
+    // 第二 Tab 命中侧栏「新建会话」（侧栏先于主区顶栏；焦点环可见）
     await window.keyboard.press('Tab')
     const secondFocus = await window.evaluate(() => {
       const view = globalThis as unknown as {
@@ -357,9 +357,37 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
         outlineStyle: style?.outlineStyle ?? ''
       }
     })
-    expect(secondFocus.label).toBe('收起侧栏')
+    expect(secondFocus.label).toBe('新建会话')
     expect(secondFocus.outlineStyle).not.toBe('none')
     expect(Number.parseFloat(secondFocus.outlineWidth)).toBeGreaterThanOrEqual(2)
+
+    // 后续 Tab 可达顶栏面板开关（跨过侧栏/底部入口），且焦点环可见
+    let panelFocus: { label: string | null; outlineWidth: string; outlineStyle: string } | null =
+      null
+    for (let step = 0; step < 12 && panelFocus === null; step += 1) {
+      await window.keyboard.press('Tab')
+      const info = await window.evaluate(() => {
+        const view = globalThis as unknown as {
+          document: {
+            activeElement: { getAttribute(name: string): string | null } | null
+          }
+          getComputedStyle(element: unknown): { outlineWidth: string; outlineStyle: string }
+        }
+        const active = view.document.activeElement
+        const style = active === null ? null : view.getComputedStyle(active)
+        return {
+          label: active === null ? null : active.getAttribute('aria-label'),
+          outlineWidth: style?.outlineWidth ?? '',
+          outlineStyle: style?.outlineStyle ?? ''
+        }
+      })
+      if (info.label === '打开工作区文件') {
+        panelFocus = info
+      }
+    }
+    expect(panelFocus?.label).toBe('打开工作区文件')
+    expect(panelFocus?.outlineStyle).not.toBe('none')
+    expect(Number.parseFloat(panelFocus?.outlineWidth ?? '0')).toBeGreaterThanOrEqual(2)
 
     // 005 T008：设置入口移至侧栏底部齿轮（顶栏不再有设置按钮）
     await expect(window.locator('.ric-workbench-topbar').getByRole('button', { name: '设置' }))
@@ -373,7 +401,7 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
     const contrasts = await checkContrast(window, [
       { selector: '.ric-brand', label: 'brand' },
       { selector: '.ric-topbar__breadcrumb', label: 'breadcrumb-secondary' },
-      { selector: '.ric-sidebar__title', label: 'sidebar-title' },
+      { selector: '.ric-sessions__group-title', label: 'sidebar-title' },
       { selector: '.ric-session-pill', label: 'session-status-pill' }
     ])
     for (const probe of contrasts) {

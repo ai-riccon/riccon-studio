@@ -283,127 +283,141 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
       data-testid="app-shell"
       data-layout-sidebar={sidebarOpen ? 'full' : 'hidden'}
     >
-      <WorkbenchTopbar
-        breadcrumb={props.breadcrumb ?? { workspace: null, session: null }}
-        sidebarCollapsed={!sidebarOpen}
-        onToggleSidebar={() => {
-          sidebarManualRef.current = true
-          setSidebarOpen((open) => !open)
-        }}
-        onToggleFiles={props.onToggleFiles}
-        sidePanelView={sidePanelView}
-        sessionStatus={props.sessionStatus ?? null}
-      />
-
-      <div className="ric-workspace">
-        <aside
-          className="ric-sidebar"
-          data-open={sidebarOpen ? 'true' : 'false'}
-          aria-label="工作空间与会话"
-        >
-          {sidebarOpen ? (
-            <div className="ric-sidebar__header">
-              <span className="ric-brand">Riccon Studio</span>
-              <button
-                type="button"
-                className="ric-icon-button"
-                aria-label="收起侧栏"
-                aria-expanded={true}
-                onClick={() => {
-                  sidebarManualRef.current = true
-                  setSidebarOpen(false)
-                }}
-              >
-                <MenuFoldOutlined />
-              </button>
-            </div>
-          ) : null}
-          <div className="ric-sidebar__body">{props.sidebar ?? <SidebarPlaceholder />}</div>
-          {sidebarOpen ? (
-            <div className="ric-sidebar__footer">
-              {props.workspaceCard !== undefined ? (
-                <div className="ric-sidebar__workspace-card">{props.workspaceCard}</div>
-              ) : null}
-              <div className="ric-sidebar__engine">
-                <span className={`ric-status ric-status--${engine.tone}`} role="status">
-                  {engine.text}
-                </span>
-                <Tooltip title="设置">
-                  <button
-                    type="button"
-                    className="ric-icon-button"
-                    aria-label="设置"
-                    onClick={props.onOpenSettings}
-                  >
-                    <SettingOutlined />
-                  </button>
-                </Tooltip>
-              </div>
-            </div>
-          ) : null}
-        </aside>
-
-        <section className="ric-chat" aria-label="对话区">
-          <div className="ric-chat__body" hidden={previewOpen}>
-            {chatBody}
+      <aside
+        className="ric-sidebar"
+        data-open={sidebarOpen ? 'true' : 'false'}
+        aria-label="工作空间与会话"
+      >
+        {sidebarOpen ? (
+          <div className="ric-sidebar__header">
+            <span className="ric-brand">
+              <span className="ric-brand__mark" aria-hidden="true">
+                R
+              </span>
+              <span className="ric-brand__name">Riccon Studio</span>
+            </span>
+            <button
+              type="button"
+              className="ric-icon-button"
+              aria-label="收起侧栏"
+              aria-expanded={true}
+              onClick={() => {
+                sidebarManualRef.current = true
+                setSidebarOpen(false)
+              }}
+            >
+              <MenuFoldOutlined />
+            </button>
           </div>
-          {previewOpen ? (
-            <section className="ric-chat__preview" aria-label="文件预览">
-              <div className="ric-chat__preview-body">{props.filePreview}</div>
-            </section>
-          ) : null}
-        </section>
-
-        <aside
-          className={`ric-context${sidePanelView === 'files' ? ' ric-context--files' : ''}`}
-          data-open={contextOpen ? 'true' : 'false'}
-          aria-label={sidePanelView === 'files' ? '工作区文件面板' : '上下文面板'}
-        >
-          {contextOpen ? (
-            <>
-              <div className="ric-context__header">
-                <span className="ric-context__title">{panelLabel}</span>
+        ) : null}
+        <div className="ric-sidebar__body">{props.sidebar ?? <SidebarPlaceholder />}</div>
+        {sidebarOpen ? (
+          <div className="ric-sidebar__footer">
+            {props.workspaceCard !== undefined ? (
+              <div className="ric-sidebar__workspace-card">{props.workspaceCard}</div>
+            ) : null}
+            <div className="ric-sidebar__engine">
+              <span className={`ric-status ric-status--${engine.tone}`} role="status">
+                {engine.text}
+              </span>
+              <Tooltip title="设置">
                 <button
                   type="button"
                   className="ric-icon-button"
-                  aria-label={sidePanelView === 'files' ? '收起工作区文件面板' : '收起上下文面板'}
-                  aria-expanded={true}
+                  aria-label="设置"
+                  onClick={props.onOpenSettings}
+                >
+                  <SettingOutlined />
+                </button>
+              </Tooltip>
+            </div>
+          </div>
+        ) : null}
+      </aside>
+
+      {/* 005 T041：顶栏仅占主区，不横跨侧栏（侧栏全高 + 主区列） */}
+      <div className="ric-main">
+        <WorkbenchTopbar
+          breadcrumb={props.breadcrumb ?? { workspace: null, session: null }}
+          sidebarCollapsed={!sidebarOpen}
+          onToggleSidebar={() => {
+            sidebarManualRef.current = true
+            setSidebarOpen((open) => !open)
+          }}
+          onToggleFiles={props.onToggleFiles}
+          sidePanelView={sidePanelView}
+          sessionStatus={props.sessionStatus ?? null}
+        />
+
+        <div className="ric-workspace">
+          <section className="ric-chat" aria-label="对话区">
+            <div className="ric-chat__body" hidden={previewOpen}>
+              {chatBody}
+            </div>
+            {previewOpen ? (
+              <section className="ric-chat__preview" aria-label="文件预览">
+                <div className="ric-chat__preview-body">{props.filePreview}</div>
+              </section>
+            ) : null}
+          </section>
+
+          <aside
+            className={`ric-context${sidePanelView === 'files' ? ' ric-context--files' : ''}`}
+            data-open={contextOpen ? 'true' : 'false'}
+            aria-label={sidePanelView === 'files' ? '工作区文件面板' : '上下文面板'}
+          >
+            {contextOpen ? (
+              <>
+                <div className="ric-context__header">
+                  <span className="ric-context__title">{panelLabel}</span>
+                  <button
+                    type="button"
+                    className="ric-icon-button"
+                    aria-label={
+                      sidePanelView === 'files' ? '收起工作区文件面板' : '收起上下文面板'
+                    }
+                    aria-expanded={true}
+                    onClick={() => {
+                      contextManualRef.current = true
+                      setContextOpen(false)
+                    }}
+                  >
+                    <RightOutlined />
+                  </button>
+                </div>
+                <div className="ric-context__body">
+                  {sidePanelView === 'files'
+                    ? (props.files ?? <FilesPlaceholder />)
+                    : (props.context ?? <ContextPlaceholder />)}
+                </div>
+              </>
+            ) : (
+              <div className="ric-context__rail">
+                <button
+                  type="button"
+                  className="ric-context__rail-toggle"
+                  data-testid="context-rail-toggle"
+                  aria-label={
+                    sidePanelView === 'files' ? '展开工作区文件面板' : '展开上下文面板'
+                  }
+                  aria-expanded={false}
+                  title={
+                    sidePanelView === 'files' ? '展开工作区文件面板' : '展开上下文面板'
+                  }
                   onClick={() => {
                     contextManualRef.current = true
-                    setContextOpen(false)
+                    setContextOpen(true)
                   }}
                 >
-                  <RightOutlined />
+                  <LeftOutlined />
                 </button>
+                <span className="ric-context__rail-label" aria-hidden="true">
+                  {panelLabel}
+                </span>
               </div>
-              <div className="ric-context__body">
-                {sidePanelView === 'files'
-                  ? (props.files ?? <FilesPlaceholder />)
-                  : (props.context ?? <ContextPlaceholder />)}
-              </div>
-            </>
-          ) : (
-            <div className="ric-context__rail">
-              <button
-                type="button"
-                className="ric-context__rail-toggle"
-                data-testid="context-rail-toggle"
-                aria-label={sidePanelView === 'files' ? '展开工作区文件面板' : '展开上下文面板'}
-                aria-expanded={false}
-                title={sidePanelView === 'files' ? '展开工作区文件面板' : '展开上下文面板'}
-                onClick={() => {
-                  contextManualRef.current = true
-                  setContextOpen(true)
-                }}
-              >
-                <LeftOutlined />
-              </button>
-              <span className="ric-context__rail-label" aria-hidden="true">
-                {panelLabel}
-              </span>
-            </div>
-          )}
-        </aside>
+            )}
+          </aside>
+        </div>
       </div>
     </main>
   )

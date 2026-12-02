@@ -69,7 +69,8 @@ export default function HomeView(props: HomeViewProps): React.JSX.Element {
 
   const modelReady = hasEnabledModel(props.models)
   const modelsLoading = props.modelsLoading === true
-  const canSend = props.engineReady && !modelsLoading && modelReady
+  // 目录重拉（models:invalidate）期间保留既有可用模型 → 不阻塞发送
+  const canSend = props.engineReady && modelReady
 
   const applySuggestion = (title: string): void => {
     setDraft(title)

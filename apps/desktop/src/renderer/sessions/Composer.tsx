@@ -300,29 +300,30 @@ export default function Composer(props: ComposerProps): React.JSX.Element {
         )}
         <div className="ric-composer__actions">
           {props.busy ? (
+            // 005 T018：流式态圆形区仅停止按钮（发送隐藏；排队/插话切换保留）
             <Button
               className="ric-composer__stop"
               data-testid="composer-stop"
               shape="circle"
-              danger
               icon={<StopOutlined />}
               aria-label="中断生成"
               onClick={props.onStop}
             />
-          ) : null}
-          <Button
-            className="ric-composer__send"
-            data-testid="composer-send"
-            shape="circle"
-            type="primary"
-            icon={<SendOutlined />}
-            aria-label="发送消息"
-            disabled={disabled || !canSend || sending || draft.trim().length === 0}
-            loading={sending}
-            onClick={() => {
-              void submit()
-            }}
-          />
+          ) : (
+            <Button
+              className="ric-composer__send"
+              data-testid="composer-send"
+              shape="circle"
+              type="primary"
+              icon={<SendOutlined />}
+              aria-label="发送消息"
+              disabled={disabled || !canSend || sending || draft.trim().length === 0}
+              loading={sending}
+              onClick={() => {
+                void submit()
+              }}
+            />
+          )}
         </div>
       </div>
     </footer>

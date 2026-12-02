@@ -2493,3 +2493,534 @@ body {
 .ric-composer__attachments-blocked {
   display: contents;
 }
+
+/* ------------------------------------------------------------------ */
+/* 005 T016–T019/T041：方案 A US2 组件样式（覆盖旧主题细节）            */
+/* ------------------------------------------------------------------ */
+
+/* T041：应用框架——侧栏全高 + 主区列（顶栏仅占主区） */
+.ric-app {
+  flex-direction: row;
+}
+
+.ric-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ric-canvas);
+}
+
+.ric-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ric-brand__mark {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 7px;
+  background: var(--ric-primary);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ric-brand__name {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ric-sidebar__header {
+  padding: 6px 12px 10px;
+}
+
+.ric-sidebar__body {
+  padding: 0 8px 8px;
+}
+
+.ric-sidebar__new {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin: 0 2px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--ric-border);
+  background: var(--ric-surface);
+  color: var(--ric-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--ric-motion), border-color var(--ric-motion);
+}
+
+.ric-sidebar__new:hover {
+  background: var(--ric-hover);
+  border-color: var(--ric-border-strong);
+}
+
+.ric-sidebar__new .anticon {
+  color: var(--ric-text-secondary);
+}
+
+/* T016：搜索 / 分组 / 会话行（33px、选中 pill、运行脉冲、角标） */
+.ric-sessions__search {
+  padding: 8px 2px 4px;
+}
+
+.ric-sessions__search .ant-input-affix-wrapper {
+  height: 32px;
+  border: none;
+  border-radius: 9px;
+  background: var(--ric-surface-subtle);
+  box-shadow: none;
+}
+
+.ric-sessions__search .ant-input-affix-wrapper:focus-within {
+  box-shadow: 0 0 0 2px var(--ric-accent-soft);
+}
+
+.ric-sessions__list {
+  padding: 0 2px var(--ric-space-2);
+}
+
+.ric-sessions__group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  /* NFR-013：分组标题需满足 WCAG AA（tertiary 在侧栏底仅 ~2.8:1） */
+  color: var(--ric-text-secondary);
+}
+
+.ric-sessions__pulse,
+.ric-session__pulse {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ric-accent);
+  box-shadow: 0 0 0 3px var(--ric-accent-soft);
+  animation: ric-pulse 1s ease-in-out infinite alternate;
+}
+
+.ric-session {
+  border-radius: 8px;
+}
+
+.ric-session[data-active='true'] {
+  background: var(--ric-active);
+}
+
+.ric-session__select {
+  height: 33px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.ric-session__select:hover {
+  background: var(--ric-hover);
+}
+
+.ric-session[data-active='true'] .ric-session__select {
+  background: transparent;
+  font-weight: 500;
+}
+
+.ric-session__meta {
+  gap: 5px;
+}
+
+.ric-session__badge {
+  font-size: 10.5px;
+  color: var(--ric-text-secondary);
+}
+
+.ric-session__pulse[data-status='retry'] {
+  background: var(--ric-warning);
+  box-shadow: 0 0 0 3px #f6ecdd;
+}
+
+/* T017：消息（assistant 扁平 / user 气泡 18 / 状态 chip 不只颜色） */
+.ric-message {
+  gap: 3px;
+}
+
+.ric-message__meta {
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-message__author {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ric-text);
+}
+
+.ric-message__avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--ric-glyph-bg);
+  color: var(--ric-glyph-fg);
+}
+
+.ric-message__meta .ric-message__avatar {
+  margin-right: 2px;
+}
+
+.ric-message__processed-chip,
+.ric-message__step {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ric-message__step--failed {
+  background: #fbeaea;
+  color: var(--ric-danger);
+}
+
+.ric-message--user .ric-message__parts {
+  max-width: 520px;
+  padding: 10px 14px;
+  border-radius: var(--ric-radius-bubble);
+  background: var(--ric-bubble-user);
+}
+
+.ric-message__meta--user .ric-message__author {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-markdown {
+  font-size: var(--ric-font-size-body);
+  line-height: 1.7;
+}
+
+/* T017：权限卡（14 圆角/细边框；三决策主次） */
+.ric-permissions {
+  padding: 14px var(--ric-space-6) 0;
+}
+
+.ric-permission {
+  padding: 13px 15px 12px;
+  border: 1px solid var(--ric-border);
+  border-radius: var(--ric-radius-card);
+  background: var(--ric-surface);
+  box-shadow: var(--ric-shadow-card);
+}
+
+.ric-permission__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #f6ecdd;
+  color: var(--ric-warning);
+}
+
+.ric-permission__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ric-permission__action.ant-tag {
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  font-family: var(--ric-font-mono);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.ric-permission__resources {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 8px;
+}
+
+.ric-permission__resource {
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text);
+  font-family: var(--ric-font-mono);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ric-permission__message {
+  margin: 0;
+  color: var(--ric-text-tertiary);
+  font-size: 11.5px;
+}
+
+.ric-permission__actions {
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ric-permission__reject.ant-btn {
+  color: var(--ric-danger);
+}
+
+.ric-permission__once.ant-btn-primary {
+  background: var(--ric-primary);
+  border-color: var(--ric-primary);
+}
+
+/* T017：工具卡（细边框/14 圆角/状态仍以文字+符号表达） */
+.ric-tool {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ric-tool__summary {
+  padding: 10px 12px 9px 14px;
+}
+
+.ric-tool__name {
+  font-family: var(--ric-font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.ric-tool__status {
+  width: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.ric-tool__chip {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  font-size: 11px;
+}
+
+.ric-tool__body {
+  padding: 0 10px 10px;
+}
+
+.ric-tool__input,
+.ric-tool__output {
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: var(--ric-surface-subtle);
+  border: 0;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--ric-text-secondary);
+}
+
+/* T017：空态（留白 + 线性图标 + 一句引导） */
+.ric-empty-state {
+  gap: 10px;
+  padding: var(--ric-space-8) var(--ric-space-6);
+}
+
+.ric-empty-state__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--ric-surface-subtle);
+  font-size: 17px;
+}
+
+.ric-empty-state__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ric-empty-state__description {
+  font-size: 12.5px;
+}
+
+/* T018：Composer（圆角 24 / 阴影 / 单行工具排 / 仅停止或发送） */
+.ric-composer {
+  margin: 8px var(--ric-space-6) 16px;
+  padding: 11px 12px 8px 15px;
+  border-radius: var(--ric-radius-composer);
+  box-shadow: var(--ric-shadow-composer);
+}
+
+.ric-composer:focus-within {
+  border-color: var(--ric-border-strong);
+  box-shadow: var(--ric-shadow-composer);
+}
+
+.ric-composer__toolbar {
+  gap: 5px;
+  min-height: 32px;
+  flex-wrap: nowrap;
+}
+
+.ric-composer__selectors {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ric-composer__hint {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.ric-composer__actions {
+  gap: 4px;
+}
+
+.ric-composer__send.ant-btn,
+.ric-composer__stop.ant-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: var(--ric-primary);
+  border-color: var(--ric-primary);
+  color: #ffffff;
+}
+
+.ric-composer__stop.ant-btn-dangerous {
+  background: var(--ric-primary);
+  border-color: var(--ric-primary);
+  color: #ffffff;
+}
+
+.ric-composer__stop.ant-btn:hover,
+.ric-composer__send.ant-btn:hover:not(:disabled) {
+  background: #26262b;
+  border-color: #26262b;
+}
+
+.ric-composer__send.ant-btn:disabled {
+  background: var(--ric-surface-subtle);
+  border-color: var(--ric-border);
+  color: var(--ric-text-tertiary);
+}
+
+/* T019：上下文面板（分区/紧凑行/状态 chip） */
+.ric-context {
+  background: var(--ric-surface);
+  border-left: 1px solid var(--ric-divider);
+}
+
+.ric-context__header {
+  height: 52px;
+  padding: 0 12px 0 18px;
+  border-bottom: 1px solid var(--ric-divider);
+}
+
+.ric-context__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ric-context__body {
+  padding: 4px 0;
+}
+
+.ric-context__section {
+  padding: 12px 18px 13px;
+  border-bottom: 1px solid var(--ric-divider);
+}
+
+.ric-context__section-header {
+  margin-bottom: 8px;
+}
+
+.ric-context__section-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-context__section-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-context__row {
+  padding: 3.5px 0;
+  font-size: 12.5px;
+  color: var(--ric-text-secondary);
+}
+
+.ric-context__row-value {
+  color: var(--ric-text);
+  font-weight: 500;
+}
+
+.ric-context__row--empty {
+  font-size: 12px;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-context__chip {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 500;
+}
+
+.ric-context__chip--ok {
+  color: var(--ric-accent-ink);
+}
+
+.ric-context__chip--warn {
+  color: var(--ric-warning);
+}
+
+.ric-context__chip--muted {
+  color: var(--ric-text-tertiary);
+}
+
+.ric-context__source {
+  font-family: var(--ric-font-mono);
+  font-size: 11.5px;
+  color: var(--ric-text-secondary);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ric-usage-card__title {
+  margin: 6px 0 2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ric-text-tertiary);
+}

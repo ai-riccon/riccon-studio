@@ -960,6 +960,7 @@ export default function App(): JSX.Element {
             attachments={composerAttachments}
             workspacePath={workspacePath}
             sessionCount={sessions.length}
+            scratchWorkspace={scratchActive && workspacePath !== null}
             usage={activeSession !== null ? (chatState.sessionUsage[activeSession.id] ?? null) : null}
           />
         }

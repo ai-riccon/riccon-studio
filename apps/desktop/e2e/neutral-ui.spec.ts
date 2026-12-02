@@ -11,13 +11,13 @@ import {
 } from './fixtures/app'
 import { allocateFreePort } from './fixtures/engine'
 import { createMockModelServer, type MockModelServer } from './fixtures/mock-model-server'
+import { createTempWorkspace, type TempWorkspace } from './fixtures/workspace'
 
 /**
- * 005 neutral-ui E2E（T014 US1；FR-039/FR-040、quickstart §3-A）：
- * 启动回主页 → 四建议卡 → 点击填标题并聚焦 → 发送自动创建临时空间+会话（侧栏「最近」）
- * → 重启仍主页且会话仍在、可手动打开。
+ * 005 neutral-ui E2E（T014 US1 + T020 US2；FR-039/FR-040/FR-041、quickstart §3-A）：
+ * US1：启动回主页 / 四建议卡 / 点击填标题并聚焦 / 发送自动创建临时空间+会话 / 重启仍主页。
+ * US2：真实会话视觉——权限卡（三决策）/工具卡/流式 Composer（仅停止）/user 气泡 + chat-1280 截图。
  * 真实 Electron + 真实 opencode 引擎 + 隔离 userData/XDG；mock provider 仅作模型后端。
- * 截图：.sdd/features/005-neutral-minimal-ui/acceptance/screenshots/home-1280.png（1280×800，scale=css）。
  */
 
 test.describe.configure({ mode: 'serial' })
@@ -117,6 +117,109 @@ async function waitModelsLoaded(window: Page): Promise<void> {
 async function waitConnectionSettled(window: Page): Promise<void> {
   await expect(window.getByTestId('connection-banner')).toBeHidden({ timeout: 15_000 })
 }
+
+function workspaceItem(window: Page, name: string) {
+  return window.getByTestId('workspace-item').filter({ hasText: name })
+}
+
+async function selectWorkspace(window: Page, name: string): Promise<void> {
+  await expect(workspaceItem(window, name)).toBeVisible({ timeout: 15_000 })
+  await expect
+    .poll(
+      async () => {
+        await workspaceItem(window, name).click()
+        return await workspaceItem(window, name).getAttribute('aria-pressed')
+      },
+      { timeout: 15_000, intervals: [250] }
+    )
+    .toBe('true')
+}
+
+test('US2：会话视觉（权限卡/工具卡/流式 Composer）与 chat-1280 截图', async ({
+  app,
+  window
+}) => {
+  const mockServer = mock
+  expect(mockServer).not.toBeNull()
+  const workspace: TempWorkspace = await createTempWorkspace({
+    modelServer: { baseURL: mockServer?.baseURL ?? '' },
+    permissions: [{ action: 'shell', resource: '*', effect: 'ask' }]
+  })
+  const workspaceName = path.basename(workspace.path)
+
+  try {
+    await waitEngineReady(window)
+    await resizeWindow(app, window, 1280, 800)
+    expect(
+      await window.evaluate(
+        async (targetPath) =>
+          await (
+            globalThis as unknown as {
+              riccon: { workspaces: { add(input: { path: string }): Promise<unknown> } }
+            }
+          ).riccon.workspaces.add({ path: targetPath }),
+        workspace.path
+      )
+    ).not.toHaveProperty('code')
+    await window.reload({ waitUntil: 'domcontentloaded' })
+    await waitEngineReady(window)
+    await selectWorkspace(window, workspaceName)
+    await waitConnectionSettled(window)
+    await expect(window.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+    await waitModelsLoaded(window)
+
+    // 先显式新建会话（带标题），避免首条消息的引擎自动命名请求抢占 mock 脚本队列
+    await window.getByRole('button', { name: '新建会话' }).click()
+    await window.getByLabel('会话标题').fill('US2 视觉')
+    await window.getByRole('button', { name: /确\s*定/ }).click()
+    await expect(window.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+    await expect(window.locator('.ant-modal')).toBeHidden({ timeout: 10_000 })
+
+    // 真实工具调用 → 权限请求（ask）；权限挂起时流式态 Composer 仅停止
+    mockServer?.enqueue({
+      kind: 'tool-call',
+      tool: 'shell',
+      input: { command: 'echo us2-visual' }
+    })
+    mockServer?.enqueue({ kind: 'text', text: 'US2 工具完成' })
+    const input = window.getByLabel('消息输入')
+    await input.fill('触发权限卡')
+    await input.press('Enter')
+
+    await expect(window.getByTestId('permission-card')).toBeVisible({ timeout: 30_000 })
+    await expect(window.getByTestId('composer-stop')).toBeVisible()
+    await expect(window.getByTestId('composer-send')).toHaveCount(0)
+    await expect(window.getByLabel('队列投递')).toBeVisible()
+    await expect(window.getByLabel('插话投递')).toBeVisible()
+    await expect(window.locator('.ric-message--user').first()).toBeVisible()
+    // 工具卡在权限前置已出现（状态以文字+符号表达）
+    await expect(window.locator('[data-part="tool"]').first()).toBeVisible({ timeout: 20_000 })
+
+    // 收起上下文面板（真实工作空间绝对路径不入截图；PII 约束）
+    await window.getByRole('button', { name: '收起上下文面板' }).click()
+    await expect(window.locator('.ric-context')).toHaveAttribute('data-open', 'false')
+
+    await window.screenshot({
+      path: path.join(screenshotsDir, 'chat-1280.png'),
+      scale: 'css'
+    })
+
+    // 允许一次 → 工具完成（工具活动折叠摘要可见）+ 助手回复
+    await window.getByLabel('权限允许一次').click()
+    await expect(window.locator('[data-part="tool"]')).toHaveCount(1)
+    await expect(window.getByText('已处理 · 1 个工具活动')).toBeVisible({
+      timeout: 30_000
+    })
+    await expect(
+      window
+        .locator('[data-testid="message-item"][data-role="assistant"]')
+        .filter({ hasText: 'US2 工具完成' })
+    ).toBeVisible({ timeout: 30_000 })
+  } finally {
+    mock?.reset()
+    await workspace.cleanup()
+  }
+})
 
 test('US1：启动回主页/建议卡填标题/发送创建临时会话/重启仍主页', async ({
   app,

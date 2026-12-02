@@ -70,12 +70,12 @@
 **Independent Test**: 1280×800 逐组件对照 A 截图；状态胶囊/权限卡/工具卡/Composer 一致；对比度 AA
 
 - [X] T015 [US2] AppShell 壳层样式：`apps/desktop/src/renderer/styles.css`（顶栏/侧栏/品牌/底部引擎与设置/工作空间卡；顶部移除品牌/设置）＋更新 `app-shell/__tests__/app-shell.test.ts`
-- [ ] T016 [US2] 会话侧栏样式：`apps/desktop/src/renderer/sessions/SessionSidebar.tsx`/`SessionItem.tsx`（分组/选中 pill/运行脉冲/待审批角标/行高 33）＋更新 `sessions/__tests__/visual.test.tsx` 与组件测试
-- [ ] T017 [US2] 消息/权限/工具/空态样式：`sessions/MessageItem.tsx`、`permissions/PermissionCard.tsx`、`sessions/parts/*`、`sessions/EmptyState.tsx`（扁平 assistant/用户气泡/14 圆角卡/状态 chip）＋测试更新
-- [ ] T018 [US2] Composer 单停止与工具排：`apps/desktop/src/renderer/sessions/Composer.tsx`（busy 仅 stop、排队/插话保留、Enter 逻辑不变、单行工具排、圆角 24）＋测试 `sessions/__tests__/composer.test.tsx` 与 visual 更新
-- [ ] T019 [US2] 上下文面板样式：`apps/desktop/src/renderer/context-panel/ContextPanel.tsx`/`UsageCard.tsx`（分区/紧凑行/状态 chip；scratch 来源显示「临时工作空间」）＋测试
-- [ ] T020 [US2] 视觉回归更新：`apps/desktop/src/renderer/sessions/__tests__/visual.test.tsx` 选择器/断言更新；新增/更新 `neutral-ui.spec.ts` US2 会话截图 `chat-1280.png`（含权限卡/工具卡/Composer 状态）；仅跑受影响单测与定向 E2E
-- [ ] T041 [US2] 修正 B3 视觉偏差：`AppShell.tsx` 外层改为「侧栏全高 + 主区列（52px 顶栏 + workarea）」，顶栏不横跨侧栏；侧栏头部加品牌 R mark；`home/suggestions.ts` 与 i18n 主页副标题/卡描述对齐 A-home 原型；更新 app-shell/home 测试与 `home-1280.png`（1280×800）
+- [X] T016 [US2] 会话侧栏样式：`apps/desktop/src/renderer/sessions/SessionSidebar.tsx`/`SessionItem.tsx`（分组/选中 pill/运行脉冲/待审批角标/行高 33）＋更新 `sessions/__tests__/visual.test.tsx` 与组件测试
+- [X] T017 [US2] 消息/权限/工具/空态样式：`sessions/MessageItem.tsx`、`permissions/PermissionCard.tsx`、`sessions/parts/*`、`sessions/EmptyState.tsx`（扁平 assistant/用户气泡/14 圆角卡/状态 chip）＋测试更新
+- [X] T018 [US2] Composer 单停止与工具排：`apps/desktop/src/renderer/sessions/Composer.tsx`（busy 仅 stop、排队/插话保留、Enter 逻辑不变、单行工具排、圆角 24）＋测试 `sessions/__tests__/composer.test.tsx` 与 visual 更新
+- [X] T019 [US2] 上下文面板样式：`apps/desktop/src/renderer/context-panel/ContextPanel.tsx`/`UsageCard.tsx`（分区/紧凑行/状态 chip；scratch 来源显示「临时工作空间」）＋测试
+- [X] T020 [US2] 视觉回归更新：`apps/desktop/src/renderer/sessions/__tests__/visual.test.tsx` 选择器/断言更新；新增/更新 `neutral-ui.spec.ts` US2 会话截图 `chat-1280.png`（含权限卡/工具卡/Composer 状态）；仅跑受影响单测与定向 E2E
+- [X] T041 [US2] 修正 B3 视觉偏差：`AppShell.tsx` 外层改为「侧栏全高 + 主区列（52px 顶栏 + workarea）」，顶栏不横跨侧栏；侧栏头部加品牌 R mark；`home/suggestions.ts` 与 i18n 主页副标题/卡描述对齐 A-home 原型；更新 app-shell/home 测试与 `home-1280.png`（1280×800）
 
 **Checkpoint**: US2 可独立演示（视觉基线一致）
 

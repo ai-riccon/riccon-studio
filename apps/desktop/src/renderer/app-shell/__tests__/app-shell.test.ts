@@ -263,6 +263,20 @@ describe('AppShell — 005 skeleton (T008)', () => {
     expect(html).toContain('data-testid="context-rail-toggle"')
     expect(html).toMatch(/class="ric-context" data-open="false"/)
   })
+
+  it('lays out a full-height sidebar beside a main column (T041)', () => {
+    const html = render()
+    expect(html).toContain('ric-main')
+    // 侧栏在主区之前（顶栏不横跨侧栏）
+    expect(html.indexOf('class="ric-sidebar"')).toBeGreaterThan(-1)
+    expect(html.indexOf('class="ric-sidebar"')).toBeLessThan(
+      html.indexOf('data-testid="workbench-topbar"')
+    )
+    // 品牌 R mark + 名称
+    expect(html).toContain('ric-brand__mark')
+    expect(html).toMatch(/ric-brand__mark[^>]*>R</)
+    expect(html).toContain('Riccon Studio')
+  })
 })
 
 describe('styles.css — layout contract', () => {
@@ -294,5 +308,11 @@ describe('styles.css — layout contract', () => {
     expect(stylesCss).not.toContain('.ric-brand__subtitle')
     expect(stylesCss).toContain('.ric-home__suggestion')
     expect(stylesCss).toContain('border-radius: var(--ric-radius-composer)')
+    // 005 T016–T019/T041：US2 组件样式钩子
+    expect(stylesCss).toContain('.ric-main')
+    expect(stylesCss).toContain('.ric-brand__mark')
+    expect(stylesCss).toContain('.ric-sidebar__new')
+    expect(stylesCss).toContain('.ric-sessions__pulse')
+    expect(stylesCss).toContain('.ric-session__pulse')
   })
 })

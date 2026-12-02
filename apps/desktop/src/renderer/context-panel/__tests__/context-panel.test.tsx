@@ -73,6 +73,16 @@ describe('ContextPanel sections', () => {
     expect(html).toContain('D:/ws/alpha')
   })
 
+  it('shows 临时工作空间 instead of the scratch absolute path (FR-040(f))', () => {
+    const html = render({
+      workspacePath: 'C:/Users/someone/AppData/Local/riccon/scratch/2026-12-02/abc',
+      scratchWorkspace: true
+    })
+    expect(html).toContain('data-testid="context-source-scratch"')
+    expect(html).toContain('临时工作空间')
+    expect(html).not.toContain('C:/Users/someone')
+  })
+
   it('renders empty states when no data', () => {
     const html = render({
       session: null,
