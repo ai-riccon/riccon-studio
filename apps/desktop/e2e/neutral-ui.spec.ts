@@ -242,6 +242,12 @@ test('US1：启动回主页/建议卡填标题/发送创建临时会话/重启�
     await expect(window.getByText('今天想让 Agent 做什么？')).toBeVisible()
     await expect(window.getByTestId('suggestion-card')).toHaveCount(4)
 
+    // 005 T047：首启无工作空间 → 「新建会话」禁用且原因可读（点击不产生静默失败）
+    const newSessionButton = window.getByRole('button', { name: '新建会话' })
+    await expect(newSessionButton).toBeVisible()
+    await expect(newSessionButton).toBeDisabled()
+    await expect(newSessionButton).toHaveAttribute('title', /工作空间/)
+
     await waitModelsLoaded(window)
     await window.screenshot({
       path: path.join(screenshotsDir, 'home-1280.png'),
@@ -281,6 +287,8 @@ test('US1：启动回主页/建议卡填标题/发送创建临时会话/重启�
       timeout: 20_000
     })
     await expect(window.getByTestId('session-item').first()).toBeVisible({ timeout: 20_000 })
+    // 005 T047：临时空间激活后（workspacePath 非空）新建会话恢复可用
+    await expect(newSessionButton).toBeEnabled()
     // 临时空间激活后不再显示主页
     await expect(window.getByTestId('home')).toHaveCount(0)
 
@@ -436,10 +444,25 @@ test('US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图', as
     // 1248：侧栏 48 窄轨
     await resizeWindow(app, window, 1248, 800)
     await expect(layout).toHaveAttribute('data-layout-sidebar', 'rail')
-    // 005 T037：rail 提供展开入口（不新增快捷键）
-    await expect(
-      window.locator('.ric-sidebar__rail').getByRole('button', { name: '展开侧栏' })
-    ).toBeVisible()
+    // 005 T037/T046：rail 提供展开入口，但预览态宽度不足以容纳 264+640+560=1464 → 禁用
+    const railExpand = window.locator('.ric-sidebar__rail').getByRole('button', { name: '展开侧栏' })
+    await expect(railExpand).toBeVisible()
+    await expect(railExpand).toBeDisabled()
+    await expect(railExpand).toHaveAttribute('title', /关闭预览/)
+    // 尝试展开（force 点击被禁用的入口）→ 仍为 rail，无横向溢出、会话 ≥640
+    await railExpand.click({ force: true }).catch(() => undefined)
+    await expect(layout).toHaveAttribute('data-layout-sidebar', 'rail')
+    const overflow1248 = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        innerWidth: number
+        document: { documentElement: { scrollWidth: number } }
+      }
+      return {
+        scrollWidth: view.document.documentElement.scrollWidth,
+        innerWidth: view.innerWidth
+      }
+    })
+    expect(overflow1248.scrollWidth).toBeLessThanOrEqual(overflow1248.innerWidth + 1)
     const at1248 = await measureWorkarea(window)
     expect(at1248.chat.width).toBeGreaterThanOrEqual(639)
     expect(at1248.preview?.width ?? 0).toBeGreaterThanOrEqual(559)
@@ -448,6 +471,23 @@ test('US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图', as
     await resizeWindow(app, window, 1024, 768)
     await expect(layout).toHaveAttribute('data-layout-sidebar', 'hidden')
     await expect(layout).toHaveAttribute('data-preview-width', '384')
+    // 005 T046：预览态 1024 顶栏展开入口禁用；尝试后无横向溢出、会话 ≥640
+    const topbarExpand1024 = window.getByRole('button', { name: '展开侧栏' })
+    await expect(topbarExpand1024).toBeVisible()
+    await expect(topbarExpand1024).toBeDisabled()
+    await topbarExpand1024.click({ force: true }).catch(() => undefined)
+    await expect(layout).toHaveAttribute('data-layout-sidebar', 'hidden')
+    const overflow1024 = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        innerWidth: number
+        document: { documentElement: { scrollWidth: number } }
+      }
+      return {
+        scrollWidth: view.document.documentElement.scrollWidth,
+        innerWidth: view.innerWidth
+      }
+    })
+    expect(overflow1024.scrollWidth).toBeLessThanOrEqual(overflow1024.innerWidth + 1)
     const at1024 = await measureWorkarea(window)
     expect(at1024.chat.width).toBeGreaterThanOrEqual(640)
 
@@ -544,6 +584,21 @@ async function renameActiveSession(window: Page, title: string): Promise<void> {
   await expect(window.getByTestId('session-item').filter({ hasText: title })).toBeVisible({
     timeout: 20_000
   })
+}
+
+/** 005 T045：scratch 索引与引擎会话读取（E2E 断言一会话一目录）。 */
+interface ScratchBridgeWindow {
+  riccon: {
+    workspaces: {
+      getState(): Promise<{
+        scratchWorkspaces: Array<{ path: string }>
+        activeWorkspacePath: string | null
+      }>
+    }
+    chat: {
+      listSessions(input: { directory: string }): Promise<{ items: unknown[] }>
+    }
+  }
 }
 
 test('US4：临时空间聚合/切换器标题/移除重建/重启/真实目录分离', async ({
@@ -648,7 +703,50 @@ test('US4：临时空间聚合/切换器标题/移除重建/重启/真实目录�
       await sendFromHome(second, '重建临时会话')
       await expect(second.getByTestId('session-item')).toHaveCount(2, { timeout: 20_000 })
 
-      // 7) 重启仍在（乙 + 重建设话）
+      // 6b) 005 T045：scratch 会话内「新建会话」→ 创建全新临时空间（一会话一目录，不复用当前目录）
+      const scratchBefore = await second.evaluate(async () => {
+        const bridge = (globalThis as unknown as ScratchBridgeWindow).riccon
+        const state = await bridge.workspaces.getState()
+        return { count: state.scratchWorkspaces.length, active: state.activeWorkspacePath }
+      })
+      expect(scratchBefore.active).not.toBeNull()
+      await second.getByRole('button', { name: '新建会话' }).click()
+      await second.getByLabel('会话标题').fill('临时会话丙')
+      await second.getByRole('button', { name: /确\s*定/ }).click()
+      await expect(second.locator('.ant-modal')).toBeHidden({ timeout: 10_000 })
+      await expect(second.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+      const scratchAfter = await second.evaluate(async (previousActive) => {
+        const bridge = (globalThis as unknown as ScratchBridgeWindow).riccon
+        const state = await bridge.workspaces.getState()
+        const oldPage =
+          previousActive === null
+            ? { items: [] }
+            : await bridge.chat.listSessions({ directory: previousActive })
+        const activePage =
+          state.activeWorkspacePath === null
+            ? { items: [] }
+            : await bridge.chat.listSessions({ directory: state.activeWorkspacePath })
+        return {
+          count: state.scratchWorkspaces.length,
+          active: state.activeWorkspacePath,
+          oldCount: oldPage.items.length,
+          activeCount: activePage.items.length
+        }
+      }, scratchBefore.active)
+      // 索引 +1、活动目录切换为新 scratch、旧目录仍 1 会话、新目录 1 会话
+      expect(scratchAfter.count).toBe(scratchBefore.count + 1)
+      expect(scratchAfter.active).not.toBe(scratchBefore.active)
+      expect(scratchAfter.oldCount).toBe(1)
+      expect(scratchAfter.activeCount).toBe(1)
+      await expect(
+        second.getByTestId('session-item').filter({ hasText: '临时会话丙' })
+      ).toBeVisible({ timeout: 20_000 })
+      await expect(
+        second.getByTestId('session-item').filter({ hasText: '临时会话乙' })
+      ).toBeVisible()
+      await expect(second.getByTestId('session-item')).toHaveCount(3, { timeout: 20_000 })
+
+      // 7) 重启仍在（乙 + 重建设话 + 丙）
       await stopElectronApp(currentApp, stateDir)
       const third = await relaunch()
       try {
@@ -656,7 +754,10 @@ test('US4：临时空间聚合/切换器标题/移除重建/重启/真实目录�
         await expect(
           third.getByTestId('session-item').filter({ hasText: '临时会话乙' })
         ).toBeVisible({ timeout: 20_000 })
-        await expect(third.getByTestId('session-item')).toHaveCount(2)
+        await expect(
+          third.getByTestId('session-item').filter({ hasText: '临时会话丙' })
+        ).toBeVisible({ timeout: 20_000 })
+        await expect(third.getByTestId('session-item')).toHaveCount(3)
 
         // 8) 真实目录会话不混入：添加真实工作空间 → 选择 → 侧栏仅真实目录会话
         const workspace: TempWorkspace = await createTempWorkspace({
@@ -681,6 +782,9 @@ test('US4：临时空间聚合/切换器标题/移除重建/重启/真实目录�
           // 真实目录无会话 → 最近为空；临时会话不混入
           await expect(
             third.getByTestId('session-item').filter({ hasText: '临时会话乙' })
+          ).toHaveCount(0)
+          await expect(
+            third.getByTestId('session-item').filter({ hasText: '临时会话丙' })
           ).toHaveCount(0)
           await third.getByRole('button', { name: '新建会话' }).click()
           await third.getByLabel('会话标题').fill('真实目录会话')
@@ -738,6 +842,41 @@ test('US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + se
     await expect(modal).toBeVisible()
     // 005 T036：仅一个 dialog role，且可访问名为「设置」
     await expect(window.getByRole('dialog', { name: '设置' })).toHaveCount(1)
+
+    // 005 T044：打开后焦点进入对话框（导航内）→ 不点击内容直接 Esc 也能关闭
+    await expect
+      .poll(
+        async () =>
+          await window.evaluate(() => {
+            const view = globalThis as unknown as {
+              document: { activeElement: { closest(selector: string): unknown } | null }
+            }
+            const element = view.document.activeElement
+            return element !== null && element.closest('[data-testid="settings-nav"]') !== null
+          }),
+        { timeout: 5_000, intervals: [100] }
+      )
+      .toBe(true)
+    await window.keyboard.press('Escape')
+    await expect(modal).toBeHidden({ timeout: 10_000 })
+    // 关闭后焦点回到齿轮触发按钮
+    await expect
+      .poll(
+        async () =>
+          await window.evaluate(() => {
+            const view = globalThis as unknown as {
+              document: { activeElement: { getAttribute(name: string): string | null } | null }
+            }
+            return view.document.activeElement?.getAttribute('aria-label') ?? null
+          }),
+        { timeout: 5_000, intervals: [100] }
+      )
+      .toBe('设置')
+
+    // 重开（后续六项导航/Provider 行式/截图断言）
+    await openByGear(window)
+    await expect(modal).toBeVisible()
+
     const nav = window.getByTestId('settings-nav')
     const navButtons = nav.getByRole('button')
     await expect(navButtons).toHaveCount(6)
@@ -823,8 +962,20 @@ test('US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + se
       'aria-current',
       'page'
     )
-    // 菜单触发后焦点不在模态内 → 先聚焦导航再验证 Esc 关闭
-    await nav.getByRole('button', { name: '引擎' }).click()
+    // 005 T044：菜单入口同样在打开后把焦点移入对话框 → 直接 Esc 关闭
+    await expect
+      .poll(
+        async () =>
+          await window.evaluate(() => {
+            const view = globalThis as unknown as {
+              document: { activeElement: { closest(selector: string): unknown } | null }
+            }
+            const element = view.document.activeElement
+            return element !== null && element.closest('[data-testid="settings-nav"]') !== null
+          }),
+        { timeout: 5_000, intervals: [100] }
+      )
+      .toBe(true)
     await window.keyboard.press('Escape')
     await expect(modal).toBeHidden({ timeout: 10_000 })
 
@@ -986,6 +1137,23 @@ test('T037：1024/960 三栏与折叠态/省略/无横向溢出', async ({ app, 
       path: path.join(screenshotsDir, 'files-960.png'),
       scale: 'css'
     })
+
+    // 005 T046：画布态 960 展开侧栏（非预览态不受限）→ 无横向溢出
+    await window.getByRole('button', { name: '展开侧栏' }).click()
+    await expect(layout).toHaveAttribute('data-layout-sidebar', 'full')
+    const overflowExpanded960 = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        innerWidth: number
+        document: { documentElement: { scrollWidth: number } }
+      }
+      return {
+        scrollWidth: view.document.documentElement.scrollWidth,
+        innerWidth: view.innerWidth
+      }
+    })
+    expect(overflowExpanded960.scrollWidth).toBeLessThanOrEqual(
+      overflowExpanded960.innerWidth + 1
+    )
   } finally {
     mock?.reset()
     await workspace.cleanup()

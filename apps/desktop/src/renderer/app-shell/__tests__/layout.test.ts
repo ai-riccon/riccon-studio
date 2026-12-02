@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   WORKBENCH,
+  canExpandSidebar,
   computeWorkbenchLayout,
   describeLayout,
   type WorkbenchInput
@@ -158,10 +159,14 @@ describe('computeWorkbenchLayout — 手动覆盖与覆盖式文件树', () => {
     expect(
       computeWorkbenchLayout(960, { ...canvas, manual: { sidebar: 'full' } }).sidebarMode
     ).toBe('full')
-    // 预览态同样尊重手动侧栏
+    // 预览态同样尊重手动侧栏（收缩方向）
+    expect(
+      computeWorkbenchLayout(1248, { ...preview, manual: { sidebar: 'hidden' } }).sidebarMode
+    ).toBe('hidden')
+    // 005 T046：预览态展开方向受断点约束（1248 时 full 会挤压出横向溢出 → 回退 rail）
     expect(
       computeWorkbenchLayout(1248, { ...preview, manual: { sidebar: 'full' } }).sidebarMode
-    ).toBe('full')
+    ).toBe('rail')
   })
 
   it('manual context override wins in canvas mode; preview mode keeps context closed', () => {
@@ -198,6 +203,55 @@ describe('computeWorkbenchLayout — 手动覆盖与覆盖式文件树', () => {
     expect(
       computeWorkbenchLayout(960, { ...preview, manual: { treeOverlayOpen: true } }).fileTreeMode
     ).toBe('hidden')
+  })
+})
+
+describe('computeWorkbenchLayout — 预览态手动展开护栏（T046，NFR-014）', () => {
+  it('1248/1280 preview: manual full falls back to rail (264+640+560 > viewport)', () => {
+    expect(
+      computeWorkbenchLayout(1248, { ...preview, manual: { sidebar: 'full' } }).sidebarMode
+    ).toBe('rail')
+    expect(
+      computeWorkbenchLayout(1280, { ...preview, manual: { sidebar: 'full' } }).sidebarMode
+    ).toBe('rail')
+    expect(
+      computeWorkbenchLayout(1463, { ...preview, manual: { sidebar: 'full' } }).sidebarMode
+    ).toBe('rail')
+  })
+
+  it('1024 preview: manual full/rail fall back to hidden (sidebar hidden below 1248)', () => {
+    expect(
+      computeWorkbenchLayout(1024, { ...preview, manual: { sidebar: 'full' } }).sidebarMode
+    ).toBe('hidden')
+    expect(
+      computeWorkbenchLayout(1024, { ...preview, manual: { sidebar: 'rail' } }).sidebarMode
+    ).toBe('hidden')
+    expect(
+      computeWorkbenchLayout(1200, { ...preview, manual: { sidebar: 'rail' } }).sidebarMode
+    ).toBe('hidden')
+  })
+
+  it('>=1464 preview: manual full stays full (fits 264+640+560)', () => {
+    expect(
+      computeWorkbenchLayout(1464, { ...preview, manual: { sidebar: 'full' } }).sidebarMode
+    ).toBe('full')
+    expect(
+      computeWorkbenchLayout(1560, { ...preview, manual: { sidebar: 'full' } }).sidebarMode
+    ).toBe('full')
+    expect(
+      computeWorkbenchLayout(1920, { ...preview, manual: { sidebar: 'full' } }).sidebarMode
+    ).toBe('full')
+  })
+
+  it('canExpandSidebar blocks expansion only in preview below 1464', () => {
+    expect(canExpandSidebar(1248, true)).toBe(false)
+    expect(canExpandSidebar(1280, true)).toBe(false)
+    expect(canExpandSidebar(1024, true)).toBe(false)
+    expect(canExpandSidebar(1463, true)).toBe(false)
+    expect(canExpandSidebar(1464, true)).toBe(true)
+    expect(canExpandSidebar(1920, true)).toBe(true)
+    // 非预览态不受限（画布态 960 仍可展开）
+    expect(canExpandSidebar(960, false)).toBe(true)
   })
 })
 

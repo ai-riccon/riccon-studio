@@ -770,13 +770,21 @@ export default function App(): JSX.Element {
   }
 
   const submitPrompt = async (): Promise<void> => {
-    if (workspacePath === null || promptState === null) {
+    if (promptState === null) {
       return
     }
     try {
       if (promptState.mode === 'create') {
+        // 005 T045：scratch/未选真实目录 → 先创建全新临时空间（一会话一目录），不复用当前 scratch
+        const target = await actions.resolveNewSessionDirectory(api, {
+          activeWorkspacePath: workspacePath,
+          realWorkspacePaths: workspacePaths
+        })
+        if (target.state !== null) {
+          setWorkspaceState(target.state)
+        }
         const session = await actions.createSession(api, {
-          directory: workspacePath,
+          directory: target.directory,
           title: promptTitle,
           ...(createModel !== null ? { model: createModel } : {})
         })
@@ -785,11 +793,15 @@ export default function App(): JSX.Element {
           void message.warning(zhCN.models.defaultFallbackHint)
         }
         setCreateModel(null)
-        updateActiveSelection(workspacePath, session.id)
+        updateActiveSelection(target.directory, session.id)
         setSearch('')
         setShowArchived(false)
-        await reloadSessions(workspacePath, { search: '', archived: false })
+        store.mergeSessions(target.directory, [session])
+        await reloadSessions(target.directory, { search: '', archived: false })
       } else {
+        if (workspacePath === null) {
+          return
+        }
         await actions.renameSession(api, promptState.session.id, promptTitle)
         await reloadSessions(workspacePath)
       }
@@ -924,6 +936,14 @@ export default function App(): JSX.Element {
     permissionCountBySession[session.id] = selectSessionPermissionCount(chatState, session.id)
   }
 
+  /** 005 T047：新建会话禁用原因（引擎未就绪 / 无工作空间），作为按钮可读提示。 */
+  const createSessionDisabledReason =
+    engineState?.status !== 'ready'
+      ? '引擎未就绪，请等待引擎启动完成再新建会话'
+      : workspacePath === null
+        ? '请先打开工作空间，或从主页发送消息创建临时空间'
+        : null
+
   const sidebar = (
     <div className="ric-sidebar__stack">
       {error !== null ? (
@@ -940,6 +960,7 @@ export default function App(): JSX.Element {
           sessionsLoading || (scratchActive && scratchSessionsState.status === 'loading')
         }
         disabled={workspacePath === null || engineState?.status !== 'ready'}
+        createDisabledReason={createSessionDisabledReason}
         permissionCountBySession={permissionCountBySession}
         onSearchChange={setSearch}
         onToggleArchived={() => setShowArchived((value) => !value)}

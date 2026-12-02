@@ -18,6 +18,8 @@ export interface SessionSidebarProps {
   showArchived: boolean
   loading?: boolean
   disabled?: boolean
+  /** 005 T047：新建会话不可用原因（禁用时作为可读提示；由 App 按引擎/工作空间状态注入）。 */
+  createDisabledReason?: string | null
   permissionCountBySession?: Record<string, number>
   onSearchChange(value: string): void
   onToggleArchived(): void
@@ -52,12 +54,21 @@ export default function SessionSidebar(props: SessionSidebarProps): React.JSX.El
         ? '未找到匹配会话'
         : '尚无会话'
 
+  // 005 T047：无工作空间/引擎未就绪时新建按钮禁用，并用 title 给出可执行原因
+  const createDisabled = props.disabled === true
+  const createDisabledReason = createDisabled
+    ? (props.createDisabledReason ?? '引擎未就绪或未打开工作空间，暂不能新建会话')
+    : null
+
   return (
     <section className="ric-sessions" aria-label="会话列表">
       <button
         type="button"
         className="ric-sidebar__new"
         aria-label="新建会话"
+        disabled={createDisabled}
+        aria-disabled={createDisabled ? 'true' : undefined}
+        title={createDisabledReason ?? undefined}
         onClick={props.onCreate}
       >
         <PlusOutlined aria-hidden="true" />

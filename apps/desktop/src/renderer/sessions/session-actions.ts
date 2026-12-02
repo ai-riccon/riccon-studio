@@ -288,6 +288,24 @@ export async function selectSession(
   await persistActiveSession(api, workspacePath, sessionID)
 }
 
+/**
+ * 005 T045：新建会话的目标目录（FR-040(a)「scratchId 与 sessionId 一一映射」）。
+ * - 真实活动目录：原地新建（002 语义不变）；
+ * - scratch/未选真实目录：先创建**全新**临时空间，再在新目录建会话（不得复用当前 scratch 目录）；
+ * 返回最新 WorkspaceStateView 供 App 更新切换器/聚合；真实目录返回 null。
+ */
+export async function resolveNewSessionDirectory(
+  api: WorkspaceSessionApi,
+  input: { activeWorkspacePath: string | null; realWorkspacePaths: readonly string[] }
+): Promise<{ directory: string; state: WorkspaceStateView | null }> {
+  const active = input.activeWorkspacePath
+  if (active !== null && input.realWorkspacePaths.includes(active)) {
+    return { directory: active, state: null }
+  }
+  const created = unwrap(await api.workspaces.createScratch())
+  return { directory: created.workspace.path, state: created.state }
+}
+
 /** 新建会话（可留空标题由引擎自动命名）→ 选中并持久化。 */
 export async function createSession(
   api: WorkspaceSessionApi,

@@ -12,6 +12,7 @@ import React, { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { EngineRuntimeState, RError } from '@riccon/shared'
 import EmptyState from '../sessions/EmptyState'
 import {
+  canExpandSidebar,
   computeWorkbenchLayout,
   describeLayout,
   type SidebarMode
@@ -287,6 +288,10 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
   }, [treeOverlayOpen])
 
   const toggleSidebar = (): void => {
+    // 005 T046：预览态宽度不足以容纳 264+会话≥640+预览宽时禁止展开（禁用入口 + 逻辑护栏）
+    if (!canExpandSidebar(viewportWidth, previewOpen)) {
+      return
+    }
     setSidebarManual(layout.sidebarMode === 'full' ? 'hidden' : 'full')
   }
 
@@ -300,6 +305,9 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
 
   const engine = describeEngine(props.engineState, props.engineLoading === true)
   const panelLabel = sidePanelView === 'files' ? '工作区文件' : '上下文'
+  // 005 T046：预览态宽度不足以容纳展开侧栏时禁用入口（≥1464 仍可展开）
+  const sidebarExpandable = canExpandSidebar(viewportWidth, previewOpen)
+  const sidebarExpandBlockedReason = '预览打开时窗口宽度不足，请先关闭预览再展开侧栏'
 
   let chatBody: ReactNode
   if (props.engineLoading === true) {
@@ -386,6 +394,8 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
               className="ric-icon-button"
               aria-label="展开侧栏"
               aria-expanded={false}
+              disabled={!sidebarExpandable}
+              title={sidebarExpandable ? '展开侧栏' : sidebarExpandBlockedReason}
               onClick={toggleSidebar}
             >
               <MenuUnfoldOutlined />
@@ -442,6 +452,8 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
           breadcrumb={props.breadcrumb ?? { workspace: null, session: null }}
           sidebarCollapsed={layout.sidebarMode === 'hidden'}
           onToggleSidebar={toggleSidebar}
+          sidebarExpandDisabled={!sidebarExpandable}
+          sidebarExpandDisabledReason={sidebarExpandBlockedReason}
           onToggleFiles={panelToggleHandler}
           sidePanelView={sidePanelView}
           sessionStatus={props.sessionStatus ?? null}

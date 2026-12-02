@@ -86,6 +86,37 @@ function canvasSidebar(width: number): SidebarMode {
   return width >= WORKBENCH.breakpoints.sidebarCollapse ? 'full' : 'hidden'
 }
 
+const SIDEBAR_RANK: Record<SidebarMode, number> = { hidden: 0, rail: 1, full: 2 }
+
+/**
+ * 005 T046：预览态侧栏展开护栏（NFR-014/FR-037(b)）。
+ * 预览打开时展开侧栏不得挤压会话/预览产生横向溢出：
+ * - full 需 264+640+560=1464（`breakpoints.mid`）；低于此仅允许收缩（rail/hidden）；
+ * - rail 需 48+640+560=1248，低于此仅 hidden。
+ * 非预览态不受限（画布态由既有断点/手动语义决定）。
+ */
+export function canExpandSidebar(width: number, previewOpen: boolean): boolean {
+  if (!previewOpen) {
+    return true
+  }
+  return Number.isFinite(width) && width >= WORKBENCH.breakpoints.mid
+}
+
+/** 手动侧栏不得比断点推导更「展开」（预览态）；收缩方向始终允许。 */
+function resolveSidebarMode(
+  base: SidebarMode,
+  manual: SidebarMode | null | undefined,
+  previewOpen: boolean
+): SidebarMode {
+  if (manual === null || manual === undefined) {
+    return base
+  }
+  if (previewOpen && SIDEBAR_RANK[manual] > SIDEBAR_RANK[base]) {
+    return base
+  }
+  return manual
+}
+
 /** 预览列宽：≥1248 固定 560；1000–1247 clamp(360, width-640, 560)。 */
 function previewWidthFor(width: number): number {
   if (width >= WORKBENCH.breakpoints.rail) {
@@ -103,7 +134,7 @@ export function computeWorkbenchLayout(width: number, input: WorkbenchInput): Wo
   const previewOpen = input.previewActive && canPreview
 
   const baseSidebar = previewOpen ? previewSidebar(safeWidth) : canvasSidebar(safeWidth)
-  const sidebarMode = input.manual?.sidebar ?? baseSidebar
+  const sidebarMode = resolveSidebarMode(baseSidebar, input.manual?.sidebar, previewOpen)
 
   let contextOpen: boolean
   if (previewOpen) {

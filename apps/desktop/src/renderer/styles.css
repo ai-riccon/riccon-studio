@@ -206,6 +206,15 @@ body {
   color: var(--ric-text);
 }
 
+/* 005 T046/T047：禁用入口（预览态宽度不足 / 无工作空间新建）保持可读状态 */
+.ric-icon-button:disabled,
+.ric-icon-button:disabled:hover {
+  background: transparent;
+  color: var(--ric-text-tertiary);
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 /* 三栏 */
 .ric-workspace {
   display: flex;
@@ -2123,6 +2132,11 @@ body {
   overflow: hidden;
 }
 
+/* 005 T044：容器仅作焦点兜底（导航首项优先），不显示容器焦点环 */
+.ric-settings-modal:focus {
+  outline: none;
+}
+
 .ric-settings__nav {
   width: 216px;
   flex: none;
@@ -2719,6 +2733,20 @@ body {
 .ric-sidebar__new:hover {
   background: var(--ric-hover);
   border-color: var(--ric-border-strong);
+}
+
+/* 005 T047：无工作空间/引擎未就绪时禁用（title 提供可读原因） */
+.ric-sidebar__new:disabled,
+.ric-sidebar__new:disabled:hover {
+  background: var(--ric-surface);
+  border-color: var(--ric-border);
+  color: var(--ric-text-tertiary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ric-sidebar__new:disabled .anticon {
+  color: var(--ric-text-tertiary);
 }
 
 .ric-sidebar__new .anticon {

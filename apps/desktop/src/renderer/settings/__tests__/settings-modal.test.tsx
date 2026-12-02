@@ -1,12 +1,13 @@
 import { readFile } from 'node:fs/promises'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ProviderView, RError } from '@riccon/shared'
 import ModelsSection from '../../models/ModelsSection'
 import type { ModelsApi, ModelsSettingsApi } from '../../models/ModelsSection'
 import type { ModelsStore, ModelsStoreState } from '../../models/modelsStore'
 import { zhCN } from '../../i18n/zh-CN'
+import { planSettingsFocusOnClose, planSettingsFocusOnOpen } from '../focus'
 
 /**
  * 005 T031 设置模态壳（FR-038；data-model §4.3）：
@@ -135,6 +136,47 @@ describe('SettingsModal 壳契约 (T031)', () => {
     expect(source).toContain('onModelsInvalidate')
     expect(source).toContain('getModelsBridge')
     expect(source).toContain('createModelsStore')
+  })
+})
+
+describe('SettingsModal 焦点编排 (T044)', () => {
+  it('plans focus into the dialog: first nav item when focus is outside', () => {
+    const navItem = { focus: vi.fn() }
+    const container = {
+      contains: () => false,
+      querySelector: (selector: string) =>
+        selector === '[data-settings-nav-item]' ? navItem : null
+    }
+    expect(planSettingsFocusOnOpen(container, {})).toBe(navItem)
+  })
+
+  it('does not steal focus when rc-dialog already focused inside the dialog', () => {
+    const container = { contains: () => true, querySelector: () => null }
+    expect(planSettingsFocusOnOpen(container, {})).toBeNull()
+  })
+
+  it('falls back to the dialog container when no nav item exists', () => {
+    const container = { contains: () => false, querySelector: () => null }
+    expect(planSettingsFocusOnOpen(container, {})).toBe(container)
+    expect(planSettingsFocusOnOpen(null, {})).toBeNull()
+  })
+
+  it('restores focus on close only while the previous element is connected', () => {
+    const trigger = { focus: vi.fn(), isConnected: true }
+    expect(planSettingsFocusOnClose(trigger)).toBe(trigger)
+    expect(planSettingsFocusOnClose(null)).toBeNull()
+    expect(planSettingsFocusOnClose({ focus: vi.fn(), isConnected: false })).toBeNull()
+  })
+
+  it('wires dialog focus management into SettingsModal (source contract)', async () => {
+    const source = await readFile(SETTINGS_SOURCE, 'utf8')
+    expect(source).toContain('planSettingsFocusOnOpen')
+    expect(source).toContain('planSettingsFocusOnClose')
+    expect(source).toContain('ref={dialogRef}')
+    expect(source).toContain('tabIndex={-1}')
+    expect(source).toContain('data-settings-nav-item')
+    // 仍保留单一 dialog role（外层 AntD；内层为普通容器）
+    expect(source).not.toContain('role="dialog"')
   })
 })
 

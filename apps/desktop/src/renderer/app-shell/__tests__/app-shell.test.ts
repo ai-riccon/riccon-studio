@@ -141,6 +141,9 @@ describe('AppShell — three-pane skeleton', () => {
     expect(html).toContain('data-layout-sidebar="rail"')
     expect(html).toContain('data-file-tree-mode="hidden"')
     expect(html).toContain('aria-label="切换文件树"')
+    // 005 T046：预览态 1280 展开入口禁用（264+640+560 超出视口）+ 可读原因
+    expect(html).toMatch(/aria-label="展开侧栏"[^>]*disabled/)
+    expect(html).toContain('title="预览打开时窗口宽度不足，请先关闭预览再展开侧栏"')
     // 预览态右栏不渲染上下文面板（FR-037(f)）
     expect(html).not.toContain('aria-label="上下文面板"')
   })
@@ -271,6 +274,8 @@ describe('AppShell — 005 skeleton (T008)', () => {
       }
     }
     expect(html).toContain('aria-label="展开侧栏"')
+    // 005 T046：非预览态不受展开护栏限制（960 画布可展开）
+    expect(html).not.toMatch(/aria-label="展开侧栏"[^>]*disabled/)
     expect(html).toContain('data-layout-sidebar="hidden"')
     expect(html).toContain('data-open="false"')
     expect(html).not.toContain('Riccon Studio')

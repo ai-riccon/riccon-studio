@@ -24,6 +24,9 @@ export interface WorkbenchTopbarProps {
   breadcrumb: WorkbenchBreadcrumb
   sidebarCollapsed: boolean
   onToggleSidebar: () => void
+  /** 005 T046：预览态宽度不足时禁用展开入口（可读原因经 title 呈现）。 */
+  sidebarExpandDisabled?: boolean
+  sidebarExpandDisabledReason?: string
   onToggleFiles?: () => void
   sidePanelView: 'context' | 'files'
   sessionStatus?: WorkbenchSessionStatus | null
@@ -83,6 +86,12 @@ export default function WorkbenchTopbar(props: WorkbenchTopbarProps): React.JSX.
             className="ric-icon-button"
             aria-label="展开侧栏"
             aria-expanded={false}
+            disabled={props.sidebarExpandDisabled === true}
+            title={
+              props.sidebarExpandDisabled === true
+                ? (props.sidebarExpandDisabledReason ?? '当前窗口宽度不足，无法展开侧栏')
+                : '展开侧栏'
+            }
             onClick={props.onToggleSidebar}
           >
             <MenuUnfoldOutlined />

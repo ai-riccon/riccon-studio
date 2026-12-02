@@ -123,7 +123,6 @@ describe('SessionSidebar', () => {
       React.createElement(SessionSidebar, { ...baseProps, sessions: [], activeSessionID: null })
     )
     expect(empty).toContain('尚无会话')
-
     const noMatch = renderToStaticMarkup(
       React.createElement(SessionSidebar, {
         ...baseProps,
@@ -152,6 +151,28 @@ describe('SessionSidebar', () => {
       })
     )
     expect(loading).toContain('ant-spin')
+  })
+
+  it('disables the new-session button without workspace/engine and exposes a readable reason (T047)', () => {
+    const disabled = renderToStaticMarkup(
+      React.createElement(SessionSidebar, {
+        ...baseProps,
+        sessions: [],
+        activeSessionID: null,
+        disabled: true,
+        createDisabledReason: '请先打开工作空间，或从主页发送消息创建临时空间'
+      })
+    )
+    expect(disabled).toMatch(/<button[^>]*aria-label="新建会话"[^>]*disabled=""/)
+    expect(disabled).toContain('aria-disabled="true"')
+    expect(disabled).toContain('title="请先打开工作空间，或从主页发送消息创建临时空间"')
+
+    // 有工作空间/scratch（disabled=false）时可用，无 title/aria-disabled 残留
+    const enabled = renderToStaticMarkup(
+      React.createElement(SessionSidebar, { ...baseProps, sessions: [session()] })
+    )
+    expect(enabled).not.toMatch(/<button[^>]*aria-label="新建会话"[^>]*disabled/)
+    expect(enabled).not.toContain('aria-disabled')
   })
 })
 

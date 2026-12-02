@@ -1,12 +1,17 @@
 import { describe, expect, it, vi } from 'vitest'
 import type {
+  CreateScratchWorkspaceResult,
   RError,
   ScratchWorkspaceRef,
   SessionPageView,
   SessionView,
   WorkspaceStateView
 } from '@riccon/shared'
-import { removeWorkspace, selectScratchWorkspace } from '../session-actions'
+import {
+  removeWorkspace,
+  resolveNewSessionDirectory,
+  selectScratchWorkspace
+} from '../session-actions'
 import {
   buildScratchSwitcherItems,
   scratchDisplayTitle
@@ -200,5 +205,73 @@ describe('removeWorkspace — scratch active cleared (T028)', () => {
     )
     expect(result.activeCleared).toBe(false)
     expect(result.state.activeWorkspacePath).toBe(SCRATCH_A.path)
+  })
+})
+
+describe('resolveNewSessionDirectory (T045)', () => {
+  const NEW_SCRATCH: ScratchWorkspaceRef = {
+    path: 'C:/Users/secret/scratch/2026-12-03/ccc',
+    scratchId: '3f0c1e4a-0000-4000-8000-000000000003',
+    createdAt: '2026-12-03T04:00:00.000Z',
+    lastOpenedAt: '2026-12-03T04:00:00.000Z'
+  }
+  const NEW_STATE: WorkspaceStateView = {
+    ...STATE,
+    scratchWorkspaces: [NEW_SCRATCH, ...STATE.scratchWorkspaces],
+    activeWorkspacePath: NEW_SCRATCH.path
+  }
+
+  function deps(createScratch: () => Promise<CreateScratchWorkspaceResult | RError>) {
+    const { api } = makeApi()
+    const spy = vi.fn(createScratch)
+    ;(api.workspaces as { createScratch: unknown }).createScratch = spy
+    return { api: api as unknown as Parameters<typeof resolveNewSessionDirectory>[0], spy }
+  }
+
+  it('reuses a real active workspace without creating a scratch', async () => {
+    const { api, spy } = deps(async () => ({ state: NEW_STATE, workspace: NEW_SCRATCH }))
+    const result = await resolveNewSessionDirectory(api, {
+      activeWorkspacePath: 'D:/ws/alpha',
+      realWorkspacePaths: ['D:/ws/alpha']
+    })
+    expect(spy).not.toHaveBeenCalled()
+    expect(result.directory).toBe('D:/ws/alpha')
+    expect(result.state).toBeNull()
+  })
+
+  it('creates a brand-new scratch directory when the active workspace is a scratch (one session per dir)', async () => {
+    const { api, spy } = deps(async () => ({ state: NEW_STATE, workspace: NEW_SCRATCH }))
+    const result = await resolveNewSessionDirectory(api, {
+      activeWorkspacePath: SCRATCH_A.path,
+      realWorkspacePaths: []
+    })
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(result.directory).toBe(NEW_SCRATCH.path)
+    expect(result.directory).not.toBe(SCRATCH_A.path)
+    expect(result.state).toEqual(NEW_STATE)
+  })
+
+  it('creates a scratch directory when no workspace is selected yet', async () => {
+    const { api, spy } = deps(async () => ({ state: NEW_STATE, workspace: NEW_SCRATCH }))
+    const result = await resolveNewSessionDirectory(api, {
+      activeWorkspacePath: null,
+      realWorkspacePaths: []
+    })
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(result.directory).toBe(NEW_SCRATCH.path)
+  })
+
+  it('propagates scratch creation failures before any session is created', async () => {
+    const failure: RError = {
+      code: 'WORKSPACE_SCRATCH_FAILED',
+      message: '无法创建临时工作空间'
+    }
+    const { api } = deps(async () => failure)
+    await expect(
+      resolveNewSessionDirectory(api, {
+        activeWorkspacePath: SCRATCH_A.path,
+        realWorkspacePaths: []
+      })
+    ).rejects.toEqual(failure)
   })
 })

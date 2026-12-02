@@ -1,5 +1,5 @@
 import { Modal } from 'antd'
-import { useCallback, useEffect, useState, type JSX, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type JSX, type ReactNode } from 'react'
 import {
   isRError,
   type RError,
@@ -13,6 +13,7 @@ import AboutSection from './AboutSection'
 import EngineSection from './EngineSection'
 import PrivacySection from './PrivacySection'
 import UpdateSection from './UpdateSection'
+import { planSettingsFocusOnClose, planSettingsFocusOnOpen } from './focus'
 
 /**
  * 005 T031 统一设置模态（FR-038；research R5；data-model §4.3）：
@@ -20,6 +21,9 @@ import UpdateSection from './UpdateSection'
  *   （引擎/更新/模型/隐私/权限规则/关于）+ 右侧单列内容（内部滚动）
  * - Esc/关闭由 AntD Modal 处理并释放焦点；`SettingsTab`/`app:navigateSettings` 契约不变
  * - 权限规则按当前工作空间查询/撤销（逻辑自 SettingsDrawer 迁移）；IPC 不变
+ *
+ * 005 T044（converge R1 发现 1）：打开后把焦点移入对话框（导航首项或容器），
+ * 否则焦点停留触发按钮时 rc-dialog 收不到 Esc；关闭后焦点回打开前元素。
  */
 
 type PanelTab = SettingsTab | 'permissions'
@@ -53,6 +57,28 @@ export default function SettingsModal({
   const [savedRules, setSavedRules] = useState<SavedPermissionView[]>([])
   const [savedLoading, setSavedLoading] = useState(false)
   const [savedError, setSavedError] = useState<RError | null>(null)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const restoreFocusRef = useRef<HTMLElement | null>(null)
+
+  // 005 T044：打开 → 焦点进入对话框（导航首项/容器），保证 rc-dialog 能收到 Esc；
+  // 关闭 → 焦点回到打开前的元素（齿轮/先前焦点）。等待一帧让 Modal 完成挂载。
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') {
+      return
+    }
+    const active = document.activeElement
+    restoreFocusRef.current = active instanceof HTMLElement ? active : null
+    const timer = setTimeout(() => {
+      const target = planSettingsFocusOnOpen(dialogRef.current, document.activeElement)
+      target?.focus?.({ preventScroll: true })
+    }, 0)
+    return () => {
+      clearTimeout(timer)
+      const restore = planSettingsFocusOnClose(restoreFocusRef.current)
+      restoreFocusRef.current = null
+      restore?.focus?.({ preventScroll: true })
+    }
+  }, [open])
 
   const loadSaved = useCallback(async (): Promise<void> => {
     if (workspacePath === null) {
@@ -158,13 +184,19 @@ export default function SettingsModal({
       rootClassName="ric-settings-root"
       styles={{ body: { padding: 0 } }}
     >
-      <div className="ric-settings-modal" data-testid="settings-modal">
+      <div
+        className="ric-settings-modal"
+        data-testid="settings-modal"
+        ref={dialogRef}
+        tabIndex={-1}
+      >
         <nav className="ric-settings__nav" data-testid="settings-nav" aria-label={zhCN.settings.navAria}>
           <div className="ric-settings__nav-title">{zhCN.settings.title}</div>
           {NAV_ITEMS.map((item) => (
             <button
               key={item.key}
               type="button"
+              data-settings-nav-item="true"
               className={`ric-settings__nav-item${panelTab === item.key ? ' is-active' : ''}`}
               aria-current={panelTab === item.key ? 'page' : undefined}
               onClick={() => selectTab(item.key)}
