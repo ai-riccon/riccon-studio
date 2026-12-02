@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: apps_desktop_renderer/settings_pages
+title: 桌面端设置面板
+scope:
+    - apps/desktop/src/renderer/settings/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: f7a5d989-c36f-41e6-a20c-8828ba36a880
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: d68cc238-ff35-47dc-a824-16d34dbe6f57
+        title: 桌面端设置面板
+    coding_conventions:
+        id: 61ff3e58-52aa-4f1d-a991-b2888be16a31
+        title: 桌面端设置面板
+    overview:
+        id: e00b3cf7-3737-4a56-a8de-724066f118c0
+        title: 桌面端设置面板
+    tech_stack:
+        id: 00a4ae1d-4f9e-44ce-8221-8bdfe3fc8348
+        title: 桌面端设置面板

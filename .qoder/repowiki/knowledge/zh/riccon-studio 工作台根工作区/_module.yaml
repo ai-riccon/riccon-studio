@@ -1,0 +1,53 @@
+schema_version: 1
+module_path: root
+title: riccon-studio 工作台根工作区
+scope:
+    - package.json
+    - eslint.config.mjs
+    - .gitignore
+    - .editorconfig
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: d999dd52-05e8-49d3-9d8c-62758d58c38a
+kk_cards:
+    architecture_design:
+        id: d5963faa-c8a5-48bd-b1df-35c847293361
+        title: riccon-studio 工作台根工作区
+    coding_conventions:
+        id: 78e48d46-a229-4c9e-9aae-79dab552cb23
+        title: riccon-studio 工作台根工作区
+    overview:
+        id: 1381c926-47d5-469b-8feb-ff45853723b7
+        title: riccon-studio 工作台根工作区
+    tech_stack:
+        id: 92adc218-14b4-4b46-88a2-bc973939c5e7
+        title: riccon-studio 工作台根工作区
+    unique_setup_and_commands:
+        id: 71a2f5e5-b92a-42da-b3af-935f31c475e1
+        title: riccon-studio 工作台根工作区
+    build_system:
+        id: 847dd118-8701-4f22-a103-e2c8fd78802a
+        title: npm workspaces + electron-vite/electron-builder 构建与打包体系
+    configuration_system:
+        id: cf48db81-d9cd-4c87-9d5c-25f726b63df1
+        title: Electron 主进程设置持久化与安全凭证系统
+    dependency_management:
+        id: 7fbea21a-60a1-41f7-b3ab-48f463c61208
+        title: npm Workspaces 与引擎二进制分发的依赖管理
+    error_handling:
+        id: cfad0247-46e8-439f-8847-ff72f1b7acf8
+        title: 结构化 RError 错误契约与 IPC 统一归一化
+    frontend_style:
+        id: 4d821f15-b72e-4e33-9b59-165b64346a27
+        title: riccon Studio 前端样式体系 — CSS 变量 + AntD 主题双源
+    logging_system:
+        id: f3e27d32-6443-48f1-a38f-c02b113f557c
+        title: 日志系统：崩溃诊断本地写入与聊天事件告警日志
+kk_repo_cards:
+    - build_system
+    - configuration_system
+    - dependency_management
+    - error_handling
+    - frontend_style
+    - logging_system

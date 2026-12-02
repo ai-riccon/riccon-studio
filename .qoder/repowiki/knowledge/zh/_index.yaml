@@ -1,0 +1,188 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+commit: 57101c22e575829628729fbc4ef9cc8f55bc2bb3
+branch: master
+exported_at: "2026-12-02T03:51:55Z"
+modules:
+    apps_desktop_main:
+        dir_name: 桌面主进程应用核心（Electron Main）
+        title: 桌面主进程应用核心（Electron Main）
+        scope:
+            - apps/desktop/src/main/
+        source_files: []
+        children:
+            - apps_desktop_main/app_config
+            - apps_desktop_main/chat_gateway
+            - apps_desktop_main/engine_launcher
+            - apps_desktop_main/ipc_channels
+            - apps_desktop_main/ui_shell
+        depends_on: []
+        related_to: []
+    apps_desktop_main/app_config:
+        dir_name: 主进程配置存储与更新引擎
+        title: 主进程配置存储与更新引擎
+        scope:
+            - apps/desktop/src/main/settings/
+            - apps/desktop/src/main/updater/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    apps_desktop_main/chat_gateway:
+        dir_name: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）
+        title: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）
+        scope:
+            - apps/desktop/src/main/chat/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    apps_desktop_main/engine_launcher:
+        dir_name: Desktop Engine Launcher (Bundled_External Server Lifecycle)
+        title: Desktop Engine Launcher (Bundled/External Server Lifecycle)
+        scope:
+            - apps/desktop/src/main/engine/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    apps_desktop_main/ipc_channels:
+        dir_name: 主进程 IPC 通道注册层
+        title: 主进程 IPC 通道注册层
+        scope:
+            - apps/desktop/src/main/ipc/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_renderer/settings_pages
+              reason: 设置抽屉通过 window.riccon.chat/engine/workspace/update IPC 桥调用主进程通道，例如重启引擎、切换外部服务器等设置项直接落地到 ipc/engine.ts、ipc/chat.ts 处理器。
+    apps_desktop_main/ui_shell:
+        dir_name: 桌面主进程菜单与 Workspace 服务
+        title: 桌面主进程菜单与 Workspace 服务
+        scope:
+            - apps/desktop/src/main/menu/
+            - apps/desktop/src/main/workspace/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_main/app_config
+              reason: 工作空间服务（workspace/）在主进程持久化 Workspace 元数据并读取用户配置，与 settings/updater 共享桌面端配置存储与 schema 迁移机制。
+    apps_desktop_preload_and_e2e:
+        dir_name: Electron Preload Bridge 与桌面端 E2E_集成测试
+        title: Electron Preload Bridge 与桌面端 E2E/集成测试
+        scope:
+            - apps/desktop/src/preload/
+            - apps/desktop/e2e/
+            - apps/desktop/tests/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    apps_desktop_renderer:
+        dir_name: Desktop Renderer 渲染进程应用层
+        title: Desktop Renderer 渲染进程应用层
+        scope:
+            - apps/desktop/src/renderer/
+        source_files: []
+        children:
+            - apps_desktop_renderer/app_shell
+            - apps_desktop_renderer/permissions_panel
+            - apps_desktop_renderer/sessions_and_chat_composer
+            - apps_desktop_renderer/settings_pages
+            - apps_desktop_renderer/theme_and_events
+        depends_on: []
+        related_to: []
+    apps_desktop_renderer/app_shell:
+        dir_name: 桌面应用 Shell 与引擎状态订阅
+        title: 桌面应用 Shell 与引擎状态订阅
+        scope:
+            - apps/desktop/src/renderer/app-shell/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_preload_and_e2e
+              reason: renderer 的 useEngine.ts 通过 window.riccon.engine.getState()/restart() 调用 preloaded RicconBridge，由 preload 层转发至主进程 engine:stateChanged 通道。
+            - path: apps_desktop_main/engine_launcher
+              reason: 渲染侧 app-shell 订阅 EngineRuntimeState（window.riccon.engine.onStateChanged）以驱动三栏工作台骨架与启动状态展示，形成 launch ↔ UI 的生命周期闭环。
+    apps_desktop_renderer/permissions_panel:
+        dir_name: 权限规则面板 UI 组件集
+        title: 权限规则面板 UI 组件集
+        scope:
+            - apps/desktop/src/renderer/permissions/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    apps_desktop_renderer/sessions_and_chat_composer:
+        dir_name: 会话列表与对话面板（Sessions & Chat Composer）
+        title: 会话列表与对话面板（Sessions & Chat Composer）
+        scope:
+            - apps/desktop/src/renderer/sessions/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_main/chat_gateway
+              reason: 会话面板与聊天输入区通过 window.riccon.chat.* 发送消息、加载历史、提交附件，由主进程 chat_gateway 经 @opencode/client 与 opencode 服务端交互并桥接 SSE 事件回渲染层。
+    apps_desktop_renderer/settings_pages:
+        dir_name: 桌面端设置面板
+        title: 桌面端设置面板
+        scope:
+            - apps/desktop/src/renderer/settings/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    apps_desktop_renderer/theme_and_events:
+        dir_name: 聊天状态存储与主题系统
+        title: 聊天状态存储与主题系统
+        scope:
+            - apps/desktop/src/renderer/theme/
+            - apps/desktop/src/renderer/events/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: shared_package
+              reason: theme/events 中的事件规范化纯函数与 AntD 主题 Token 均依赖 @riccon/shared 定义的跨进程事件契约类型与 normalize 函数，二者共同构成事件→UI 的数据契约链。
+    root:
+        dir_name: riccon-studio 工作台根工作区
+        title: riccon-studio 工作台根工作区
+        scope:
+            - package.json
+            - eslint.config.mjs
+            - .gitignore
+            - .editorconfig
+        source_files: []
+        children:
+            - apps_desktop_main
+            - apps_desktop_preload_and_e2e
+            - apps_desktop_renderer
+            - scripts_and_specs
+            - shared_package
+        depends_on: []
+        related_to: []
+    scripts_and_specs:
+        dir_name: 构建、打包与规格文档基础设施
+        title: 构建、打包与规格文档基础设施
+        scope:
+            - scripts/
+            - specs/
+            - .github/workflows/build.yml
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    shared_package:
+        dir_name: "@riccon_shared 跨进程共享契约与纯函数包"
+        title: "@riccon/shared 跨进程共享契约与纯函数包"
+        scope:
+            - packages/shared/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []

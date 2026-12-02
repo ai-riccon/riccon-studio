@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: apps_desktop_main/ui_shell
+title: 桌面主进程菜单与 Workspace 服务
+scope:
+    - apps/desktop/src/main/menu/
+    - apps/desktop/src/main/workspace/
+source_files: []
+depends_on: []
+related_to:
+    - path: apps_desktop_main/app_config
+      reason: 工作空间服务（workspace/）在主进程持久化 Workspace 元数据并读取用户配置，与 settings/updater 共享桌面端配置存储与 schema 迁移机制。
+kk_module_id: 2af9f5a1-3719-4165-b4b3-d738f38f7a14
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: d439667b-f0f8-484e-bab8-4a5af6fd2455
+        title: 桌面主进程菜单与 Workspace 服务
+    coding_conventions:
+        id: b683a6b7-b841-4e12-98c4-6d9f69631c4d
+        title: 桌面主进程菜单与 Workspace 服务
+    overview:
+        id: 19718d82-8694-41fd-b4cf-086dc0dc5c18
+        title: 桌面主进程菜单与 Workspace 服务
+    tech_stack:
+        id: 43c02419-cfab-40aa-8694-f18bbcb3e1af
+        title: 桌面主进程菜单与 Workspace 服务

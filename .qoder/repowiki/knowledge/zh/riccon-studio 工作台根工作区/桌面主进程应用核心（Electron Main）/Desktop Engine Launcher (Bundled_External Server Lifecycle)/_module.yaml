@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: apps_desktop_main/engine_launcher
+title: Desktop Engine Launcher (Bundled/External Server Lifecycle)
+scope:
+    - apps/desktop/src/main/engine/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: fef9bf15-8022-48ab-ac74-cf423c3dd865
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 94878c4d-f6ba-42ff-af01-36feac7a2506
+        title: Desktop Engine Launcher (Bundled/External Server Lifecycle)
+    coding_conventions:
+        id: 5ad58635-9bb5-411a-9da7-5227bd79938f
+        title: Desktop Engine Launcher (Bundled/External Server Lifecycle)
+    overview:
+        id: 55021f75-bb4d-4a93-b802-b5d5c646d324
+        title: Desktop Engine Launcher (Bundled/External Server Lifecycle)
+    tech_stack:
+        id: b45e7255-a48a-4876-a8e7-58a06737e7b6
+        title: Desktop Engine Launcher (Bundled/External Server Lifecycle)
+    unique_setup_and_commands:
+        id: 2e0497d0-d588-4854-8cbf-b31e917d3b5c
+        title: Desktop Engine Launcher (Bundled/External Server Lifecycle)

@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: apps_desktop_renderer/theme_and_events
+title: 聊天状态存储与主题系统
+scope:
+    - apps/desktop/src/renderer/theme/
+    - apps/desktop/src/renderer/events/
+source_files: []
+depends_on: []
+related_to:
+    - path: shared_package
+      reason: theme/events 中的事件规范化纯函数与 AntD 主题 Token 均依赖 @riccon/shared 定义的跨进程事件契约类型与 normalize 函数，二者共同构成事件→UI 的数据契约链。
+kk_module_id: 1a425318-4726-4827-abb8-4b6c40e8aca5
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 3fe04c72-0c2c-4059-a28c-b49c5a73a6fa
+        title: 聊天状态存储与主题系统
+    coding_conventions:
+        id: 8aa9f037-985e-4674-8c36-611e92dd050b
+        title: 聊天状态存储与主题系统
+    overview:
+        id: 152f5ea1-b382-45f3-bd00-1d1f9ba7c55f
+        title: 聊天状态存储与主题系统
+    tech_stack:
+        id: 0f2a9e18-355c-4b81-8f1e-77a756a26ec6
+        title: 聊天状态存储与主题系统

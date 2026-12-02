@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: shared_package
+title: "@riccon/shared 跨进程共享契约与纯函数包"
+scope:
+    - packages/shared/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 24be78c3-d3ca-4ad5-af29-05ab903f2f2f
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: 34bddfab-c659-4bea-9c53-74e3677b7e4f
+        title: "@riccon/shared 跨进程共享契约与纯函数包"
+    coding_conventions:
+        id: 656da840-515b-4bec-a884-c87abf336f31
+        title: "@riccon/shared 跨进程共享契约与纯函数包"
+    overview:
+        id: f5c98b67-65ae-42df-b533-ac9a9808d232
+        title: "@riccon/shared 跨进程共享契约与纯函数包"
+    tech_stack:
+        id: 49fa587b-e9f8-4f5c-92be-0eb8b46a3caa
+        title: "@riccon/shared 跨进程共享契约与纯函数包"
+    unique_setup_and_commands:
+        id: b4356536-8cc7-4a1e-a1bf-53eb89bfd7e8
+        title: "@riccon/shared 跨进程共享契约与纯函数包"

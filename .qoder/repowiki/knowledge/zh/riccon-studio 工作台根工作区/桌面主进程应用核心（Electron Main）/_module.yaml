@@ -1,0 +1,22 @@
+schema_version: 1
+module_path: apps_desktop_main
+title: 桌面主进程应用核心（Electron Main）
+scope:
+    - apps/desktop/src/main/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 8d0a0707-9c46-4508-9649-024432503d63
+kk_cards:
+    architecture_design:
+        id: 4d720ef6-0c66-42fc-992e-82dc7cfa66f5
+        title: 桌面主进程应用核心（Electron Main）
+    coding_conventions:
+        id: 2f984cb1-0ad9-4113-b046-862e2761d2fc
+        title: 桌面主进程应用核心（Electron Main）
+    overview:
+        id: 9c4140f7-f636-4fa5-89e2-f6fa7c73b134
+        title: 桌面主进程应用核心（Electron Main）
+    tech_stack:
+        id: fb27c67e-84a9-4460-809e-55036e71f1be
+        title: 桌面主进程应用核心（Electron Main）

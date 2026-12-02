@@ -1,0 +1,24 @@
+schema_version: 1
+module_path: apps_desktop_main/app_config
+title: 主进程配置存储与更新引擎
+scope:
+    - apps/desktop/src/main/settings/
+    - apps/desktop/src/main/updater/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 894b17db-17b2-4693-8008-b10d84c30e0f
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: d44e414d-74fd-4f12-8735-fc98403fb423
+        title: 主进程配置存储与更新引擎
+    coding_conventions:
+        id: 03047526-083b-4531-b891-12756bd05053
+        title: 主进程配置存储与更新引擎
+    overview:
+        id: 7dbbbf76-9211-4923-97e7-c23574f91ace
+        title: 主进程配置存储与更新引擎
+    tech_stack:
+        id: 5929d4c9-0402-49db-92dd-ba533578ae7b
+        title: 主进程配置存储与更新引擎

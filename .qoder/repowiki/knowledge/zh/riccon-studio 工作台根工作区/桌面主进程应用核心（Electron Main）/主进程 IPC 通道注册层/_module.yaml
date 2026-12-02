@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: apps_desktop_main/ipc_channels
+title: 主进程 IPC 通道注册层
+scope:
+    - apps/desktop/src/main/ipc/
+source_files: []
+depends_on: []
+related_to:
+    - path: apps_desktop_renderer/settings_pages
+      reason: 设置抽屉通过 window.riccon.chat/engine/workspace/update IPC 桥调用主进程通道，例如重启引擎、切换外部服务器等设置项直接落地到 ipc/engine.ts、ipc/chat.ts 处理器。
+kk_module_id: a1e82b73-018b-4012-b368-99dd05982584
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 0f201d9f-78e9-4466-b207-78658854e48a
+        title: 主进程 IPC 通道注册层
+    coding_conventions:
+        id: 1cfa4847-230a-4d84-ba7f-84ed0b8dc3b1
+        title: 主进程 IPC 通道注册层
+    overview:
+        id: 89f5cdc6-0312-4e8d-bfeb-27017e257727
+        title: 主进程 IPC 通道注册层
+    tech_stack:
+        id: 2fa9293d-a2ac-4f33-9e5d-77d6b644e7ef
+        title: 主进程 IPC 通道注册层

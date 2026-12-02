@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: apps_desktop_renderer/sessions_and_chat_composer
+title: 会话列表与对话面板（Sessions & Chat Composer）
+scope:
+    - apps/desktop/src/renderer/sessions/
+source_files: []
+depends_on: []
+related_to:
+    - path: apps_desktop_main/chat_gateway
+      reason: 会话面板与聊天输入区通过 window.riccon.chat.* 发送消息、加载历史、提交附件，由主进程 chat_gateway 经 @opencode/client 与 opencode 服务端交互并桥接 SSE 事件回渲染层。
+kk_module_id: 56e412dd-0368-41f8-ba0e-4154d932a3df
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 6aa4c2f5-44a3-4310-915f-86b838cdbea0
+        title: 会话列表与对话面板（Sessions & Chat Composer）
+    coding_conventions:
+        id: 7b068c75-ab89-4f64-8ccc-029257f708f1
+        title: 会话列表与对话面板（Sessions & Chat Composer）
+    overview:
+        id: 02db1ec4-ad1d-4ffa-ae23-9c2b0c55243d
+        title: 会话列表与对话面板（Sessions & Chat Composer）
+    tech_stack:
+        id: 4801a1f5-f11a-49f3-a0ee-a3e486c4d92b
+        title: 会话列表与对话面板（Sessions & Chat Composer）

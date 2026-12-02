@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: apps_desktop_preload_and_e2e
+title: Electron Preload Bridge 与桌面端 E2E/集成测试
+scope:
+    - apps/desktop/src/preload/
+    - apps/desktop/e2e/
+    - apps/desktop/tests/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: baa46205-a655-4dbf-bcff-533e5d1b36fd
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 8e5a73e5-35da-4a25-9daa-f39f82823f74
+        title: Electron Preload Bridge 与桌面端 E2E/集成测试
+    coding_conventions:
+        id: 79f71d52-cc5b-47e5-bb45-595eb513214c
+        title: Electron Preload Bridge 与桌面端 E2E/集成测试
+    overview:
+        id: 3378bde4-dea5-4a1e-aac5-323d5527fce1
+        title: Electron Preload Bridge 与桌面端 E2E/集成测试
+    tech_stack:
+        id: b3214b46-30d9-43f3-84f7-594d49b0a6a4
+        title: Electron Preload Bridge 与桌面端 E2E/集成测试
+    unique_setup_and_commands:
+        id: f280ffcc-cd51-4368-bc86-d3f4f87ed434
+        title: Electron Preload Bridge 与桌面端 E2E/集成测试

@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: apps_desktop_renderer
+title: Desktop Renderer 渲染进程应用层
+scope:
+    - apps/desktop/src/renderer/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 2c309cdc-9ed2-4856-bc42-43b7d1838a2a
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: ee66d1ab-877e-491c-9020-8b29b0e2ae03
+        title: Desktop Renderer 渲染进程应用层
+    coding_conventions:
+        id: 42205fe6-1625-4d71-be02-3cfbfe543977
+        title: Desktop Renderer 渲染进程应用层
+    overview:
+        id: cee4fba1-a2f5-4004-a64f-75019c453589
+        title: Desktop Renderer 渲染进程应用层
+    tech_stack:
+        id: 73077155-f487-4fcf-a1c7-f652f3430932
+        title: Desktop Renderer 渲染进程应用层
+    unique_setup_and_commands:
+        id: 5efb8a2e-3743-474a-9902-e05bcfb19037
+        title: Desktop Renderer 渲染进程应用层

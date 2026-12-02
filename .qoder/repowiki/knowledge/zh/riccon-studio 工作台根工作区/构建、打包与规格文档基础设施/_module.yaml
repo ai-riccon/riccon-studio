@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: scripts_and_specs
+title: 构建、打包与规格文档基础设施
+scope:
+    - scripts/
+    - specs/
+    - .github/workflows/build.yml
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: d8217623-2c39-479b-9083-1975988aa9a0
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: 5b611401-1cca-46fa-ae38-21079ccdef6f
+        title: 构建、打包与规格文档基础设施
+    coding_conventions:
+        id: 4fa5a996-18cd-4ce0-a7df-7a68ca88e047
+        title: 构建、打包与规格文档基础设施
+    overview:
+        id: b4b52dc2-11f2-4e71-bc82-d64fd2372644
+        title: 构建、打包与规格文档基础设施
+    tech_stack:
+        id: 289ebdd0-c151-42e1-9c35-c4a2786230b9
+        title: 构建、打包与规格文档基础设施
+    unique_setup_and_commands:
+        id: c878977e-d98a-4797-9d24-ae068ab571a0
+        title: 构建、打包与规格文档基础设施

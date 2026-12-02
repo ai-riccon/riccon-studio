@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: apps_desktop_main/chat_gateway
+title: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）
+scope:
+    - apps/desktop/src/main/chat/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: b83b33c5-5954-47d0-a2f3-7c870e336efa
+kk_cards:
+    architecture_design:
+        id: 09cfa9c9-06c5-45fd-a38d-0a1b018d010b
+        title: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）
+    coding_conventions:
+        id: 9dc349a5-5103-4cca-ae58-ab981ad305d1
+        title: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）
+    overview:
+        id: c4e82bf3-786d-4920-ac7f-c0ea5c9aecac
+        title: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）
+    tech_stack:
+        id: f419cef8-b21b-4b18-b309-762a9bb96cae
+        title: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）
+    unique_setup_and_commands:
+        id: bf79ca44-2c13-4cd2-8f5e-38dfa65e5524
+        title: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）

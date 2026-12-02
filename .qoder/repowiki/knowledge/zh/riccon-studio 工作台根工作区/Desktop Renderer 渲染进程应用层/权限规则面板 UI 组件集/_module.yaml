@@ -1,0 +1,23 @@
+schema_version: 1
+module_path: apps_desktop_renderer/permissions_panel
+title: 权限规则面板 UI 组件集
+scope:
+    - apps/desktop/src/renderer/permissions/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 6bcebe61-0073-479f-9c31-65ba3c321ffe
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: 4d321cc9-4b2e-4893-ae9b-6b9a4c83ba5f
+        title: 权限规则面板 UI 组件集
+    coding_conventions:
+        id: 1edce273-e6b6-41e9-a219-faec6622a4d9
+        title: 权限规则面板 UI 组件集
+    overview:
+        id: 4201b465-40c7-42a4-8a87-906c0834b035
+        title: 权限规则面板 UI 组件集
+    tech_stack:
+        id: 8fc4d807-d3ba-46b6-b09a-25c9f2910ff3
+        title: 权限规则面板 UI 组件集
