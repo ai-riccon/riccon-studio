@@ -1,0 +1,55 @@
+
+> @riccon/desktop@0.1.0 test:e2e
+> playwright test --config e2e/playwright.config.ts
+
+
+Running 41 tests using 1 worker
+
+  ok  1 e2e\file-panel.spec.ts:191:1 › US1：无工作空间时打开文件面板显示引导并可切回上下文 (1.7s)
+  ok  2 e2e\file-panel.spec.ts:204:1 › US1：浏览根层/隐藏规则/排序/逐层懒加载/选中/折叠 (2.7s)
+  ok  3 e2e\file-panel.spec.ts:269:1 › US1：空工作空间显示空态 (1.9s)
+  ok  4 e2e\file-panel.spec.ts:294:1 › US2：文本预览（面包屑/行号）→ 返回对话并保留树状态 (2.4s)
+  ok  5 e2e\file-panel.spec.ts:337:1 › US2：大文本截断提示、图片内嵌与二进制说明 (2.9s)
+  ok  6 e2e\file-panel.spec.ts:394:1 › US3：唯一文件名搜索返回结果、可打开预览并清空恢复树 (2.4s)
+  ok  7 e2e\file-panel.spec.ts:431:1 › US3：无匹配时显示空结果引导 (2.5s)
+  ok  8 e2e\file-panel.spec.ts:450:1 › US3：超过 50 条时显示前 50 条与细化提示 (2.4s)
+  ok  9 e2e\file-panel.spec.ts:477:1 › US4：右键菜单复制路径/相对路径且仅本地动作可见 (3.9s)
+  ok 10 e2e\file-panel.spec.ts:554:1 › US5：键盘打开预览/Esc 返回/焦点可见/对比度与 1024×768 响应式 (3.6s)
+  ok 11 e2e\file-panel.spec.ts:797:1 › US5：性能基线（浏览/展开/预览/搜索，SC-008） (4.0s)
+[SC-001] cold-start elapsed (app spawn → workspace entry visible + engine not starting): 862 ms
+  ok 12 e2e\us1-shell-engine.spec.ts:87:1 › 场景1：首启 ≤3s 进入可交互且引擎就绪（SC-001） (1.2s)
+  ok 13 e2e\us1-shell-engine.spec.ts:100:1 › 场景2：重复启动 10 次均聚焦已有窗口且无第二实例（SC-004） (2.8s)
+  ok 14 e2e\us1-shell-engine.spec.ts:123:1 › 场景3：杀引擎进程后自动重启并恢复就绪（SC-002） (11.7s)
+  ok 15 e2e\us1-shell-engine.spec.ts:150:3 › 场景4：缺二进制（Edge） › 显示明确错误与重试按钮，无白屏 (1.2s)
+  ok 16 e2e\us1-workspace-sessions.spec.ts:69:1 › US1：两目录隔离/搜索/重命名/归档筛选/删除确认/无效目录 (5.9s)
+  ok 17 e2e\us1-workspace-sessions.spec.ts:162:1 › US1：重启恢复活动工作空间与选中会话、归档状态持久 (6.6s)
+  ok 18 e2e\us2-chat-streaming.spec.ts:69:1 › US2：文本流式/工具卡/中断/历史回显/切换快照/分页 (13.7s)
+  ok 19 e2e\us2-update-external.spec.ts:119:3 › 场景 5–7：引擎更新通道（localhost mock 清单） › 场景5：检查更新展示可用版本；不兼容版本标记不可装 (1.7s)
+  ok 20 e2e\us2-update-external.spec.ts:150:3 › 场景 5–7：引擎更新通道（localhost mock 清单） › 场景6：安装后自动重启至新版本，回滚后恢复上一版本（T037） (3.3s)
+  ok 21 e2e\us2-update-external.spec.ts:206:3 › 场景 5–7：引擎更新通道（localhost mock 清单） › 场景7：SHA256 不符拒绝安装并保留旧版本 (1.8s)
+  ok 22 e2e\us2-update-external.spec.ts:264:3 › 场景8：外部 server（真实引擎扮演） › 失败（不可达）给出可读原因；Basic 连通后切换成功 (2.0s)
+  ok 23 e2e\us2-update-external.spec.ts:325:1 › 资源清理：本仓库引擎进程为 0（用户既有 opencode 基线不受影响） (633ms)
+  ok 24 e2e\us3-composer.spec.ts:100:1 › US3：键盘/IME/附件/超限/queue·steer/停止 (14.0s)
+  ok 25 e2e\us3-update-privacy.spec.ts:98:1 › T036：应用菜单「关于」打开设置-关于页签 (1.2s)
+  ok 26 e2e\us3-update-privacy.spec.ts:115:1 › 场景9：禁用后检查提示「更新已禁用」且无网络请求（dev 降级同样不联网） (1.7s)
+  ok 27 e2e\us3-update-privacy.spec.ts:142:1 › 场景10：全新 userData 隐私默认 false、开关可见可改且持久化 (1.9s)
+  ok 28 e2e\us3-update-privacy.spec.ts:177:1 › 资源清理：本仓库引擎进程为 0（用户既有 opencode 基线不受影响） (643ms)
+  ok 29 e2e\us4-permissions.spec.ts:104:1 › US4：权限卡片/三决策/跨会话与跨空间角标/规则撤销重问 (10.5s)
+  ok 30 e2e\us5-connection.spec.ts:88:1 › US5：断线状态≤1s / 自动重连快照补齐 / 引擎不可用可操作错误 / 无重复 (18.0s)
+[seed] import 898 1000 [ '使用 experimental.session.import 一次性导入（2.4.3 实测可用）' ]
+[long-session] openMs 56
+[long-session] typeMs 11
+[long-session] scrollProbe { elapsedMs: 0.09999996423721313, scrollTop: 16539.333984375 }
+  ok 31 e2e\us6-long-session.spec.ts:128:1 › US6-long：1000 条消息打开 ≤2s / 向上分页 / 输入不阻塞 (3.9s)
+  ok 32 e2e\us7-ui-ux.spec.ts:194:1 › US7：三档截图/关键状态/键盘焦点/Esc/对比度 (22.0s)
+  ok 33 e2e\us8-models-usage.spec.ts:276:1 › US1：Provider 状态渲染与凭证 CRUD（真实引擎/隔离 XDG） (5.0s)
+  ok 34 e2e\us8-models-usage.spec.ts:333:1 › US2：默认模型设置→新建会话→重启保持 (7.3s)
+  ok 35 e2e\us8-models-usage.spec.ts:386:1 › US2：无会话临时选择仅用于本次创建，不写回默认 (3.7s)
+  ok 36 e2e\us8-models-usage.spec.ts:450:1 › US2：未设默认模型 → 会话显示引擎实际默认模型（T049） (3.9s)
+  ok 37 e2e\us8-models-usage.spec.ts:485:1 › US2：默认模型失效 → 回退引擎默认并提示一次 (3.8s)
+  ok 38 e2e\us8-models-usage.spec.ts:585:1 › US3：会话内切换模型/Agent 生效、系统提示与重启持久 (7.3s)
+  ok 39 e2e\us8-models-usage.spec.ts:655:1 › US3：生成中禁止切换（禁用 + 文案提示，不改变会话模型） (4.5s)
+  ok 40 e2e\us8-models-usage.spec.ts:693:1 › US4：会话用量卡随对话增长、消息级小字、重开后快照一致与新会话空态 (6.1s)
+  ok 41 e2e\us8-models-usage.spec.ts:799:1 › Polish：三档截图/状态取证/性能原始值/重启用量一致（T032） (11.5s)
+
+  41 passed (3.6m)

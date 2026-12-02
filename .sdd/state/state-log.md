@@ -1,90 +1,35 @@
 # State Log（只追加）
 
-> 归档摘要（2026-12-02 17:52）：2026-12-02 10:02–15:39 的 003 实现期事件（B1–B10、工具链升级、B8/B9 flake 链等）已移入 `state-log-archive.md`；本文件自 16:07（converge R1 差距修复）起保留。事件无丢失。
+> 归档摘要（2026-12-02 22:25 轮换）：2026-12-02 16:07–22:10 的 003 交付/PII 处置/v2.1.8 规则/004 启动与实现期 B1–B7 核验/converge R1/交接事件已移入 `state-log-archive.md`（追加段，全文保留）。关键事实：003 已交付（squash 合并 5d89292；PII 提交已 gc 清除）；004 门①/门②通过、tasks 32/32、B1–B8 核验通过、converge R1 Tasks appended 已由 B8 闭环。事件无丢失。
 
-## 2026-12-02 16:07 batch-verify — B12 核验通过（converge R1 差距修复完成）
-- 证据：lead 独立重跑 `.sdd/state/verify-003-B12.log`（L0 PASS / L1 desktop 566/566 + shared 77/77 / L2 21+1s / build PASS / us8 8 passed 59.4s）；tasks 46/46 全勾选。
-- 裁决：F5–F8 修复对位（OAuth 默认 label/切换提示展示名/文案集中/截断 tooltip）；us8 US3 断言升级为展示名（更强语义）；工作区副作用已还原。
-- 下一步：接续 auditor 会话 f3efd7d9 执行 re-converge R2（复核 T039–T046）→ Converged 后验收 + 终局 L3/L4/L5 + process-audit。
+## 2026-12-02 22:25 batch-verify — B8 核验通过（converge R1 差距修复闭环，tasks 32/32）
+- 会话：builder `9f3ac4c3-9c21-5988-a4d5-6b2c030bea8d`（runtimeState=ready、无后台进程；未压缩）；报告 `.sdd/state/batches/004-workspace-file-panel/004-workspace-file-panel-builder-B8.md`；提交 `ea92565`（产品/测试/13 截图/perf，23 文件 +315/−61）+ `d490372`/`81e6851`（证据）。
+- 范围核对：tasks 32/32 `[X]`（0 未勾选）；T029–T032 勾选行 diff 仅 4 行；T001–T028 未重做；变更 23 文件全部在本批范围内；skill-runs 22:07 行含 scope/dispatch_path/skill_invoked。
+- lead 独立复跑（`.sdd/state/verify-004-B8.log`，HEAD 81e6851）：L0 PASS（typecheck/lint exit 0）；L1 **830/830**（desktop 746 + shared 84，基线 827→+3）；闭包 **179/179**（17 文件）；L2 ipc-contract **7/7**；E2E us7+file-panel **12 passed (51.8s)**（真实 Electron+引擎、隔离 XDG）。
+- T031 对比度独立实测（Node WCAG 计算，与报告一致）：`#646b78` 白底 **5.36:1** / subtle 底 **4.94:1**；`#8f5d12` 白底 **5.61:1** / subtle 底 **5.17:1**；tertiary 保持 2.54/2.34（占位/禁用语义）。
+- 处置：E2E 截图副作用（002 9 张 + 004 13 张 + performance.json）已用 `git show HEAD:<path>` 全部恢复，工作树 0 变更。
+- 裁决接受：D-B8-1 局部 token；D-B8-2 us7 第二 Tab 焦点环断言口径（首 Tab 精确 2px/Esc/对比度保留，非削弱）；D-B8-3 T032 用例由手动 refresh 重写为自动刷新语义（断言更强）；D-B8-4 全套 E2E 正常重拍；D-B8-5 002 截图恢复。
+- 观察移交 R2：`__crumb-sep`（aria-hidden 装饰 2.54:1）与 `__placeholder`（≈4.45:1）是否追加；R1 观察 #5 截图 DPR 宽度规范化归验收阶段。
+- 下一步：新开 spec-auditor 会话（`list_agents` 取当前 ID）执行 converge R2 + 终局 L3/L4/L5 + 验收/UX + process-audit；审计窗口内 lead 零提交。
 
-## 2026-12-02 16:18 converge R2 — 撤回 Converged（F9 PII/隔离缺口 → T047）
-- 证据：auditor R2（提交 3000f0b）复核 T039–T046 全部对位 PASS（定向 96/96）；验收准备发现 **F9 HIGH**：E2E fixture 仅隔离 XDG_STATE_HOME/XDG_CONFIG_HOME，未隔离 XDG_DATA_HOME/XDG_CACHE_HOME → 引擎读取真实 `~/.local/share/opencode/opencode.db` → 真实 OAuth 凭证 label（真实邮箱）进入设置页与 **B8 已提交截图（PII 入分支历史 c2ae127+）**；E2E 会话写入真实 opencode 数据（db-wal mtime 随测试变化）。
-- 影响：001/002/003 全部 E2E 基座；不改变产品运行时行为；最新树替换可消除展示，彻底清除历史需改写未合并分支（需用户裁决）。
-- 处置：追加 T047（fixture 增加独立临时 XDG_DATA_HOME/XDG_CACHE_HOME + 清理/句柄重试；全量 E2E 空数据通过；重生成/替换 003 PII 截图；验证真实 db mtime 不变 + 人工无 PII）→ 派 B13。
-- 工作区：auditor R2 初稿（acceptance/screenshots/FR-*.png 25 张干净截图 + converge-probe.json）未跟踪保留，供 R3 复用。
-- 下一步：B13 修复 → 核验 → R3；向用户提交 PII 历史处置裁决（改写历史 vs 保留+门③披露）。
+## 2026-12-02 22:33 converge-dispatch — 004 converge R2 派发（新开 spec-auditor 会话）
+- 会话：`2181efe2-3abc-5eeb-acf8-605177545b6e`（agent `ce72dd67-43fb-4724-9235-1ee094b97583`，MCP 新开，supervise 回调本会话）；轮次幂等号 converge-R2；**开工 HEAD `088d3ff`**（产品 81e6851 + 状态提交）。
+- 范围：R1 findings F1–F4 → T029–T032 修复对位复核 + R1 观察 6 项/B8 移交 2 项判定 → Converged 后终局 L3/L4/L5（各一次、同 HEAD、真实引擎隔离 XDG）→ 验收（FR-016 a–l/SC-008，截图 ≤1280 宽、≤100 张/20MB、无 PII）→ UX（0C/0H，M≤5）→ skill-audit/state-lint/doc-lint + process-audit；报告 converge-report R2 段/l3-evidence/acceptance/process-audit。
+- 宿主限制处置：委派会话创建被拒（nestedDelegationEnabled=false，工具不可写）→ 用户开启「允许多层委派」后创建成功；旧 lead 首次失败留下的空白会话 `5cdc3bff`（preparationState=failed）请用户关闭，不重发。
+- 窗口纪律：派发后 lead 零提交；current.json/state-log 台账更新在报告落盘后随门③材料提交。
+- 下一步：等待 auditor R2 报告（supervise 回调或 read/wait 核查）→ 核验报告/计数/HEAD 一致性 → Converged 则准备门③；Tasks appended 则新开/接续 builder 修复批。
 
-## 2026-12-02 16:20 用户裁决 — PII 历史处置 = 合并时 squash
-- 用户选择：门③通过后 `git merge --squash` 合并 003 到 master（master 仅得一个含干净截图的新提交，PII 不进入 master 历史；特性分支合并后删除；偏离 001/002 merge 风格已批准）。
-- B13 同步执行中（T047：fixture 增加 XDG_DATA_HOME/XDG_CACHE_HOME 隔离 + 替换 003 PII 截图 + 全量 E2E/截图检查/db mtime 验证）。
-- 影响：R3 通过后门③材料需含本裁决与 squash 合并说明；E2E 对真实 opencode 数据的污染已披露（不删除用户数据）。
+## 2026-12-02 22:47 converge-verify — 004 R2 核验通过（Converged；终局/验收/process-audit 落盘）
+- 证据：`converge-report.md` R2 段（F1–F4 全 PASS、0 findings、tasks sha256 78e315ec 未变）；`l3-evidence.md`（L3 852 passed +1 skipped @088d3ff；L4 build PASS + 探针 945ms；L5 41 passed 3.6m = 001 13/002 8/003 9/004 11；审计验收 6/6 含真实外部 server）；`acceptance/acceptance-matrix.md`（FR-016 a–l 12/12 + SC-008 7/7，PASS 23/0/0；NFR 4）；`acceptance/ux-review.md`（0C/0H/1M/4L）；`process-audit.md`（skill-audit PASS 24/24、state-lint PASS、doc-lint FAIL 2 待回写）。
+- 独立性核验（lead）：提交 384f34e/fd1fbd6 均 `.sdd`-only；`git diff 81e6851..HEAD -- ':!.sdd'` 为空（产品/测试/构建零变更，L3 证据有效）；33 张截图宽 ≤1280（最大 1280×800，PNG IHDR 校验）；抽查 FR-016-a-2/k-1 无 PII、焦点环 accent 终值；l3/l5/acceptance 原始输出尾部计数与报告一致。
+- 门③回写（lead）：requirements FR-016/SC-008 进行中→已交付（来源 004）+ 变更记录门③行；lead 复跑三机检：doc-lint **PASS**（4 特性/28 FR/16 SC/19 NFR）、state-lint **PASS**、skill-audit **PASS**（24/24）→ 输出 `converge-evidence/{doc-lint,state-lint,skill-audit}-lead-final.txt`。
+- 下一步：auditor 接续 2181efe2 复核回写并更新 process-audit 签署 → lead 提交门③材料请用户审批（不自动合并/push）。
 
-## 2026-12-02 16:38 B13 核验 — 隔离/PII 通过；冷隔离波动 → T048
-- 证据：lead 独立验证（`.sdd/state/verify-003-B13.log`）：L0 PASS；真实 `opencode.db` mtime 16:06:59 全程未变（隔离生效）；PII grep 8 张截图 0 命中；新 `models-1280.png` 人工确认（仅 OpenCode/OpenAI 需认证 + mock 免认证，无真实凭证）；us8 8 passed。
-- 波动：全量 E2E 冷隔离首轮 28/29（002 us5「初始回复 20s」超时；us5 isolated 复跑 2/2 通过 17.5/17.3s）；B13 轮1 亦 27/29（us4 时延 1419ms）、轮2 29/29。判定为冷隔离（models.dev 冷加载/并行）波动，非产品缺陷 → 按 R-TST-04 追加 **T048**（缓存 seed/离线开关；目标全量连续 2 轮 29 passed）。
-- 观察：ModelsSection 描述文案「模型列表与默认模型在后续提供」已过时（模型列表已在同页签；LOW，R3 交由 auditor 判定）。
-- 下一步：B14（T048）→ lead 核验（全量×2）→ R3。
-
-## 2026-12-02 16:54 batch-verify — B14 核验通过（冷隔离稳定性加固有效）
-- 证据：lead 独立验证 `.sdd/state/verify-003-B14.log`（L0 PASS；全量 E2E **29 passed 2.7m**；真实 db mtime 16:06:59 前后一致）；builder 全量连续 2 轮 29/29（2.8m/2.8m）+ us4/us5 专项各 2/2。
-- 方案：models.dev seed（系统临时共享缓存，7 天 TTL，不入库）+ 每测试复制注入 `OPENCODE_MODELS_PATH` + `OPENCODE_DISABLE_MODELS_FETCH=1`（引擎真实开关，调查证实）；解析约 10s 已被 waitForModels 吸收。
-- 轮换：B14 发生上下文压缩 → **后续 builder 批次必须新开会话**（R-SES-04，已记 sessions.builder status=context-compressed）。
-- 下一步：R3 re-converge（auditor f3efd7d9 接续；复核 T047/T048 + ModelsSection 过时文案观察项判定）→ 验收 + 终局 + process-audit。
-
-## 2026-12-02 17:02 converge R3 — 新发现 F10 → T049（+lead 追加 T050）
-- 证据：auditor R3（提交 97bb962）：T047/T048 复核 **PASS**（全 XDG 隔离/seed/PII 截图 grep 0/db mtime/无回归；git diff 97e687e..0cec381 产品代码为空）；验收脚本 5/5 通过 + 25 张干净 FR-* 截图初稿可复用；**F10 MEDIUM（US2 AC3）**：无默认/回退时引擎实际用 echo（请求证据）但 SessionInfo.model=undefined，header 显示「—」→ T049（main `model.default()` 解析并随 CreateSessionResult 返回）。
-- lead 裁决：UX 候选（`.ric-truncate` 置于 inline span 致 max-width 失效、设置抽屉横向滚动）→ 追加 **T050** 一并修复（避免 R4 往返）；过时文案观察项接受 auditor 判定（UX/backlog，不追加）。
-- builder 会话轮换：B14 上下文压缩 → **新开 builder 会话**派 B15（T049+T050）。
-- 下一步：B15 → 核验 → R4（auditor 接续）。
-
-## 2026-12-02 17:22 batch-verify — B15 核验通过（F10/UX 修复，全量 E2E 30 passed）
-- 证据：lead 独立验证 `.sdd/state/verify-003-B15.log`（L0 PASS / L1 desktop 574+shared 77 / L2 21+1s / build PASS / 全量 E2E **30 passed 2.8m**，含 002 回归）；T049 两路径 E2E（无默认 + 回退均显示 Echo）；T050 三档抽屉无横向滚动。
-- 裁决：T049 偏差接受（listSessions/getSession 回填引擎默认，理由 chat:refresh 快照覆盖；model.default 空/异常保持占位）；T050 CSS inline-block 双保险；mock echo-longname 仅测试数据；new screenshots（models-1024/960）干净入库。
-- 收口：tasks 50/50；工作区副作用已还原（仅保留 2 张新证据截图，已提交）。
-- 下一步：R4 re-converge（auditor f3efd7d9 接续；F1–F10 全闭合预期）→ 验收 + 终局 + process-audit。
-
-## 2026-12-02 17:50 门③处置 — process-audit FAIL 闭环（三机检 PASS）
-- incident（R-SKL-01 流程偏差）：auditor R2/R2b/R3/R3b 与 R4（主执行）以已加载协议接续、未重新调用 Skill 工具（auditor 自报 + 更正段）；builder B13（上下文压缩恢复后）声称调用无法取证。真实调用：R1、R4-retro（auditor）；builder B1–B12、B14、B15 均有匹配。
-- lead 处置：skill-runs 6 行如实更正（skill_invoked=no / 通道未调用；R4 行按轮次记 yes 并注记 retro 真实调用）；B13 报告追加更正注记与字段更正；skill-runs 追加 lead 更正段；**门③材料披露，可请求用户书面豁免**（技术证据独立：复核/验收/E2E/截图/db mtime 均独立可复现）。
-- 事实源回写：FR-014/015/017 进行中→已交付；SC-007 规划→已交付；spec 事实源引用展开（修复 doc-lint localFR FAIL）；requirements 变更记录追加门③行。
-- 机检终态：skill-audit PASS（FAIL 0/WARN 0/PASS 42）、doc-lint PASS（3 特性/25 FR/15 SC/15 NFR）、state-lint PASS；证据 `converge-evidence/*-final.txt`。
-- 下一步：auditor 复核处置并更新 process-audit 签署 → 门③提交用户。
-
-## 2026-12-02 17:56 gate3-ready — 门③材料完成（Converged R4 + process-audit PASS）
-- 技术：Converged（R4）；L3 672+1s / L4 PASS（启动探针 805ms/pack smoke/产物探针 7840ms）/ L5 30/30（2.9m）；验收 FR 3/3、SC 1/1（37 行 0 FAIL/0 BLOCKED，29 检查点图 1.7MB + suite 10 图）；UX 0C/0H/2M/5L；性能 667/578/26ms。
-- 过程：process-audit 处置后 PASS（incident 披露：auditor R2/R3/R4 主执行未重调 Skill 自报更正 + B13 无法取证；建议用户书面豁免 6 行历史偏差）；三机检 PASS（final + auditor verify 一致）；state-log 轮换（52 行）。
-- 事实源：FR-014/015/017 与 SC-007 回写已交付；docs 批准状态无待批；lessons L018–L022 追加。
-- 待用户：门③批准（含 6 行历史偏差书面豁免确认 + squash 合并批准）；通过后执行 squash 合并 + 分支删除 + delivered 状态与基线更新。
-
-## 2026-12-02 18:02 delivered — 003-model-and-usage 门③通过并交付
-- 用户批准门③（2026-12-02）：书面豁免 6 行历史 R-SKL-01 偏差；确认 squash 合并（PII 裁决）。
-- 交付：Converged R4；L3 672+1s、L4 PASS（805ms/7840ms）、L5 30/30；验收 FR 3/3 SC 1/1（37 行 0 FAIL）；UX 0C/0H/2M/5L；性能 667/578/26ms；终局 HEAD 805396b。
-- 执行：特性分支 `003-model-and-usage` squash 合并至 master（master 历史不含 PII 提交）；特性分支删除；批次报告归档 `.sdd/state/archive/003-model-and-usage/`；skill-runs 保留。
-- decision-archive：003 特性级裁决 22 条（入口A 范围 / grilling R1–R3 15 项设计 / 门② / G1–G3 / B1–B15 核验 / converge R1–R4 / 安全裁决）已归档，详见本日志 2026-12-02 12:18–17:56 段及 `state-log-archive.md`。
-- 下一步：下一特性（FR-016 文件面板 / M2 增强）需新开会话（R-SES-02 新开 builder/auditor）并按入口 A 启动。
-
-## 2026-12-02 18:06 merged — 003 squash 合并 master 完成
-- 执行：`git merge --squash 003-model-and-usage` → master 提交 `5d89292`（196 文件，+16208/−180；master 历史不含 PII 提交）；特性分支按裁决删除。
-- 状态：current.json phase=delivered、branch=master、head=5d89292、baseline 终局。
-- 说明：master 历史含 003 早期文档提交（5ab6128/0db194b/3d2282c，无 PII）；PII 截图提交（c2ae127 起）仅存在于已删除特性分支与其对象（git gc --prune=now 可清理，建议用户择机）。
-- 下一步：下一特性（004/005）新会话启动。
-
-## 2026-12-02 19:05 gate-retro — 003 门①/门②补记（用户确认）
-- 证据：用户 2026-12-02 确认两次门审均发生（对话）；`.sdd/requirements.md` 003 变更记录（门①/门②通过）、testing-standards v1.3.0 门②、门①材料（spec/design-decisions/sdk-facts）、门②材料（plan/checklists 47/47）。
-- 说明：原 state-log 未单独记录 003 门通过；本条为补记，不重开交付；门③与 user waiver 记录不变。
-- 下一步：003 L3 分特性计数更正 + analyze Addendum。
-
-## 2026-12-02 19:06 evidence-correction — 003 L3 分特性计数更正 + analyze Addendum
-- 证据：`l3-evidence.md` 追加更正段（001 13 / 002 8 / 003 9；总数 30）；`converge-report.md` R4 注记；`analyze-report.md` 追加 T037/T038/T047–T050 Addendum。
-- 下一步：v2.1.8 E2E 预算规则同步。
-
-## 2026-12-02 19:08 rule-change — v2.1.8 E2E 预算细化 + skill-audit 匹配修复
-- 证据：`~/.qoder-cn/sdd-rules` v2.1.8；`.sdd/testing-standards.md` v1.4.0（跨特性仅受影响 spec；全套仅终局；tasks 不写全量 E2E）；skill-audit 仅解析 `scope=` + 90 分钟时间窗口。
-- 下一步：下一特性按 v2.1.8 执行。
-
-## 2026-12-02 19:30 pii-purge — git gc --prune=now 清理 PII 完成
-- 用户批准（2026-12-02）后执行：`git reflog expire --expire=now --all` + `git gc --prune=now`。
-- 结果：PII 提交 `c2ae127` **PURGED**（cat-file 不存在）；`git fsck --full` 无错误；`git fsck --unreachable` 0；objects 2556 packed / 17.7MB；`.git` 25MB→18MB；master/工作树不变。
-- 说明：reflog 过期是让 gc 真正移除 unreachable PII 对象的前置步骤；仅影响 reflog，不影响 master 历史/工作树。
-- 剩余：真实 opencode 数据污染仍需用户手动清理（不删除用户数据）。
-- 下一步：下一特性（FR-016/M2）新会话启动。
+## 2026-12-02 22:50 gate3-ready — 004 门③材料完成（Converged R2 + process-audit PASS）
+- 过程：auditor 接续 `2181efe2` 复核 `0440411`（docs-only 4 文件；工作树干净）；独立复跑三机检 **doc-lint PASS 0/0、state-lint PASS 0/0、skill-audit PASS 24/24**，与 lead 输出**逐字节一致**；process-audit 追加「门③回写复核」段并更新终判 **PASS**（提交 `1f936d9`，docs-only）。
+- 技术：Converged R2（0 findings；F1–F4 闭环）；L3 852 passed +1 skipped @088d3ff；L4 build PASS + 启动探针 945ms；L5 41 passed（3.6m；001 13/002 8/003 9/004 11；全套唯一一次）；验收 FR-016 a–l 12/12 + SC-008 7/7（PASS 23/0/0，NFR 4 补充）；UX 0C/0H/1M/4L；性能 pass=true（137/96.5/83.3/117.3/90/329ms）。
+- 事实源：FR-016/SC-008 = 已交付（来源 004）+ 变更记录门③行；doc-lint PASS（4 特性/28 FR/16 SC/19 NFR）。
+- 证据预算：33 张截图 1.94MB（19 FR + 14 suite，全部 ≤1280 宽，无 PII）；首轮 PII/瞬态焦点截图已重拍并披露。
+- lessons：L023（跨特性键盘断言实测口径）/L024（上游 API 探针闭环）/L025（验收截图治理内置）/L026（门③两段式签署）追加。
+- 无豁免、无 incident；产品/测试/构建自 `81e6851` 零变更（`git diff 81e6851..HEAD -- ':!.sdd'` 空）。
+- 下一步：**等待用户门③审批**（材料见 `.sdd/features/004-workspace-file-panel/`）；批准后本地合并 master（不 push/deleted 分支）、state 置 delivered。

@@ -12,6 +12,7 @@ import {
   isRError,
   type AttachmentRef,
   type ChatEventBatch,
+  type FileEntryView,
   type ModelView,
   type PermissionDecision,
   type PermissionRequestView,
@@ -20,9 +21,18 @@ import {
   type SettingsTab,
   type WorkspaceStateView
 } from '@riccon/shared'
-import AppShell from './app-shell/AppShell'
+import AppShell, { type SidePanelView } from './app-shell/AppShell'
 import { useEngine } from './app-shell/useEngine'
 import ContextPanel from './context-panel/ContextPanel'
+import FilePanel from './files/FilePanel'
+import FilePreview from './files/FilePreview'
+import { hasOpenAntdOverlay, shouldClosePreviewOnEscape } from './files/a11y'
+import {
+  fileContextCopyText,
+  toFileActionInput,
+  type FileContextMenuAction
+} from './files/FileContextMenu'
+import { useFiles } from './files/useFiles'
 import { overlayToMessage } from './events/apply'
 import { createChatStore } from './events/store'
 import {
@@ -84,6 +94,8 @@ export default function App(): JSX.Element {
   const [createModelOptions, setCreateModelOptions] = useState<ModelView[]>([])
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('engine')
+  /** 004 T013：右栏视图（上下文/工作区文件）；打开文件视图时懒加载根目录。 */
+  const [sidePanelView, setSidePanelView] = useState<SidePanelView>('context')
   /** 消息落盘/生成终态触发 chat:refresh 后 +1 → ChatPane 合并最新一页（工具名/终态补齐）。 */
   const [chatRefreshToken, setChatRefreshToken] = useState(0)
   const [composerAttachments, setComposerAttachments] = useState<AttachmentRef[]>([])
@@ -99,6 +111,93 @@ export default function App(): JSX.Element {
   const workspacePathsRef = useRef<string[]>([])
   workspacePathsRef.current = workspacePaths
   const previousConnectionStatusRef = useRef<string | null>(null)
+  /** 004 T013：文件面板树加载编排（仅文件视图可见时加载；工作空间切换重置）。 */
+  const filesView = useFiles({
+    directory: workspacePath,
+    active: sidePanelView === 'files'
+  })
+  /** 004 T017：预览状态驱动中央画布主视图；关闭后对话画布恢复（保持挂载 → 滚动位置保留）。 */
+  const filePreviewState = filesView.previewState
+  const filePreviewActive = filePreviewState.status !== 'idle'
+  const previewTarget = filePreviewState.target
+  /** 本地（bundled）工作空间才展示「用系统应用打开」；外部模式由 main 拒绝。 */
+  const localFileActions = engineState?.mode === 'bundled'
+
+  /** T022：复制文本（renderer Clipboard API；不经过 main）。 */
+  const copyTextToClipboard = async (text: string): Promise<void> => {
+    try {
+      const clipboard = (
+        globalThis as {
+          navigator?: { clipboard?: { writeText?: (value: string) => Promise<void> } }
+        }
+      ).navigator?.clipboard
+      if (clipboard?.writeText === undefined) {
+        throw new Error('clipboard unavailable')
+      }
+      await clipboard.writeText(text)
+      void message.success(zhCN.files.copied)
+    } catch {
+      void message.error(zhCN.files.copyFailed)
+    }
+  }
+
+  const copyPreviewPath = async (relative: boolean): Promise<void> => {
+    if (previewTarget === null) {
+      return
+    }
+    await copyTextToClipboard(
+      fileContextCopyText(previewTarget.directory, previewTarget.path, relative)
+    )
+  }
+
+  /** T022：树/搜索行右键菜单动作（复制走 Clipboard；reveal/open 仅经 main files:*）。 */
+  const handleFileAction = async (
+    action: FileContextMenuAction,
+    entry: FileEntryView
+  ): Promise<void> => {
+    if (workspacePath === null) {
+      return
+    }
+    if (action === 'copyPath' || action === 'copyRelativePath') {
+      await copyTextToClipboard(
+        fileContextCopyText(workspacePath, entry.path, action === 'copyRelativePath')
+      )
+      return
+    }
+    const input = toFileActionInput(workspacePath, entry.path, action)
+    try {
+      const result =
+        action === 'reveal'
+          ? await window.riccon.files.reveal(input)
+          : await window.riccon.files.open(input)
+      if (isRError(result)) {
+        void message.error(result.message)
+      }
+    } catch (caught) {
+      if (isRError(caught)) {
+        void message.error(caught.message)
+      }
+    }
+  }
+
+  const openPreviewWithSystem = async (): Promise<void> => {
+    if (previewTarget === null) {
+      return
+    }
+    try {
+      const result = await window.riccon.files.open({
+        directory: previewTarget.directory,
+        path: previewTarget.path
+      })
+      if (isRError(result)) {
+        void message.error(result.message)
+      }
+    } catch (caught) {
+      if (isRError(caught)) {
+        void message.error(caught.message)
+      }
+    }
+  }
 
   const handleChatError = useCallback((caught: unknown) => {
     if (isRError(caught)) {
@@ -336,6 +435,41 @@ export default function App(): JSX.Element {
     })
     return off
   }, [])
+
+  // 004 T013：应用菜单「打开工作区文件」/CmdOrCtrl+Shift+E → 切换到文件视图（AppShell 负责展开右栏）
+  useEffect(() => {
+    const off = window.riccon.onNavigateFiles(() => {
+      setSidePanelView('files')
+    })
+    return off
+  }, [])
+
+  // 004 T026：Esc 返回/关闭预览（焦点常在文件树 → 窗口级监听；浮层打开时让位给浮层自身）
+  useEffect(() => {
+    if (!filePreviewActive) {
+      return
+    }
+    const scope = globalThis as unknown as {
+      addEventListener?: (type: 'keydown', listener: (event: KeyboardEvent) => void) => void
+      removeEventListener?: (type: 'keydown', listener: (event: KeyboardEvent) => void) => void
+      document?: Document | null
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (
+        !shouldClosePreviewOnEscape(event, {
+          overlayOpen: hasOpenAntdOverlay(scope.document ?? null)
+        })
+      ) {
+        return
+      }
+      event.preventDefault()
+      filesView.closePreview()
+    }
+    scope.addEventListener?.('keydown', onKeyDown)
+    return () => {
+      scope.removeEventListener?.('keydown', onKeyDown)
+    }
+  }, [filePreviewActive, filesView])
 
   const updateActiveSelection = (path: string, sessionID: string | null): void => {
     setActiveSessionID(sessionID)
@@ -633,6 +767,44 @@ export default function App(): JSX.Element {
           void restart()
         }}
         onOpenSettings={() => setSettingsOpen(true)}
+        sidePanelView={sidePanelView}
+        onToggleFiles={() => {
+          setSidePanelView((view) => (view === 'files' ? 'context' : 'files'))
+        }}
+        previewActive={filePreviewActive}
+        filePreview={
+          filePreviewActive ? (
+            <FilePreview
+              state={filePreviewState}
+              localActions={localFileActions}
+              onBack={filesView.closePreview}
+              onRefresh={filesView.refreshPreview}
+              onCopyPath={() => {
+                void copyPreviewPath(false)
+              }}
+              onCopyRelativePath={() => {
+                void copyPreviewPath(true)
+              }}
+              onOpenWithSystem={() => {
+                void openPreviewWithSystem()
+              }}
+            />
+          ) : undefined
+        }
+        files={
+          <FilePanel
+            view={filesView.state}
+            workspacePath={workspacePath}
+            onRefresh={filesView.refresh}
+            onToggleExpand={filesView.toggleExpand}
+            onSelect={filesView.openFile}
+            onQueryChange={filesView.setQuery}
+            localActions={localFileActions}
+            onFileAction={(action, entry) => {
+              void handleFileAction(action, entry)
+            }}
+          />
+        }
         sidebar={sidebar}
         context={
           <ContextPanel

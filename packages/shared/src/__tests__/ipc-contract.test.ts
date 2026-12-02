@@ -23,6 +23,7 @@ import type {
   SessionView,
   WorkspaceStateView
 } from '../chat'
+import type { FileFindResult, FileListResult, FilePreviewView, FileTarget } from '../files'
 import {
   IPC_EVENT_CHANNELS,
   IPC_INVOKE_CHANNELS,
@@ -95,7 +96,13 @@ const REQUIRED_INVOKE_CHANNELS = [
   'models:oauthCancel',
   // 003 会话切换
   'chat:switchModel',
-  'chat:switchAgent'
+  'chat:switchAgent',
+  // 004 工作区文件
+  'files:list',
+  'files:read',
+  'files:find',
+  'files:reveal',
+  'files:open'
 ] as const
 
 const REQUIRED_EVENT_CHANNELS = [
@@ -105,7 +112,9 @@ const REQUIRED_EVENT_CHANNELS = [
   'app:navigateSettings',
   'chat:events',
   'chat:connection',
-  'models:invalidate'
+  'models:invalidate',
+  // 004：菜单导航到工作区文件视图
+  'app:navigateFiles'
 ] as const
 
 describe('IPC channel registry (002 increment)', () => {
@@ -294,5 +303,43 @@ describe('003 model channels (contracts/ipc-contract.md §模型目录/§会话�
       models: { defaultModel: null }
     }
     expect(cleared.models?.defaultModel).toBeNull()
+  })
+})
+
+describe('004 file channels (contracts/ipc-contract.md §文件浏览与预览)', () => {
+  it('declares files:* payloads from the shared file view types', () => {
+    const listRequest: IpcInvokeMap['files:list']['request'] = { directory: 'D:/ws/a' }
+    expect(listRequest.path).toBeUndefined()
+    expectTypeOf<IpcInvokeMap['files:list']['response']>().toEqualTypeOf<FileListResult>()
+
+    const readRequest: IpcInvokeMap['files:read']['request'] = {
+      directory: 'D:/ws/a',
+      path: 'src/main.ts'
+    }
+    expect(readRequest.path).toBe('src/main.ts')
+    expectTypeOf<IpcInvokeMap['files:read']['response']>().toEqualTypeOf<FilePreviewView>()
+
+    const findRequest: IpcInvokeMap['files:find']['request'] = {
+      directory: 'D:/ws/a',
+      query: 'main',
+      limit: 20
+    }
+    expect(findRequest.limit).toBe(20)
+    expectTypeOf<IpcInvokeMap['files:find']['response']>().toEqualTypeOf<FileFindResult>()
+
+    const target: FileTarget = { directory: 'D:/ws/a', path: 'src/main.ts' }
+    expectTypeOf<IpcInvokeMap['files:reveal']['request']>().toEqualTypeOf<FileTarget>()
+    expectTypeOf<IpcInvokeMap['files:open']['request']>().toEqualTypeOf<FileTarget>()
+    expectTypeOf<IpcInvokeMap['files:reveal']['response']>().toEqualTypeOf<{ ok: boolean }>()
+    expectTypeOf<IpcInvokeMap['files:open']['response']>().toEqualTypeOf<{ ok: boolean }>()
+    expect(target.path).toBe('src/main.ts')
+  })
+
+  it('exposes payload-free app:navigateFiles as an event channel only', () => {
+    expectTypeOf<IpcEventMap['app:navigateFiles']>().toEqualTypeOf<Record<string, never>>()
+    expect(isIpcEventChannel('app:navigateFiles')).toBe(true)
+    expect(isIpcInvokeChannel('app:navigateFiles')).toBe(false)
+    expect(isIpcInvokeChannel('files:list')).toBe(true)
+    expect(isIpcEventChannel('files:list')).toBe(false)
   })
 })

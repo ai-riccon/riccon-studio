@@ -39,18 +39,19 @@
 |---|---|---|---|---|
 | main/engine | opencode 引擎管理：二进制定位/版本谓词/探活/拉起/重启、外部 server 连接 | EngineService（IPC 暴露状态与操作） | shared | 主进程唯一可 spawn 进程的模块 |
 | main/chat | opencode 传输网关：会话/消息/权限命令 + SSE 事件订阅/重连/批处理/未知事件日志 | ChatGateway / EventBridge（IPC 暴露） | shared, main/engine | 唯一持有 renderer 引擎连接的模块；renderer 不直连引擎 |
+| main/files（004） | 只读文件网关：本地 fs（stat/部分读取/realpath）与引擎 fs API（外部模式）统一为 `files:*` IPC | FileService（IPC 暴露） | shared, main/workspace, main/chat（连接） | 只读；仅活动工作空间相对路径；不写盘、不订阅文件变化 |
 | main/models（003） | provider/credential/integration-OAuth/模型与 Agent 目录聚合与脱敏；默认模型注入 | ModelsGateway（IPC 暴露 models:*） | shared, main/chat | 凭证与 OAuth attempt 仅主进程；credential.list 明文永不出 main |
 | main/workspace | 工作空间持久化（最近列表/活动空间/各空间选中会话）与目录校验 | WorkspaceService（IPC 暴露） | shared | 只读写 userData 配置文件 |
 | main/settings | 应用设置（更新源/隐私/外部 server/引擎基线选择）持久化 | SettingsRepo | shared | 同上 |
 | main/updater | 客户端更新检查/下载/安装；openode 二进制升级下载 | UpdateService | engine, settings | 唯一网络下载入口 |
 | main/ipc | IPC 通道注册与白名单路由、错误规范化 | typed handlers | 以上全部 | 所有 renderer→main 通信必须经此注册 |
 | preload | contextBridge 暴露类型化 API | window.riccon | ipc | 禁止直接暴露 ipcRenderer/Node API |
-| renderer/app-shell | 窗口布局、工作空间切换器、路由/视图状态 | — | shared-ui | — |
+| renderer/app-shell | 窗口布局、工作空间切换器、右栏「上下文/工作区文件」视图切换、文件预览主视图状态 | — | shared-ui, renderer/files | 不展示未实现入口 |
 | renderer/sessions | 会话列表/生命周期/消息流式/事件状态机/中断/composer | opencodeClient（经 IPC/HTTP） | renderer/events | SSE 订阅与快照刷新收敛于单一 store |
 | renderer/events | SSE 事件族解析、规范化、分发（text/reasoning/tool/step/usage/permission/pty…） | event bus | shared | 事件类型新增必须同步 shared 映射表与测试 |
 | renderer/permissions | 权限审批卡片与已保存规则管理 | — | events | — |
 | renderer/models | provider/credential/模型列表/默认模型/会话级切换 | — | events | 凭证展示仅掩码 |
-| renderer/files | 文件面板（浏览/预览/搜索） | — | — | 只读，不提供编辑 |
+| renderer/files（004） | 工作区文件面板：右栏文件树（懒加载/文件名搜索）与中央画布预览（文本/图片/截断） | — | shared, app-shell | 只读，不提供编辑 |
 | renderer/insight | 用量（cost/tokens）展示 | — | events | — |
 | renderer/m2/* | 终端(pty)/git/命令面板/MCP/skill/inbox/revert/fork | — | events | M2 里程碑 |
 | packages/shared | opencode 事件类型映射与规范化、IPC 契约类型、企业 API 契约类型（P2）、常量 | TS 类型/纯函数 | — | 零运行时依赖（除类型） |
@@ -106,6 +107,7 @@
 | Settings | updateChannel/updateSource, telemetryOptIn(false), externalServer{url,credential}, engineBaseline, models.defaultModel{providerID,id}（003，默认 null） | main/settings | JSON（userData/settings.json，原子写） |
 | Workspaces | list[{path, name, lastOpenedAt}]（≤10 去重） | main/workspace | JSON（userData/workspaces.json，原子写） |
 | UIState | activeWorkspacePath, activeSessionByWorkspace（002 新增） | main/workspace | JSON（userData/ui-state.json，原子写） |
+| FilePanelView | mode(context/files)、expandedPaths、FilePreviewState.target（004，仅内存） | renderer/files | 内存（不持久化；会话内） |
 | 凭据 | 模型 Key 由 opencode credential API 存储（引擎托管）；客户端不落地明文 | main/engine | opencode server 存储 |
 
 会话/消息数据由 opencode server 自管（客户端不建本地库）。
@@ -139,6 +141,7 @@
 - 尺寸：侧栏 288px（min 240，可收起）；上下文面板 340px（min 300，可折叠）；对话区 min 640px；窗口 min 960×640。
 - 断点：≥1280px 三栏常显；1024–1279px 上下文面板默认折叠；<1024px 侧栏可收起为窄轨/抽屉。用户手动折叠在当前会话内记忆，不跨重启持久化（YAGNI）。
 - 顶栏：应用菜单/窗口控制（40px）；对话头部：面包屑路径 + 右侧状态 pill（绿点 + 文案）+ 操作图标组；右侧面板头部使用灰色 pill 标题 + 计数。
+- 右栏视图（004）：上下文面板与「工作区文件」二选一；文件面板宽度 360–400px（沿用右栏折叠规则）；文件预览在中央画布打开（面包屑 + 行号），返回恢复对话；入口为对话头部图标/应用菜单 + `CmdOrCtrl+Shift+E`。
 
 ### 视觉 tokens（浅色暖纸基线）
 
@@ -175,6 +178,7 @@
 - **工具/文件卡**：白底、细边框、12px 圆角；左侧彩色图标 badge（类型色），标题 + 类型副标题，右侧省略号；可折叠；状态 chip（running/success/error）不只靠颜色。
 - **Composer**：底部白色浮动卡片（圆角 16、细边框、内边距 12）；多行自增高；底部工具条左侧 `+` 附件、queue/steer 控件，右侧会话状态提示与**深色圆形发送按钮**；生成中显示停止按钮；队列消息在输入框上方；Enter/Shift+Enter；焦点环 2px accent。**不提供模型切换/自动审批模式选择**（003/后续），不展示未实现入口。
 - **右侧上下文面板**：白色；分区标题（12px 灰色 + 线性图标 + 右侧计数/`+`），紧凑行（28–30px，图标 + 名称 + 副文本），无重卡片；分区映射 002 数据：会话概览（状态/工作空间）、待处理权限、工具活动、附件、来源（工作空间路径）；滚动条使用 accent 细条；顶部有折叠/展开图标。
+- **工作区文件面板（004）**：标题 + 「筛选文件…」输入 + 懒加载树；行高 28–30px、类型图标、选中态 accent-soft；右键菜单复制路径/相对路径/资源管理器显示/系统打开（仅本地）；中央预览代码等宽 12.5 + 行号不折行，图片 contain；二进制/超限态说明；不展示编辑/新建/删除入口。
 - **对话头部**：面包屑路径 + 右侧状态 pill（绿点 + 文案 + 下拉）与操作图标组（打开/快捷操作/面板开关）；运行中显示计时。
 - **权限卡**：白卡 + 操作/资源/说明；once/always/reject 按钮主次分明；危险拒绝使用 danger 色；待处理角标同时出现在会话行与工作空间切换器。
 - **设置**：沿用抽屉容器但统一 tokens；左侧页签 + 右侧表单；分组标题/说明/控件间距 8/12/16；001 既有设置页同步换肤。
@@ -199,6 +203,7 @@
 | ADR-006 | 认证与模型网关：双层 Token（JWT + 网关凭证） | 接受 | 2026-12-01 |
 | ADR-007 | RAGFlow 集成：HTTP API 服务端适配 + MCP 检索 | 接受 | 2026-12-01 |
 | ADR-008 | 云工作空间拓扑：客户端直连云端 opencode | 接受 | 2026-12-01 |
+| ADR-009 | 文件访问通道与安全边界：本地 fs + 引擎 fs API 混合、只读 | 接受 | 2026-12-02 |
 
 ## 变更记录
 
@@ -208,3 +213,4 @@
 | 2026-12-02 | 002-workspace-chat-core | 新增 main/chat 传输网关（SDK 命令 + SSE 事件桥）；main/workspace 职责扩展为活动空间/选中会话；本地持久化新增 UIState（ui-state.json） | 002 plan：renderer 不直连引擎，会话/事件经 main 统一传输；G1 决议重启恢复粒度 |
 | 2026-12-02 | 002-workspace-chat-core | 新增 §UI/UX 设计基线：Qoder Desktop 参照的暖纸浅色三栏工作台、tokens、组件规范、响应式与可访问性 | 门②修改意见：参照 Qoder 桌面版优化 UI/UX；用户确认全局视觉基线/暖纸浅色/三栏/riccon 品牌 |
 | 2026-12-02 | 003-model-and-usage | 模块表新增 main/models（目录聚合与脱敏、models:* IPC）；落实 renderer/models 与 renderer/insight 职责；本地持久化 Settings 增加 models.defaultModel | 003 plan：凭证/OAuth 仅主进程；默认模型客户端本地存（config 只读）；用量右栏展示 |
+| 2026-12-02 | 004-workspace-file-panel | 模块表新增 main/files（只读文件网关）；renderer/files 落实为右栏文件视图 + 中央画布预览；数据模型新增 FilePanelView（会话内内存）；UI/UX 基线新增文件面板与预览；ADR-009 | 004 plan：本地 fs/引擎 fs API 双后端、只读安全边界、Qoder 截图对齐 |

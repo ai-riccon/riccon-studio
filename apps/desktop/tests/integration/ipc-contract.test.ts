@@ -18,8 +18,10 @@ import {
 } from '@riccon/shared'
 import { IpcRegistry, type IpcTransport } from '../../src/main/ipc/registry'
 import { registerChatIpc } from '../../src/main/ipc/chat'
+import { registerFilesIpc } from '../../src/main/ipc/files'
 import { registerModelsIpc } from '../../src/main/ipc/models'
 import { registerWorkspaceIpc } from '../../src/main/ipc/workspace'
+import type { FileService } from '../../src/main/files/service'
 import { createModelsGateway, type ModelsGatewayClient } from '../../src/main/models/gateway'
 import { createModelsOAuth } from '../../src/main/models/oauth'
 import { SettingsStore } from '../../src/main/settings/store'
@@ -168,6 +170,13 @@ describe('IPC contract integration', () => {
     await bridge.chat.switchModel({ sessionID: 'ses_1', model: { providerID: 'p', id: 'm1' } })
     await bridge.chat.switchAgent({ sessionID: 'ses_1', agent: 'build' })
 
+    // 004：工作区文件
+    await bridge.files.list({ directory: 'D:/ws/a' })
+    await bridge.files.read({ directory: 'D:/ws/a', path: 'src/main.ts' })
+    await bridge.files.find({ directory: 'D:/ws/a', query: 'main' })
+    await bridge.files.reveal({ directory: 'D:/ws/a', path: 'src/main.ts' })
+    await bridge.files.open({ directory: 'D:/ws/a', path: 'src/main.ts' })
+
     bridge.onEngineStateChanged(() => undefined)
     bridge.onUpdateProgress(() => undefined)
     bridge.onAppError(() => undefined)
@@ -175,6 +184,7 @@ describe('IPC contract integration', () => {
     bridge.onChatEvents(() => undefined)
     bridge.onChatConnection(() => undefined)
     bridge.onModelsInvalidate(() => undefined)
+    bridge.onNavigateFiles(() => undefined)
 
     expect([...invoked].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
     const eventChannels = new Set(IPC_EVENT_CHANNELS as readonly string[])
@@ -285,6 +295,75 @@ describe('002 chat/workspace IPC registration (T012 assembly smoke)', () => {
     expect(snapshot.workspacePath).toBe('D:/ws/a')
     expect(snapshot.activeSession).toBeNull()
     expect(snapshot.connection.status).toBe('disconnected')
+  })
+})
+
+describe('004 files IPC registration (T007 assembly smoke)', () => {
+  it('registers every files:* channel and routes through the registry', async () => {
+    const mounted: string[] = []
+    const registry = new IpcRegistry({ handle: (channel) => mounted.push(channel) })
+    const serviceCalls: string[] = []
+    const service: FileService = {
+      list: async (input) => {
+        serviceCalls.push('list')
+        return { directory: input.path ?? '', entries: [] }
+      },
+      read: async (input) => {
+        serviceCalls.push('read')
+        return {
+          path: input.path,
+          name: 'note.txt',
+          kind: 'text',
+          size: 5,
+          modifiedAt: 1,
+          text: 'hello',
+          truncated: false,
+          encoding: 'utf-8'
+        }
+      },
+      find: async (input) => {
+        serviceCalls.push('find')
+        return { query: input.query, entries: [], truncated: false }
+      },
+      resolveLocalTarget: async () => 'D:/ws/a/note.txt'
+    }
+    const shown: string[] = []
+    const opened: string[] = []
+    registerFilesIpc(registry, {
+      service,
+      shell: {
+        showItemInFolder: (path) => {
+          shown.push(path)
+        },
+        openPath: async (path) => {
+          opened.push(path)
+          return ''
+        }
+      },
+      // T025：files:open 仅普通文件（fake 目标按文件放行）
+      statPath: async () => ({ isFile: () => true, isDirectory: () => false })
+    })
+    registry.install()
+
+    expect([...mounted].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
+    const registered = new Set(registry.registeredChannels())
+    for (const channel of IPC_INVOKE_CHANNELS.filter((item) => item.startsWith('files:'))) {
+      expect(registered.has(channel)).toBe(true)
+    }
+
+    await registry.dispatch('files:list', { directory: 'D:/ws/a' })
+    await registry.dispatch('files:read', { directory: 'D:/ws/a', path: 'note.txt' })
+    await registry.dispatch('files:find', { directory: 'D:/ws/a', query: 'note' })
+    expect(
+      await registry.dispatch('files:reveal', { directory: 'D:/ws/a', path: 'note.txt' })
+    ).toEqual({ ok: true })
+    expect(
+      await registry.dispatch('files:open', { directory: 'D:/ws/a', path: 'note.txt' })
+    ).toEqual({ ok: true })
+
+    expect(serviceCalls).toEqual(['list', 'read', 'find'])
+    expect(shown).toEqual(['D:/ws/a/note.txt'])
+    expect(opened).toEqual(['D:/ws/a/note.txt'])
   })
 })
 

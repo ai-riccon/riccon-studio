@@ -1,15 +1,20 @@
 import type { MenuItemConstructorOptions } from 'electron'
 
 /**
- * 应用基础菜单（T036 / FR-001）：
- * 文件 / 编辑 / 视图 / 窗口 / 关于（关于 → 通知 renderer 打开设置抽屉「关于」页签）。
+ * 应用基础菜单（T036 / FR-001；004 T008）：
+ * 文件 / 编辑 / 视图 / 窗口 / 关于（关于 → 通知 renderer 打开设置抽屉「关于」页签；
+ * 视图 → 「打开工作区文件」CmdOrCtrl+Shift+E 通知 renderer 切换文件视图）。
  * 纯模板构建（不 import electron），主进程用 Menu.buildFromTemplate 安装；便于菜单结构单测。
  */
 
 export const ABOUT_MENU_ITEM_ID = 'app-menu-about'
+export const FILES_MENU_ITEM_ID = 'app-menu-open-files'
+export const FILES_MENU_ACCELERATOR = 'CmdOrCtrl+Shift+E'
 
 export interface AppMenuActions {
   onAbout: () => void
+  /** 004：切换到「工作区文件」视图（app:navigateFiles）。 */
+  onOpenFiles?: () => void
 }
 
 export function buildAppMenuTemplate(actions: AppMenuActions): MenuItemConstructorOptions[] {
@@ -35,6 +40,15 @@ export function buildAppMenuTemplate(actions: AppMenuActions): MenuItemConstruct
       submenu: [
         { role: 'reload', label: '重新加载' },
         { role: 'toggleDevTools', label: '开发者工具' },
+        { type: 'separator' },
+        {
+          id: FILES_MENU_ITEM_ID,
+          label: '打开工作区文件',
+          accelerator: FILES_MENU_ACCELERATOR,
+          click: () => {
+            actions.onOpenFiles?.()
+          }
+        },
         { type: 'separator' },
         { role: 'resetZoom', label: '实际大小' },
         { role: 'zoomIn', label: '放大' },

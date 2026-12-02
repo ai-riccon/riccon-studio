@@ -24,6 +24,9 @@
   --ric-section-title: #6b7280;
   --ric-danger: #d14343;
   --ric-warning: #b7791f;
+  /* 004 T031：文件面板文字对比度（WCAG AA ≥4.5:1；tertiary 保留占位/禁用语义） */
+  --ric-text-muted: #646b78;
+  --ric-warning-text: #8f5d12;
   --ric-scrollbar-thumb: #c3d8cd;
 
   /* 字体（系统 UI 栈；无外部字体） */
@@ -61,6 +64,10 @@
   --ric-sidebar-width-min: 240px;
   --ric-context-width: 340px;
   --ric-context-width-min: 300px;
+  /* 004：工作区文件面板 360–400（architecture §UI/UX 右栏视图） */
+  --ric-context-files-width: 380px;
+  --ric-context-files-width-min: 360px;
+  --ric-context-files-width-max: 400px;
   --ric-chat-min-width: 640px;
   --ric-sidebar-rail-width: 48px;
   --ric-context-rail-width: 36px;

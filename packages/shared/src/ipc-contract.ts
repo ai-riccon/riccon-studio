@@ -1,6 +1,7 @@
 /**
  * IPC 契约（唯一来源：specs/001-desktop-shell/contracts/ipc-contract.md；
- * 002 增量：specs/002-workspace-chat-core/contracts/ipc-contract.md）。
+ * 002 增量：specs/002-workspace-chat-core/contracts/ipc-contract.md；
+ * 004 增量：specs/004-workspace-file-panel/contracts/ipc-contract.md）。
  * 通道常量与载荷映射为同一事实的两种视图；下方断言保证「映射键 = 常量清单」双向无遗漏。
  */
 
@@ -46,6 +47,7 @@ import type {
   SessionView,
   WorkspaceStateView
 } from './chat'
+import type { FileFindResult, FileListResult, FilePreviewView, FileTarget } from './files'
 
 export interface IpcInvokeMap {
   'settings:get': { request: undefined; response: AppSettingsView }
@@ -173,6 +175,21 @@ export interface IpcInvokeMap {
   /* ---- 003：会话内模型/Agent 切换（§会话切换） ---- */
   'chat:switchModel': { request: ChatSwitchModelInput; response: SessionView }
   'chat:switchAgent': { request: ChatSwitchAgentInput; response: SessionView }
+
+  /* ---- 004：工作区文件（specs/004-workspace-file-panel/contracts/ipc-contract.md §文件浏览与预览） ---- */
+  'files:list': {
+    request: { directory: string; path?: string }
+    response: FileListResult
+  }
+  'files:read': { request: { directory: string; path: string }; response: FilePreviewView }
+  'files:find': {
+    request: { directory: string; query: string; limit?: number }
+    response: FileFindResult
+  }
+  /** 在文件资源管理器中显示（仅本地模式；外部模式 FILE_UNSUPPORTED） */
+  'files:reveal': { request: FileTarget; response: { ok: boolean } }
+  /** 用系统应用打开（仅本地模式；外部模式 FILE_UNSUPPORTED） */
+  'files:open': { request: FileTarget; response: { ok: boolean } }
 }
 
 export type IpcInvokeChannel = keyof IpcInvokeMap
@@ -194,6 +211,8 @@ export interface IpcEventMap {
   'chat:connection': ChatConnectionState
   /** 003：引擎目录变更（provider/model/agent/integration/credential.updated），无载荷 */
   'models:invalidate': Record<string, never>
+  /** 004：应用菜单「打开工作区文件」/CmdOrCtrl+Shift+E → renderer 切换到文件视图，无载荷 */
+  'app:navigateFiles': Record<string, never>
 }
 
 export type IpcEventChannel = keyof IpcEventMap
@@ -246,7 +265,12 @@ export const IPC_INVOKE_CHANNELS = [
   'models:oauthComplete',
   'models:oauthCancel',
   'chat:switchModel',
-  'chat:switchAgent'
+  'chat:switchAgent',
+  'files:list',
+  'files:read',
+  'files:find',
+  'files:reveal',
+  'files:open'
 ] as const satisfies readonly IpcInvokeChannel[]
 
 /** 事件通道全集。 */
@@ -257,7 +281,8 @@ export const IPC_EVENT_CHANNELS = [
   'app:navigateSettings',
   'chat:events',
   'chat:connection',
-  'models:invalidate'
+  'models:invalidate',
+  'app:navigateFiles'
 ] as const satisfies readonly IpcEventChannel[]
 
 type AssertNever<T extends never> = T

@@ -1,0 +1,109 @@
+{
+  "feature": "004-workspace-file-panel",
+  "task": "T027",
+  "generatedAt": "2026-12-02T14:29:00.996Z",
+  "method": "Playwright 驱动真实 Electron + 真实 opencode 引擎；Date.now() 环绕 UI 动作 + 10ms 轮询目标可见（含 IPC/渲染开销，保守上界）；窗口内容尺寸 1280×800",
+  "environment": {
+    "platform": "win32",
+    "electron": "45.5.0",
+    "app": "0.1.0",
+    "engineStatus": "引擎就绪（v2.4.3）"
+  },
+  "thresholds": {
+    "openPanelMs": 1000,
+    "refreshRootMs": 1000,
+    "expandDirectoryMs": 500,
+    "textPreviewMs": 1000,
+    "imagePreviewMs": 1500,
+    "searchMs": 1000
+  },
+  "samples": {
+    "openPanelMs": [
+      137
+    ],
+    "refreshRootMs": [
+      101,
+      92
+    ],
+    "expandDirectoryMs": [
+      89,
+      78,
+      83
+    ],
+    "textPreviewMs": [
+      113,
+      78,
+      161
+    ],
+    "imagePreviewMs": [
+      110,
+      87,
+      73
+    ],
+    "searchMs": [
+      329,
+      331,
+      327
+    ]
+  },
+  "summary": {
+    "openPanel": {
+      "samples": [
+        137
+      ],
+      "min": 137,
+      "max": 137,
+      "mean": 137
+    },
+    "refreshRoot": {
+      "samples": [
+        101,
+        92
+      ],
+      "min": 92,
+      "max": 101,
+      "mean": 96.5
+    },
+    "expandDirectory": {
+      "samples": [
+        89,
+        78,
+        83
+      ],
+      "min": 78,
+      "max": 89,
+      "mean": 83.3
+    },
+    "textPreview": {
+      "samples": [
+        113,
+        78,
+        161
+      ],
+      "min": 78,
+      "max": 161,
+      "mean": 117.3
+    },
+    "imagePreview": {
+      "samples": [
+        110,
+        87,
+        73
+      ],
+      "min": 73,
+      "max": 110,
+      "mean": 90
+    },
+    "search": {
+      "samples": [
+        329,
+        331,
+        327
+      ],
+      "min": 327,
+      "max": 331,
+      "mean": 329
+    }
+  },
+  "pass": true
+}

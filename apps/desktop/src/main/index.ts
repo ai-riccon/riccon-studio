@@ -23,6 +23,9 @@ import {
   resolveEnginePlatform,
   resolveResourcesEngineDir
 } from './engine/locate'
+import { createEngineFileBackend } from './files/engine-backend'
+import { createLocalFileBackend } from './files/local-backend'
+import { createFileService } from './files/service'
 import { buildAppMenuTemplate } from './menu/app-menu'
 import { createModelsGateway } from './models/gateway'
 import { createModelsOAuth } from './models/oauth'
@@ -33,6 +36,7 @@ import {
   registerEngineIpc,
   registerEngineModeIpc
 } from './ipc/engine'
+import { registerFilesIpc } from './ipc/files'
 import { registerModelsIpc } from './ipc/models'
 import { registerWorkspaceIpc, type WorkspaceDialog } from './ipc/workspace'
 import { IpcRegistry, type IpcTransport } from './ipc/registry'
@@ -386,6 +390,28 @@ async function bootstrap(): Promise<void> {
     controller,
     getCurrentEngineVersion
   })
+
+  // 004：只读文件网关（bundled → 本地 fs；external → 引擎 fs API；IPC 层不感知模式）
+  const localFileBackend = createLocalFileBackend()
+  const engineFileBackend = createEngineFileBackend({ getConnection: resolveConnection })
+  const readEngineMode = async (): Promise<'bundled' | 'external'> =>
+    (await settingsStore.getView()).engine.mode
+  const fileService = createFileService({
+    resolveActiveWorkspace: async () => (await workspaceService.getState()).activeWorkspacePath,
+    getBackend: async () =>
+      (await readEngineMode()) === 'bundled' ? localFileBackend : engineFileBackend,
+    isLocalMode: async () => (await readEngineMode()) === 'bundled'
+  })
+  registerFilesIpc(registry, {
+    service: fileService,
+    shell: {
+      showItemInFolder: (target) => {
+        shell.showItemInFolder(target)
+      },
+      openPath: async (target) => await shell.openPath(target)
+    }
+  })
+
   registerUpdateIpc(registry, {
     userDataDir: () => app.getPath('userData'),
     readSettings: () => settingsStore.getView(),
@@ -429,6 +455,10 @@ async function bootstrap(): Promise<void> {
             mainWindow.webContents.send('app:navigateSettings', { tab: 'about' })
             focusMainWindow()
           }
+        },
+        onOpenFiles: () => {
+          broadcast('app:navigateFiles', {})
+          focusMainWindow()
         }
       })
     )

@@ -82,6 +82,34 @@ describe('AppShell accessibility hooks', () => {
     expect(html).toMatch(/aria-label="展开上下文面板"[^>]*aria-expanded="false"/)
     expect(html).not.toContain('CONTEXT')
   })
+
+  it('keeps the files view rail entry when collapsed (004 T009)', () => {
+    const g = globalThis as { innerWidth?: number }
+    const previous = g.innerWidth
+    g.innerWidth = 1024
+    let html: string
+    try {
+      html = renderToStaticMarkup(
+        React.createElement(AppShell, {
+          engineState: READY,
+          onOpenSettings: () => undefined,
+          sidePanelView: 'files',
+          files: React.createElement('span', null, 'FILES'),
+          context: React.createElement('span', null, 'CONTEXT')
+        })
+      )
+    } finally {
+      if (previous === undefined) {
+        delete g.innerWidth
+      } else {
+        g.innerWidth = previous
+      }
+    }
+    expect(html).toContain('data-open="false"')
+    expect(html).toMatch(/aria-label="展开工作区文件面板"[^>]*aria-expanded="false"/)
+    expect(html).toContain('工作区文件')
+    expect(html).not.toContain('FILES')
+  })
 })
 
 describe('styles.css accessibility/responsive contract', () => {
@@ -103,5 +131,15 @@ describe('styles.css accessibility/responsive contract', () => {
     // T048④：细滚动条（accent 软色 thumb）
     expect(css).toContain('scrollbar-color: var(--ric-scrollbar-thumb) transparent')
     expect(css).toContain('::-webkit-scrollbar-thumb')
+  })
+
+  it('declares the 360–400 files panel width band (004 T009)', async () => {
+    const tokens = await readFile(new URL('../../theme/tokens.css', import.meta.url), 'utf8')
+    expect(tokens).toContain('--ric-context-files-width: 380px')
+    expect(tokens).toContain('--ric-context-files-width-min: 360px')
+    expect(tokens).toContain('--ric-context-files-width-max: 400px')
+    const css = await readFile(STYLES_CSS, 'utf8')
+    expect(css).toMatch(/\.ric-context--files\s*{[^}]*--ric-context-files-width-min/s)
+    expect(css).toMatch(/\.ric-context--files\s*{[^}]*--ric-context-files-width-max/s)
   })
 })

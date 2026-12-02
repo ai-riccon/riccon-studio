@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ABOUT_MENU_ITEM_ID, buildAppMenuTemplate, findMenuItemById } from '../app-menu'
+import {
+  ABOUT_MENU_ITEM_ID,
+  FILES_MENU_ACCELERATOR,
+  FILES_MENU_ITEM_ID,
+  buildAppMenuTemplate,
+  findMenuItemById
+} from '../app-menu'
 
 describe('application menu template (T036 / FR-001)', () => {
   it('contains File/Edit/View/Window and an About entry', () => {
@@ -18,6 +24,27 @@ describe('application menu template (T036 / FR-001)', () => {
     expect(click).toBeTypeOf('function')
     click?.()
     expect(onAbout).toHaveBeenCalledTimes(1)
+  })
+
+  it('adds the open-files item with CmdOrCtrl+Shift+E and invokes onOpenFiles', () => {
+    const onOpenFiles = vi.fn()
+    const template = buildAppMenuTemplate({ onAbout: () => undefined, onOpenFiles })
+    const item = findMenuItemById(template, FILES_MENU_ITEM_ID)
+    expect(item).not.toBeNull()
+    expect(item?.label).toBe('打开工作区文件')
+    expect(item?.accelerator).toBe(FILES_MENU_ACCELERATOR)
+    expect(FILES_MENU_ACCELERATOR).toBe('CmdOrCtrl+Shift+E')
+    const click = item?.click as (() => void) | undefined
+    expect(click).toBeTypeOf('function')
+    click?.()
+    expect(onOpenFiles).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the open-files item clickable as a no-op when no callback is provided', () => {
+    const template = buildAppMenuTemplate({ onAbout: () => undefined })
+    const item = findMenuItemById(template, FILES_MENU_ITEM_ID)
+    const click = item?.click as (() => void) | undefined
+    expect(() => click?.()).not.toThrow()
   })
 
   it('returns null for unknown ids and includes standard roles', () => {

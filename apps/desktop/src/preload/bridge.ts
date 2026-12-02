@@ -27,6 +27,7 @@ import type {
  * 通过注入 invoke/subscribe 实现（preload/index.ts 注入 ipcRenderer，测试注入 fake）。
  * 002 增量：workspaces 与 chat 命令通道，chat:events / chat:connection 事件。
  * 003 增量：models:* 目录/凭证/OAuth 通道，chat:switchModel/switchAgent，models:invalidate 事件。
+ * 004 增量：files:* 只读文件通道，app:navigateFiles 事件。
  */
 
 export type IpcInvoke = (channel: IpcInvokeChannel, payload?: unknown) => Promise<unknown>
@@ -137,6 +138,14 @@ export interface RicconBridge {
     ): BridgeResponse<'models:oauthComplete'>
     oauthCancel(input: BridgeRequest<'models:oauthCancel'>): BridgeResponse<'models:oauthCancel'>
   }
+  /** 004：工作区文件（只读；契约见 contracts/ipc-contract.md §文件浏览与预览）。 */
+  files: {
+    list(input: BridgeRequest<'files:list'>): BridgeResponse<'files:list'>
+    read(input: BridgeRequest<'files:read'>): BridgeResponse<'files:read'>
+    find(input: BridgeRequest<'files:find'>): BridgeResponse<'files:find'>
+    reveal(input: BridgeRequest<'files:reveal'>): BridgeResponse<'files:reveal'>
+    open(input: BridgeRequest<'files:open'>): BridgeResponse<'files:open'>
+  }
   onEngineStateChanged(listener: (state: EngineRuntimeState) => void): () => void
   onUpdateProgress(listener: (progress: UpdateProgress) => void): () => void
   onAppError(listener: (error: RError) => void): () => void
@@ -145,6 +154,8 @@ export interface RicconBridge {
   onChatConnection(listener: (state: ChatConnectionState) => void): () => void
   /** 003：引擎目录变更（provider/model/agent/credential.updated）。 */
   onModelsInvalidate(listener: () => void): () => void
+  /** 004：应用菜单「打开工作区文件」导航（无载荷）。 */
+  onNavigateFiles(listener: () => void): () => void
 }
 
 export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): RicconBridge {
@@ -218,6 +229,13 @@ export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): 
       oauthComplete: (input) => call('models:oauthComplete', input),
       oauthCancel: (input) => call('models:oauthCancel', input)
     },
+    files: {
+      list: (input) => call('files:list', input),
+      read: (input) => call('files:read', input),
+      find: (input) => call('files:find', input),
+      reveal: (input) => call('files:reveal', input),
+      open: (input) => call('files:open', input)
+    },
     onEngineStateChanged: (listener) =>
       subscribe('engine:stateChanged', (payload) => listener(payload as EngineRuntimeState)),
     onUpdateProgress: (listener) =>
@@ -231,6 +249,7 @@ export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): 
       subscribe('chat:events', (payload) => listener(payload as ChatEventBatch)),
     onChatConnection: (listener) =>
       subscribe('chat:connection', (payload) => listener(payload as ChatConnectionState)),
-    onModelsInvalidate: (listener) => subscribe('models:invalidate', () => listener())
+    onModelsInvalidate: (listener) => subscribe('models:invalidate', () => listener()),
+    onNavigateFiles: (listener) => subscribe('app:navigateFiles', () => listener())
   }
 }
