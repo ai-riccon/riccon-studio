@@ -47,3 +47,8 @@
 - 证据：requirements SC 25 行、NFR 12 行回写来源/状态（SC 14 已交付/11 规划；NFR 8 已交付/2 进行中/2 规划）；doc-lint PASS（22 FR/14 SC/11 NFR）；state-lint PASS。
 - 规则：v2.1.7（SC/NFR 列 + doc-lint SC/NFR 状态检查）。
 - 下一步：新特性 003/004/005 按 v2.1.7 执行。
+
+## 2026-12-02 12:18 feature-start — 003-model-and-usage 启动
+- 范围：FR-014 游客模型配置 + FR-015 会话级模型/Agent 切换 + FR-017 用量展示（SC-007）；用户确认三合一方案（AskUserQuestion），短名沿用门①批准 P1 拆分命名。
+- 状态：current.json active=003/clarify；skill-runs/003-model-and-usage.md 已建（8 列格式）；master 干净 @7f35ba8；启动检测全通过（constitution/测试标准/模板/机检工具齐备）。
+- 下一步：grilling 第 1 轮 → 需求/架构回写 → 门①。
