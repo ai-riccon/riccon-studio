@@ -115,3 +115,42 @@
 - 因发现新差距，按协议停止：**未执行 L3/L4/L5，未写 acceptance-matrix/ux-review/process-audit**（终局阶段）。
 - 自检：未修改产品/测试/构建/事实源/spec/plan：是（仅 tasks.md 追加 + `.sdd` 证据）；未执行修复：是；结论均实测（探针原始 JSON 落盘）；未夸大（关注项非违规项均不追加任务）。
 - 下一轮（R3）：T048–T050 修复批完成后接续本会话重新调用 `/speckit-converge`，复核 3 项与全量行为；Converged 后按同 HEAD 执行 L3/L4/L5 各一次与终局验收。
+
+---
+
+# R3 审计段（converge-R3，同一审计会话第 3 轮）
+
+- 执行 HEAD：`c1ce384`（开工记录；写报告前复核一致：是）
+- skill 真实执行：**是**（重新调用 `/speckit-converge`；round=converge-R3；hooks `{}` no-op；check-prerequisites ok）
+- 终态：**Tasks appended（1 项：T051）** → 按第 3 轮纪律立即停止（未执行 L3/L4/L5 与终局验收）；按流程由 lead 将「3 轮未收敛」上升用户裁决
+- speckit_version：`1.4.7`；未修改产品/测试/事实源/spec/plan
+
+## 1. R3 修复复核（真实 Electron + 真实引擎；我独立扫描器）
+
+| 任务 | 结论 | 证据 |
+|---|---|---|
+| T048 全量文本 AA | **PARTIAL（1 处遗漏）** | 独立严格扫描（半透明背景逐层合成、opacity 连乘、不跳过背景图、排除仅 aria-hidden/禁用/sr-only）：home 20 条 0 违规、chat(scratch/真实/busy/settled) 61/25/83/77 条 0 违规、设置-引擎 28 条 0、文件 1920 49 条 0、文件 1024 34 条 0；**设置-模型页 40 条中 1 违规：`ant-tag-gold`「需认证」#D48806 on #FFFBE6 = 2.76:1（12px）**。B10 仅覆盖绿 Tag/Voice；builder T048 E2E 扫描的是设置-引擎页，未覆盖模型页 Provider 状态 Tag（`neutral-ui.spec.ts:1070-1180` 只扫描引擎页） |
+| T049 切换器标题 | **PASS** | 真实目录激活时切换器标签 = 引擎标题（`R3 临时乙/甲`，逐条一致）；DOM 无 scratch 路径；重命名后切回真实目录标题同步（poll 通过）；2 条 scratch 索引后台聚合（≤20 上限） |
+| T050 Composer 工具栏 | **PASS** | 1024 非预览 + 文件面板（侧栏 264+聊天 440+面板 320）：hint `display:none`、工具栏 `flex-wrap: wrap`、selectors `scrollWidth 330 = clientWidth 330`、子元素与 hint/actions 无交叠、模型与 Agent 下拉均可打开、`docScrollWidth=1024` |
+
+- 扫描器完整性核对（不掩盖真实低对比）：全部扫描元素均无 background-image 祖先（无「不可验证」项）；半透明背景逐层合成；opacity 连乘；排除项均为 aria-hidden 装饰（品牌 R、分隔符、行号、tool 状态符号、sr-only 标签）、禁用控件（新建/附件/忙碌期选择器）；无承载可读信息的文本被排除。busy 态 AntD Select 处于禁用（豁免）符合 WCAG 非活动控件豁免。
+
+## 2. 回归抽查（全部通过）
+
+- 四栏/断点：1920=264/776/560/320、1560=264/736/560、1464=264/640/560、1248=48/640/560、1024=0/640/384；均 `scrollWidth=视口`（`r3-regression-C.json`）
+- 覆盖树 Esc 关闭且焦点回「切换文件树」；<1000 缩窗自动关闭提示、打开被拦截（960）
+- 设置：齿轮/菜单打开后焦点入对话框、直接 Esc 关闭；单一 dialog（R2 证据 + R3-A 扫描期间无嵌套）；六项导航/Provider 行式（R3-A 设置扫描）
+- Composer：计时「运行中 · 0m00s」、busy 仅停止（send 计数 0）、排队/插话可见；720 列与仅浅色/reduced-motion/无外部字体/无 Qoder（B10 未改；R2 实测 + 本轮扫描无回归）
+- 契约/任务：`packages/shared` 变更仍仅 scratch 增补；tasks 50/50（本报告后追加 1）；事实源无矛盾
+
+## 3. R3 新发现（→ Phase 11）
+
+| # | severity | 发现 | 证据 | 追加任务 |
+|---|---|---|---|---|
+| 1 | HIGH | **T048 残留 AA 违规**：设置-模型页 Provider 状态 Tag「需认证」（AntD `ant-tag-gold`）2.76:1（12px）；B10 修复清单未含 gold 预设，builder T048 扫描未覆盖模型页 | `r3-aa-t050-A.json`（aaSettingsModels.violations）；`r3-goldtag-t050-B.json`（tags：gold 2.76 / 蓝 5.5 / 默认 18.07）；`neutral-ui.spec.ts:1070-1180`（仅扫描引擎页） | T051 |
+
+## 4. 证据与停止说明
+
+- 本轮为第 3 轮：按纪律「发现任何新差距 → append-only 追加并立即停止」，未执行 L3/L4/L5、未重拍最终验收截图、未写 acceptance-matrix/ux-review/process-audit。
+- 自检：未修改产品/测试/构建/事实源/spec/plan：是（仅 tasks.md 追加 + `.sdd` 证据）；未执行修复：是；结论均实测（探针原始 JSON 落盘并脱敏）；未夸大（T049/T050 与回归项均 PASS；AA 仅报实测违规）。
+- 后续：T051 修复后如需继续，由用户裁决第 4 轮（R4）复核（同 HEAD 规则与终局流程不变）。

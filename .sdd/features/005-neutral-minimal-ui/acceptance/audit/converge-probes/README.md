@@ -25,3 +25,10 @@
   - `probe5-composer-1024.json`：1024 非预览 + 文件面板（聊天 440）Composer 工具栏 selectors `scrollWidth 274 > clientWidth 199`（第二选择器伸入 hint 区域）；上下文工具状态实测为正文色 18.86（无问题）
   - `../acceptance-run.json` 与 `../scratch-recent-1280.png`/`files-1024.png`：真实工作空间激活时切换器临时空间条目回退为「临时工作空间 · 12-03 03:18」×2，而引擎标题存在（FR-040(c)）
 - 结论：R2 = Tasks appended（T048–T050），未进入终局 L3/L4/L5；本目录截图/run.json 为修复前证据，R3 将重拍最终验收。
+
+## converge-R3（2026-12-03，HEAD c1ce384）
+
+- `r3-aa-t050-A.json`：独立严格 AA 扫描（逐层合成半透明背景/opacity、不跳过背景图）——home/chat（scratch/真实/busy/settled）/设置-引擎/文件 1920/文件 1024 **0 违规**；**设置-模型页 1 违规：AntD gold Tag「需认证」2.76:1**（`rgb(212,136,6)` on `rgb(255,251,230)`，12px）。T049：真实目录激活时切换器标签=引擎标题（R3 临时乙/甲）、无路径、重命名同步。
+- `r3-goldtag-t050-B.json`：T050 非预览文件面板 1024（聊天 440）——hint `display:none`、工具栏 wrap、selectors `330=330`、子元素无交叠、模型/Agent 下拉均可打开、`scrollWidth=1024`；Tag 复测：gold 2.76 / 蓝 5.5 / 默认 18.07。
+- `r3-regression-C.json`：四栏 1920=264/776/560/320、1560=264/736/560、1464=264/640/560、1248=48/640/560、1024=0/640/384（均无溢出）；覆盖树 Esc 焦点返回；<1000 自动关闭+拦截；设置齿轮/菜单直接 Esc；计时/单停止/queue·steer。
+- 结论：R3 = Tasks appended（T051，gold Tag AA）；未进入终局。

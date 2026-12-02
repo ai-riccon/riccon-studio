@@ -1,0 +1,105 @@
+{
+  "t050": {
+    "chat": {
+      "left": 264,
+      "right": 704,
+      "top": 52.66666793823242,
+      "bottom": 768.0000419616699,
+      "width": 440,
+      "height": 715.3333740234375
+    },
+    "sidebar": {
+      "left": 0,
+      "right": 264,
+      "top": 0,
+      "bottom": 768,
+      "width": 264,
+      "height": 768
+    },
+    "context": {
+      "left": 704,
+      "right": 1024,
+      "top": 52.66666793823242,
+      "bottom": 768.0000419616699,
+      "width": 320,
+      "height": 715.3333740234375
+    },
+    "selectors": {
+      "left": 289.5,
+      "right": 619.4479370117188,
+      "top": 715.3333740234375,
+      "bottom": 739.3333740234375,
+      "width": 329.94793701171875,
+      "height": 24
+    },
+    "hint": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0,
+      "width": 0,
+      "height": 0
+    },
+    "hintDisplay": "none",
+    "actions": {
+      "left": 649.5,
+      "right": 681.5,
+      "top": 711.3333740234375,
+      "bottom": 743.3333740234375,
+      "width": 32,
+      "height": 32
+    },
+    "childCount": 2,
+    "childOverlapHint": false,
+    "childOverlapActions": false,
+    "selectorsScrollWidth": 330,
+    "selectorsClientWidth": 330,
+    "toolbarWrapped": "wrap",
+    "docScrollWidth": 1024,
+    "innerWidth": 1024
+  },
+  "modelDropdown": 1,
+  "agentDropdown": 1,
+  "tags": [
+    {
+      "text": "需认证",
+      "cls": "ant-tag ant-tag-gold css-wzyfsh",
+      "color": "rgb(212, 136, 6)",
+      "bg": "rgb(255, 251, 230)",
+      "ratio": 2.76,
+      "size": "12px"
+    },
+    {
+      "text": "API key (service account)",
+      "cls": "ant-tag css-wzyfsh",
+      "color": "rgb(17, 17, 19)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 18.07,
+      "size": "12px"
+    },
+    {
+      "text": "Environment (OPENCODE_API_KEY)",
+      "cls": "ant-tag css-wzyfsh",
+      "color": "rgb(17, 17, 19)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 18.07,
+      "size": "12px"
+    },
+    {
+      "text": "OpenCode account",
+      "cls": "ant-tag css-wzyfsh",
+      "color": "rgb(17, 17, 19)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 18.07,
+      "size": "12px"
+    },
+    {
+      "text": "免认证",
+      "cls": "ant-tag ant-tag-blue css-wzyfsh",
+      "color": "rgb(9, 88, 217)",
+      "bg": "rgb(230, 244, 255)",
+      "ratio": 5.5,
+      "size": "12px"
+    }
+  ]
+}

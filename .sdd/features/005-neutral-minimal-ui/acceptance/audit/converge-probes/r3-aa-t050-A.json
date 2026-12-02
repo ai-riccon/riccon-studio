@@ -1,0 +1,401 @@
+{
+  "aaHome": {
+    "root": "body",
+    "scanned": 20,
+    "violations": [],
+    "unverifiable": [],
+    "excludedCount": 4,
+    "excludedSample": [
+      {
+        "text": "R",
+        "cls": "ric-brand__mark",
+        "reason": "excluded"
+      },
+      {
+        "text": "新建会话",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "附件",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "上下文",
+        "cls": "ric-context__rail-label",
+        "reason": "excluded"
+      }
+    ]
+  },
+  "aaChatScratch": {
+    "root": "body",
+    "scanned": 61,
+    "violations": [],
+    "unverifiable": [],
+    "excludedCount": 2,
+    "excludedSample": [
+      {
+        "text": "R",
+        "cls": "ric-brand__mark",
+        "reason": "excluded"
+      },
+      {
+        "text": "/",
+        "cls": "ric-topbar__breadcrumb-sep",
+        "reason": "excluded"
+      }
+    ]
+  },
+  "scratchEntries": 2,
+  "t049": {
+    "labels": [
+      "R3 临时乙",
+      "R3 临时甲"
+    ],
+    "engineTitles": [
+      "R3 临时乙",
+      "R3 临时甲"
+    ],
+    "hasPathInSwitcher": false,
+    "count": 2
+  },
+  "t049RenameSync": true,
+  "aaChatReal": {
+    "root": "body",
+    "scanned": 25,
+    "violations": [],
+    "unverifiable": [],
+    "excludedCount": 2,
+    "excludedSample": [
+      {
+        "text": "R",
+        "cls": "ric-brand__mark",
+        "reason": "excluded"
+      },
+      {
+        "text": "上下文",
+        "cls": "ric-context__rail-label",
+        "reason": "excluded"
+      }
+    ]
+  },
+  "aaChatBusy": {
+    "root": "body",
+    "scanned": 83,
+    "violations": [],
+    "unverifiable": [],
+    "excludedCount": 6,
+    "excludedSample": [
+      {
+        "text": "R",
+        "cls": "ric-brand__mark",
+        "reason": "excluded"
+      },
+      {
+        "text": "/",
+        "cls": "ric-topbar__breadcrumb-sep",
+        "reason": "excluded"
+      },
+      {
+        "text": "…",
+        "cls": "ric-tool-activity__chevron",
+        "reason": "excluded"
+      },
+      {
+        "text": "↻",
+        "cls": "ric-tool__status ric-tool__status--running",
+        "reason": "excluded"
+      },
+      {
+        "text": "Echo",
+        "cls": "ant-select-selection-item",
+        "reason": "excluded"
+      },
+      {
+        "text": "默认",
+        "cls": "ant-select-selection-placeholder",
+        "reason": "excluded"
+      }
+    ]
+  },
+  "aaChatSettled": {
+    "root": "body",
+    "scanned": 77,
+    "violations": [],
+    "unverifiable": [],
+    "excludedCount": 4,
+    "excludedSample": [
+      {
+        "text": "R",
+        "cls": "ric-brand__mark",
+        "reason": "excluded"
+      },
+      {
+        "text": "/",
+        "cls": "ric-topbar__breadcrumb-sep",
+        "reason": "excluded"
+      },
+      {
+        "text": "…",
+        "cls": "ric-tool-activity__chevron",
+        "reason": "excluded"
+      },
+      {
+        "text": "✓",
+        "cls": "ric-tool__status ric-tool__status--completed",
+        "reason": "excluded"
+      }
+    ]
+  },
+  "aaSettingsModels": {
+    "root": "[data-testid=\"settings-modal\"]",
+    "scanned": 40,
+    "violations": [
+      {
+        "text": "需认证",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 2.76,
+        "size": 12,
+        "weight": 400,
+        "color": "rgb(212, 136, 6)",
+        "bg": "rgb(255, 251, 230)"
+      }
+    ],
+    "unverifiable": [],
+    "excludedCount": 100,
+    "excludedSample": [
+      {
+        "text": "Seaglass Alpha Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "reason": "excluded"
+      },
+      {
+        "text": "工具",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "上下文",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "1M",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "输入 文本",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "·",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "输出 文本",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "输入 $0 / 输出 $0 / 缓存读 $0 / 缓存写 $0",
+        "cls": "ric-truncate",
+        "reason": "excluded"
+      },
+      {
+        "text": "所在 Provider 未认证或已禁用，暂不可选",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "reason": "excluded"
+      }
+    ]
+  },
+  "aaSettingsEngine": {
+    "root": "[data-testid=\"settings-modal\"]",
+    "scanned": 28,
+    "violations": [],
+    "unverifiable": [],
+    "excludedCount": 2,
+    "excludedSample": [
+      {
+        "text": "安装更新",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "回滚到上一版本",
+        "cls": "",
+        "reason": "excluded"
+      }
+    ]
+  },
+  "aaFiles1920": {
+    "root": "body",
+    "scanned": 49,
+    "violations": [],
+    "unverifiable": [],
+    "excludedCount": 12,
+    "excludedSample": [
+      {
+        "text": "R",
+        "cls": "ric-brand__mark",
+        "reason": "excluded"
+      },
+      {
+        "text": "/",
+        "cls": "ric-topbar__breadcrumb-sep",
+        "reason": "excluded"
+      },
+      {
+        "text": "…",
+        "cls": "ric-tool-activity__chevron",
+        "reason": "excluded"
+      },
+      {
+        "text": "✓",
+        "cls": "ric-tool__status ric-tool__status--completed",
+        "reason": "excluded"
+      },
+      {
+        "text": "›",
+        "cls": "ric-file-preview__crumb-sep",
+        "reason": "excluded"
+      },
+      {
+        "text": "1",
+        "cls": "ric-file-preview__line-number",
+        "reason": "excluded"
+      },
+      {
+        "text": "2",
+        "cls": "ric-file-preview__line-number",
+        "reason": "excluded"
+      },
+      {
+        "text": "3",
+        "cls": "ric-file-preview__line-number",
+        "reason": "excluded"
+      },
+      {
+        "text": "工作区文件",
+        "cls": "ric-visually-hidden",
+        "reason": "excluded"
+      },
+      {
+        "text": "设置",
+        "cls": "ric-visually-hidden",
+        "reason": "excluded"
+      }
+    ]
+  },
+  "t050": {
+    "chat": {
+      "left": 0,
+      "right": 640,
+      "top": 52.66666793823242,
+      "bottom": 768.0000419616699,
+      "width": 640,
+      "height": 715.3333740234375
+    },
+    "selectors": {
+      "left": 25.5,
+      "right": 355.44793701171875,
+      "top": 715.3333740234375,
+      "bottom": 739.3333740234375,
+      "width": 329.94793701171875,
+      "height": 24
+    },
+    "hint": {
+      "left": 429.8958435058594,
+      "right": 580.5000152587891,
+      "top": 717.7291870117188,
+      "bottom": 736.9271049499512,
+      "width": 150.6041717529297,
+      "height": 19.197917938232422
+    },
+    "hintVisible": true,
+    "actions": {
+      "left": 585.5,
+      "right": 617.5,
+      "top": 711.3333740234375,
+      "bottom": 743.3333740234375,
+      "width": 32,
+      "height": 32
+    },
+    "childCount": 2,
+    "childOverlap": false,
+    "selectorsScrollWidth": 330,
+    "selectorsClientWidth": 330,
+    "toolbarWrapped": false,
+    "docScrollWidth": 1024,
+    "innerWidth": 1024
+  },
+  "t050AgentClickable": 1,
+  "aaFiles1024": {
+    "root": "body",
+    "scanned": 34,
+    "violations": [],
+    "unverifiable": [],
+    "excludedCount": 10,
+    "excludedSample": [
+      {
+        "text": "/",
+        "cls": "ric-topbar__breadcrumb-sep",
+        "reason": "excluded"
+      },
+      {
+        "text": "…",
+        "cls": "ric-tool-activity__chevron",
+        "reason": "excluded"
+      },
+      {
+        "text": "✓",
+        "cls": "ric-tool__status ric-tool__status--completed",
+        "reason": "excluded"
+      },
+      {
+        "text": "›",
+        "cls": "ric-file-preview__crumb-sep",
+        "reason": "excluded"
+      },
+      {
+        "text": "1",
+        "cls": "ric-file-preview__line-number",
+        "reason": "excluded"
+      },
+      {
+        "text": "2",
+        "cls": "ric-file-preview__line-number",
+        "reason": "excluded"
+      },
+      {
+        "text": "3",
+        "cls": "ric-file-preview__line-number",
+        "reason": "excluded"
+      },
+      {
+        "text": "设置",
+        "cls": "ric-visually-hidden",
+        "reason": "excluded"
+      },
+      {
+        "text": "安装更新",
+        "cls": "",
+        "reason": "excluded"
+      },
+      {
+        "text": "回滚到上一版本",
+        "cls": "",
+        "reason": "excluded"
+      }
+    ]
+  }
+}

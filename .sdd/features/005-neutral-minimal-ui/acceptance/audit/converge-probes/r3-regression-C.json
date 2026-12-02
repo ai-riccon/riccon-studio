@@ -1,0 +1,101 @@
+{
+  "timer": "运行中 · 0m00s",
+  "busy": {
+    "stop": true,
+    "send": 0,
+    "queue": true,
+    "steer": true
+  },
+  "w1920": {
+    "sidebar": {
+      "width": 264
+    },
+    "chat": {
+      "width": 776
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": {
+      "width": 320
+    },
+    "sidebarMode": "full",
+    "treeMode": "column",
+    "previewWidth": "560",
+    "scrollWidth": 1920,
+    "innerWidth": 1920
+  },
+  "w1560": {
+    "sidebar": {
+      "width": 264
+    },
+    "chat": {
+      "width": 736
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": null,
+    "sidebarMode": "full",
+    "treeMode": "hidden",
+    "previewWidth": "560",
+    "scrollWidth": 1560,
+    "innerWidth": 1560
+  },
+  "w1464": {
+    "sidebar": {
+      "width": 264
+    },
+    "chat": {
+      "width": 640
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": null,
+    "sidebarMode": "full",
+    "treeMode": "hidden",
+    "previewWidth": "560",
+    "scrollWidth": 1464,
+    "innerWidth": 1464
+  },
+  "w1248": {
+    "sidebar": {
+      "width": 48
+    },
+    "chat": {
+      "width": 640
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": null,
+    "sidebarMode": "rail",
+    "treeMode": "hidden",
+    "previewWidth": "560",
+    "scrollWidth": 1248,
+    "innerWidth": 1248
+  },
+  "w1024": {
+    "sidebar": {
+      "width": 0
+    },
+    "chat": {
+      "width": 640
+    },
+    "preview": {
+      "width": 384
+    },
+    "tree": null,
+    "sidebarMode": "hidden",
+    "treeMode": "hidden",
+    "previewWidth": "384",
+    "scrollWidth": 1024,
+    "innerWidth": 1024
+  },
+  "overlayFocus": "切换文件树",
+  "blocked960": 0,
+  "settingsGearEsc": true,
+  "settingsMenuEsc": true,
+  "singleDialog": 0
+}
