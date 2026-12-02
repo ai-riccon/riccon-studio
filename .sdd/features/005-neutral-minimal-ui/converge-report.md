@@ -1,0 +1,72 @@
+# converge 审计报告：005-neutral-minimal-ui
+
+- 审计会话：spec-auditor 独立委托会话（lead 派发源 `e03bbd18-d271-47fe-bb68-d1432ef73686`；本会话无对外通道）
+- 执行 HEAD：`dbd51c8`（开工时记录；写报告前复核一致：是）
+- 分支：`005-neutral-minimal-ui`
+- 任务范围：本轮仅 **converge R1**（行为审计）；因追加任务，按协议停止，未执行 L3/L4/L5 与终局验收（等待 lead 派修复批后接续本会话 R2）
+- speckit_version：`1.4.7`（`.specify/feature.json`；R1 未发生版本变更）
+- hooks：`.specify/extensions.yml` `hooks: {}` → before/after converge 均 no-op
+
+## 1. converge 结果
+
+- skill 真实执行：**是**（Skill 工具调用 `/speckit-converge`，args 含 feature/轮次/HEAD/输入；hooks no-op）
+- 前置脚本：`check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` → `FEATURE_DIR=D:\Development\riccon-studio\specs\005-neutral-minimal-ui`，AVAILABLE_DOCS 完整
+- 终态：**Tasks appended（4 项：T044–T047）**；`tasks.md` 仅尾部追加 `## Phase 9: Convergence`（diff：+11 行，既有内容逐字节未变）
+- 行为复核摘要（按域）：
+  - **任务/批次一致性**：tasks.md 43/43 勾选；B1–B8 报告与提交范围一致（代码提交链 90e7cc9→…→23264d4，报告/证据由状态提交入库）；checklists 53/53 + 16/16；analyze 0C/0H/0M
+  - **事实源与派生 spec**：`.sdd/requirements.md` FR-036~041/SC-019~022/NFR-013/014 与 spec 一致；architecture §UI/UX（方案 A）、ADR-010、testing-standards v1.6.0 一致；**契约变更仅** `workspaces:createScratch` + `WORKSPACE_SCRATCH_FAILED` + `WorkspaceStateView.scratchWorkspaces`（`git diff merge-base..HEAD -- packages/shared` 核对），聊天/权限/文件/模型通道未变
+  - **FR-036（视觉基线）**：tokens 数值与 architecture 完全一致（tokens.css 实测）；品牌在侧栏头部、顶栏仅面包屑/胶囊/面板开关（探针 topbar 文本=「工作空间」）；状态「圆点+胶囊」（CSS `::before` 圆点）；仅浅色（`nativeTheme=dark` 下 body 仍 `rgb(255,255,255)`）；系统字体栈、无 Qoder 素材 → **满足**
+  - **FR-037（四栏/断点）**：真实 Electron 实测 1920=264/776/560/320、1560=264/736/560、1464=264/640/560、1248 稳态=48/640/560、1024=0/640/384（误差 ≤1px，无溢出）；覆盖树 Esc 关闭且焦点回「切换文件树」；<1000 缩窗自动关闭并提示；状态栏「Markdown · UTF-8 · LF · 只读」；预览头含体积/修改时间/刷新/复制/外部打开/关闭；预览态上下文不占列、会话恒挂载 → **除 T046（手动展开侧栏溢出）外满足**
+  - **FR-038（设置模态）**：1280：唯一 `role=dialog`「设置」、左导航六项、Provider 行式（「连接方式」每行 1 次、method 标签仅存在行内；opencode=needs-auth 3 方法、mock=no-auth）；960：高度 544≤545、内容 `overflow-y:auto`、无横向溢出；齿轮/菜单两入口均打开同一模态 → **除 T044（Esc/焦点）外满足**
+  - **FR-039（主页）**：启动回主页（重启探针同样回主页）；建议卡填入「解释这个代码库」并聚焦 `消息输入`；主页发送自动建 scratch+会话；busy 顶栏「运行中 · 0m00s」、Composer 仅停止（send 计数 0）、排队/插话可见、Enter 排队出现「排队中」chips；正文/Composer max-width 720；附件/模型 chip/无模型引导由代码与单测覆盖 → **满足**
+  - **FR-040（scratch）**：主页发送一会话一目录（索引 1 条/次）；侧栏聚合、切换器标题、移除重建、重启、真实目录分离由 builder E2E US4 与本次重启探针支撑；scratch「来源」显示「临时工作空间」→ **除 T045（scratch 内新建会话复用目录）外满足**
+  - **FR-041（组件重样式）**：契约未变、状态机未动；AA 采样（胶囊 5.7、面包屑 6.27、分组标题 5.85、品牌 17.62）；reduced-motion/焦点环/Esc/单一 dialog 由 us7 与探针覆盖 → **除 T047（新建按钮 disabled 状态缺失）外满足**
+  - **NFR-013**：AA 采样 ≥4.5:1；系统字体；仅浅色 → 满足（终局 UX 评审将全量复核）
+  - **NFR-014**：断点矩阵实测通过；**手动展开侧栏在预览态 1280/1024 造成横向溢出** → T046
+  - **宪法**：I 证据驱动（本报告+探针原始 JSON+命令）、II 单一事实源（无矛盾）、III 独立审计、IV 终局档位（未开始）、V 真实环境（真实 Electron+引擎，仅模型 provider 为 mock）、VI 测试非削弱（B1–B8 声明齐全）、VII UX（见发现）、VIII 简单性、IX 上游绑定（引擎真实、协议未改）→ **无 CRITICAL 违规**
+
+### 发现明细
+
+| # | severity | 发现 | 证据（文件:行 / 命令输出） | 追加任务 |
+|---|---|---|---|---|
+| 1 | HIGH | 设置模态打开后焦点停留触发按钮，直接按 **Esc 不关闭**（齿轮与应用菜单两入口、1280/960 均复现；需先点击模态内部） | `SettingsModal.tsx:149-179`（Modal 无打开后聚焦逻辑）；探针：`probe3-settings-esc-overflow.json`（`gearOpen.focus.inModal=false`、`gearDirectEsc=false`、`menuDirectEsc=false`）；用户故事 US5-AC5 / FR-038(a) | T044 |
+| 2 | HIGH | scratch 会话内「新建会话」复用当前 scratch 目录 → 同目录 2 个会话，违反 scratchId↔sessionId 一一映射；切换真实目录后旧会话从聚合消失 | `App.tsx:772-801`（submitPrompt 直接用 `workspacePath`）；探针：`probe1-scratch-new-session.json`（entries=1、engine count=2、同 directory）；FR-040(a) | T045 |
+| 3 | HIGH | 预览态手动展开侧栏造成横向溢出：1280 rail→full 后 `scrollWidth=1464`、1024 hidden→full 后 `1288`（均 > 视口）；断点矩阵要求 1248–1463 rail / 1000–1247 hidden 且无溢出 | `layout.ts:100-129`（manual.sidebar 无约束）、`AppShell.tsx:289-291`；CSS `.ric-workspace[data-preview-open='true'] .ric-chat{min-width:640}`；探针：`probe3-settings-esc-overflow.json`（`at1280Expanded`/`at1024Expanded`）；NFR-014/FR-037(b) | T046 |
+| 4 | MEDIUM | 无工作空间时「新建会话」未禁用：点击可开模态，确认后模态不关闭、无任何反馈（静默无操作）；`App` 已算 `disabled` 但未应用到该按钮 | `SessionSidebar.tsx:57-65`（new 按钮无 disabled）、`App.tsx:942`；探针：`probe1-scratch-new-session.json`（buttonEnabled=true、confirm 后 modal 仍开/home 仍在）；FR-041(c)/FR-039(f) | T047 |
+
+- 全部 4 项均为「行为复核无视勾选状态」所得；未发现 CRITICAL；未发现未经批准契约扩张；未发现事实源/派生 spec 矛盾。
+- 附：1248 档在 resize 过渡期（160ms 宽度动画）瞬时 `scrollWidth=1257`，稳态 800ms 后 1248=视口：判定为过渡瞬时态，不计入缺陷（LOW 观察，供 UX 评审知悉）。
+
+### 已知关注项独立判定（lead 简报 ①–⑤）
+
+| # | 关注项 | 独立判定 |
+|---|---|---|
+| ① | files-1024 非预览文件面板打开时聊天 440px | **非规格违规**：FR-037 仅要求「预览打开时」会话 ≥640；1024–1279 非预览默认上下文 40 轨，文件面板为用户手动打开的 320 列，聊天 440 为设计结果。记录为 UX 观察（终局评审可判 MEDIUM），不追加任务 |
+| ② | 真实工作空间上下文「来源」绝对路径 | **非规格违规**：FR-040(f) PII 约束针对 scratch（已显示「临时工作空间」）；真实目录为用户主动选择的 002 语义。终局验收截图必须使用非用户目录（`D:\riccon-acceptance-tmp`），已在探针与后续验收计划中执行 |
+| ③ | 无显式「回主页」入口 | **非规格违规**：spec 仅定义「启动回主页」与「移除当前 scratch 回主页」；未定义常驻入口（产品决策，YAGNI 范围）。记录，不追加任务 |
+| ④ | B3 遗留同目录多会话（旧数据每目录取最新） | **旧数据处置符合 spec**（每目录取最新+诊断）；但发现**活路径仍产生同目录多会话**（发现 2 → T045）。修复后仅遗留旧数据适用该规则 |
+| ⑤ | `.qoder` 主机临时目录未入库 | **无影响**：未跟踪、未被本分支提交包含（`git status` 仅该目录）；门③ repo-audit 再核。不追加任务 |
+
+## 2. 终局全量回归
+
+- 本轮未执行（Tasks appended → 按协议停止；L3/L4/L5 待 Converged 后同 HEAD 各一次）
+
+## 3. E2E 验收
+
+- 本轮未执行正式验收（同上）；converge 阶段独立行为探针已落盘 `acceptance/audit/converge-probes/`（3 份脱敏 JSON + README）
+
+## 4. 证据路径
+
+- `.sdd/features/005-neutral-minimal-ui/converge-report.md`（本文件，R1 段）
+- `.sdd/features/005-neutral-minimal-ui/acceptance/audit/converge-probes/`（README + 3 份探针 JSON；已脱敏 home/userData）
+- `specs/005-neutral-minimal-ui/tasks.md`（Phase 9：T044–T047）
+- 过程证据：`.sdd/state/skill-runs/005-neutral-minimal-ui.md`（本轮追加行）
+
+## 5. 自检
+
+- 未修改产品/测试/构建/事实源/spec/plan：是（仅 tasks.md 追加 + `.sdd` 证据；探针代码在仓库外临时目录运行后删除，未入库）
+- 未执行修复：是
+- 结论均区分实测/推断：是（所有发现均有真实 Electron 探针原始 JSON；推断项仅「1024 预计同 1280 溢出」已在探针中实测确认）
+- 未夸大：是（①–⑤ 与瞬时溢出均按规格边界判定，不追加任务）
+- process-audit / L3 / L4 / L5：本轮不适用（未到终局）
+- 下一轮（R2）触发条件：T044–T047 修复批完成后，接续本会话重新调用 `/speckit-converge`，复核 4 项修复与全量行为后判定 Converged

@@ -200,3 +200,14 @@
 - 修改既有测试（us1 重启、us7 顶栏/布局、settings-visual、visual）必须在批次报告声明「非削弱」与理由。
 - 禁止在任务中预置“全量 E2E/两轮”；flake 复跑按 testing-standards §5。
 - 截图使用非用户目录工作空间与 `scale:'css'`；PII 校验内置。
+
+---
+
+## Phase 9: Convergence
+
+> 来源：converge R1（审计 HEAD `dbd51c8`，2026-12-03）。证据：`.sdd/features/005-neutral-minimal-ui/converge-report.md` R1、`.sdd/features/005-neutral-minimal-ui/acceptance/audit/converge-probes/`（真实 Electron + 真实引擎探针）。
+
+- [ ] T044 修复设置模态打开后的 Esc 与焦点：任一入口（侧栏齿轮/应用菜单「设置」）打开后焦点必须进入对话框，直接按 Esc 即关闭并释放焦点；当前焦点停留触发按钮（`document.activeElement`=齿轮/设置菜单按钮），rc-dialog 收不到 Esc（实测 1280/960 均不关闭，需先点击模态内部）per FR-038(a)/US5-AC5 (contradicts)。文件：`apps/desktop/src/renderer/settings/SettingsModal.tsx`（打开后聚焦导航首项或对话框容器，关闭后焦点回触发按钮）、必要时 `styles.css`；测试：`settings/__tests__/settings-modal.test.tsx` 焦点断言、`apps/desktop/e2e/neutral-ui.spec.ts` US5 改为两入口打开后直接 Esc 关闭（非削弱，新增真实按键断言）。验证：真实 Electron 1280×800：齿轮/菜单打开 → 立即 Esc → 模态关闭、焦点回到触发按钮；小窗 960 同样成立；L1 全量 + L2（设置无 IPC 变更）
+- [ ] T045 scratch 模式「新建会话」必须创建独立临时空间（一会话一目录）：当前在活动 scratch 会话中点击「新建会话」复用当前 `<userData>/scratch/<date>/<scratchId>` 目录，实测 1 条 scratch 索引 / 引擎 2 个同目录会话，违反 scratchId↔sessionId 一一映射，且切换真实目录后旧会话在聚合中不可见 per FR-040(a) (contradicts)。文件：`apps/desktop/src/renderer/App.tsx`（新建会话提交路径：未选真实目录 → 先 `workspaces.createScratch()` 再 createSession，并更新 active/列表；不得复用当前 scratch 目录）、`renderer/home/home-send.ts` 语义保持一致；测试：`sessions/__tests__/scratch-lifecycle.test.tsx`/`home/__tests__/home-send.test.tsx` 增用例、`e2e/neutral-ui.spec.ts` US4 增断言。验证：真实 Electron：scratch 会话内新建 → scratch 索引 +1、旧目录仍 1 会话；重启/切换真实目录再回 scratch，两个会话均可在侧栏「最近」看到；L1 全量 + L2（`workspaces:*` 闭包）
+- [ ] T046 预览态窄窗手动展开侧栏不得横向溢出：实测预览打开时 1280 从 rail 展开 → `document.scrollWidth` 1464、1024 从 hidden 展开 → 1288（均 > 视口），违反断点矩阵（1248–1463 侧栏 48 / 1000–1247 侧栏隐藏）与「无横向溢出或破版」per NFR-014/FR-037(b) (contradicts)。实现选项：预览态视口不足以容纳「264+会话≥640+预览宽」时禁用/隐藏展开入口，或以覆盖层展开侧栏（不挤压会话/预览）；≥1464 预览态维持可展开。文件：`apps/desktop/src/renderer/app-shell/AppShell.tsx`、`app-shell/layout.ts`、`styles.css`；测试：`app-shell/__tests__/layout.test.ts` 断言、`e2e/neutral-ui.spec.ts` US3/T037 增「1280/1024 展开尝试后 `scrollWidth ≤ innerWidth`、会话 ≥640」断言（非削弱）。验证：真实 Electron 1280/1024 预览态尝试展开（或被禁用/覆盖层）→ 无横向溢出；1560/1920 无回归；L1 全量 + E2E 定向 {neutral-ui US3/T037}
+- [ ] T047 无工作空间时「新建会话」禁用并给出可读状态：首启/无工作空间时按钮当前可点击，确认后模态不关闭且无任何反馈（静默无操作，实测）；`App` 已计算 `disabled`（`workspacePath===null || 引擎未就绪`）但 `SessionSidebar` 未应用到新建按钮 per FR-041(c)/FR-039(f) (partial)。文件：`apps/desktop/src/renderer/sessions/SessionSidebar.tsx`（新建按钮应用 `disabled`/`aria-disabled` 与可读提示；保留有工作空间/scratch 时可用）、必要时 `App.tsx` 传递；测试：`sessions/__tests__/sidebar.test.tsx`/`sidebar-scratch` 增断言、`e2e/neutral-ui.spec.ts` US1 首启断言（按钮禁用或点击给出可操作提示，无静默失败）。验证：真实 Electron 清空 userData 首启：按钮不可触发且原因可读；打开工作空间后恢复；L1 全量
