@@ -81,3 +81,10 @@
 ## 2026-12-02 19:08 rule-change — v2.1.8 E2E 预算细化 + skill-audit 匹配修复
 - 证据：`~/.qoder-cn/sdd-rules` v2.1.8；`.sdd/testing-standards.md` v1.4.0（跨特性仅受影响 spec；全套仅终局；tasks 不写全量 E2E）；skill-audit 仅解析 `scope=` + 90 分钟时间窗口。
 - 下一步：下一特性按 v2.1.8 执行。
+
+## 2026-12-02 19:30 pii-purge — git gc --prune=now 清理 PII 完成
+- 用户批准（2026-12-02）后执行：`git reflog expire --expire=now --all` + `git gc --prune=now`。
+- 结果：PII 提交 `c2ae127` **PURGED**（cat-file 不存在）；`git fsck --full` 无错误；`git fsck --unreachable` 0；objects 2556 packed / 17.7MB；`.git` 25MB→18MB；master/工作树不变。
+- 说明：reflog 过期是让 gc 真正移除 unreachable PII 对象的前置步骤；仅影响 reflog，不影响 master 历史/工作树。
+- 剩余：真实 opencode 数据污染仍需用户手动清理（不删除用户数据）。
+- 下一步：下一特性（FR-016/M2）新会话启动。

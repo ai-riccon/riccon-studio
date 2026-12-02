@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T19:08:00+08:00",
+  "updated_at": "2026-12-02T19:30:00+08:00",
   "active": {
     "kind": "feature",
     "id": "003-model-and-usage",
@@ -25,11 +25,11 @@
     { "date": "2026-12-02", "gate": "v2.1.7", "type": "standing", "text": "requirements SC/NFR 表增加来源特性/状态列；门③回写 SC/NFR；doc-lint 校验 SC 已交付、NFR 非规划（进行中允许）；riccon-studio 14 SC/11 NFR 引用 PASS" },
     { "date": "2026-12-02", "gate": "门③", "type": "user", "text": "003-model-and-usage 交付完成（Converged R4，终局 HEAD 805396b；squash 合并 master，特性分支删除）。范围 FR-014/015/017 + SC-007；证据 L3 672+1s、L4 PASS、L5 30/30、验收 37 行 0 FAIL、UX 0C/0H/2M/5L；process-audit PASS（含 incident 披露与用户书面豁免）。特性级裁决（入口A/grilling R1–R3 15 项/门②/G1–G3/B1–B15 核验/converge R1–R4，共 22 条）已归档 state-log（decision-archive）；门①/门②补记见 19:05 gate-retro" },
     { "date": "2026-12-02", "gate": "门①/门②", "type": "user", "text": "用户确认 003 门①/门②均已发生（2026-12-02）；state-log 补记 gate-retro；不重开 003 交付" },
-    { "date": "2026-12-02", "gate": "安全裁决", "type": "user", "text": "用户裁决（2026-12-02）：含 PII（真实邮箱）截图已进入 003 分支历史 → 采用 git merge --squash 合并 master（已执行：master 历史不含 PII 提交；特性分支已删除；对象库残留待 git gc）；最新树截图干净；E2E 对真实 opencode 数据的污染已披露（不删除用户数据）" }
+    { "date": "2026-12-02", "gate": "安全裁决", "type": "user", "text": "用户裁决（2026-12-02）：含 PII（真实邮箱）截图已进入 003 分支历史 → 采用 git merge --squash 合并 master（已执行：master 历史不含 PII 提交；特性分支已删除）；最新树截图干净；E2E 对真实 opencode 数据的污染已披露（不删除用户数据）" },
+    { "date": "2026-12-02", "gate": "安全裁决", "type": "user", "text": "用户批准 git gc --prune=now 清理 PII（2026-12-02）。已执行 git reflog expire --expire=now --all + git gc --prune=now：PII 提交 c2ae127 已不可达（PURGED）；git fsck --full 无错误；unreachable 0；.git 25MB→18MB；真实 opencode 数据污染仍需用户手动清理" }
   ],
   "risk_watch": [
     "003 UX backlog：2 MEDIUM / 5 LOW（1024/960 头部细节、切换提示非细线居中、设置页过时描述文案），后续特性或专项处理",
-    "PII 对象库残留（squash 后分支删除；git gc --prune=now 可清理，建议用户择机执行）",
     "真实本机 opencode 数据曾被早期 E2E 写入（已披露；如需清理由用户手动进行）",
     "disabled provider 真实引擎不可得（引擎会移除 disabled provider）；四态由 L1 覆盖"
   ]
