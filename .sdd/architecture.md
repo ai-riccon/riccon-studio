@@ -230,7 +230,7 @@
 | ADR-007 | RAGFlow 集成：HTTP API 服务端适配 + MCP 检索 | 接受 | 2026-12-01 |
 | ADR-008 | 云工作空间拓扑：客户端直连云端 opencode | 接受 | 2026-12-01 |
 | ADR-009 | 文件访问通道与安全边界：本地 fs + 引擎 fs API 混合、只读 | 接受 | 2026-12-02 |
-| ADR-010 | 默认临时工作空间：按会话目录 + 独立索引 + 最近会话聚合 | 接受（门①待批） | 2026-12-02 |
+| ADR-010 | 默认临时工作空间：按会话目录 + 独立索引 + 最近会话聚合 | 接受 | 2026-12-02 |
 
 ## 变更记录
 
@@ -241,4 +241,4 @@
 | 2026-12-02 | 002-workspace-chat-core | 新增 §UI/UX 设计基线：Qoder Desktop 参照的暖纸浅色三栏工作台、tokens、组件规范、响应式与可访问性 | 门②修改意见：参照 Qoder 桌面版优化 UI/UX；用户确认全局视觉基线/暖纸浅色/三栏/riccon 品牌 |
 | 2026-12-02 | 003-model-and-usage | 模块表新增 main/models（目录聚合与脱敏、models:* IPC）；落实 renderer/models 与 renderer/insight 职责；本地持久化 Settings 增加 models.defaultModel | 003 plan：凭证/OAuth 仅主进程；默认模型客户端本地存（config 只读）；用量右栏展示 |
 | 2026-12-02 | 004-workspace-file-panel | 模块表新增 main/files（只读文件网关）；renderer/files 落实为右栏文件视图 + 中央画布预览；数据模型新增 FilePanelView（会话内内存）；UI/UX 基线新增文件面板与预览；ADR-009 | 004 plan：本地 fs/引擎 fs API 双后端、只读安全边界、Qoder 截图对齐 |
-| 2026-12-02 | 005-neutral-minimal-ui | UI/UX 基线整体替换为方案 A 中性极简（tokens/布局/四栏断点矩阵/主页/设置模态/组件规范）；renderer/app-shell 与 sessions 职责扩展（四栏、主页、scratch 聚合）；main/workspace 新增 scratch 工作空间创建/索引；数据模型新增 ScratchWorkspaces；ADR-010 | 005 立项（门①待批）：用户拍板方案 A + 默认临时工作空间（Q10-C/Q11-B/Q12-A） |
+| 2026-12-02 | 005-neutral-minimal-ui | UI/UX 基线整体替换为方案 A 中性极简（tokens/布局/四栏断点矩阵/主页/设置模态/组件规范）；renderer/app-shell 与 sessions 职责扩展（四栏、主页、scratch 聚合）；main/workspace 新增 scratch 工作空间创建/索引；数据模型新增 ScratchWorkspaces；ADR-010 | 005 立项（门①通过 2026-12-02）：用户拍板方案 A + 默认临时工作空间（Q10-C/Q11-B/Q12-A） |

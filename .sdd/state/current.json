@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-02T23:55:00+08:00",
+  "updated_at": "2026-12-02T23:47:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
-    "phase": "gate1",
-    "gate": "门①待批：方案 A 中性极简 UI 重构 + 默认临时工作空间（Q10-C/Q11-B/Q12-A）；需求/架构/ADR-010/design-decisions 已落盘",
-    "next": "用户审阅门①材料（.sdd/requirements.md FR-036~041/SC-019~022/NFR-013/014、.sdd/architecture.md UI/UX 基线、ADR-010、design-decisions.md）；批准后执行 speckit-specify"
+    "phase": "specify",
+    "gate": "门①通过（用户批准 2026-12-02）；方案 A + 默认临时工作空间（Q10-C/Q11-B/Q12-A）",
+    "next": "执行 /speckit-specify（feature=specs/005-neutral-minimal-ui；输入 .sdd FR-036~041/SC-019~022/NFR-013/014 + design-decisions + architecture UI/UX + ADR-010）；随后 G1 /speckit-clarify"
   },
   "head": "3a15e17",
   "speckit_version": "1.4.7",
