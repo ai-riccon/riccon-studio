@@ -12,7 +12,7 @@ import ConnectionBanner from '../../sessions/ConnectionBanner'
  */
 
 const STYLES_CSS = new URL('../../styles.css', import.meta.url)
-const SETTINGS_SOURCE = new URL('../SettingsDrawer.tsx', import.meta.url)
+const SETTINGS_SOURCE = new URL('../SettingsModal.tsx', import.meta.url)
 
 describe('EmptyState', () => {
   it('renders title/description/action with tone variants', () => {
@@ -55,23 +55,30 @@ describe('ConnectionBanner tokens', () => {
   })
 })
 
-describe('SettingsDrawer skin', () => {
-  it('keeps tabs (含权限规则) and themed drawer class', async () => {
-    // 设置页签容器包含依赖 window 的子区块（renderer 运行时组件），在 node 测试环境
-    // 以源级契约断言（结构）+ 下方 CSS tokens 断言；渲染观感由 E2E 截图复核。
+describe('SettingsModal skin (005 T031/T035)', () => {
+  it('uses Modal + six-item nav instead of Drawer/Tabs and keeps permissions panel', async () => {
+    // 设置模态依赖 window 的子区块（renderer 运行时组件），node 测试以源级契约断言；
+    // 渲染观感由 E2E 截图复核。
     const source = await readFile(SETTINGS_SOURCE, 'utf8')
-    for (const label of ['引擎', '更新', '隐私', '权限规则', '关于']) {
-      expect(source).toContain(label)
+    for (const key of ['engine', 'update', 'models', 'privacy', 'permissions', 'about']) {
+      expect(source).toContain(`key: '${key}'`)
     }
-    expect(source).toContain('ric-settings')
+    expect(source).toContain('<Modal')
+    expect(source).toContain('ric-settings-modal')
     expect(source).toContain('SavedPermissionsPanel')
+    expect(source).not.toContain('<Drawer')
+    expect(source).not.toContain('<Tabs')
   })
 
-  it('styles settings surface with theme tokens', async () => {
+  it('styles the settings modal and provider rows with theme tokens', async () => {
     const css = await readFile(STYLES_CSS, 'utf8')
-    expect(css).toContain('.ric-settings')
-    expect(css).toContain('.ric-settings .ant-tabs-tab-active .ant-tabs-tab-btn')
-    expect(css).toContain('var(--ric-accent)')
+    expect(css).toContain('.ric-settings-modal')
+    expect(css).toContain('.ric-settings__nav')
+    expect(css).toContain('.ric-settings__content')
+    expect(css).toContain('max-width: calc(100vw - 96px)')
+    expect(css).toContain('max-height: calc(100vh - 96px)')
+    expect(css).toContain('.ric-provider-row__line')
+    expect(css).toContain('var(--ric-radius-modal)')
     expect(css).toContain('.ric-empty-state')
     expect(css).toContain('.ric-connection-banner')
   })

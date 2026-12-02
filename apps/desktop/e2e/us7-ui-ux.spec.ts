@@ -393,9 +393,15 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
     await expect(window.locator('.ric-workbench-topbar').getByRole('button', { name: '设置' }))
       .toHaveCount(0)
     await window.getByRole('button', { name: '设置', exact: true }).click()
-    await expect(window.getByRole('tab', { name: '权限规则' })).toBeVisible({ timeout: 10_000 })
+    // 005 T031/T035：设置改为居中模态（左导航六项）；权限规则为导航按钮
+    const settingsNav = window.getByTestId('settings-nav')
+    await expect(settingsNav.getByRole('button', { name: '权限规则' })).toBeVisible({
+      timeout: 10_000
+    })
+    // 聚焦模态内导航后再验证 Esc 关闭（焦点陷阱由 Modal 处理）
+    await settingsNav.getByRole('button', { name: '权限规则' }).click()
     await window.keyboard.press('Escape')
-    await expect(window.getByRole('tab', { name: '权限规则' })).toBeHidden({ timeout: 10_000 })
+    await expect(window.getByTestId('settings-modal')).toBeHidden({ timeout: 10_000 })
 
     // 对比度自检（正文/次要文本/侧栏/状态胶囊）
     const contrasts = await checkContrast(window, [

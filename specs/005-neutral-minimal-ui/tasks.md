@@ -120,11 +120,11 @@
 
 **Independent Test**: 1280/1024×768/960×640 打开；六项切换；Provider 认证方式一次；两入口打开同一模态
 
-- [ ] T031 [US5] 设置模态壳：`apps/desktop/src/renderer/settings/SettingsModal.tsx`（Modal 1024×640、max-width/max-height、左 nav 六项、内容滚动、Esc/焦点；`SettingsModalState.open`/`.activeTab` 字段见 `data-model.md` §4.3），替换 `SettingsDrawer.tsx` 并更新 `App.tsx`；测试 `settings/__tests__/settings-modal.test.tsx`
-- [ ] T032 [US5] Provider 行式布局：`apps/desktop/src/renderer/models/ProviderRow.tsx`（连接方式一行/凭证一行/头部操作；认证方式仅一次；移除分散按钮区）＋测试 `models/__tests__/provider-row.test.tsx` 更新
-- [ ] T033 [US5] 设置入口迁移：`apps/desktop/src/renderer/app-shell/AppShell.tsx`（侧栏底部齿轮）+ `App.tsx`（菜单 `app:navigateSettings` 同一模态）；移除顶栏设置；更新 `app-shell`/菜单测试
-- [ ] T034 [US5] 设置 E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US5 段（两入口/六项/Provider 认证一次/小窗滚动）＋截图 `settings-1280.png`；仅跑 `--grep "US5"`
-- [ ] T035 [US5] 设置视觉测试更新：`settings/__tests__/settings-visual.test.tsx`（Modal 替代 Drawer/Tabs；tokens 断言）＋`us8-models-usage.spec.ts` 设置选择器定向更新
+- [X] T031 [US5] 设置模态壳：`apps/desktop/src/renderer/settings/SettingsModal.tsx`（Modal 1024×640、max-width/max-height、左 nav 六项、内容滚动、Esc/焦点；`SettingsModalState.open`/`.activeTab` 字段见 `data-model.md` §4.3），替换 `SettingsDrawer.tsx` 并更新 `App.tsx`；测试 `settings/__tests__/settings-modal.test.tsx`
+- [X] T032 [US5] Provider 行式布局：`apps/desktop/src/renderer/models/ProviderRow.tsx`（连接方式一行/凭证一行/头部操作；认证方式仅一次；移除分散按钮区）＋测试 `models/__tests__/provider-row.test.tsx` 更新
+- [X] T033 [US5] 设置入口迁移：`apps/desktop/src/renderer/app-shell/AppShell.tsx`（侧栏底部齿轮）+ `App.tsx`（菜单 `app:navigateSettings` 同一模态）；移除顶栏设置；更新 `app-shell`/菜单测试
+- [X] T034 [US5] 设置 E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US5 段（两入口/六项/Provider 认证一次/小窗滚动）＋截图 `settings-1280.png`；仅跑 `--grep "US5"`
+- [X] T035 [US5] 设置视觉测试更新：`settings/__tests__/settings-visual.test.tsx`（Modal 替代 Drawer/Tabs；tokens 断言）＋`us8-models-usage.spec.ts` 设置选择器定向更新
 
 **Checkpoint**: US5 可独立演示（设置模态）
 

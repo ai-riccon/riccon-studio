@@ -41,7 +41,7 @@ import {
   selectSessionPermissionCount,
   selectSessions
 } from './events/selectors'
-import SettingsDrawer from './settings/SettingsDrawer'
+import SettingsModal from './settings/SettingsModal'
 import ChatPane from './sessions/ChatPane'
 import { zhCN } from './i18n/zh-CN'
 import HomeView from './home/HomeView'
@@ -1156,7 +1156,7 @@ export default function App(): JSX.Element {
           </div>
         ) : null}
       </Modal>
-      <SettingsDrawer
+      <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         activeTab={settingsTab}

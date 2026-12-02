@@ -64,12 +64,19 @@ describe('ProviderRow', () => {
     expect(html).toContain('data-status="connected"')
     expect(html).toContain('aria-label="Provider One（已连接）"')
     expect(html).toContain('已连接')
+    // 005 T032：连接方式/凭证各一行；认证方式标签仅出现一次
+    expect(html).toContain('data-testid="provider-methods"')
+    expect(html).toContain('连接方式')
+    expect(html).toContain('data-testid="provider-credentials"')
+    expect((html.match(/data-testid="provider-method"/g) ?? []).length).toBe(3)
     expect(html).toContain('API Key')
     expect(html).toContain('External')
     expect(html).toContain('OAuth')
     expect(html).toContain('工作账号')
     expect(html).toContain('备用')
     expect(html).toContain('已激活')
+    // 头部操作区（添加 Key/外部凭证/OAuth 授权）
+    expect(html).toContain('data-testid="provider-actions"')
     // 激活按钮仅对未激活凭证可用
     expect(html).toMatch(/aria-label="激活凭证 工作账号"[^>]*disabled/)
     expect(html).toContain('aria-label="激活凭证 备用"')
@@ -84,6 +91,8 @@ describe('ProviderRow', () => {
     expect(html).toContain('aria-label="为 Provider One 添加 Key"')
     expect(html).toContain('aria-label="为 Provider One 添加外部凭证"')
     expect(html).toContain('aria-label="为 Provider One 进行 OAuth"')
+    // 005 T032：OAuth 操作使用统一文案，认证方式（method label）只在连接方式行出现一次
+    expect(html).toContain('OAuth 授权')
   })
 
   it('is read-only when disabled', () => {

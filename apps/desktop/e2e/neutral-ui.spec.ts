@@ -703,3 +703,164 @@ test('US4：临时空间聚合/切换器标题/移除重建/重启/真实目录�
     mock?.reset()
   }
 })
+
+test('US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + settings-1280', async ({
+  app,
+  window
+}) => {
+  const mockServer = mock
+  expect(mockServer).not.toBeNull()
+
+  const openByGear = async (page: Page): Promise<void> => {
+    const gear = page.getByRole('button', { name: '设置', exact: true })
+    if (!(await gear.isVisible().catch(() => false))) {
+      const expand = page.getByRole('button', { name: '展开侧栏' })
+      if (await expand.isVisible().catch(() => false)) {
+        await expand.click()
+      }
+    }
+    await page.getByRole('button', { name: '设置', exact: true }).click()
+  }
+
+  try {
+    await waitEngineReady(window)
+    await resizeWindow(app, window, 1280, 800)
+    await expect(window.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+
+    // 入口 1：侧栏底部齿轮
+    await openByGear(window)
+    const modal = window.getByTestId('settings-modal')
+    await expect(modal).toBeVisible()
+    await expect(modal).toHaveAttribute('aria-label', '设置')
+    const nav = window.getByTestId('settings-nav')
+    const navButtons = nav.getByRole('button')
+    await expect(navButtons).toHaveCount(6)
+    const labels = await navButtons.evaluateAll((nodes: Array<{ textContent: string | null }>) =>
+      nodes.map((node) => (node.textContent ?? '').trim())
+    )
+    expect(labels).toEqual(['引擎', '更新', '模型', '隐私', '权限规则', '关于'])
+
+    // 六项逐一切换（当前项 aria-current=page）
+    for (const label of ['引擎', '更新', '隐私', '权限规则', '关于', '模型']) {
+      await nav.getByRole('button', { name: label }).click()
+      await expect(nav.getByRole('button', { name: label })).toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+    }
+
+    // 模型页：Provider 行式——「连接方式」在 method 行仅出现一次；操作在头部
+    await expect(window.getByTestId('models-section')).toBeVisible({ timeout: 20_000 })
+    await expect(window.getByTestId('provider-row').first()).toBeVisible({ timeout: 30_000 })
+    const audit = await window.evaluate(() => {
+      const rows = Array.from(
+        (globalThis as unknown as { document: { querySelectorAll(selector: string): ArrayLike<unknown> } })
+          .document.querySelectorAll('[data-testid="provider-row"]')
+      ) as Array<{
+        querySelector(selector: string): unknown
+        querySelectorAll(selector: string): ArrayLike<unknown>
+      }>
+      return rows.map((row) => {
+        const methodRow = row.querySelector('[data-testid="provider-methods"]') as {
+          textContent: string | null
+        } | null
+        const inRow = row.querySelectorAll(
+          '[data-testid="provider-methods"] [data-testid="provider-method"]'
+        ).length
+        const total = row.querySelectorAll('[data-testid="provider-method"]').length
+        const connectionLabels = (methodRow?.textContent ?? '').split('连接方式').length - 1
+        const actions = row.querySelectorAll('[data-testid="provider-actions"] [data-testid="provider-method"]').length
+        return { inRow, total, connectionLabels, actions }
+      })
+    })
+    for (const row of audit) {
+      expect(row.total).toBe(row.inRow)
+      expect(row.actions).toBe(0)
+      expect(row.connectionLabels).toBe(1)
+    }
+
+    await window.screenshot({
+      path: path.join(screenshotsDir, 'settings-1280.png'),
+      scale: 'css'
+    })
+
+    // Esc 关闭并释放（模态不可见）
+    await window.keyboard.press('Escape')
+    await expect(modal).toBeHidden({ timeout: 10_000 })
+
+    // 入口 2：应用菜单「关于」→ 同一模态定位关于页
+    await app.evaluate(({ Menu, BrowserWindow }) => {
+      const target = BrowserWindow.getAllWindows()[0]
+      const menu = Menu.getApplicationMenu()
+      const walk = (items: Array<{ label?: string; submenu?: { items: unknown[] }; click?: unknown }>): boolean => {
+        for (const item of items) {
+          // 先递归子菜单（「关于」为顶层菜单，实际可点击项在其子菜单内）
+          const submenu = item.submenu as { items: Array<never> } | null | undefined
+          if (submenu !== null && submenu !== undefined && walk(submenu.items)) {
+            return true
+          }
+          if (typeof item.label === 'string' && item.label.includes('关于')) {
+            const click = item.click as
+              | ((menuItem: unknown, window: unknown, event: unknown) => void)
+              | undefined
+            if (typeof click === 'function') {
+              click(item, target, {})
+              return true
+            }
+          }
+        }
+        return false
+      }
+      walk((menu?.items ?? []) as never)
+    })
+    await expect(modal).toBeVisible({ timeout: 10_000 })
+    await expect(nav.getByRole('button', { name: '关于' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    )
+    // 菜单触发后焦点不在模态内 → 先聚焦导航再验证 Esc 关闭
+    await nav.getByRole('button', { name: '关于' }).click()
+    await window.keyboard.press('Escape')
+    await expect(modal).toBeHidden({ timeout: 10_000 })
+
+    // 小窗：1024×768 / 960×640 内部滚动、无横向溢出、max-height 生效
+    for (const [width, height] of [
+      [1024, 768],
+      [960, 640]
+    ] as const) {
+      await resizeWindow(app, window, width, height)
+      await openByGear(window)
+      await expect(modal).toBeVisible()
+      await nav.getByRole('button', { name: '引擎' }).click()
+      const layout = await window.evaluate(() => {
+        const scope = globalThis as unknown as {
+          document: { querySelector(selector: string): unknown }
+          getComputedStyle(element: unknown): { overflowY: string }
+          innerHeight: number
+        }
+        const modalEl = scope.document.querySelector('[data-testid="settings-modal"]') as {
+          getBoundingClientRect(): { height: number }
+        } | null
+        const content = scope.document.querySelector(
+          '[data-testid="settings-modal"] .ric-settings__content'
+        ) as { scrollWidth: number; clientWidth: number; scrollHeight: number; clientHeight: number } | null
+        return {
+          modalHeight: modalEl?.getBoundingClientRect().height ?? 0,
+          maxAllowed: scope.innerHeight - 96 + 1,
+          overflowY: content === null ? '' : scope.getComputedStyle(content).overflowY,
+          scrollWidth: content?.scrollWidth ?? 0,
+          clientWidth: content?.clientWidth ?? 0,
+          scrollable: content === null ? false : content.scrollHeight >= content.clientHeight
+        }
+      })
+      expect(layout.modalHeight).toBeLessThanOrEqual(layout.maxAllowed)
+      expect(layout.overflowY).toBe('auto')
+      expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth)
+      expect(layout.scrollable).toBe(true)
+      await window.keyboard.press('Escape')
+      await expect(modal).toBeHidden({ timeout: 10_000 })
+    }
+  } finally {
+    mock?.reset()
+  }
+})
