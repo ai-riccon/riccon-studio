@@ -102,6 +102,13 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     })
     await bridge.chat.switchAgent({ sessionID: 'ses_1', agent: 'build' })
 
+    // 004 工作区文件
+    await bridge.files.list({ directory: 'D:/ws/a' })
+    await bridge.files.read({ directory: 'D:/ws/a', path: 'src/main.ts' })
+    await bridge.files.find({ directory: 'D:/ws/a', query: 'main', limit: 20 })
+    await bridge.files.reveal({ directory: 'D:/ws/a', path: 'src/main.ts' })
+    await bridge.files.open({ directory: 'D:/ws/a', path: 'src/main.ts' })
+
     const channels = recorded.map((call) => call.channel)
     expect([...channels].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
     expect(new Set(channels).size).toBe(IPC_INVOKE_CHANNELS.length)
@@ -134,6 +141,12 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
       model: { providerID: 'p', id: 'm1' }
     })
 
+    const filesReadCall = recorded.find((call) => call.channel === 'files:read')
+    expect(filesReadCall?.payload).toEqual({ directory: 'D:/ws/a', path: 'src/main.ts' })
+
+    const filesFindCall = recorded.find((call) => call.channel === 'files:find')
+    expect(filesFindCall?.payload).toEqual({ directory: 'D:/ws/a', query: 'main', limit: 20 })
+
     const zeroArgChannels = ['models:listProviders', 'models:listModels', 'models:listAgents']
     for (const channel of zeroArgChannels) {
       expect(recorded.find((call) => call.channel === channel)?.payload).toBeUndefined()
@@ -163,7 +176,8 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
       navigate: vi.fn(),
       chatEvents: vi.fn(),
       chatConnection: vi.fn(),
-      modelsInvalidate: vi.fn()
+      modelsInvalidate: vi.fn(),
+      navigateFiles: vi.fn()
     }
     const offState = bridge.onEngineStateChanged(listeners.state)
     bridge.onUpdateProgress(listeners.progress)
@@ -172,6 +186,7 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     bridge.onChatEvents(listeners.chatEvents)
     bridge.onChatConnection(listeners.chatConnection)
     bridge.onModelsInvalidate(listeners.modelsInvalidate)
+    bridge.onNavigateFiles(listeners.navigateFiles)
 
     expect(subscriptions.map((item) => item.channel)).toEqual([
       'engine:stateChanged',
@@ -180,7 +195,8 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
       'app:navigateSettings',
       'chat:events',
       'chat:connection',
-      'models:invalidate'
+      'models:invalidate',
+      'app:navigateFiles'
     ])
 
     subscriptions[3]?.listener({ tab: 'about' })
@@ -199,6 +215,9 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
 
     subscriptions[6]?.listener({})
     expect(listeners.modelsInvalidate).toHaveBeenCalledTimes(1)
+
+    subscriptions[7]?.listener({})
+    expect(listeners.navigateFiles).toHaveBeenCalledTimes(1)
 
     offState()
     subscriptions[0]?.unsubscribe()

@@ -24,10 +24,10 @@
 
 **Purpose**: 共享类型、IPC 契约、路径守卫与 preload 桥接
 
-- [ ] T001 [P] 新增共享文件视图类型与错误码常量（`FileEntryView`/`FileListResult`/`FileFindResult`/`FileTarget`/`FilePreviewView` 判别联合；`FILE_*` 常量）于 `packages/shared/src/files.ts`，单测 `packages/shared/src/__tests__/files.test.ts`；字段定义以 `data-model.md` §1/§2 为准（`FileEntryView.path`/`.name`/`.type`、`FileListResult.directory`/`.entries`、`FileFindResult.query`/`.entries`/`.truncated`、`FilePreviewView.path`/`.name`/`.kind`/`.size`/`.modifiedAt`、text 分支 `.text`/`.truncated`/`.encoding`、image 分支 `.mime`/`.bytes`、binary/too-large 分支 `.reason`/`.mimeHint`、`FileTarget.directory`/`.path`、`FileActionInput.action`）
-- [ ] T002 扩展 IPC 契约：`files:list`/`files:read`/`files:find`/`files:reveal`/`files:open` 与事件 `app:navigateFiles` 于 `packages/shared/src/ipc-contract.ts`（常量清单 + 编译期断言），更新 `packages/shared/src/__tests__/ipc-contract.test.ts`；错误码 `FILE_INVALID_INPUT`/`FILE_PATH_DENIED`/`FILE_NOT_FOUND`/`FILE_UNSUPPORTED`/`FILE_ENGINE_UNAVAILABLE` 与 `data-model.md` §2 一致
-- [ ] T003 [P] 实现路径守卫与 MIME/截断工具：`apps/desktop/src/main/files/path.ts`（拒绝绝对路径/盘符/UNC/`..`、根内校验、realpath 逃逸拒绝）与 `apps/desktop/src/main/files/mime.ts`（magic bytes png/jpeg/gif/webp、NUL/UTF-8 判定、256KB 截断元数据），单测 `apps/desktop/src/main/files/__tests__/path.test.ts`、`mime.test.ts`
-- [ ] T004 扩展 preload 桥：`apps/desktop/src/preload/bridge.ts` 新增 `files` 命名空间与 `app:navigateFiles` 订阅，类型补 `apps/desktop/src/preload/global.d.ts`，更新 `apps/desktop/src/preload/__tests__/` 契约测试
+- [X] T001 [P] 新增共享文件视图类型与错误码常量（`FileEntryView`/`FileListResult`/`FileFindResult`/`FileTarget`/`FilePreviewView` 判别联合；`FILE_*` 常量）于 `packages/shared/src/files.ts`，单测 `packages/shared/src/__tests__/files.test.ts`；字段定义以 `data-model.md` §1/§2 为准（`FileEntryView.path`/`.name`/`.type`、`FileListResult.directory`/`.entries`、`FileFindResult.query`/`.entries`/`.truncated`、`FilePreviewView.path`/`.name`/`.kind`/`.size`/`.modifiedAt`、text 分支 `.text`/`.truncated`/`.encoding`、image 分支 `.mime`/`.bytes`、binary/too-large 分支 `.reason`/`.mimeHint`、`FileTarget.directory`/`.path`、`FileActionInput.action`）
+- [X] T002 扩展 IPC 契约：`files:list`/`files:read`/`files:find`/`files:reveal`/`files:open` 与事件 `app:navigateFiles` 于 `packages/shared/src/ipc-contract.ts`（常量清单 + 编译期断言），更新 `packages/shared/src/__tests__/ipc-contract.test.ts`；错误码 `FILE_INVALID_INPUT`/`FILE_PATH_DENIED`/`FILE_NOT_FOUND`/`FILE_UNSUPPORTED`/`FILE_ENGINE_UNAVAILABLE` 与 `data-model.md` §2 一致
+- [X] T003 [P] 实现路径守卫与 MIME/截断工具：`apps/desktop/src/main/files/path.ts`（拒绝绝对路径/盘符/UNC/`..`、根内校验、realpath 逃逸拒绝）与 `apps/desktop/src/main/files/mime.ts`（magic bytes png/jpeg/gif/webp、NUL/UTF-8 判定、256KB 截断元数据），单测 `apps/desktop/src/main/files/__tests__/path.test.ts`、`mime.test.ts`
+- [X] T004 扩展 preload 桥：`apps/desktop/src/preload/bridge.ts` 新增 `files` 命名空间与 `app:navigateFiles` 订阅，类型补 `apps/desktop/src/preload/global.d.ts`，更新 `apps/desktop/src/preload/__tests__/` 契约测试
 
 ---
 

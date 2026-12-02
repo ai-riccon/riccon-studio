@@ -38,7 +38,9 @@ describe('IPC contract channel lists', () => {
       'chat:events',
       'chat:connection',
       // 003：模型目录失效事件
-      'models:invalidate'
+      'models:invalidate',
+      // 004：菜单导航到工作区文件视图
+      'app:navigateFiles'
     ])
   })
 

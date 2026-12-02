@@ -168,6 +168,13 @@ describe('IPC contract integration', () => {
     await bridge.chat.switchModel({ sessionID: 'ses_1', model: { providerID: 'p', id: 'm1' } })
     await bridge.chat.switchAgent({ sessionID: 'ses_1', agent: 'build' })
 
+    // 004：工作区文件
+    await bridge.files.list({ directory: 'D:/ws/a' })
+    await bridge.files.read({ directory: 'D:/ws/a', path: 'src/main.ts' })
+    await bridge.files.find({ directory: 'D:/ws/a', query: 'main' })
+    await bridge.files.reveal({ directory: 'D:/ws/a', path: 'src/main.ts' })
+    await bridge.files.open({ directory: 'D:/ws/a', path: 'src/main.ts' })
+
     bridge.onEngineStateChanged(() => undefined)
     bridge.onUpdateProgress(() => undefined)
     bridge.onAppError(() => undefined)
@@ -175,6 +182,7 @@ describe('IPC contract integration', () => {
     bridge.onChatEvents(() => undefined)
     bridge.onChatConnection(() => undefined)
     bridge.onModelsInvalidate(() => undefined)
+    bridge.onNavigateFiles(() => undefined)
 
     expect([...invoked].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
     const eventChannels = new Set(IPC_EVENT_CHANNELS as readonly string[])

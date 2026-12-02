@@ -38,6 +38,12 @@ export type RErrorCode =
   | 'MODEL_CREDENTIAL_INVALID'
   | 'MODEL_OAUTH_FAILED'
   | 'MODEL_NOT_AVAILABLE'
+  // 004 增量（specs/004-workspace-file-panel/data-model.md §2；常量清单见 files.ts）
+  | 'FILE_INVALID_INPUT'
+  | 'FILE_PATH_DENIED'
+  | 'FILE_NOT_FOUND'
+  | 'FILE_UNSUPPORTED'
+  | 'FILE_ENGINE_UNAVAILABLE'
 
 export type RErrorAction = 'retry' | 'rollback' | 'openSettings' | 'openLogs'
 
