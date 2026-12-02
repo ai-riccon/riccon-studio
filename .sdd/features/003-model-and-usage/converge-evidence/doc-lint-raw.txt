@@ -1,0 +1,8 @@
+DOC-LINT FAIL — 3 个已交付特性 / 23 FR / 15 SC / 15 NFR 引用 ｜ 3 fail, 1 warn  (@D:\Development\riccon-studio)
+- 001-desktop-shell: FR 6（未交付 0，缺失 0，本地占用 0）｜ SC 4（未交付 0，缺失 0，本地占用 0）｜ NFR 5（规划 0，缺失 0，进行中 1）
+- 002-workspace-chat-core: FR 16（未交付 0，缺失 0，本地占用 0）｜ SC 10（未交付 0，缺失 0，本地占用 0）｜ NFR 6（规划 0，缺失 0，进行中 1）
+- 003-model-and-usage: FR 1（未交付 1，缺失 0，本地占用 2）｜ SC 1（未交付 1，缺失 0，本地占用 0）｜ NFR 4（规划 0，缺失 0，进行中 1）
+- [WARN] sc.consistency.SC-007: SC SC-007 状态=规划 但来源特性=003（应为进行中/已交付） — | SC-007 | 配置 provider Key 后模型可选并成功对话；会话内切换模型/Agent 生效；用量数值展示 | FR-014/015/017 | E2E（真实引擎 + 测试 Key 或本地 mock provider） | 003 | 规划 |
+- [FAIL] feature.statusFR.003-model-and-usage: 003-model-and-usage 已交付但引用的全局 FR 未回写为已交付：FR-014(进行中/003) — D:\Development\riccon-studio\specs\003-model-and-usage\spec.md
+- [FAIL] feature.localFR.003-model-and-usage: 003-model-and-usage 定义了全局 FR 但未列入事实源引用（spec-local 未标注）：FR-015, FR-017 — D:\Development\riccon-studio\specs\003-model-and-usage\spec.md
+- [FAIL] feature.statusSC.003-model-and-usage: 003-model-and-usage 已交付但引用的全局 SC 未回写为已交付：SC-007(规划/003) — D:\Development\riccon-studio\specs\003-model-and-usage\spec.md

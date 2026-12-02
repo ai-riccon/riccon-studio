@@ -13,6 +13,7 @@ import type {
   SessionView,
   ToolPartStatus
 } from '@riccon/shared'
+import UsageCard, { type SessionUsageLike } from './UsageCard'
 
 /**
  * 右侧上下文面板（T038，FR-034）：会话概览 / 待处理权限 / 工具活动 / 附件 / 来源。
@@ -107,6 +108,8 @@ export interface ContextPanelProps {
   workspacePath: string | null
   /** 当前工作空间会话数（可选；无则不展示）。 */
   sessionCount?: number
+  /** 003：会话累计用量（usage 事件；快照校正由 UsageCard 处理）。 */
+  usage?: SessionUsageLike | null
 }
 
 export default function ContextPanel(props: ContextPanelProps): React.JSX.Element {
@@ -147,6 +150,7 @@ export default function ContextPanel(props: ContextPanelProps): React.JSX.Elemen
                 <span className="ric-context__row-value">{props.sessionCount}</span>
               </div>
             ) : null}
+            <UsageCard session={props.session} usage={props.usage ?? null} />
           </>
         )}
       </Section>

@@ -7,6 +7,7 @@ import {
   isHttpUrl,
   isHttpsUrl,
   type AppSettings,
+  type AppSettingsModels,
   type AppSettingsPatch,
   type AppSettingsView,
   type ExternalAuthType,
@@ -59,6 +60,25 @@ function sectionOf(raw: JsonObject, key: string): JsonObject {
   return isPlainObject(section) ? section : {}
 }
 
+/**
+ * 默认模型结构校验（data-model §校验规则）：{providerID,id} 均须为非空字符串，
+ * 否则回退 null（旧配置/损坏数据不阻断启动）。
+ */
+function normalizeDefaultModel(value: unknown): { providerID: string; id: string } | null {
+  if (!isPlainObject(value)) {
+    return null
+  }
+  const providerID = value['providerID']
+  const id = value['id']
+  if (typeof providerID !== 'string' || providerID.trim().length === 0) {
+    return null
+  }
+  if (typeof id !== 'string' || id.trim().length === 0) {
+    return null
+  }
+  return { providerID: providerID.trim(), id: id.trim() }
+}
+
 /** 以默认值为基线合法规整配置（未知字段丢弃、非法枚举回退默认）。 */
 export function normalizeSettings(raw: unknown): AppSettings {
   const defaults = createDefaultAppSettings()
@@ -69,6 +89,7 @@ export function normalizeSettings(raw: unknown): AppSettings {
   const privacy = sectionOf(raw, 'privacy')
   const engine = sectionOf(raw, 'engine')
   const externalServer = sectionOf(raw, 'externalServer')
+  const models = sectionOf(raw, 'models')
 
   return {
     schemaVersion: APP_SETTINGS_SCHEMA_VERSION,
@@ -96,6 +117,10 @@ export function normalizeSettings(raw: unknown): AppSettings {
       username: pickString(externalServer['username'], defaults.externalServer.username),
       headerName: pickString(externalServer['headerName'], defaults.externalServer.headerName),
       secretRef: pickString(externalServer['secretRef'], defaults.externalServer.secretRef)
+    },
+    // 003：旧配置文件缺省 models → { defaultModel: null }（不 bump schemaVersion）
+    models: {
+      defaultModel: normalizeDefaultModel(models['defaultModel'])
     }
   }
 }
@@ -143,7 +168,9 @@ export function toSettingsView(settings: AppSettings): AppSettingsView {
     externalServer: {
       ...externalServer,
       hasSecret: secretRef !== null && secretRef.length > 0
-    }
+    },
+    // 003：视图恒透出 models（旧配置 normalize 后为 { defaultModel: null }）
+    models: settings.models ?? { defaultModel: null }
   }
 }
 
@@ -155,12 +182,19 @@ export function toSettingsView(settings: AppSettings): AppSettingsView {
  * - secret 为一次性明文，由 SettingsStore 负责加密落盘（此处不落盘）
  */
 export function applySettingsPatch(current: AppSettings, patch: AppSettingsPatch): AppSettings {
+  const models: AppSettingsModels = {
+    defaultModel:
+      patch.models?.defaultModel !== undefined
+        ? normalizeDefaultModel(patch.models.defaultModel)
+        : current.models?.defaultModel ?? null
+  }
   const next: AppSettings = {
     schemaVersion: APP_SETTINGS_SCHEMA_VERSION,
     update: { ...current.update, ...patch.update },
     privacy: { ...current.privacy, ...patch.privacy },
     engine: { ...current.engine, ...patch.engine },
-    externalServer: { ...current.externalServer, ...patch.externalServer }
+    externalServer: { ...current.externalServer, ...patch.externalServer },
+    models
   }
   // secret 是明文输入，绝不进入 next.externalServer
   delete (next.externalServer as { secret?: unknown }).secret

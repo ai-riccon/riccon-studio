@@ -36,7 +36,9 @@ describe('IPC contract channel lists', () => {
       'app:error',
       'app:navigateSettings',
       'chat:events',
-      'chat:connection'
+      'chat:connection',
+      // 003：模型目录失效事件
+      'models:invalidate'
     ])
   })
 

@@ -36,6 +36,18 @@ export const EVENT_BATCH_INTERVAL_MS = 16
 /** 单批事件上限，防 IPC 过载。 */
 export const EVENT_BATCH_MAX = 200
 
+/** OAuth 授权状态轮询起始间隔（按退避延长至 2000ms）。 */
+export const OAUTH_POLL_INTERVAL_MS = 500
+
+/** OAuth 向导本地兜底超时 5 分钟（引擎 expires 优先）。 */
+export const OAUTH_ATTEMPT_MAX_MS = 300_000
+
+/** USD 金额展示精度（小额成本，4 位小数）。 */
+export const COST_DISPLAY_DECIMALS = 4
+
+/** 模型列表一次拉取上限（本地引擎）。 */
+export const MODEL_LIST_PAGE_SIZE = 500
+
 /* ------------------------------------------------------------------ */
 /* 工作空间与 UI 状态视图                                              */
 /* ------------------------------------------------------------------ */
@@ -75,6 +87,10 @@ export interface SessionView {
   /** 引擎字段；002 不展示/不切换（003 范围）。 */
   agent?: string
   model?: { providerID: string; id: string }
+  /** 003：会话累计成本（USD，引擎 SessionInfo.cost 快照；用量卡快照校正）。 */
+  cost?: number
+  /** 003：会话累计 tokens（引擎 SessionInfo.tokens 快照；用量卡快照校正）。 */
+  tokens?: TokenUsageView
 }
 
 export interface SessionPageView {
@@ -131,6 +147,10 @@ export interface MessageView {
   outcome?: MessageOutcome
   /** 本地乐观用户消息/流式占位（未落盘确认）。 */
   pending?: boolean
+  /** 消息级 USD 成本（003 用量：step 即时 + message.updated 快照收敛）。 */
+  cost?: number
+  /** 消息级 tokens 分项（003 用量）。 */
+  tokens?: TokenUsageView
 }
 
 export interface MessagePageView {
@@ -181,6 +201,140 @@ export interface AttachmentRef {
   path: string
   name: string
   size: number
+}
+
+/* ------------------------------------------------------------------ */
+/* 模型目录、凭证与用量（003 data-model.md §实体与视图类型）           */
+/* ------------------------------------------------------------------ */
+
+/** Provider 四态（main 依 integration/activation 聚合推导）。 */
+export type ProviderAuthStatus = 'no-auth' | 'connected' | 'needs-auth' | 'disabled'
+
+/** 认证表单字段（引擎原值，key 表单渲染用）。 */
+export interface FormFieldView {
+  name: string
+  type: string
+  label?: string
+  required?: boolean
+  options?: string[]
+}
+
+export interface AuthMethodView {
+  type: 'key' | 'oauth' | 'external' | 'command' | 'env'
+  /** oauth/external 的 method id。 */
+  methodID?: string
+  label: string
+  fields?: FormFieldView[]
+}
+
+/** 凭证脱敏视图（secret 永不出 main）。 */
+export interface CredentialView {
+  id: string
+  integrationID: string
+  label: string
+  type: 'key' | 'oauth' | 'external'
+  active: boolean
+}
+
+export interface ProviderView {
+  id: string
+  name: string
+  activation: 'auto' | 'enabled' | 'disabled'
+  status: ProviderAuthStatus
+  /** 关联 integration（缺省 = 免认证）。 */
+  integrationID?: string
+  methods: AuthMethodView[]
+  credentials: CredentialView[]
+}
+
+/** 价格档（USD / 1M tokens）。 */
+export interface ModelCostView {
+  input: number
+  output: number
+  cacheRead?: number
+  cacheWrite?: number
+}
+
+export interface ModelView {
+  /** 目录键（会话创建/切换传参）。 */
+  id: string
+  /** 底层模型名。 */
+  modelID: string
+  providerID: string
+  providerName: string
+  name: string
+  tools: boolean
+  inputModalities: string[]
+  outputModalities: string[]
+  contextLimit: number
+  outputLimit: number
+  cost: ModelCostView[]
+  status: 'alpha' | 'beta' | 'deprecated' | 'active'
+  /** 是否可选（模型自身 enabled ∧ provider 认证/启用态）。 */
+  enabled: boolean
+}
+
+export interface AgentView {
+  id: string
+  name: string
+  /** 引擎模式（UI 过滤 subagent）。 */
+  mode: 'primary' | 'all' | 'subagent'
+  hidden: boolean
+}
+
+/** OAuth attempt 视图（main 内存，不持久化；url 为第三方授权页地址）。 */
+export interface OAuthAttemptView {
+  attemptID: string
+  integrationID: string
+  url: string
+  instructions: string
+  /** auto = 打开浏览器后自动完成；code = 需粘贴授权码。 */
+  mode: 'auto' | 'code'
+  /** 过期时间（引擎返回，epoch ms）。 */
+  expiresAt: number
+}
+
+export interface OAuthStatusView {
+  status: 'pending' | 'complete' | 'failed' | 'expired'
+}
+
+export interface TokenUsageView {
+  input: number
+  output: number
+  reasoning: number
+  cacheRead: number
+  cacheWrite: number
+}
+
+/** 新增凭证输入（oauth 走 oauth 通道）。 */
+export type CreateCredentialInput =
+  | { providerID: string; type: 'key'; key: string; label?: string; activate?: boolean }
+  | { providerID: string; type: 'external'; methodID: string; label?: string; activate?: boolean }
+
+export interface ChatSwitchModelInput {
+  sessionID: string
+  model: { providerID: string; id: string }
+}
+
+export interface ChatSwitchAgentInput {
+  sessionID: string
+  agent: string
+}
+
+export interface OAuthConnectInput {
+  providerID: string
+  methodID: string
+  label?: string
+}
+
+export interface OAuthStatusInput {
+  attemptID: string
+}
+
+export interface OAuthCompleteInput {
+  attemptID: string
+  /** code 模式授权码。 */
+  code?: string
 }
 
 /* ------------------------------------------------------------------ */
@@ -251,6 +405,10 @@ export interface StepEvent {
   sessionID: string
   messageID: string
   phase: StepEventPhase
+  /** session.step.ended 即时 USD 成本（003）。 */
+  cost?: number
+  /** session.step.ended 即时 tokens 分项（003）。 */
+  tokens?: TokenUsageView
 }
 
 export type SessionEventKind =
@@ -262,6 +420,9 @@ export type SessionEventKind =
   | 'status'
   | 'execution'
   | 'idle'
+  // 003：session.model.selected / session.agent.selected
+  | 'model'
+  | 'agent'
 
 export interface SessionEvent {
   type: 'session'
@@ -271,6 +432,10 @@ export interface SessionEvent {
   status?: SessionRunStatus
   outcome?: MessageOutcome
   error?: string
+  /** kind='model' 时的切换目标（引擎持久状态）。 */
+  model?: { providerID: string; id: string }
+  /** kind='agent' 时的切换目标。 */
+  agent?: string
 }
 
 export interface PermissionEvent {
@@ -290,6 +455,16 @@ export interface MessageUpdatedEvent {
   messageID: string
 }
 
+/** session.usage.updated → chat:events（会话累计用量，003）。 */
+export interface UsageEvent {
+  type: 'usage'
+  sessionID: string
+  /** 会话累计成本（USD）。 */
+  cost: number
+  /** 会话累计 tokens 分项。 */
+  tokens: TokenUsageView
+}
+
 export type ChatEvent =
   | TextDeltaEvent
   | ReasoningDeltaEvent
@@ -298,6 +473,7 @@ export type ChatEvent =
   | SessionEvent
   | PermissionEvent
   | MessageUpdatedEvent
+  | UsageEvent
 
 export type ChatEventType = ChatEvent['type']
 

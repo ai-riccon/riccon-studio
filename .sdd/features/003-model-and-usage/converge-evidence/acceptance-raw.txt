@@ -1,0 +1,14 @@
+=== ACCEPTANCE E2E START 2026-12-02T17:33:45+08:00 HEAD 805396b9460ddb494974635b514b0c93583c0218 ===
+
+Running 5 tests using 1 worker
+
+  ok 1 ..\..\.sdd\features\003-model-and-usage\converge-evidence\acceptance-003.spec.ts:336:1 › FR-014：Provider 四态、凭证 CRUD/多凭证激活、Key 后模型可选、模态与长名 (7.7s)
+  ok 2 ..\..\.sdd\features\003-model-and-usage\converge-evidence\acceptance-003.spec.ts:455:1 › FR-015：默认模型持久化、临时选择不写回、失效保留标记与重启保持 (15.2s)
+  ok 3 ..\..\.sdd\features\003-model-and-usage\converge-evidence\acceptance-003.spec.ts:592:1 › FR-015：会话内模型/Agent 切换、展示名提示、后续消息按新模型、生成中禁用 (8.7s)
+  ok 4 ..\..\.sdd\features\003-model-and-usage\converge-evidence\acceptance-003.spec.ts:692:1 › FR-017：用量卡实时增长、消息级小字、空态、重启一致与三档窗口 (7.2s)
+[FR-015 T049] headerBefore="模型：Echo" headerAfter="模型：Echo" sessionModel={"providerID":"riccon-mock","id":"echo"} lastRequestModel="echo"
+  ok 5 ..\..\.sdd\features\003-model-and-usage\converge-evidence\acceptance-003.spec.ts:792:1 › FR-015：无默认模型 → 引擎默认模型在头部/Composer 回显（T049） (4.2s)
+
+  5 passed (43.6s)
+ACCEPTANCE EXIT 0
+=== ACCEPTANCE E2E END 2026-12-02T17:34:31+08:00 ===

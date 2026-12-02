@@ -32,6 +32,12 @@ export type RErrorCode =
   | 'CHAT_PERMISSION_NOT_FOUND'
   | 'ATTACHMENT_INVALID'
   | 'CHAT_INVALID_INPUT'
+  // 003 增量（specs/003-model-and-usage/contracts/ipc-contract.md §错误契约）
+  | 'MODEL_INVALID_INPUT'
+  | 'MODEL_PROVIDER_NOT_FOUND'
+  | 'MODEL_CREDENTIAL_INVALID'
+  | 'MODEL_OAUTH_FAILED'
+  | 'MODEL_NOT_AVAILABLE'
 
 export type RErrorAction = 'retry' | 'rollback' | 'openSettings' | 'openLogs'
 
@@ -73,12 +79,22 @@ export interface AppSettingsExternalServer {
   secretRef: string | null
 }
 
+/** 默认模型实体（data-model.md §DefaultModelSetting）：null = 未设置。 */
+export interface DefaultModelSetting {
+  defaultModel: { providerID: string; id: string } | null
+}
+
+/** settings.models 载体（003；旧配置文件缺省 → normalize 回退 null）。 */
+export type AppSettingsModels = DefaultModelSetting
+
 export interface AppSettings {
   schemaVersion: number
   update: AppSettingsUpdate
   privacy: AppSettingsPrivacy
   engine: AppSettingsEngine
   externalServer: AppSettingsExternalServer
+  /** 003 增量：可选字段，不 bump schemaVersion（向后兼容旧配置文件）。 */
+  models?: AppSettingsModels
 }
 
 /** 返回给 renderer 的脱敏视图：secret 仅暴露 hasSecret。 */
@@ -88,6 +104,8 @@ export interface AppSettingsView {
   privacy: AppSettingsPrivacy
   engine: AppSettingsEngine
   externalServer: Omit<AppSettingsExternalServer, 'secretRef'> & { hasSecret: boolean }
+  /** 003：settings:get 透出默认模型（main 自 T005 起恒返回；旧调用方零破坏）。 */
+  models?: AppSettingsModels
 }
 
 /** 白名单字段合并；secret 为一次性明文输入（main 加密后落盘，不回传）。 */
@@ -102,6 +120,8 @@ export interface AppSettingsPatch {
   externalServer?: Partial<Omit<AppSettingsExternalServer, 'secretRef'>> & {
     secret?: string | null
   }
+  /** 003：设置默认模型（结构与 normalize 校验由 main 负责）。 */
+  models?: Partial<AppSettingsModels>
 }
 
 /** 主进程内存态，IPC 推送。 */
@@ -246,6 +266,9 @@ export function createDefaultAppSettings(): AppSettings {
       username: 'opencode',
       headerName: null,
       secretRef: null
+    },
+    models: {
+      defaultModel: null
     }
   }
 }

@@ -24,6 +24,8 @@ import {
   resolveResourcesEngineDir
 } from './engine/locate'
 import { buildAppMenuTemplate } from './menu/app-menu'
+import { createModelsGateway } from './models/gateway'
+import { createModelsOAuth } from './models/oauth'
 import { registerAppIpc } from './ipc/app'
 import { registerChatIpc } from './ipc/chat'
 import {
@@ -31,6 +33,7 @@ import {
   registerEngineIpc,
   registerEngineModeIpc
 } from './ipc/engine'
+import { registerModelsIpc } from './ipc/models'
 import { registerWorkspaceIpc, type WorkspaceDialog } from './ipc/workspace'
 import { IpcRegistry, type IpcTransport } from './ipc/registry'
 import { registerUpdateIpc, sharedEngineUpdateLock } from './ipc/update'
@@ -182,6 +185,10 @@ function sanitizeSettingsPatch(patch: AppSettingsPatch): AppSettingsPatch {
   if (patch.externalServer !== undefined) {
     sanitized.externalServer = patch.externalServer
   }
+  // 003：默认模型（结构归一/非法回退 null 由 SettingsStore 负责）
+  if (patch.models !== undefined) {
+    sanitized.models = patch.models
+  }
   return sanitized
 }
 
@@ -316,6 +323,8 @@ async function bootstrap(): Promise<void> {
     })
   const workspaceService = createWorkspaceService({ userDataDir })
   const chatGateway = createChatGateway({ getConnection: resolveConnection })
+  const modelsGateway = createModelsGateway({ getConnection: resolveConnection })
+  const modelsOAuth = createModelsOAuth({ getConnection: resolveConnection })
   const eventBridge = createChatEventBridge({
     getConnection: resolveConnection,
     getEngineState: () => controller.getState(),
@@ -325,14 +334,51 @@ async function bootstrap(): Promise<void> {
     onConnection: (state) => {
       broadcast('chat:connection', state)
     },
+    onModelsInvalidate: () => {
+      broadcast('models:invalidate', {})
+    },
     logger: new ChatEventLog({ logDir: join(userDataDir, 'logs') })
   })
   const attachmentService = createAttachmentService({ dialog: { showOpenDialog } })
   registerWorkspaceIpc(registry, { service: workspaceService, dialog: { showOpenDialog } })
+  registerModelsIpc(registry, { gateway: modelsGateway, oauth: modelsOAuth })
   registerChatIpc(registry, {
     gateway: chatGateway,
     attachments: attachmentService,
-    eventBridge
+    eventBridge,
+    // 003：默认模型注入与切换目标可用性校验（settings 默认模型失效 → fallback 标记）
+    models: {
+      resolveDefaultModel: async () => {
+        const view = await settingsStore.getView()
+        const target = view.models?.defaultModel ?? null
+        if (target === null) {
+          return { model: null, fallback: false }
+        }
+        const models = await modelsGateway.listModels()
+        const available = models.some(
+          (model) =>
+            model.enabled &&
+            model.providerID === target.providerID &&
+            model.id === target.id
+        )
+        return available
+          ? { model: target, fallback: false }
+          : { model: null, fallback: true }
+      },
+      isModelAvailable: async (model) => {
+        const models = await modelsGateway.listModels()
+        return models.some(
+          (item) =>
+            item.enabled && item.providerID === model.providerID && item.id === model.id
+        )
+      },
+      isAgentAvailable: async (agentID) => {
+        const agents = await modelsGateway.listAgents()
+        return agents.some(
+          (agent) => agent.id === agentID && agent.mode !== 'subagent' && !agent.hidden
+        )
+      }
+    }
   })
 
   disposeEngineIpc = registerEngineIpc(registry, controller, broadcast)

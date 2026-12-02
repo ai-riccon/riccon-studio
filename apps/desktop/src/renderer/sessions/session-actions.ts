@@ -1,5 +1,6 @@
 import {
   isRError,
+  type CreateSessionResult,
   type RError,
   type SessionPageView,
   type SessionView,
@@ -32,7 +33,12 @@ export interface WorkspaceSessionApi {
       search?: string
       archived?: boolean
     }): Promise<SessionPageView | RError>
-    createSession(input: { directory: string; title?: string }): Promise<SessionView | RError>
+    createSession(input: {
+      directory: string
+      title?: string
+      /** 003：无会话临时选择（仅本次创建，不写回默认设置）。 */
+      model?: { providerID: string; id: string }
+    }): Promise<CreateSessionResult | RError>
     updateSession(input: {
       sessionID: string
       title?: string
@@ -265,13 +271,19 @@ export async function selectSession(
 /** 新建会话（可留空标题由引擎自动命名）→ 选中并持久化。 */
 export async function createSession(
   api: WorkspaceSessionApi,
-  input: { directory: string; title: string }
-): Promise<SessionView> {
+  input: {
+    directory: string
+    title: string
+    /** 003：无会话临时选择（仅本次创建，不写回默认设置）；缺省由 main 注入默认模型。 */
+    model?: { providerID: string; id: string }
+  }
+): Promise<CreateSessionResult> {
   const title = input.title.trim()
   const session = unwrap(
     await api.chat.createSession({
       directory: input.directory,
-      ...(title.length > 0 ? { title } : {})
+      ...(title.length > 0 ? { title } : {}),
+      ...(input.model !== undefined ? { model: input.model } : {})
     })
   )
   await persistActiveSession(api, input.directory, session.id)

@@ -2,6 +2,13 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import type {
+  CredentialActivateInput,
+  CredentialCreateInput,
+  CredentialRemoveInput,
+  IntegrationConnectKeyInput,
+  ProviderGetInput
+} from '@opencode/client'
 import {
   IPC_EVENT_CHANNELS,
   IPC_INVOKE_CHANNELS,
@@ -11,7 +18,10 @@ import {
 } from '@riccon/shared'
 import { IpcRegistry, type IpcTransport } from '../../src/main/ipc/registry'
 import { registerChatIpc } from '../../src/main/ipc/chat'
+import { registerModelsIpc } from '../../src/main/ipc/models'
 import { registerWorkspaceIpc } from '../../src/main/ipc/workspace'
+import { createModelsGateway, type ModelsGatewayClient } from '../../src/main/models/gateway'
+import { createModelsOAuth } from '../../src/main/models/oauth'
 import { SettingsStore } from '../../src/main/settings/store'
 import type { SecureStorage } from '../../src/main/settings/secure'
 import { createRicconBridge, type IpcInvoke, type IpcSubscribe } from '../../src/preload/bridge'
@@ -140,12 +150,31 @@ describe('IPC contract integration', () => {
     await bridge.chat.pickAttachments({ workspacePath: 'D:/ws/a' })
     await bridge.chat.getConnection()
 
+    // 003：模型目录、凭证、OAuth 与会话切换
+    await bridge.models.listProviders()
+    await bridge.models.listModels()
+    await bridge.models.listAgents()
+    await bridge.models.createCredential({
+      providerID: 'p',
+      type: 'key',
+      key: 'sk-test-riccon-0123456789'
+    })
+    await bridge.models.activateCredential({ credentialID: 'cred_1' })
+    await bridge.models.removeCredential({ credentialID: 'cred_1' })
+    await bridge.models.oauthConnect({ providerID: 'p', methodID: 'm_1' })
+    await bridge.models.oauthStatus({ attemptID: 'att_1' })
+    await bridge.models.oauthComplete({ attemptID: 'att_1', code: 'code' })
+    await bridge.models.oauthCancel({ attemptID: 'att_1' })
+    await bridge.chat.switchModel({ sessionID: 'ses_1', model: { providerID: 'p', id: 'm1' } })
+    await bridge.chat.switchAgent({ sessionID: 'ses_1', agent: 'build' })
+
     bridge.onEngineStateChanged(() => undefined)
     bridge.onUpdateProgress(() => undefined)
     bridge.onAppError(() => undefined)
     bridge.onNavigateSettings(() => undefined)
     bridge.onChatEvents(() => undefined)
     bridge.onChatConnection(() => undefined)
+    bridge.onModelsInvalidate(() => undefined)
 
     expect([...invoked].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
     const eventChannels = new Set(IPC_EVENT_CHANNELS as readonly string[])
@@ -202,6 +231,12 @@ describe('002 chat/workspace IPC registration (T012 assembly smoke)', () => {
       createSession: async () => {
         throw new Error('not used')
       },
+      switchModel: async () => {
+        throw new Error('not used')
+      },
+      switchAgent: async () => {
+        throw new Error('not used')
+      },
       getSession: async () => {
         throw { code: 'CHAT_SESSION_NOT_FOUND', message: 'not used' }
       },
@@ -230,7 +265,9 @@ describe('002 chat/workspace IPC registration (T012 assembly smoke)', () => {
     registry.install()
 
     const expected = IPC_INVOKE_CHANNELS.filter(
-      (channel) => channel.startsWith('chat:') || (channel.startsWith('workspaces:') && channel !== 'workspaces:list')
+      (channel) =>
+        channel.startsWith('chat:') ||
+        (channel.startsWith('workspaces:') && channel !== 'workspaces:list')
     )
     // install 挂载全白名单；注册面仅覆盖本装配的 002 通道
     expect([...mounted].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
@@ -248,5 +285,264 @@ describe('002 chat/workspace IPC registration (T012 assembly smoke)', () => {
     expect(snapshot.workspacePath).toBe('D:/ws/a')
     expect(snapshot.activeSession).toBeNull()
     expect(snapshot.connection.status).toBe('disconnected')
+  })
+})
+
+describe('003 models IPC registration & desensitization (T010)', () => {
+  it('registers every models:* channel and never leaks credential values in responses', async () => {
+    const mounted: string[] = []
+    const registry = new IpcRegistry({ handle: (channel) => mounted.push(channel) })
+
+    interface FakeCredential {
+      id: string
+      integrationID: string
+      label: string
+      active: boolean
+      value:
+        | { type: 'key'; key: string }
+        | { type: 'oauth'; methodID: string; refresh: string; access: string; expires: number }
+    }
+    const credentials: FakeCredential[] = [
+      {
+        id: 'cred_seed',
+        integrationID: 'int_1',
+        label: 'Seed',
+        active: true,
+        value: { type: 'key', key: 'sk-test-riccon-seed-secret' }
+      }
+    ]
+    let attemptCounter = 0
+    const attemptState: { status: 'pending' | 'complete' } = { status: 'pending' }
+
+    const fake = {
+      provider: {
+        list: async () =>
+          ({
+            location: {},
+            data: [
+              { id: 'riccon-mock', name: 'Riccon Mock', activation: 'auto', package: 'test' },
+              {
+                id: 'auth',
+                name: 'Auth',
+                activation: 'auto',
+                integrationID: 'int_1',
+                package: 'test'
+              }
+            ]
+          }) as never,
+        get: async ({ providerID }: ProviderGetInput) => {
+          if (providerID !== 'auth') {
+            throw Object.assign(new Error(`Provider not found: ${providerID}`), { status: 404 })
+          }
+          return {
+            location: {},
+            data: {
+              id: 'auth',
+              name: 'Auth',
+              activation: 'auto',
+              integrationID: 'int_1',
+              package: 'test'
+            }
+          } as never
+        }
+      },
+      model: {
+        list: async () =>
+          ({
+            location: {},
+            data: [
+              {
+                id: 'riccon-mock/echo',
+                modelID: 'echo',
+                providerID: 'riccon-mock',
+                name: 'Echo',
+                capabilities: { tools: true, input: ['text'], output: ['text'] },
+                variants: [],
+                time: { released: 0 },
+                cost: [{ input: 0, output: 0, cache: { read: 0, write: 0 } }],
+                status: 'active',
+                enabled: true,
+                limit: { context: 1000, output: 100 }
+              }
+            ]
+          }) as never
+      },
+      agent: {
+        list: async () =>
+          ({
+            location: {},
+            data: [{ id: 'build', name: 'Build', mode: 'primary', hidden: false }]
+          }) as never
+      },
+      credential: {
+        list: async () => credentials as never,
+        create: async (input: CredentialCreateInput) => {
+          const entry: FakeCredential = {
+            id: `cred_${credentials.length + 1}`,
+            integrationID: input.integrationID,
+            label: input.label ?? 'created',
+            active: false,
+            value: input.value as FakeCredential['value']
+          }
+          credentials.push(entry)
+          return entry as never
+        },
+        activate: async ({ credentialID }: CredentialActivateInput) => {
+          const entry = credentials.find((item) => item.id === credentialID)
+          if (entry === undefined) {
+            throw Object.assign(new Error('not found'), { status: 404 })
+          }
+          entry.active = true
+        },
+        remove: async ({ credentialID }: CredentialRemoveInput) => {
+          const index = credentials.findIndex((item) => item.id === credentialID)
+          if (index < 0) {
+            throw Object.assign(new Error('not found'), { status: 404 })
+          }
+          credentials.splice(index, 1)
+        }
+      },
+      integration: {
+        list: async () =>
+          ({
+            location: {},
+            data: [
+              {
+                id: 'int_1',
+                name: 'Auth',
+                methods: [
+                  { type: 'key', label: 'API Key' },
+                  { type: 'oauth', id: 'm_oauth', label: 'OAuth' }
+                ],
+                connections: []
+              }
+            ]
+          }) as never,
+        connect: {
+          key: async (input: IntegrationConnectKeyInput) => {
+            credentials.push({
+              id: `cred_${credentials.length + 1}`,
+              integrationID: input.integrationID,
+              label: input.label ?? 'key',
+              active: false,
+              value: { type: 'key', key: input.key }
+            })
+          },
+          external: async () => {
+            throw new Error('connect.external not used')
+          }
+        },
+        oauth: {
+          connect: async () => {
+            attemptCounter += 1
+            return {
+              location: {},
+              data: {
+                attemptID: `att_${attemptCounter}`,
+                url: 'https://auth.example.com/device',
+                instructions: 'login',
+                mode: 'auto',
+                time: { created: 0, expires: Date.now() + 60_000 }
+              }
+            } as never
+          },
+          status: async () =>
+            ({
+              location: {},
+              data: { status: attemptState.status, time: { created: 0, expires: 0 } }
+            }) as never,
+          complete: async () => {
+            attemptState.status = 'complete'
+            credentials.push({
+              id: `cred_oauth_${attemptCounter}`,
+              integrationID: 'int_1',
+              label: 'OAuth',
+              active: false,
+              value: {
+                type: 'oauth',
+                methodID: 'm_oauth',
+                refresh: 'refresh-secret-value',
+                access: 'access-secret-value',
+                expires: 1
+              }
+            })
+          },
+          cancel: async () => undefined
+        }
+      }
+    } as unknown as ModelsGatewayClient
+
+    const connection = { baseUrl: 'http://127.0.0.1:4096', headers: {} }
+    const gateway = createModelsGateway({
+      getConnection: async () => connection,
+      createClient: async () => fake
+    })
+    const oauth = createModelsOAuth({
+      getConnection: async () => connection,
+      createClient: async () => fake
+    })
+    registerModelsIpc(registry, { gateway, oauth })
+    registry.install()
+
+    expect([...mounted].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
+    const registered = new Set(registry.registeredChannels())
+    for (const channel of IPC_INVOKE_CHANNELS.filter((item) => item.startsWith('models:'))) {
+      expect(registered.has(channel)).toBe(true)
+    }
+
+    const providers = await registry.dispatch('models:listProviders', undefined)
+    const models = await registry.dispatch('models:listModels', undefined)
+    const agents = await registry.dispatch('models:listAgents', undefined)
+    const created = (await registry.dispatch('models:createCredential', {
+      providerID: 'auth',
+      type: 'key',
+      key: 'sk-test-riccon-input-key',
+      label: 'Integration Test'
+    })) as { id: string }
+    const activated = await registry.dispatch('models:activateCredential', {
+      credentialID: created.id
+    })
+    const removed = await registry.dispatch('models:removeCredential', {
+      credentialID: created.id
+    })
+    const attempt = (await registry.dispatch('models:oauthConnect', {
+      providerID: 'auth',
+      methodID: 'm_oauth'
+    })) as { attemptID: string }
+    const pending = await registry.dispatch('models:oauthStatus', {
+      attemptID: attempt.attemptID
+    })
+    const completed = await registry.dispatch('models:oauthComplete', {
+      attemptID: attempt.attemptID
+    })
+    const attempt2 = (await registry.dispatch('models:oauthConnect', {
+      providerID: 'auth',
+      methodID: 'm_oauth'
+    })) as { attemptID: string }
+    const cancelled = await registry.dispatch('models:oauthCancel', {
+      attemptID: attempt2.attemptID
+    })
+
+    expect(pending).toEqual({ status: 'pending' })
+    expect(completed).toEqual({ status: 'complete' })
+    expect(cancelled).toEqual({ ok: true })
+
+    const serialized = JSON.stringify([
+      providers,
+      models,
+      agents,
+      created,
+      activated,
+      removed,
+      attempt,
+      pending,
+      completed,
+      cancelled
+    ])
+    // 脱敏硬约束：全部 models:* 响应不含测试密钥串、凭证 value 与 token 字段
+    expect(serialized).not.toContain('sk-test-')
+    expect(serialized).not.toContain('refresh-secret')
+    expect(serialized).not.toContain('access-secret')
+    expect(serialized).not.toContain('"value"')
   })
 })

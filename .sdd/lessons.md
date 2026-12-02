@@ -91,3 +91,28 @@
 - **证据**：`specs/001-desktop-shell/spec.md` SC 段与 Addendum；`.sdd/features/001-desktop-shell/acceptance/acceptance-matrix.md` SC 行/汇总；`specs/002-workspace-chat-core/spec.md` SC 段。
 - **建议**：G3 的编号语义校验同时覆盖 SC（不只 FR）；SC 表增加“来源特性/状态”列后，doc-lint 扩展到 SC；spec 的 SC 定义必须与“事实源引用”一致。
 - **v2.1.7 已实施**：requirements SC/NFR 表已加“来源特性/状态”列并回写；doc-lint 扩展为 SC 必须已交付、NFR 不得为规划（进行中允许部分覆盖）。
+
+### L018 · E2E 隔离必须覆盖全部 XDG 目录（DATA/CACHE 最易漏）
+- **现象**：003 E2E fixture 仅隔离 XDG_STATE_HOME/XDG_CONFIG_HOME，未隔离 XDG_DATA_HOME/XDG_CACHE_HOME → 引擎读取开发者真实 ~/.local/share/opencode/opencode.db，设置页显示真实 OAuth 凭证（真实邮箱），并随 B8 截图入库（PII 入分支历史）；E2E 同时写入真实 opencode 数据。
+- **证据**：converge R2 F9（converge-report R2.2）；B13 修复（3efde56）；真实 db/opencode.db-wal mtime 16:06:59 全程未变；PII grep 0；用户裁决 squash 合并（3017b9a）。
+- **建议**：E2E/集成基座启动引擎时必须一次性隔离 STATE/DATA/CACHE/CONFIG 四个 XDG 目录；新增 PII 断言（DOM 无邮箱/provider 集合精确）+ 真实库 mtime 对照作为常规门禁；PII 历史在未合并分支用 squash 交付消除。
+
+### L019 · 共享 mock 队列 + 瞬时 UI 断言 = 场景间串扰 flake
+- **现象**：us8 共享 mock server 响应队列，前序场景残留/引擎附加请求错位，导致 Polish prompt 消费到前序文本；对「中断生成」按钮的瞬时可见性断言在响应过快时必然错过。全量 E2E 连续两次失败、isolated 不复现。
+- **证据**：B8/B9 全量 28/29 失败快照（「用量测试回复」替代「Polish 用量回复」）；T037/T038 修复（结果导向断言 + beforeEach modelServer.reset()）。
+- **建议**：每个用例 beforeEach reset 共享 mock 队列；E2E 断言以结果导向为主（回复出现/用量增长），瞬态 UI（busy/中断按钮）由可控 hang 场景单独覆盖；全量 E2E 以连续两轮绿为准。
+
+### L020 · 冷隔离下 models.dev 冷加载需 seed/离线开关
+- **现象**：T047 全 XDG 隔离后每次测试空数据启动引擎，models.dev 注册表冷加载造成全量首轮波动（us4 时延 1419ms、us5 回复超时；isolated 复跑通过）。
+- **证据**：B13 轮1 27/29；lead 轮1 28/29；T048 修复（models.dev seed 至系统临时共享缓存 7 天 TTL + 每测试复制 + OPENCODE_MODELS_PATH + OPENCODE_DISABLE_MODELS_FETCH=1）；修复后全量连续 3 轮 29/29。
+- **建议**：隔离环境必须预置 models.dev seed 或启用引擎离线开关；注册表解析约 10s，测试等待策略（waitForModels）需覆盖。
+
+### L021 · 接续会话的审计轮次同样必须重新调用 Skill 工具
+- **现象**：003 auditor 在 R2/R3/R4 主执行中以「已加载协议」接续、未重新调用 Skill 工具（违反 R-SKL-01）；builder B13 在上下文压缩恢复后声称调用但会话无可取证记录。process-audit 初判 FAIL 6，经如实更正 + incident 记录 + R4-retro 补做后 PASS（含用户豁免请求）。
+- **证据**：process-audit §1（FAIL 6 → 处置后 PASS）；lead 更正（217cacb）；state-log 2026-12-02 17:50 incident 段。
+- **建议**：每轮审计（含 re-converge 接续）开工首个动作必须真实调用 Skill 并即时入账；上下文压缩恢复后同样要求；lead 委派简报应显式重申。
+
+### L022 · 共享路径补强必须触发全量 E2E 回归
+- **现象**：B15 的 T049 在 chat gateway 的 listSessions/getSession 对未持久化 model 回填引擎默认（002 共享路径），仅跑 us8 不足以证明 002 无回归。
+- **证据**：B15 偏差申报；lead 核验按横切闭包跑全量 E2E（30 passed 2.8m）；R4 L5 30/30。
+- **建议**：改动 002/001 共享读路径（listSessions/快照映射/事件映射/settings）时，批次验证必须含全量 E2E 一轮；批次报告需声明「共享路径影响」并要求 lead 全量核验。

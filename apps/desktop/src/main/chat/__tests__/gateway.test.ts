@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type {
+  ModelInfo,
   PermissionRequest,
   PermissionSavedInfo,
   Project,
@@ -10,6 +11,7 @@ import type {
 import type { ChatConnectionInfo } from '../connection'
 import {
   createChatGateway,
+  normalizeChatError,
   type ChatGatewayClient
 } from '../gateway'
 
@@ -44,7 +46,9 @@ function makeClient(): ChatGatewayClient {
       remove: async () => undefined,
       active: async () => ({}),
       prompt: async () => ({}),
-      interrupt: async () => ({ interrupted: true })
+      interrupt: async () => ({ interrupted: true }),
+      switchModel: async () => undefined,
+      switchAgent: async () => undefined
     },
     message: { list: async () => ({ data: [], cursor: {} }) },
     permission: {
@@ -59,6 +63,45 @@ function makeClient(): ChatGatewayClient {
 const CONNECTION: ChatConnectionInfo = {
   baseUrl: 'http://127.0.0.1:4096',
   headers: { authorization: 'Basic abc' }
+}
+
+/** T049：引擎 model.default 返回的模型（ModelInfo 最小结构）。 */
+function engineModelInfo(overrides: Partial<ModelInfo> = {}): ModelInfo {
+  return {
+    id: 'echo',
+    modelID: 'echo',
+    providerID: 'riccon-mock',
+    name: 'Echo',
+    capabilities: { tools: true, input: ['text'], output: ['text'] },
+    variants: [],
+    time: { released: 1 },
+    cost: [],
+    status: 'active',
+    enabled: true,
+    limit: { context: 128_000, output: 4_096 },
+    ...overrides
+  }
+}
+
+/** 给 fake client 挂 model.default（list 保留 T044 展示名解析所需表面）。 */
+function withModelDefault(
+  client: ChatGatewayClient,
+  options: { data?: ModelInfo | null; reject?: boolean } = {}
+): ReturnType<typeof vi.fn> {
+  const modelDefault = vi.fn(async () => {
+    if (options.reject === true) {
+      throw new Error('model.default unavailable')
+    }
+    return {
+      location: { directory: 'D:/ws/a' },
+      data: options.data === undefined ? engineModelInfo() : options.data
+    }
+  })
+  client.model = {
+    list: async () => ({ location: { directory: 'D:/ws/a' }, data: [] }),
+    default: modelDefault as unknown as NonNullable<ChatGatewayClient['model']>['default']
+  }
+  return modelDefault
 }
 
 function makeGateway(client: ChatGatewayClient = makeClient()) {
@@ -236,6 +279,97 @@ describe('chat gateway — sessions', () => {
   })
 })
 
+describe('chat gateway — engine default model (T049)', () => {
+  it('fills the engine default model when creating without an explicit model', async () => {
+    const client = makeClient()
+    const modelDefault = withModelDefault(client)
+    const create = vi.spyOn(client.session, 'create')
+    create.mockResolvedValueOnce(sessionInfo({ id: 'ses_new' }))
+
+    const { gateway } = makeGateway(client)
+    const view = await gateway.createSession({ directory: 'D:/ws/a' })
+
+    expect(create).toHaveBeenCalledWith({ location: { directory: 'D:/ws/a' } })
+    expect(modelDefault).toHaveBeenCalledWith({ location: { directory: 'D:/ws/a' } })
+    expect(view.model).toEqual({ providerID: 'riccon-mock', id: 'echo' })
+  })
+
+  it('keeps the placeholder when model.default is empty', async () => {
+    const client = makeClient()
+    const modelDefault = withModelDefault(client, { data: null })
+    vi.spyOn(client.session, 'create').mockResolvedValueOnce(sessionInfo())
+
+    const { gateway } = makeGateway(client)
+    const view = await gateway.createSession({ directory: 'D:/ws/a' })
+
+    expect(modelDefault).toHaveBeenCalledTimes(1)
+    expect(view.model).toBeUndefined()
+  })
+
+  it('does not fail session creation when model.default errors', async () => {
+    const client = makeClient()
+    withModelDefault(client, { reject: true })
+    vi.spyOn(client.session, 'create').mockResolvedValueOnce(sessionInfo({ id: 'ses_ok' }))
+
+    const { gateway } = makeGateway(client)
+    const view = await gateway.createSession({ directory: 'D:/ws/a' })
+
+    expect(view.id).toBe('ses_ok')
+    expect(view.model).toBeUndefined()
+  })
+
+  it('skips model.default when the request or the engine already carries a model', async () => {
+    const client = makeClient()
+    const modelDefault = withModelDefault(client)
+    const create = vi.spyOn(client.session, 'create')
+    create.mockResolvedValue(sessionInfo({ model: { providerID: 'riccon-mock', id: 'echo' } }))
+    const { gateway } = makeGateway(client)
+
+    const requested = await gateway.createSession({
+      directory: 'D:/ws/a',
+      model: { providerID: 'openai', id: 'gpt-4o-mini' }
+    })
+    expect(modelDefault).not.toHaveBeenCalled()
+    expect(requested.model).toEqual({ providerID: 'riccon-mock', id: 'echo' })
+
+    // 未传 model 但引擎已持久化 → 保留引擎值，不再查询默认
+    const persisted = await gateway.createSession({ directory: 'D:/ws/a' })
+    expect(modelDefault).not.toHaveBeenCalled()
+    expect(persisted.model).toEqual({ providerID: 'riccon-mock', id: 'echo' })
+  })
+
+  it('fills the engine default for listed sessions without a persisted model', async () => {
+    const client = makeClient()
+    const modelDefault = withModelDefault(client)
+    vi.spyOn(client.session, 'list').mockResolvedValueOnce({
+      data: [
+        sessionInfo({ id: 'ses_explicit', model: { providerID: 'p', id: 'm1' } }),
+        sessionInfo({ id: 'ses_default' })
+      ],
+      cursor: {}
+    })
+
+    const { gateway } = makeGateway(client)
+    const page = await gateway.listSessions({ directory: 'D:/ws/a' })
+
+    expect(modelDefault).toHaveBeenCalledTimes(1)
+    expect(page.items[0]?.model).toEqual({ providerID: 'p', id: 'm1' })
+    expect(page.items[1]?.model).toEqual({ providerID: 'riccon-mock', id: 'echo' })
+  })
+
+  it('fills the engine default on a single session snapshot', async () => {
+    const client = makeClient()
+    const modelDefault = withModelDefault(client)
+    vi.spyOn(client.session, 'get').mockResolvedValueOnce(sessionInfo({ id: 'ses_x' }))
+
+    const { gateway } = makeGateway(client)
+    const view = await gateway.getSession({ sessionID: 'ses_x' })
+
+    expect(modelDefault).toHaveBeenCalledWith({ location: { directory: 'D:/ws/a' } })
+    expect(view.model).toEqual({ providerID: 'riccon-mock', id: 'echo' })
+  })
+})
+
 describe('chat gateway — messages', () => {
   function messageFixtures(): SessionMessageInfo[] {
     return [
@@ -301,6 +435,12 @@ describe('chat gateway — messages', () => {
         type: 'agent-switched',
         time: { created: 15 },
         agent: 'build'
+      },
+      {
+        id: 'msg_model',
+        type: 'model-switched',
+        time: { created: 16 },
+        model: { id: 'echo', providerID: 'riccon-mock' }
       }
     ]
   }
@@ -319,9 +459,9 @@ describe('chat gateway — messages', () => {
     expect(list).toHaveBeenCalledWith({ sessionID: 'ses_1', order: 'desc', limit: 50 })
     expect(page.cursor).toBe('newer')
     expect(page.hasMore).toBe(true)
-    expect(page.items).toHaveLength(6)
+    expect(page.items).toHaveLength(7)
 
-    const [user, assistant, system, idle, synthetic, agent] = page.items
+    const [user, assistant, system, idle, synthetic, agent, model] = page.items
 
     expect(user).toMatchObject({ id: 'msg_user', role: 'user', createdAt: 10 })
     expect(user?.parts).toEqual([
@@ -365,7 +505,15 @@ describe('chat gateway — messages', () => {
     expect(system).toMatchObject({ role: 'system', parts: [{ type: 'text', text: 'sys' }] })
     expect(idle).toMatchObject({ role: 'system', outcome: 'failed', parts: [] })
     expect(synthetic).toMatchObject({ role: 'system', parts: [{ type: 'text', text: 'syn' }] })
-    expect(agent).toMatchObject({ role: 'system', parts: [] })
+    // 003：切换消息由空占位升级为系统提示语义（data-model §ModelSwitchNotice）
+    expect(agent).toMatchObject({
+      role: 'system',
+      parts: [{ type: 'text', text: '已切换 Agent 至 build' }]
+    })
+    expect(model).toMatchObject({
+      role: 'system',
+      parts: [{ type: 'text', text: '已切换模型至 echo' }]
+    })
   })
 
   it('passes cursor and explicit limit through (cursor encodes order)', async () => {
@@ -383,6 +531,61 @@ describe('chat gateway — messages', () => {
     await expect(gateway.listMessages({ sessionID: 'gone' })).rejects.toMatchObject({
       code: 'CHAT_SESSION_NOT_FOUND'
     })
+  })
+})
+
+describe('chat gateway — 003 create with model/agent and switching', () => {
+  it('passes model/agent through session.create', async () => {
+    const client = makeClient()
+    const create = vi.spyOn(client.session, 'create')
+    const { gateway } = makeGateway(client)
+
+    const view = await gateway.createSession({
+      directory: 'D:/ws/a',
+      title: '新会话',
+      model: { providerID: 'riccon-mock', id: 'echo' },
+      agent: 'build'
+    })
+
+    expect(create).toHaveBeenCalledWith({
+      location: { directory: 'D:/ws/a' },
+      title: '新会话',
+      model: { providerID: 'riccon-mock', id: 'echo' },
+      agent: 'build'
+    })
+    expect(view.id).toBe('ses_1')
+  })
+
+  it('switches model/agent then returns the refreshed session snapshot', async () => {
+    const client = makeClient()
+    const switchModel = vi.spyOn(client.session, 'switchModel')
+    const switchAgent = vi.spyOn(client.session, 'switchAgent')
+    const get = vi.spyOn(client.session, 'get').mockResolvedValue(
+      sessionInfo({ model: { providerID: 'riccon-mock', id: 'echo' }, agent: 'build' })
+    )
+    const { gateway } = makeGateway(client)
+
+    const switched = await gateway.switchModel({
+      sessionID: 'ses_1',
+      model: { providerID: 'riccon-mock', id: 'echo' }
+    })
+    expect(switchModel).toHaveBeenCalledWith({
+      sessionID: 'ses_1',
+      model: { providerID: 'riccon-mock', id: 'echo' }
+    })
+    expect(get).toHaveBeenCalledWith({ sessionID: 'ses_1' })
+    expect(switched.model).toEqual({ providerID: 'riccon-mock', id: 'echo' })
+
+    const agentSwitched = await gateway.switchAgent({ sessionID: 'ses_1', agent: 'build' })
+    expect(switchAgent).toHaveBeenCalledWith({ sessionID: 'ses_1', agent: 'build' })
+    expect(agentSwitched.agent).toBe('build')
+
+    await expect(
+      gateway.switchModel({ sessionID: 'ses_1', model: { providerID: 'p', id: '  ' } })
+    ).rejects.toMatchObject({ code: 'CHAT_INVALID_INPUT' })
+    await expect(
+      gateway.switchAgent({ sessionID: 'ses_1', agent: '   ' })
+    ).rejects.toMatchObject({ code: 'CHAT_INVALID_INPUT' })
   })
 })
 
@@ -618,5 +821,116 @@ describe('chat gateway — projects & errors', () => {
     await expect(gateway.listSessions({ directory: 'D:/ws/a' })).rejects.toMatchObject({
       code: 'INTERNAL'
     })
+  })
+})
+
+describe('chat gateway — 003 usage snapshots', () => {
+  it('maps SessionInfo.cost/tokens and assistant message cost/tokens', async () => {
+    const client = makeClient()
+    vi.spyOn(client.session, 'get').mockResolvedValueOnce(
+      sessionInfo({
+        cost: 0.5,
+        tokens: { input: 10, output: 5, reasoning: 2, cache: { read: 3, write: 1 } }
+      })
+    )
+    const assistantUsage = {
+      id: 'msg_usage',
+      type: 'assistant',
+      agent: 'build',
+      model: { id: 'echo', providerID: 'riccon-mock' },
+      time: { created: 20 },
+      content: [{ type: 'text', text: 'hi' }],
+      cost: 0.25,
+      tokens: { input: 4, output: 2, reasoning: 1, cache: { read: 1, write: 0 } }
+    }
+    vi.spyOn(client.message, 'list').mockResolvedValueOnce({
+      data: [assistantUsage],
+      cursor: {}
+    } as never)
+
+    const { gateway } = makeGateway(client)
+    const sessionView = await gateway.getSession({ sessionID: 'ses_1' })
+    expect(sessionView.cost).toBe(0.5)
+    expect(sessionView.tokens).toEqual({
+      input: 10,
+      output: 5,
+      reasoning: 2,
+      cacheRead: 3,
+      cacheWrite: 1
+    })
+
+    const page = await gateway.listMessages({ sessionID: 'ses_1' })
+    expect(page.items[0]?.cost).toBe(0.25)
+    expect(page.items[0]?.tokens).toEqual({
+      input: 4,
+      output: 2,
+      reasoning: 1,
+      cacheRead: 1,
+      cacheWrite: 0
+    })
+  })
+})
+
+describe('normalizeChatError — 003 T042 no-model guidance', () => {
+  it('maps engine ModelNotSelectedError to MODEL_NOT_AVAILABLE with openSettings', () => {
+    const error = normalizeChatError(new Error('No model is available for session ses_1'), {
+      fallbackMessage: '发送消息失败'
+    })
+    expect(error).toMatchObject({ code: 'MODEL_NOT_AVAILABLE', action: 'openSettings' })
+    expect(error.message).toContain('设置')
+  })
+})
+
+describe('chat gateway — 003 T044 switch display names', () => {
+  it('prefers directory names for model/agent switch messages and falls back to ids', async () => {
+    const client = makeClient()
+    Object.assign(client, {
+      model: {
+        list: async () =>
+          ({
+            location: {},
+            data: [{ id: 'echo-b', name: 'Echo B', providerID: 'riccon-mock-b' }]
+          }) as never
+      },
+      agent: {
+        list: async () =>
+          ({ location: {}, data: [{ id: 'build', name: 'Build' }] }) as never
+      }
+    })
+    vi.spyOn(client.message, 'list').mockResolvedValueOnce({
+      data: [
+        {
+          id: 'msg_model',
+          type: 'model-switched',
+          time: { created: 1 },
+          model: { id: 'echo-b', providerID: 'riccon-mock-b' }
+        },
+        { id: 'msg_agent', type: 'agent-switched', time: { created: 2 }, agent: 'build' }
+      ],
+      cursor: {}
+    } as never)
+
+    const { gateway } = makeGateway(client)
+    const page = await gateway.listMessages({ sessionID: 'ses_1' })
+    expect(page.items[0]?.parts).toEqual([{ type: 'text', text: '已切换模型至 Echo B' }])
+    expect(page.items[1]?.parts).toEqual([{ type: 'text', text: '已切换 Agent 至 Build' }])
+  })
+
+  it('falls back to ids when directory lookups are unavailable', async () => {
+    const client = makeClient()
+    vi.spyOn(client.message, 'list').mockResolvedValueOnce({
+      data: [
+        {
+          id: 'msg_model',
+          type: 'model-switched',
+          time: { created: 1 },
+          model: { id: 'echo-b', providerID: 'riccon-mock-b' }
+        }
+      ],
+      cursor: {}
+    } as never)
+    const { gateway } = makeGateway(client)
+    const page = await gateway.listMessages({ sessionID: 'ses_1' })
+    expect(page.items[0]?.parts).toEqual([{ type: 'text', text: '已切换模型至 echo-b' }])
   })
 })

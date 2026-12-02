@@ -1,9 +1,12 @@
+import { zhCN } from '../i18n/zh-CN'
 import { RobotOutlined } from '@ant-design/icons'
 import React from 'react'
 import type { MessagePart, MessageView, StepEventPhase, ToolPart } from '@riccon/shared'
 import FilePart from './parts/FilePart'
 import ReasoningPart from './parts/ReasoningPart'
 import TextPart from './parts/TextPart'
+import SwitchNotice, { parseSwitchNotice } from './parts/SwitchNotice'
+import { formatCostUsd, formatTokenCount } from '../context-panel/UsageCard'
 import ToolCard from './parts/ToolCard'
 
 /**
@@ -89,6 +92,30 @@ function ToolActivity(props: { tools: ToolPart[]; pending: boolean }): React.JSX
       </div>
     </details>
   )
+}
+
+/** 003 T030：assistant 消息级用量文本（tokens 分项 + USD 4 位）；无值 → null（不显示）。 */
+export function messageUsageText(message: MessageView): string | null {
+  if (message.role !== 'assistant') {
+    return null
+  }
+  if (message.cost === undefined && message.tokens === undefined) {
+    return null
+  }
+  const parts: string[] = []
+  if (message.tokens !== undefined) {
+    parts.push(
+      `${zhCN.usage.input} ${formatTokenCount(message.tokens.input)}`,
+      `${zhCN.usage.output} ${formatTokenCount(message.tokens.output)}`,
+      `${zhCN.usage.reasoning} ${formatTokenCount(message.tokens.reasoning)}`,
+      `${zhCN.usage.cacheRead} ${formatTokenCount(message.tokens.cacheRead)}`,
+      `${zhCN.usage.cacheWrite} ${formatTokenCount(message.tokens.cacheWrite)}`
+    )
+  }
+  if (message.cost !== undefined) {
+    parts.push(formatCostUsd(message.cost))
+  }
+  return parts.join(' · ')
 }
 
 /** 长 system/synthetic 注入（工具目录变更等）折叠阈值（T048②）：超长或多行默认一行摘要。 */
@@ -184,6 +211,11 @@ export default function MessageItem(props: MessageItemProps): React.JSX.Element 
   }
 
   if (message.role === 'system') {
+    // 003：模型/Agent 切换消息 → 细线居中系统提示（B3 映射为单条 system text）
+    const notice = parseSwitchNotice(message)
+    if (notice !== null) {
+      return <SwitchNotice notice={notice} />
+    }
     return <SystemNote message={message} />
   }
 
@@ -192,6 +224,7 @@ export default function MessageItem(props: MessageItemProps): React.JSX.Element 
   const inlineParts = message.parts.filter((part) => part.type !== 'tool')
   const pending = message.pending === true
   const stepPhase = stepPhaseOf(message)
+  const usageText = messageUsageText(message)
 
   return (
     <article
@@ -236,6 +269,15 @@ export default function MessageItem(props: MessageItemProps): React.JSX.Element 
           <span className="ric-message__pending">正在思考…</span>
         ) : null}
       </div>
+      {usageText !== null ? (
+        <div
+          className="ric-message__usage"
+          data-testid="message-usage"
+          style={{ fontSize: 12, color: 'var(--ric-text-tertiary)', marginTop: 4 }}
+        >
+          {usageText}
+        </div>
+      ) : null}
     </article>
   )
 }

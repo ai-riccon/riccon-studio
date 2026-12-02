@@ -73,6 +73,24 @@ describe('chat domain types', () => {
     expect(retrySession.retry?.attempt).toBe(2)
   })
 
+  it('carries optional session usage snapshot (003 快照校正)', () => {
+    const usageSession: SessionView = {
+      id: 'ses_2',
+      projectID: 'prj_1',
+      directory: 'D:/ws/a',
+      title: '用量会话',
+      archived: false,
+      createdAt: 1,
+      updatedAt: 2,
+      status: 'idle',
+      cost: 1.2345,
+      tokens: { input: 10, output: 5, reasoning: 2, cacheRead: 3, cacheWrite: 1 }
+    }
+    expect(usageSession.cost).toBe(1.2345)
+    expect(usageSession.tokens?.cacheWrite).toBe(1)
+    expect(JSON.parse(JSON.stringify(usageSession))).toEqual(usageSession)
+  })
+
   it('supports all MessagePart variants and outcome/pending', () => {
     expectTypeOf<MessagePart['type']>().toEqualTypeOf<'text' | 'reasoning' | 'tool' | 'file'>()
 

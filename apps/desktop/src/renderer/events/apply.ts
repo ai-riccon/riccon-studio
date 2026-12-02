@@ -7,6 +7,7 @@ import type {
   PermissionRequestView,
   SessionView,
   StepEventPhase,
+  TokenUsageView,
   ToolPart,
   WorkspaceRef
 } from '@riccon/shared'
@@ -37,6 +38,16 @@ export interface StreamingOverlay {
   lastReasoningOrdinal: number
   /** 最近一次 step 事件阶段（T051：FR-009 step 状态可见；快照水合后清空）。 */
   stepPhase: StepEventPhase | null
+  /** 003：消息级累计成本（step.ended 即时，message.updated 快照校正）。 */
+  cost?: number
+  /** 003：消息级累计 tokens（多 step 累加）。 */
+  tokens?: TokenUsageView
+}
+
+/** 003：会话累计用量（session.usage.updated 事件覆盖；快照兜底见 T029）。 */
+export interface SessionUsageState {
+  cost: number
+  tokens: TokenUsageView
 }
 
 export interface PermissionEntry {
@@ -58,6 +69,12 @@ export interface ChatState {
   connection: ChatConnectionState
   lastSeq: number | null
   refreshRequested: boolean
+  /** 003：客户端默认模型（settings.models.defaultModel 的 renderer 镜像）。 */
+  defaultModel: { providerID: string; id: string } | null
+  /** 003：会话累计用量（usage 事件覆盖）。 */
+  sessionUsage: Record<string, SessionUsageState>
+  /** 003：目录失效信号（models:invalidate 每次递增，供 modelsStore/选择器订阅）。 */
+  modelsInvalidatedAt: number
 }
 
 export function createInitialChatState(): ChatState {
@@ -73,7 +90,10 @@ export function createInitialChatState(): ChatState {
     permissionCountByWorkspace: {},
     connection: { status: 'disconnected' },
     lastSeq: null,
-    refreshRequested: false
+    refreshRequested: false,
+    defaultModel: null,
+    sessionUsage: {},
+    modelsInvalidatedAt: 0
   }
 }
 
@@ -139,6 +159,8 @@ function removeSession(state: ChatState, sessionID: string): ChatState {
   }
   const windows = { ...state.windows }
   delete windows[sessionID]
+  const sessionUsage = { ...state.sessionUsage }
+  delete sessionUsage[sessionID]
   const streamingEntries = Object.entries(state.streaming).filter(
     ([, overlay]) => overlay.sessionID !== sessionID
   )
@@ -147,6 +169,7 @@ function removeSession(state: ChatState, sessionID: string): ChatState {
     sessionsByWorkspace,
     activeSessionByWorkspace,
     windows,
+    sessionUsage,
     streaming: Object.fromEntries(streamingEntries)
   }
 }
@@ -262,10 +285,43 @@ function applyStepEvent(
   state: ChatState,
   event: Extract<ChatEvent, { type: 'step' }>
 ): ChatState {
-  return upsertOverlay(state, event.sessionID, event.messageID, (overlay) => ({
-    ...overlay,
-    stepPhase: event.phase
-  }))
+  return upsertOverlay(state, event.sessionID, event.messageID, (overlay) => {
+    // 003：step.ended 携带即时 cost/tokens；同一消息多 step 累加（message.updated 快照校正）
+    const nextCost =
+      event.cost === undefined ? overlay.cost : (overlay.cost ?? 0) + event.cost
+    const nextTokens =
+      event.tokens === undefined
+        ? overlay.tokens
+        : overlay.tokens === undefined
+          ? event.tokens
+          : {
+              input: overlay.tokens.input + event.tokens.input,
+              output: overlay.tokens.output + event.tokens.output,
+              reasoning: overlay.tokens.reasoning + event.tokens.reasoning,
+              cacheRead: overlay.tokens.cacheRead + event.tokens.cacheRead,
+              cacheWrite: overlay.tokens.cacheWrite + event.tokens.cacheWrite
+            }
+    return {
+      ...overlay,
+      stepPhase: event.phase,
+      ...(nextCost !== undefined ? { cost: nextCost } : {}),
+      ...(nextTokens !== undefined ? { tokens: nextTokens } : {})
+    }
+  })
+}
+
+/** 003：session.usage.updated → 会话累计覆盖（不做本地累加）。 */
+function applyUsageEvent(
+  state: ChatState,
+  event: Extract<ChatEvent, { type: 'usage' }>
+): ChatState {
+  return {
+    ...state,
+    sessionUsage: {
+      ...state.sessionUsage,
+      [event.sessionID]: { cost: event.cost, tokens: event.tokens }
+    }
+  }
 }
 
 export function applyChatEvent(state: ChatState, event: ChatEvent): ChatState {
@@ -280,6 +336,10 @@ export function applyChatEvent(state: ChatState, event: ChatEvent): ChatState {
     case 'step':
       // T051：step 事件驱动消息内可见的步骤状态（快照水合后覆盖清除）
       return applyStepEvent(state, event)
+
+    case 'usage':
+      // 003：会话累计用量事件（覆盖式，非本地累加）
+      return applyUsageEvent(state, event)
 
     case 'message.updated': {
       // 消息已落盘：保留流式覆盖直到 chat:refresh 快照水合（避免内容闪空）；
@@ -323,6 +383,19 @@ export function applyChatEvent(state: ChatState, event: ChatEvent): ChatState {
           return updateSession(state, event.sessionID, (session) =>
             session.status === 'idle' ? session : { ...session, status: 'idle' }
           )
+        case 'model': {
+          // 003：session.model.selected → 会话当前模型（事件载荷优先，快照兜底）
+          const model = event.model
+          return model === undefined
+            ? state
+            : updateSession(state, event.sessionID, (session) => ({ ...session, model }))
+        }
+        case 'agent': {
+          const agent = event.agent
+          return agent === undefined
+            ? state
+            : updateSession(state, event.sessionID, (session) => ({ ...session, agent }))
+        }
         case 'execution': {
           if (event.outcome === undefined) {
             return updateSession(state, event.sessionID, (session) =>
@@ -484,6 +557,8 @@ export function overlayToMessage(overlay: StreamingOverlay): StreamedMessageView
     createdAt: 0,
     parts,
     pending: true,
-    ...(overlay.stepPhase !== null ? { stepPhase: overlay.stepPhase } : {})
+    ...(overlay.stepPhase !== null ? { stepPhase: overlay.stepPhase } : {}),
+    ...(overlay.cost !== undefined ? { cost: overlay.cost } : {}),
+    ...(overlay.tokens !== undefined ? { tokens: overlay.tokens } : {})
   }
 }

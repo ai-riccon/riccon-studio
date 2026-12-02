@@ -39,6 +39,7 @@
 |---|---|---|---|---|
 | main/engine | opencode 引擎管理：二进制定位/版本谓词/探活/拉起/重启、外部 server 连接 | EngineService（IPC 暴露状态与操作） | shared | 主进程唯一可 spawn 进程的模块 |
 | main/chat | opencode 传输网关：会话/消息/权限命令 + SSE 事件订阅/重连/批处理/未知事件日志 | ChatGateway / EventBridge（IPC 暴露） | shared, main/engine | 唯一持有 renderer 引擎连接的模块；renderer 不直连引擎 |
+| main/models（003） | provider/credential/integration-OAuth/模型与 Agent 目录聚合与脱敏；默认模型注入 | ModelsGateway（IPC 暴露 models:*） | shared, main/chat | 凭证与 OAuth attempt 仅主进程；credential.list 明文永不出 main |
 | main/workspace | 工作空间持久化（最近列表/活动空间/各空间选中会话）与目录校验 | WorkspaceService（IPC 暴露） | shared | 只读写 userData 配置文件 |
 | main/settings | 应用设置（更新源/隐私/外部 server/引擎基线选择）持久化 | SettingsRepo | shared | 同上 |
 | main/updater | 客户端更新检查/下载/安装；openode 二进制升级下载 | UpdateService | engine, settings | 唯一网络下载入口 |
@@ -102,7 +103,7 @@
 
 | 数据 | 关键字段 | 归属 | 持久化方式 |
 |---|---|---|---|
-| Settings | updateChannel/updateSource, telemetryOptIn(false), externalServer{url,credential}, engineBaseline | main/settings | JSON（userData/settings.json，原子写） |
+| Settings | updateChannel/updateSource, telemetryOptIn(false), externalServer{url,credential}, engineBaseline, models.defaultModel{providerID,id}（003，默认 null） | main/settings | JSON（userData/settings.json，原子写） |
 | Workspaces | list[{path, name, lastOpenedAt}]（≤10 去重） | main/workspace | JSON（userData/workspaces.json，原子写） |
 | UIState | activeWorkspacePath, activeSessionByWorkspace（002 新增） | main/workspace | JSON（userData/ui-state.json，原子写） |
 | 凭据 | 模型 Key 由 opencode credential API 存储（引擎托管）；客户端不落地明文 | main/engine | opencode server 存储 |
@@ -206,3 +207,4 @@
 | 2026-12-01 | inception | 初版：系统上下文、模块划分（P1/P2/P3）、数据模型、技术选型、ADR 索引 | 项目启动 |
 | 2026-12-02 | 002-workspace-chat-core | 新增 main/chat 传输网关（SDK 命令 + SSE 事件桥）；main/workspace 职责扩展为活动空间/选中会话；本地持久化新增 UIState（ui-state.json） | 002 plan：renderer 不直连引擎，会话/事件经 main 统一传输；G1 决议重启恢复粒度 |
 | 2026-12-02 | 002-workspace-chat-core | 新增 §UI/UX 设计基线：Qoder Desktop 参照的暖纸浅色三栏工作台、tokens、组件规范、响应式与可访问性 | 门②修改意见：参照 Qoder 桌面版优化 UI/UX；用户确认全局视觉基线/暖纸浅色/三栏/riccon 品牌 |
+| 2026-12-02 | 003-model-and-usage | 模块表新增 main/models（目录聚合与脱敏、models:* IPC）；落实 renderer/models 与 renderer/insight 职责；本地持久化 Settings 增加 models.defaultModel | 003 plan：凭证/OAuth 仅主进程；默认模型客户端本地存（config 只读）；用量右栏展示 |

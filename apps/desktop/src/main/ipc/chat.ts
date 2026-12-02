@@ -1,4 +1,10 @@
-import { isRError, type ChatConnectionState, type ChatSnapshotView, type RError } from '@riccon/shared'
+import {
+  isRError,
+  type ChatConnectionState,
+  type ChatSnapshotView,
+  type CreateSessionResult,
+  type RError
+} from '@riccon/shared'
 import type { AttachmentService } from '../chat/attachments'
 import type { ChatGateway } from '../chat/gateway'
 import { createPermissionService, type PermissionService } from '../chat/permissions'
@@ -10,7 +16,20 @@ import type { IpcRegistry } from './registry'
  * - chat:refresh 组合 ChatSnapshotView（列表 + 当前会话消息 + 待处理权限 + 运行状态）
  * - chat:pickAttachments 经注入的 AttachmentService（原生 dialog 在 main/index 注入）
  * - chat:getConnection 暴露事件桥连接状态（连接/凭证不出 main）
+ * 003 增量：
+ * - chat:createSession 注入 settings 默认模型（enabled 校验；失效回退并标记 defaultModelFallback）
+ * - chat:switchModel/switchAgent 目标可用性校验（MODEL_NOT_AVAILABLE）后切换
  */
+
+/** 003：模型目录解析（main/index 注入；测试可注入 fake）。 */
+export interface ChatModelsIpcDeps {
+  resolveDefaultModel(): Promise<{
+    model: { providerID: string; id: string } | null
+    fallback: boolean
+  }>
+  isModelAvailable(model: { providerID: string; id: string }): Promise<boolean>
+  isAgentAvailable(agentID: string): Promise<boolean>
+}
 
 export interface ChatIpcDeps {
   gateway: ChatGateway
@@ -18,6 +37,8 @@ export interface ChatIpcDeps {
   eventBridge: { getState(): ChatConnectionState }
   /** 测试注入；默认由 gateway 构建（US4 权限作用域/聚合）。 */
   permissions?: PermissionService
+  /** 003：默认模型注入与切换目标校验；缺省时保持 002 行为（不注入/不校验）。 */
+  models?: ChatModelsIpcDeps
 }
 
 function invalidInput(message: string): RError {
@@ -35,12 +56,115 @@ function requireDirectory(input: unknown): string {
   return directory
 }
 
+function requireSwitchModel(input: unknown): {
+  sessionID: string
+  model: { providerID: string; id: string }
+} {
+  if (typeof input !== 'object' || input === null) {
+    throw invalidInput('参数必须为对象')
+  }
+  const record = input as { sessionID?: unknown; model?: unknown }
+  if (typeof record.sessionID !== 'string' || record.sessionID.trim().length === 0) {
+    throw invalidInput('sessionID 必须为非空字符串')
+  }
+  const model = record.model
+  if (typeof model !== 'object' || model === null) {
+    throw invalidInput('model 必须为 {providerID,id} 对象')
+  }
+  const { providerID, id } = model as { providerID?: unknown; id?: unknown }
+  if (typeof providerID !== 'string' || providerID.trim().length === 0) {
+    throw invalidInput('model.providerID 必须为非空字符串')
+  }
+  if (typeof id !== 'string' || id.trim().length === 0) {
+    throw invalidInput('model.id 必须为非空字符串')
+  }
+  return { sessionID: record.sessionID, model: { providerID, id } }
+}
+
+function requireSwitchAgent(input: unknown): { sessionID: string; agent: string } {
+  if (typeof input !== 'object' || input === null) {
+    throw invalidInput('参数必须为对象')
+  }
+  const record = input as { sessionID?: unknown; agent?: unknown }
+  if (typeof record.sessionID !== 'string' || record.sessionID.trim().length === 0) {
+    throw invalidInput('sessionID 必须为非空字符串')
+  }
+  if (typeof record.agent !== 'string' || record.agent.trim().length === 0) {
+    throw invalidInput('agent 必须为非空字符串')
+  }
+  return { sessionID: record.sessionID, agent: record.agent }
+}
+
+function requireModelRef(value: unknown): { providerID: string; id: string } {
+  if (typeof value !== 'object' || value === null) {
+    throw invalidInput('model 必须为 {providerID,id} 对象')
+  }
+  const { providerID, id } = value as { providerID?: unknown; id?: unknown }
+  if (typeof providerID !== 'string' || providerID.trim().length === 0) {
+    throw invalidInput('model.providerID 必须为非空字符串')
+  }
+  if (typeof id !== 'string' || id.trim().length === 0) {
+    throw invalidInput('model.id 必须为非空字符串')
+  }
+  return { providerID, id }
+}
+
+function modelNotAvailable(message: string): RError {
+  return { code: 'MODEL_NOT_AVAILABLE', message }
+}
+
 export function registerChatIpc(registry: IpcRegistry, deps: ChatIpcDeps): void {
   const { gateway } = deps
   const permissions = deps.permissions ?? createPermissionService({ gateway })
 
   registry.register('chat:listSessions', async (input) => await gateway.listSessions(input))
-  registry.register('chat:createSession', async (input) => await gateway.createSession(input))
+  registry.register('chat:createSession', async (input) => {
+    const request = input as {
+      directory: string
+      title?: string
+      model?: { providerID: string; id: string }
+    }
+    let model: { providerID: string; id: string } | undefined
+    let fallback = false
+    if (request.model !== undefined) {
+      // 003：无会话临时选择（仅本次创建，不写回默认设置）；目标须在最新列表 enabled
+      const requested = requireModelRef(request.model)
+      if (deps.models !== undefined && !(await deps.models.isModelAvailable(requested))) {
+        throw modelNotAvailable('目标模型不可用或未启用，请刷新模型列表后重试')
+      }
+      model = requested
+    } else if (deps.models !== undefined) {
+      const resolution = await deps.models.resolveDefaultModel()
+      if (resolution.model !== null) {
+        model = resolution.model
+      }
+      fallback = resolution.fallback
+    }
+    const session = await gateway.createSession({
+      directory: request.directory,
+      ...(request.title !== undefined ? { title: request.title } : {}),
+      ...(model !== undefined ? { model } : {})
+    })
+    const result: CreateSessionResult = {
+      ...session,
+      ...(fallback ? { defaultModelFallback: true } : {})
+    }
+    return result
+  })
+  registry.register('chat:switchModel', async (input) => {
+    const request = requireSwitchModel(input)
+    if (deps.models !== undefined && !(await deps.models.isModelAvailable(request.model))) {
+      throw modelNotAvailable('目标模型不可用或未启用，请刷新模型列表后重试')
+    }
+    return await gateway.switchModel(request)
+  })
+  registry.register('chat:switchAgent', async (input) => {
+    const request = requireSwitchAgent(input)
+    if (deps.models !== undefined && !(await deps.models.isAgentAvailable(request.agent))) {
+      throw modelNotAvailable('目标 Agent 不可用，请刷新 Agent 列表后重试')
+    }
+    return await gateway.switchAgent(request)
+  })
   registry.register('chat:updateSession', async (input) => await gateway.updateSession(input))
   registry.register('chat:deleteSession', async (input) => await gateway.deleteSession(input))
   registry.register('chat:listMessages', async (input) => await gateway.listMessages(input))

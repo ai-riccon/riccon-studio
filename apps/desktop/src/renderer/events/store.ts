@@ -44,6 +44,10 @@ export interface ChatStore {
   mergeSessions(workspacePath: string, sessions: SessionView[]): void
   /** 工作空间待处理权限快照（T031：启动/重连/切空间拉取；跨会话角标与卡片来源）。 */
   hydrateWorkspacePermissions(directory: string, requests: PermissionRequestView[]): void
+  /** 003：settings.models.defaultModel 的 renderer 镜像（启动/设置变更时同步）。 */
+  setDefaultModel(model: { providerID: string; id: string } | null): void
+  /** 003：models:invalidate 信号（目录变更，modelsStore/选择器据此刷新）。 */
+  markModelsInvalidated(): void
   reset(): void
 }
 
@@ -137,6 +141,14 @@ export function createChatStore(options: ChatStoreOptions = {}): ChatStore {
         permissionCountBySession: counts.bySession,
         permissionCountByWorkspace: counts.byWorkspace
       })
+    },
+
+    setDefaultModel: (model) => {
+      setState({ ...state, defaultModel: model })
+    },
+
+    markModelsInvalidated: () => {
+      setState({ ...state, modelsInvalidatedAt: state.modelsInvalidatedAt + 1 })
     },
 
     reset: () => {

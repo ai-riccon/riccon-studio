@@ -140,3 +140,11 @@ TokenUsageInfo = { input: number; output: number; reasoning: number;
 6. **认证状态需 join**：`ProviderInfo` 无 `authenticated` 字段，必须结合 `integration.connections`（`status:'needs_auth'`）与 `methods`（key/oauth/external/command/env）；订阅 `provider.updated`/`model.updated`/`agent.updated`/`integration.updated` 使缓存失效。
 7. **会话切换是持久状态并产生消息**：`switchModel/switchAgent` 返回 void、写入会话并插入 `model-switched`/`agent-switched` 消息；003 渲染层需消费 `session.model.selected`/`agent.selected` 并美化切换标记（002 现为空 system 占位）。
 8. **003 需新增 IPC 通道组与共享脱敏视图**（model/provider/credential/agent/usage + 默认模型本地设置），沿用 002 的通道常量断言与 `RError` 归一化模式；自定义 provider 只能引导用户写 opencode.json（external integration 仅存凭证引用）。
+
+## B2 实现期实测补充（2026-12-02，003 B2）
+
+- **`integration.oauth.complete`（及 auto 尝试 `status=complete`）由引擎自动落凭证并默认激活**；`credential.create` 默认激活（除非 `activate=false` 且已有激活凭证）。证据：引擎二进制内嵌文档字符串（"Complete a code-based OAuth attempt and store the resulting credential"）+ `credential.create` 描述（"becomes the integration's active credential unless activate is false…"）+ SDK 签名（oauth.complete/status 返回 void/status，不暴露 refresh/access/expires → 客户端结构上无法自行补建 oauth 凭证）。
+- 真实引擎探针（隔离 XDG/随机端口）实测：`integration.oauth.connect`（如 digitalocean/browser）→ `{attemptID,url,instructions,mode:'auto',time.expires}`；`status=pending`；`cancel` 成功；connect 后 `credential.list` 仍为空（完成前无凭证）。success 分支需真实第三方账号，结论以上述文档+签名证据为准。
+- 引擎集成目录依赖 models.dev 加载；隔离环境首次可能为空（需缓存或全局配置预热后 provider/integration 才可见）。
+- 实现落点（003）：main `models/oauth.ts` 在 status/complete 成功后列凭证 → 取本次新增（或该 integration 唯一）oauth 凭证 → 未激活则 `credential.activate`；未发现凭证时抛 `MODEL_OAUTH_FAILED` 并保留 attempt（可重试）。
+- 证据：`.sdd/state/batches/003-model-and-usage/003-model-and-usage-builder-B2.md §OAuth complete 真实引擎实测结论`（commit `3b5741a`）。

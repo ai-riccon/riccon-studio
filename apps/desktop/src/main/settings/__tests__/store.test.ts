@@ -2,7 +2,12 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { isRError, type AppSettingsPatch, type RError } from '@riccon/shared'
+import {
+  APP_SETTINGS_SCHEMA_VERSION,
+  isRError,
+  type AppSettingsPatch,
+  type RError
+} from '@riccon/shared'
 import { SettingsStore } from '../store'
 import type { SecureStorage } from '../secure'
 
@@ -229,5 +234,67 @@ describe('SettingsStore workspaces (WorkspaceRef)', () => {
 
     const raw = JSON.parse(await readFile(join(userDataDir, 'workspaces.json'), 'utf8')) as unknown[]
     expect(raw).toHaveLength(10)
+  })
+})
+
+describe('SettingsStore models.defaultModel (003 data-model §DefaultModelSetting)', () => {
+  it('defaults to null and always exposes models in the view without writing a file', async () => {
+    const view = await store.getView()
+    expect(view.models).toEqual({ defaultModel: null })
+    await expect(readFile(join(userDataDir, 'settings.json'), 'utf8')).rejects.toMatchObject({
+      code: 'ENOENT'
+    })
+  })
+
+  it('persists and reloads the default model without bumping schemaVersion', async () => {
+    const target = { providerID: 'riccon-mock', id: 'mock-1' }
+    const view = await store.update({ models: { defaultModel: target } })
+    expect(view.models?.defaultModel).toEqual(target)
+
+    const raw = JSON.parse(await readFile(join(userDataDir, 'settings.json'), 'utf8')) as {
+      schemaVersion: number
+      models: { defaultModel: unknown }
+    }
+    expect(raw.schemaVersion).toBe(APP_SETTINGS_SCHEMA_VERSION)
+    expect(raw.models.defaultModel).toEqual(target)
+
+    const reloaded = await new SettingsStore({ userDataDir }).getView()
+    expect(reloaded.models?.defaultModel).toEqual(target)
+  })
+
+  it('clears the default model with explicit null', async () => {
+    await store.update({ models: { defaultModel: { providerID: 'p', id: 'm' } } })
+    const view = await store.update({ models: { defaultModel: null } })
+    expect(view.models?.defaultModel).toBeNull()
+  })
+
+  it('falls back to null for malformed default models (disk and patch)', async () => {
+    await writeFile(
+      join(userDataDir, 'settings.json'),
+      JSON.stringify({
+        schemaVersion: APP_SETTINGS_SCHEMA_VERSION,
+        models: { defaultModel: { providerID: '', id: 42 } }
+      }),
+      'utf8'
+    )
+    const loaded = await store.getView()
+    expect(loaded.models).toEqual({ defaultModel: null })
+
+    const malformedPatch = {
+      models: { defaultModel: { providerID: 'p' } }
+    } as unknown as AppSettingsPatch
+    const view = await store.update(malformedPatch)
+    expect(view.models?.defaultModel).toBeNull()
+  })
+
+  it('normalizes legacy files without models to { defaultModel: null }', async () => {
+    await writeFile(
+      join(userDataDir, 'settings.json'),
+      JSON.stringify({ schemaVersion: 0, update: { autoCheck: false } }),
+      'utf8'
+    )
+    const settings = await store.load()
+    expect(settings.schemaVersion).toBe(APP_SETTINGS_SCHEMA_VERSION)
+    expect(settings.models).toEqual({ defaultModel: null })
   })
 })

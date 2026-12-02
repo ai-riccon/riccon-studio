@@ -266,6 +266,17 @@ describe('session lifecycle actions', () => {
     })
   })
 
+  it('passes an explicit temporary model through create (仅本次创建参数)', async () => {
+    const api = makeApi()
+    const model = { providerID: 'openai', id: 'gpt-4o-mini' }
+    await createSession(api, { directory: 'D:/ws/a', title: '临时', model })
+    expect(api.chat.createSession).toHaveBeenCalledWith({
+      directory: 'D:/ws/a',
+      title: '临时',
+      model
+    })
+  })
+
   it('omits empty titles on create and propagates engine errors', async () => {
     const api = makeApi()
     await createSession(api, { directory: 'D:/ws/a', title: '   ' })

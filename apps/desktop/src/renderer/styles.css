@@ -1834,3 +1834,19 @@ body {
     transition: none;
   }
 }
+
+/* 003 T046/T050：长文本截断 + tooltip（title 由组件提供），三档窗口不撑破 */
+.ric-truncate {
+  /* T050：inline span 上 max-width 不生效 → 可收缩的 inline-block 盒才产生省略号 */
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ric-chat-header__badge {
+  max-width: 220px;
+  display: inline-block;
+  vertical-align: bottom;
+}

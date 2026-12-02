@@ -21,14 +21,26 @@ import type {
   WorkspaceRef
 } from './engine'
 import type {
+  AgentView,
   AttachmentRef,
   ChatConnectionState,
   ChatEventBatch,
   ChatSnapshotView,
+  ChatSwitchAgentInput,
+  ChatSwitchModelInput,
+  CreateCredentialInput,
+  CredentialView,
   DeliveryMode,
   MessagePageView,
+  ModelView,
+  OAuthAttemptView,
+  OAuthCompleteInput,
+  OAuthConnectInput,
+  OAuthStatusInput,
+  OAuthStatusView,
   PermissionDecision,
   PermissionRequestView,
+  ProviderView,
   SavedPermissionView,
   SessionPageView,
   SessionView,
@@ -88,8 +100,12 @@ export interface IpcInvokeMap {
     response: SessionPageView
   }
   'chat:createSession': {
-    request: { directory: string; title?: string }
-    response: SessionView
+    /**
+     * 003：可选 model 用于「无会话临时选择」（仅本次创建、不写回默认设置，FR-015）。
+     * 省略时 main 注入 settings 默认模型；选中不可用模型由 main 返回 MODEL_NOT_AVAILABLE。
+     */
+    request: { directory: string; title?: string; model?: { providerID: string; id: string } }
+    response: CreateSessionResult
   }
   'chat:updateSession': {
     request: { sessionID: string; title?: string; archived?: boolean }
@@ -141,11 +157,30 @@ export interface IpcInvokeMap {
     response: AttachmentRef[]
   }
   'chat:getConnection': { request: undefined; response: ChatConnectionState }
+
+  /* ---- 003：模型目录与凭证（specs/003-model-and-usage/contracts/ipc-contract.md §模型目录） ---- */
+  'models:listProviders': { request: undefined; response: ProviderView[] }
+  'models:listModels': { request: undefined; response: ModelView[] }
+  'models:listAgents': { request: undefined; response: AgentView[] }
+  'models:createCredential': { request: CreateCredentialInput; response: CredentialView }
+  'models:activateCredential': { request: { credentialID: string }; response: { ok: true } }
+  'models:removeCredential': { request: { credentialID: string }; response: { ok: true } }
+  'models:oauthConnect': { request: OAuthConnectInput; response: OAuthAttemptView }
+  'models:oauthStatus': { request: OAuthStatusInput; response: OAuthStatusView }
+  'models:oauthComplete': { request: OAuthCompleteInput; response: OAuthStatusView }
+  'models:oauthCancel': { request: { attemptID: string }; response: { ok: true } }
+
+  /* ---- 003：会话内模型/Agent 切换（§会话切换） ---- */
+  'chat:switchModel': { request: ChatSwitchModelInput; response: SessionView }
+  'chat:switchAgent': { request: ChatSwitchAgentInput; response: SessionView }
 }
 
 export type IpcInvokeChannel = keyof IpcInvokeMap
 
-export type SettingsTab = 'engine' | 'update' | 'privacy' | 'about'
+/** 003：新建会话响应（main 默认模型失效回退时置 defaultModelFallback=true，提示一次）。 */
+export type CreateSessionResult = SessionView & { defaultModelFallback?: boolean }
+
+export type SettingsTab = 'engine' | 'update' | 'models' | 'privacy' | 'about'
 
 export interface IpcEventMap {
   'engine:stateChanged': EngineRuntimeState
@@ -157,6 +192,8 @@ export interface IpcEventMap {
   'chat:events': ChatEventBatch
   /** 事件流连接状态（connecting/connected/reconnecting/failed/disconnected） */
   'chat:connection': ChatConnectionState
+  /** 003：引擎目录变更（provider/model/agent/integration/credential.updated），无载荷 */
+  'models:invalidate': Record<string, never>
 }
 
 export type IpcEventChannel = keyof IpcEventMap
@@ -197,7 +234,19 @@ export const IPC_INVOKE_CHANNELS = [
   'chat:listSavedPermissions',
   'chat:removeSavedPermission',
   'chat:pickAttachments',
-  'chat:getConnection'
+  'chat:getConnection',
+  'models:listProviders',
+  'models:listModels',
+  'models:listAgents',
+  'models:createCredential',
+  'models:activateCredential',
+  'models:removeCredential',
+  'models:oauthConnect',
+  'models:oauthStatus',
+  'models:oauthComplete',
+  'models:oauthCancel',
+  'chat:switchModel',
+  'chat:switchAgent'
 ] as const satisfies readonly IpcInvokeChannel[]
 
 /** 事件通道全集。 */
@@ -207,7 +256,8 @@ export const IPC_EVENT_CHANNELS = [
   'app:error',
   'app:navigateSettings',
   'chat:events',
-  'chat:connection'
+  'chat:connection',
+  'models:invalidate'
 ] as const satisfies readonly IpcEventChannel[]
 
 type AssertNever<T extends never> = T

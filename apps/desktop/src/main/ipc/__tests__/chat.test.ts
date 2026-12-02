@@ -57,6 +57,8 @@ function makeGateway(): ChatGateway & Record<string, ReturnType<typeof vi.fn>> {
   return {
     listSessions: vi.fn(async () => SESSION_PAGE),
     createSession: vi.fn(async () => SESSION_PAGE.items[0]!),
+    switchModel: vi.fn(async () => SESSION_PAGE.items[1]!),
+    switchAgent: vi.fn(async () => SESSION_PAGE.items[1]!),
     getSession: vi.fn(async () => {
       throw { code: 'CHAT_SESSION_NOT_FOUND', message: '会话不存在' } satisfies RError
     }),
@@ -266,6 +268,85 @@ describe('registerChatIpc — chat:refresh snapshot', () => {
     const { registry } = makeRegistry()
     const error = asError(await registry.dispatch('chat:refresh', {}))
     expect(error.code).toBe('CHAT_INVALID_INPUT')
+  })
+})
+
+describe('registerChatIpc — 003 default model and switching', () => {
+  const enabledModel = { providerID: 'riccon-mock', id: 'echo' }
+
+  it('injects an enabled default model into chat:createSession', async () => {
+    const models = {
+      resolveDefaultModel: vi.fn(async () => ({ model: enabledModel, fallback: false })),
+      isModelAvailable: vi.fn(async () => true),
+      isAgentAvailable: vi.fn(async () => true)
+    }
+    const { registry, gateway } = makeRegistry({ models })
+
+    await registry.dispatch('chat:createSession', { directory: 'D:/ws/a' })
+    expect(gateway.createSession).toHaveBeenCalledWith({
+      directory: 'D:/ws/a',
+      model: enabledModel
+    })
+  })
+
+  it('falls back with defaultModelFallback when the configured model is unavailable', async () => {
+    const models = {
+      resolveDefaultModel: vi.fn(async () => ({ model: null, fallback: true })),
+      isModelAvailable: vi.fn(async () => false),
+      isAgentAvailable: vi.fn(async () => false)
+    }
+    const { registry, gateway } = makeRegistry({ models })
+
+    const result = (await registry.dispatch('chat:createSession', {
+      directory: 'D:/ws/a'
+    })) as SessionView & { defaultModelFallback?: boolean }
+    expect(gateway.createSession).toHaveBeenCalledWith({ directory: 'D:/ws/a' })
+    expect(result.defaultModelFallback).toBe(true)
+  })
+
+  it('validates switch targets with MODEL_NOT_AVAILABLE and delegates valid ones', async () => {
+    const models = {
+      resolveDefaultModel: vi.fn(async () => ({ model: null, fallback: false })),
+      isModelAvailable: vi.fn(async (model: { providerID: string; id: string }) =>
+        model.providerID === 'riccon-mock' && model.id === 'echo'
+      ),
+      isAgentAvailable: vi.fn(async (agent: string) => agent === 'build')
+    }
+    const { registry, gateway } = makeRegistry({ models })
+
+    const switched = (await registry.dispatch('chat:switchModel', {
+      sessionID: 'ses_1',
+      model: enabledModel
+    })) as SessionView
+    expect(switched.id).toBe(SESSION_PAGE.items[1]!.id)
+    expect(gateway.switchModel).toHaveBeenCalledWith({
+      sessionID: 'ses_1',
+      model: enabledModel
+    })
+
+    const missingModel = asError(
+      await registry.dispatch('chat:switchModel', {
+        sessionID: 'ses_1',
+        model: { providerID: 'riccon-mock', id: 'missing' }
+      })
+    )
+    expect(missingModel.code).toBe('MODEL_NOT_AVAILABLE')
+
+    await registry.dispatch('chat:switchAgent', { sessionID: 'ses_1', agent: 'build' })
+    expect(gateway.switchAgent).toHaveBeenCalledWith({ sessionID: 'ses_1', agent: 'build' })
+
+    const missingAgent = asError(
+      await registry.dispatch('chat:switchAgent', { sessionID: 'ses_1', agent: 'explore' })
+    )
+    expect(missingAgent.code).toBe('MODEL_NOT_AVAILABLE')
+
+    const malformed = asError(
+      await registry.dispatch('chat:switchModel', {
+        sessionID: 'ses_1',
+        model: { providerID: 'riccon-mock' }
+      })
+    )
+    expect(malformed.code).toBe('CHAT_INVALID_INPUT')
   })
 })
 

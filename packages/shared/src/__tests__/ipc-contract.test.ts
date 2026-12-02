@@ -1,13 +1,23 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
+import type { AppSettingsPatch, AppSettingsView } from '../engine'
 import type {
+  AgentView,
   AttachmentRef,
   ChatConnectionState,
   ChatEvent,
   ChatEventBatch,
   ChatSnapshotView,
+  ChatSwitchAgentInput,
+  ChatSwitchModelInput,
+  CreateCredentialInput,
+  CredentialView,
   DeliveryMode,
   MessagePageView,
+  ModelView,
+  OAuthAttemptView,
+  OAuthStatusView,
   PermissionRequestView,
+  ProviderView,
   SavedPermissionView,
   SessionPageView,
   SessionView,
@@ -20,7 +30,10 @@ import {
   isIpcInvokeChannel,
   type AssertAllIpcEventChannelsListed,
   type AssertAllIpcInvokeChannelsListed,
-  type IpcInvokeMap
+  type CreateSessionResult,
+  type IpcEventMap,
+  type IpcInvokeMap,
+  type SettingsTab
 } from '../ipc-contract'
 
 /**
@@ -68,7 +81,21 @@ const REQUIRED_INVOKE_CHANNELS = [
   'chat:removeSavedPermission',
   // 002 附件与连接
   'chat:pickAttachments',
-  'chat:getConnection'
+  'chat:getConnection',
+  // 003 模型目录
+  'models:listProviders',
+  'models:listModels',
+  'models:listAgents',
+  'models:createCredential',
+  'models:activateCredential',
+  'models:removeCredential',
+  'models:oauthConnect',
+  'models:oauthStatus',
+  'models:oauthComplete',
+  'models:oauthCancel',
+  // 003 会话切换
+  'chat:switchModel',
+  'chat:switchAgent'
 ] as const
 
 const REQUIRED_EVENT_CHANNELS = [
@@ -77,7 +104,8 @@ const REQUIRED_EVENT_CHANNELS = [
   'app:error',
   'app:navigateSettings',
   'chat:events',
-  'chat:connection'
+  'chat:connection',
+  'models:invalidate'
 ] as const
 
 describe('IPC channel registry (002 increment)', () => {
@@ -156,7 +184,7 @@ describe('IPC payload types (contracts/ipc-contract.md §类型)', () => {
 
     expectTypeOf<IpcInvokeMap['chat:listSessions']['response']>().toEqualTypeOf<SessionPageView>()
     expectTypeOf<IpcInvokeMap['chat:listMessages']['response']>().toEqualTypeOf<MessagePageView>()
-    expectTypeOf<IpcInvokeMap['chat:createSession']['response']>().toEqualTypeOf<SessionView>()
+    expectTypeOf<IpcInvokeMap['chat:createSession']['response']>().toEqualTypeOf<CreateSessionResult>()
     expectTypeOf<IpcInvokeMap['chat:updateSession']['response']>().toEqualTypeOf<SessionView>()
     expectTypeOf<IpcInvokeMap['chat:refresh']['response']>().toEqualTypeOf<ChatSnapshotView>()
   })
@@ -186,5 +214,85 @@ describe('IPC payload types (contracts/ipc-contract.md §类型)', () => {
     expectTypeOf<IpcInvokeMap['chat:sendPrompt']['request']['text']>().toEqualTypeOf<string>()
     expectTypeOf<ChatEventBatch['events'][number]>().toEqualTypeOf<ChatEvent>()
     expectTypeOf<ChatEventBatch['seq']>().toEqualTypeOf<number>()
+  })
+})
+
+describe('003 model channels (contracts/ipc-contract.md §模型目录/§会话切换)', () => {
+  it('declares model catalog channels with contract payloads', () => {
+    expectTypeOf<IpcInvokeMap['models:listProviders']['response']>().toEqualTypeOf<ProviderView[]>()
+    expectTypeOf<IpcInvokeMap['models:listModels']['response']>().toEqualTypeOf<ModelView[]>()
+    expectTypeOf<IpcInvokeMap['models:listAgents']['response']>().toEqualTypeOf<AgentView[]>()
+
+    const keyInput: CreateCredentialInput = {
+      providerID: 'p',
+      type: 'key',
+      key: 'sk-test-riccon-0123456789'
+    }
+    const createRequest: IpcInvokeMap['models:createCredential']['request'] = keyInput
+    expect(createRequest.type).toBe('key')
+    expectTypeOf<IpcInvokeMap['models:createCredential']['response']>().toEqualTypeOf<CredentialView>()
+
+    expectTypeOf<IpcInvokeMap['models:oauthConnect']['response']>().toEqualTypeOf<OAuthAttemptView>()
+    expectTypeOf<IpcInvokeMap['models:oauthStatus']['response']>().toEqualTypeOf<OAuthStatusView>()
+    const statusInput: IpcInvokeMap['models:oauthStatus']['request'] = { attemptID: 'att_1' }
+    expect(statusInput.attemptID).toBe('att_1')
+  })
+
+  it('accepts the temporary model on chat:createSession and types the fallback flag', () => {
+    const request: IpcInvokeMap['chat:createSession']['request'] = {
+      directory: 'D:/ws/a',
+      model: { providerID: 'riccon-mock', id: 'echo' }
+    }
+    expect(request.model?.id).toBe('echo')
+    expectTypeOf<CreateSessionResult['defaultModelFallback']>().toEqualTypeOf<
+      boolean | undefined
+    >()
+    const fallback: CreateSessionResult = {
+      id: 'ses_1',
+      projectID: 'prj_1',
+      directory: 'D:/ws/a',
+      title: '会话',
+      archived: false,
+      createdAt: 1,
+      updatedAt: 2,
+      status: 'idle',
+      defaultModelFallback: true
+    }
+    expect(fallback.defaultModelFallback).toBe(true)
+  })
+
+  it('declares chat switch channels returning the updated SessionView', () => {
+    const modelInput: ChatSwitchModelInput = {
+      sessionID: 'ses_1',
+      model: { providerID: 'p', id: 'm1' }
+    }
+    const agentInput: ChatSwitchAgentInput = { sessionID: 'ses_1', agent: 'build' }
+    const switchModel: IpcInvokeMap['chat:switchModel']['request'] = modelInput
+    const switchAgent: IpcInvokeMap['chat:switchAgent']['request'] = agentInput
+    expect(switchModel.model.id).toBe('m1')
+    expect(switchAgent.agent).toBe('build')
+    expectTypeOf<IpcInvokeMap['chat:switchModel']['response']>().toEqualTypeOf<SessionView>()
+    expectTypeOf<IpcInvokeMap['chat:switchAgent']['response']>().toEqualTypeOf<SessionView>()
+  })
+
+  it('exposes payload-free models:invalidate and the models settings tab', () => {
+    expectTypeOf<IpcEventMap['models:invalidate']>().toEqualTypeOf<Record<string, never>>()
+    expectTypeOf<'models'>().toMatchTypeOf<SettingsTab>()
+    expect(isIpcEventChannel('models:invalidate')).toBe(true)
+    expect(isIpcInvokeChannel('models:invalidate')).toBe(false)
+  })
+
+  it('accepts models through settings:get/update payloads', () => {
+    expectTypeOf<IpcInvokeMap['settings:get']['response']>().toEqualTypeOf<AppSettingsView>()
+    const patch: AppSettingsPatch = {
+      models: { defaultModel: { providerID: 'p', id: 'm1' } }
+    }
+    const updateRequest: IpcInvokeMap['settings:update']['request'] = patch
+    expect(updateRequest.models?.defaultModel?.providerID).toBe('p')
+
+    const cleared: IpcInvokeMap['settings:update']['request'] = {
+      models: { defaultModel: null }
+    }
+    expect(cleared.models?.defaultModel).toBeNull()
   })
 })

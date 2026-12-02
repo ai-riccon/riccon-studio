@@ -1,7 +1,8 @@
+import { zhCN } from '../i18n/zh-CN'
 import { SendOutlined, StopOutlined } from '@ant-design/icons'
-import { Button } from 'antd'
-import React, { useEffect, useRef, useState } from 'react'
-import type { AttachmentRef, DeliveryMode, RError } from '@riccon/shared'
+import { Button, Select, Typography } from 'antd'
+import React, { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { AttachmentRef, DeliveryMode, ModelView, RError } from '@riccon/shared'
 import AttachmentPicker from './AttachmentPicker'
 
 /**
@@ -56,6 +57,83 @@ export interface ComposerProps {
   onRemoveAttachment(attachment: AttachmentRef): void
   onSend(text: string): Promise<boolean>
   onStop(): void
+  /** 003：工具栏模型/Agent 选择器（有会话时由 ChatPane 注入）。 */
+  toolbar?: ReactNode
+}
+
+/** 003 T022：无会话/新建会话的模型选择（临时选择仅本次创建，不写回默认设置）。 */
+export function modelSelectValue(model: { providerID: string; id: string }): string {
+  return `${model.providerID}::${model.id}`
+}
+
+export function parseModelSelectValue(value: string): { providerID: string; id: string } | null {
+  const separator = value.indexOf('::')
+  if (separator <= 0 || separator >= value.length - 2) {
+    return null
+  }
+  return { providerID: value.slice(0, separator), id: value.slice(separator + 2) }
+}
+
+export interface NoSessionModelOption {
+  value: string
+  label: string
+  disabled: boolean
+}
+
+/**
+ * 扁平选项（label 含 provider 名以支持搜索过滤；分组 dropdown 在 rc-select
+ * 分组 + optionFilterProp 下不可搜索，T022 仅要求可临时选择）。
+ */
+export function buildNoSessionModelOptions(
+  models: readonly ModelView[]
+): NoSessionModelOption[] {
+  return models.map((model) => ({
+    value: modelSelectValue(model),
+    label: model.enabled
+      ? `${model.name}（${model.providerName}）`
+      : `${model.name}（${model.providerName}）· 不可用`,
+    disabled: !model.enabled
+  }))
+}
+
+export interface NoSessionModelPickerProps {
+  models: ModelView[]
+  /** 当前有效选择：默认模型或用户临时选择；null = 未设置默认。 */
+  value: { providerID: string; id: string } | null
+  onChange(value: { providerID: string; id: string } | null): void
+  disabled?: boolean
+  loading?: boolean
+}
+
+export function NoSessionModelPicker(props: NoSessionModelPickerProps): React.JSX.Element {
+  return (
+    <div data-testid="no-session-model-picker">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {zhCN.sessionControls.temporaryModel}
+        </Typography.Text>
+        <Select
+          aria-label={zhCN.sessionControls.temporaryAria}
+          style={{ minWidth: 240, maxWidth: 280 }}
+          size="small"
+          allowClear
+          showSearch
+          optionFilterProp="label"
+          placeholder={zhCN.sessionControls.followDefault}
+          loading={props.loading === true}
+          disabled={props.disabled === true}
+          value={props.value !== null ? modelSelectValue(props.value) : undefined}
+          options={buildNoSessionModelOptions(props.models)}
+          onChange={(next?: string) => {
+            props.onChange(next === undefined ? null : parseModelSelectValue(next))
+          }}
+        />
+      </div>
+      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+        {zhCN.sessionControls.temporaryHint}
+      </Typography.Text>
+    </div>
+  )
 }
 
 export default function Composer(props: ComposerProps): React.JSX.Element {
@@ -150,6 +228,9 @@ export default function Composer(props: ComposerProps): React.JSX.Element {
       ) : null}
 
       <div className="ric-composer__toolbar">
+        {props.toolbar !== undefined ? (
+          <div className="ric-composer__selectors">{props.toolbar}</div>
+        ) : null}
         {props.busy ? (
           <div className="ric-composer__delivery" role="group" aria-label="投递方式">
             <button

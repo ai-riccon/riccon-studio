@@ -14,7 +14,8 @@ import type {
   MessageOutcome,
   PermissionDecision,
   PermissionRequestSource,
-  SessionRunStatus
+  SessionRunStatus,
+  TokenUsageView
 } from './chat'
 
 type RawRecord = Record<string, unknown>
@@ -127,6 +128,44 @@ function readPermissionSource(value: unknown): PermissionRequestSource | undefin
     return undefined
   }
   return { type: 'tool', messageID, id }
+}
+
+/** 引擎 TokenUsageInfo（cache.read/write）→ TokenUsageView（cacheRead/cacheWrite）。 */
+function readTokenUsage(value: unknown): TokenUsageView | undefined {
+  const record = asRecord(value)
+  if (record === null) {
+    return undefined
+  }
+  const input = readNumber(record['input'])
+  const output = readNumber(record['output'])
+  const reasoning = readNumber(record['reasoning'])
+  const cache = asRecord(record['cache'])
+  const cacheRead = cache === null ? null : readNumber(cache['read'])
+  const cacheWrite = cache === null ? null : readNumber(cache['write'])
+  if (
+    input === null ||
+    output === null ||
+    reasoning === null ||
+    cacheRead === null ||
+    cacheWrite === null
+  ) {
+    return undefined
+  }
+  return { input, output, reasoning, cacheRead, cacheWrite }
+}
+
+/** 引擎 ModelRef → 共享模型引用（会话切换事件）。 */
+function readModelRef(value: unknown): { providerID: string; id: string } | undefined {
+  const record = asRecord(value)
+  if (record === null) {
+    return undefined
+  }
+  const providerID = readString(record['providerID'])
+  const id = readString(record['id'])
+  if (providerID === null || id === null) {
+    return undefined
+  }
+  return { providerID, id }
 }
 
 function readDecision(value: unknown): PermissionDecision | null {
@@ -276,12 +315,62 @@ export function toChatEvent(raw: unknown): ChatEvent | null {
               : type === 'session.step.ended'
                 ? 'ended'
                 : 'failed'
+        if (type !== 'session.step.ended') {
+          return {
+            type: 'step',
+            sessionID: scoped.sessionID,
+            messageID: scoped.messageID,
+            phase
+          }
+        }
+        // 003：step.ended 携带即时 cost/tokens（data-model §StepEvent.cost/tokens）
+        const cost = readNumber(scoped.data['cost'])
+        const tokens = readTokenUsage(scoped.data['tokens'])
         return {
           type: 'step',
           sessionID: scoped.sessionID,
           messageID: scoped.messageID,
-          phase
+          phase,
+          ...(cost !== null ? { cost } : {}),
+          ...(tokens !== undefined ? { tokens } : {})
         }
+      }
+
+      case 'session.usage.updated': {
+        const scoped = readSessionScoped(envelope)
+        if (scoped === null) {
+          return null
+        }
+        const cost = readNumber(scoped.data['cost'])
+        const tokens = readTokenUsage(scoped.data['tokens'])
+        if (cost === null || tokens === undefined) {
+          return null
+        }
+        return { type: 'usage', sessionID: scoped.sessionID, cost, tokens }
+      }
+
+      case 'session.model.selected': {
+        const scoped = readSessionScoped(envelope)
+        if (scoped === null) {
+          return null
+        }
+        const model = readModelRef(scoped.data['model'])
+        if (model === undefined) {
+          return null
+        }
+        return { type: 'session', sessionID: scoped.sessionID, kind: 'model', model }
+      }
+
+      case 'session.agent.selected': {
+        const scoped = readSessionScoped(envelope)
+        if (scoped === null) {
+          return null
+        }
+        const agent = readString(scoped.data['agent'])
+        if (agent === null) {
+          return null
+        }
+        return { type: 'session', sessionID: scoped.sessionID, kind: 'agent', agent }
       }
 
       case 'session.created': {

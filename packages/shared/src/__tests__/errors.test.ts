@@ -16,6 +16,15 @@ const EXTENDED_CODES = [
   'CHAT_INVALID_INPUT'
 ] as const
 
+/** 003 增量（specs/003-model-and-usage/contracts/ipc-contract.md §错误契约）。 */
+const MODEL_CODES = [
+  'MODEL_INVALID_INPUT',
+  'MODEL_PROVIDER_NOT_FOUND',
+  'MODEL_CREDENTIAL_INVALID',
+  'MODEL_OAUTH_FAILED',
+  'MODEL_NOT_AVAILABLE'
+] as const
+
 describe('RErrorCode 002 extension', () => {
   it('accepts every new chat/workspace error code at type level', () => {
     for (const code of EXTENDED_CODES) {
@@ -41,5 +50,20 @@ describe('RErrorCode 002 extension', () => {
     }
     expect(isRError({ code: 'CHAT_INVALID_INPUT' })).toBe(false)
     expect(isRError(null)).toBe(false)
+  })
+})
+
+describe('RErrorCode 003 model extension', () => {
+  it('accepts every model error code at type level', () => {
+    for (const code of MODEL_CODES) {
+      expectTypeOf(code).toMatchTypeOf<RErrorCode>()
+    }
+  })
+
+  it('keeps isRError accepting structured errors with model codes', () => {
+    for (const code of MODEL_CODES) {
+      const error: RError = { code, message: `message:${code}`, action: 'retry' }
+      expect(isRError(error)).toBe(true)
+    }
   })
 })

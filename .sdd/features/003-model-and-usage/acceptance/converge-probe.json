@@ -1,0 +1,12 @@
+{
+  "disabledProviderProbe": {
+    "available": false,
+    "statuses": [
+      "needs-auth",
+      "needs-auth",
+      "no-auth",
+      "no-auth",
+      "no-auth"
+    ]
+  }
+}

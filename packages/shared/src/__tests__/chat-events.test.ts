@@ -336,12 +336,89 @@ describe('toChatEvent — message content updates', () => {
   })
 })
 
+describe('toChatEvent — 003 usage / model / agent', () => {
+  const tokens = { input: 10, output: 5, reasoning: 2, cache: { read: 3, write: 1 } }
+
+  it('maps session.usage.updated → usage event (会话累计)', () => {
+    expect(
+      toChatEvent(raw('session.usage.updated', { sessionID: 'ses_1', cost: 0.0123, tokens }))
+    ).toEqual({
+      type: 'usage',
+      sessionID: 'ses_1',
+      cost: 0.0123,
+      tokens: { input: 10, output: 5, reasoning: 2, cacheRead: 3, cacheWrite: 1 }
+    })
+  })
+
+  it('returns null for usage events with malformed cost/tokens', () => {
+    expect(
+      toChatEvent(raw('session.usage.updated', { sessionID: 'ses_1', cost: 'x', tokens }))
+    ).toBeNull()
+    expect(
+      toChatEvent(raw('session.usage.updated', { sessionID: 'ses_1', cost: 0, tokens: { input: 1 } }))
+    ).toBeNull()
+  })
+
+  it('maps session.model.selected / session.agent.selected to switch events', () => {
+    expect(
+      toChatEvent(
+        raw('session.model.selected', {
+          sessionID: 'ses_1',
+          model: { providerID: 'p', id: 'm1' },
+          previous: { providerID: 'p', id: 'm0' }
+        })
+      )
+    ).toEqual({
+      type: 'session',
+      sessionID: 'ses_1',
+      kind: 'model',
+      model: { providerID: 'p', id: 'm1' }
+    })
+    expect(
+      toChatEvent(raw('session.agent.selected', { sessionID: 'ses_1', agent: 'build', previous: 'plan' }))
+    ).toEqual({ type: 'session', sessionID: 'ses_1', kind: 'agent', agent: 'build' })
+
+    expect(
+      toChatEvent(raw('session.model.selected', { sessionID: 'ses_1', model: { providerID: 'p' } }))
+    ).toBeNull()
+    expect(toChatEvent(raw('session.agent.selected', { sessionID: 'ses_1' }))).toBeNull()
+  })
+
+  it('attaches cost/tokens to session.step.ended only', () => {
+    const ended = toChatEvent(
+      raw('session.step.ended', {
+        sessionID: 'ses_1',
+        assistantMessageID: 'msg_1',
+        cost: 0.5,
+        tokens
+      })
+    )
+    expect(ended).toMatchObject({
+      type: 'step',
+      phase: 'ended',
+      cost: 0.5,
+      tokens: { input: 10, output: 5, reasoning: 2, cacheRead: 3, cacheWrite: 1 }
+    })
+
+    const started = toChatEvent(
+      raw('session.step.started', {
+        sessionID: 'ses_1',
+        assistantMessageID: 'msg_1',
+        cost: 0.5,
+        tokens
+      })
+    )
+    expect(started).not.toHaveProperty('cost')
+    expect(started).not.toHaveProperty('tokens')
+  })
+})
+
 describe('toChatEvent — ignore/unknown/invalid', () => {
   it('silently ignores known but unconsumed events', () => {
     expect(toChatEvent(raw('server.connected', {}))).toBeNull()
     expect(toChatEvent(raw('models-dev.refreshed', {}))).toBeNull()
     expect(toChatEvent(raw('session.viewed', { sessionID: 'ses_1', idle: 0 }))).toBeNull()
-    expect(toChatEvent(raw('session.usage.updated', { sessionID: 'ses_1' }))).toBeNull()
+    expect(toChatEvent(raw('session.synthetic', { sessionID: 'ses_1', text: 'x' }))).toBeNull()
     expect(toChatEvent(raw('session.text.started', { sessionID: 'ses_1' }))).toBeNull()
     expect(toChatEvent(raw('session.compaction.started', { sessionID: 'ses_1' }))).toBeNull()
   })

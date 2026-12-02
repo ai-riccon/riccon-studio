@@ -3,19 +3,25 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExtern
 import {
   MAX_ATTACHMENTS,
   isRError,
+  type AgentView,
   type AttachmentRef,
   type MessagePageView,
+  type ModelView,
   type MessageView,
   type PermissionDecision,
   type PermissionRequestView,
   type RError,
   type SessionView
 } from '@riccon/shared'
+import AgentSelect, { agentDisplayName } from '../models/AgentSelect'
+import { modelUnavailableGuidance } from '../models/model-guidance'
+import ModelSelect, { modelDisplayName } from '../models/ModelSelect'
 import PermissionCard from '../permissions/PermissionCard'
 import ChatHeader from './ChatHeader'
 import Composer from './Composer'
 import { createComposerController, pendingToMessageView } from './composer-state'
 import MessageList from './MessageList'
+import { requestAgentSwitch, requestModelSwitch } from './switch-actions'
 import { mergeWithOverlays, useMessageWindow } from './useMessageWindow'
 
 /**
@@ -48,6 +54,10 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
   const [attachmentError, setAttachmentError] = useState<RError | null>(null)
   const [error, setError] = useState<RError | null>(null)
   const [decidingID, setDecidingID] = useState<string | null>(null)
+  // 003 US3：目录缓存（模型/Agent 选择器）与切换态
+  const [models, setModels] = useState<ModelView[]>([])
+  const [agents, setAgents] = useState<AgentView[]>([])
+  const [switching, setSwitching] = useState<'model' | 'agent' | null>(null)
   const busyStartedAtRef = useRef<number | null>(null)
   if (props.busy && busyStartedAtRef.current === null) {
     busyStartedAtRef.current = Date.now()
@@ -100,6 +110,38 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
     composer.reconcile(windowState.items)
   }, [composer, windowState.items])
 
+  // 003 US3：加载模型/Agent 目录；models:invalidate 时重拉（共享 preload 桥）
+  useEffect(() => {
+    let cancelled = false
+    const load = async (): Promise<void> => {
+      try {
+        const [modelsResult, agentsResult] = await Promise.all([
+          window.riccon.models.listModels(),
+          window.riccon.models.listAgents()
+        ])
+        if (cancelled) {
+          return
+        }
+        if (!isRError(modelsResult)) {
+          setModels(modelsResult)
+        }
+        if (!isRError(agentsResult)) {
+          setAgents(agentsResult)
+        }
+      } catch {
+        // 选择器数据不可用时保持空列表（不影响 002 会话/发送行为）
+      }
+    }
+    void load()
+    const off = window.riccon.onModelsInvalidate(() => {
+      void load()
+    })
+    return () => {
+      cancelled = true
+      off()
+    }
+  }, [])
+
   const pendingViews = composerState.pending.map(pendingToMessageView)
   const messages = [...mergeWithOverlays(windowState.items, props.liveOverlays), ...pendingViews]
 
@@ -108,7 +150,13 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
       ? caught
       : { code: 'INTERNAL', message: caught instanceof Error ? caught.message : '操作失败' }
     setError(rerror)
-    message.error(rerror.message)
+    // 003 T042：无可用模型 → 可操作引导
+    const guidance = modelUnavailableGuidance(rerror)
+    if (guidance !== null) {
+      message.warning(guidance)
+    } else {
+      message.error(rerror.message)
+    }
   }
 
   const pickAttachments = async (): Promise<void> => {
@@ -171,6 +219,52 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
     }
   }
 
+  const switchModel = async (model: { providerID: string; id: string }): Promise<void> => {
+    if (session === null || switching !== null) {
+      return
+    }
+    setSwitching('model')
+    try {
+      const outcome = await requestModelSwitch(window.riccon.chat, {
+        sessionID: session.id,
+        model,
+        busy: props.busy,
+        current: { model: session.model, agent: session.agent }
+      })
+      if (!outcome.ok) {
+        // 失败不写本地状态（回滚即原值）；错误提示
+        handleError(outcome.error)
+      } else {
+        // 成功：以 session.model.selected 事件收敛 store；拉取消息以渲染切换系统提示
+        props.onAfterSend?.()
+      }
+    } finally {
+      setSwitching(null)
+    }
+  }
+
+  const switchAgent = async (agentID: string): Promise<void> => {
+    if (session === null || switching !== null) {
+      return
+    }
+    setSwitching('agent')
+    try {
+      const outcome = await requestAgentSwitch(window.riccon.chat, {
+        sessionID: session.id,
+        agent: agentID,
+        busy: props.busy,
+        current: { model: session.model, agent: session.agent }
+      })
+      if (!outcome.ok) {
+        handleError(outcome.error)
+      } else {
+        props.onAfterSend?.()
+      }
+    } finally {
+      setSwitching(null)
+    }
+  }
+
   const interrupt = async (): Promise<void> => {
     if (session === null) {
       return
@@ -202,6 +296,9 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
         directory={session.directory}
         busy={props.busy}
         startedAt={busyStartedAtRef.current}
+        modelLabel={modelDisplayName(models, session.model)}
+        agentLabel={agentDisplayName(agents, session.agent) ?? '默认'}
+        switching={switching !== null}
       />
 
       {props.pendingPermissions.length > 0 ? (
@@ -251,6 +348,28 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
         onStop={() => {
           void interrupt()
         }}
+        toolbar={
+          <>
+            <ModelSelect
+              models={models}
+              value={session.model}
+              busy={props.busy}
+              switching={switching === 'model'}
+              onChange={(model) => {
+                void switchModel(model)
+              }}
+            />
+            <AgentSelect
+              agents={agents}
+              value={session.agent}
+              busy={props.busy}
+              switching={switching === 'agent'}
+              onChange={(agentID) => {
+                void switchAgent(agentID)
+              }}
+            />
+          </>
+        }
       />
     </div>
   )

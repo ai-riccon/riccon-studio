@@ -89,6 +89,16 @@ describe('composer controller — send', () => {
 
     expect(ok).toBe(false)
     expect(controller.getState().error).toEqual(error)
+
+    const modelError: RError = {
+      code: 'MODEL_NOT_AVAILABLE',
+      message: '当前没有可用模型',
+      action: 'openSettings'
+    }
+    const guided = makeController(modelError)
+    const guidedOk = await guided.controller.submit({ text: '无模型', busy: false })
+    expect(guidedOk).toBe(false)
+    expect(guided.controller.getState().error).toEqual(modelError)
     expect(controller.getState().pending).toEqual([])
     expect(controller.getState().queued).toEqual([])
 

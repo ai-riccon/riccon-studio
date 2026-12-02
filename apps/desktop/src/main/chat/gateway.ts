@@ -1,6 +1,12 @@
 import { resolve } from 'node:path'
 import type {
+  AgentListInput,
+  AgentListOutput,
   MessageListInput,
+  ModelDefaultInput,
+  ModelDefaultOutput,
+  ModelListInput,
+  ModelListOutput,
   PermissionReplyInput,
   PermissionRequest,
   PermissionRequestListInput,
@@ -20,7 +26,10 @@ import type {
   SessionMessagesResponse,
   SessionPromptInput,
   SessionRemoveInput,
+  SessionSwitchAgentInput,
+  SessionSwitchModelInput,
   SessionUpdateInput,
+  TokenUsageInfo,
   SessionsResponse,
   ToolContent
 } from '@opencode/client'
@@ -56,6 +65,16 @@ import type { ChatConnectionInfo } from './connection'
 
 /** 网关所需 SDK 表面（结构化子集，便于注入 fake client 测试）。 */
 export interface ChatGatewayClient {
+  /** 003 T044：切换提示展示名解析（可选；fake client 可缺省，缺失回退 id）。 */
+  model?: {
+    list(input?: ModelListInput): Promise<ModelListOutput>
+    /**
+     * 003 T049：引擎实际默认模型（US2 AC3：未显式选择时执行期使用）。
+     * 可选：fake client/旧引擎缺失时保持占位，不阻断会话操作。
+     */
+    default?(input?: ModelDefaultInput): Promise<ModelDefaultOutput>
+  }
+  agent?: { list(input?: AgentListInput): Promise<AgentListOutput> }
   session: {
     list(input?: SessionListInput): Promise<SessionsResponse>
     create(input?: SessionCreateInput): Promise<SessionInfo>
@@ -65,6 +84,9 @@ export interface ChatGatewayClient {
     active(): Promise<Record<string, { type: 'running' }>>
     prompt(input: SessionPromptInput): Promise<unknown>
     interrupt(input: SessionInterruptInput): Promise<{ interrupted: boolean }>
+    /** 003：会话级模型/Agent 切换（引擎持久状态 + durable 事件 + 切换消息）。 */
+    switchModel(input: SessionSwitchModelInput): Promise<void>
+    switchAgent(input: SessionSwitchAgentInput): Promise<void>
   }
   message: { list(input: MessageListInput): Promise<SessionMessagesResponse> }
   permission: {
@@ -127,7 +149,19 @@ export interface ReplyPermissionInput {
 
 export interface ChatGateway {
   listSessions(input: ListSessionsInput): Promise<SessionPageView>
-  createSession(input: { directory: string; title?: string }): Promise<SessionView>
+  createSession(input: {
+    directory: string
+    title?: string
+    /** 003：默认模型由 IPC 层注入（enabled 校验在 IPC 层）。 */
+    model?: { providerID: string; id: string }
+    agent?: string
+  }): Promise<SessionView>
+  /** 003：切换并返回更新后的会话快照（目标可用性校验在 IPC 层）。 */
+  switchModel(input: {
+    sessionID: string
+    model: { providerID: string; id: string }
+  }): Promise<SessionView>
+  switchAgent(input: { sessionID: string; agent: string }): Promise<SessionView>
   /** 按 id 获取会话快照（T016：chat:refresh 在非首屏/归档时回退使用）。 */
   getSession(input: { sessionID: string }): Promise<SessionView>
   updateSession(input: UpdateSessionInput): Promise<SessionView>
@@ -196,6 +230,14 @@ export function normalizeChatError(
 ): RError {
   if (isRError(error)) {
     return error
+  }
+  // 003 T042：引擎无可用模型（ModelNotSelectedError）→ 可操作引导（openSettings）
+  if (/no model is available/i.test(describe(error))) {
+    return {
+      code: 'MODEL_NOT_AVAILABLE',
+      message: '当前没有可用模型，请先在「设置 → 模型」中配置模型与凭证',
+      action: 'openSettings'
+    }
   }
   const status = readHttpStatus(error)
   if (status === 404 && options.notFoundCode !== undefined) {
@@ -347,6 +389,21 @@ function readAttachments(value: unknown): AttachmentRef[] {
   })
 }
 
+/** 003：可选模型引用校验（providerID/id 均非空）。 */
+function readModelRefInput(value: unknown): { providerID: string; id: string } | undefined {
+  if (value === undefined || value === null) {
+    return undefined
+  }
+  const record = asRecord(value)
+  if (record === null) {
+    throw invalidInput('model 必须为 {providerID,id} 对象')
+  }
+  return {
+    providerID: requireNonEmptyString(record['providerID'], 'model.providerID'),
+    id: requireNonEmptyString(record['id'], 'model.id')
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* 展示模型映射                                                        */
 /* ------------------------------------------------------------------ */
@@ -364,7 +421,48 @@ export function toSessionView(info: SessionInfo, running: boolean): SessionView 
     ...(info.agent !== undefined ? { agent: info.agent } : {}),
     ...(info.model !== undefined
       ? { model: { providerID: info.model.providerID, id: info.model.id } }
-      : {})
+      : {}),
+    // 003：累计用量快照（用量卡快照校正/重开后一致）
+    cost: info.cost,
+    tokens: toTokenUsageView(info.tokens)
+  }
+}
+
+/** 引擎 TokenUsageInfo（cache.read/write）→ 共享 TokenUsageView。 */
+function toTokenUsageView(tokens: TokenUsageInfo): {
+  input: number
+  output: number
+  reasoning: number
+  cacheRead: number
+  cacheWrite: number
+} {
+  return {
+    input: tokens.input,
+    output: tokens.output,
+    reasoning: tokens.reasoning,
+    cacheRead: tokens.cache.read,
+    cacheWrite: tokens.cache.write
+  }
+}
+
+/**
+ * T049（US2 AC3）：引擎实际默认模型（model.default 路由）。
+ * 未显式传 model 的会话在引擎执行期使用该默认；返回 null 表示无法解析
+ * （model.default 为空/失败/客户端面缺失）——界面保持占位，不阻断创建/列表。
+ */
+async function resolveEngineDefaultModel(
+  client: ChatGatewayClient,
+  directory: string
+): Promise<{ providerID: string; id: string } | null> {
+  if (client.model?.default === undefined) {
+    return null
+  }
+  try {
+    const result = await client.model.default({ location: { directory } })
+    const data = result.data
+    return data === null ? null : { providerID: data.providerID, id: data.id }
+  } catch {
+    return null
   }
 }
 
@@ -440,13 +538,59 @@ function toUserParts(message: SessionMessageUser): MessagePart[] {
  * - user/assistant 保留角色；synthetic/system/skill/shell/compaction/切换类归一为 system 样式
  * - idle 消息携带生成终态 outcome（parts 为空，UI 依附最近 assistant 消息展示）
  */
-export function toMessageView(message: SessionMessageInfo): MessageView {
+export interface SwitchDisplayNames {
+  modelNames: ReadonlyMap<string, string>
+  agentNames: ReadonlyMap<string, string>
+}
+
+/** 切换消息展示名（目录补齐；请求失败/缺省 → 空表，回退 id）。 */
+async function resolveSwitchDisplayNames(
+  client: ChatGatewayClient,
+  messages: readonly SessionMessageInfo[]
+): Promise<SwitchDisplayNames> {
+  const hasSwitch = messages.some(
+    (message) => message.type === 'model-switched' || message.type === 'agent-switched'
+  )
+  if (!hasSwitch) {
+    return { modelNames: new Map(), agentNames: new Map() }
+  }
+  const [models, agents] = await Promise.all([
+    client.model !== undefined ? client.model.list().catch(() => null) : Promise.resolve(null),
+    client.agent !== undefined ? client.agent.list().catch(() => null) : Promise.resolve(null)
+  ])
+  const modelNames = new Map<string, string>()
+  if (models !== null) {
+    for (const model of models.data) {
+      modelNames.set(`${model.providerID}/${model.id}`, model.name)
+    }
+  }
+  const agentNames = new Map<string, string>()
+  if (agents !== null) {
+    for (const agent of agents.data) {
+      agentNames.set(agent.id, agent.name)
+    }
+  }
+  return { modelNames, agentNames }
+}
+
+export function toMessageView(
+  message: SessionMessageInfo,
+  names?: SwitchDisplayNames
+): MessageView {
   const createdAt = message.time.created
   switch (message.type) {
     case 'user':
       return { id: message.id, role: 'user', createdAt, parts: toUserParts(message) }
     case 'assistant':
-      return { id: message.id, role: 'assistant', createdAt, parts: toAssistantParts(message) }
+      // 003：消息级用量快照（step 即时值由 overlay 提供，快照用于校正）
+      return {
+        id: message.id,
+        role: 'assistant',
+        createdAt,
+        parts: toAssistantParts(message),
+        ...(message.cost !== undefined ? { cost: message.cost } : {}),
+        ...(message.tokens !== undefined ? { tokens: toTokenUsageView(message.tokens) } : {})
+      }
     case 'idle':
       return {
         id: message.id,
@@ -481,8 +625,29 @@ export function toMessageView(message: SessionMessageInfo): MessageView {
         parts: [{ type: 'text', text: message.summary }]
       }
     }
+    // 003：切换消息 → 系统细线提示语义（T044：优先展示名，缺失回退 id）
+    case 'model-switched': {
+      const displayName =
+        names?.modelNames.get(`${message.model.providerID}/${message.model.id}`) ??
+        message.model.id
+      return {
+        id: message.id,
+        role: 'system',
+        createdAt,
+        parts: [{ type: 'text', text: `已切换模型至 ${displayName}` }]
+      }
+    }
+    case 'agent-switched': {
+      const displayName = names?.agentNames.get(message.agent) ?? message.agent
+      return {
+        id: message.id,
+        role: 'system',
+        createdAt,
+        parts: [{ type: 'text', text: `已切换 Agent 至 ${displayName}` }]
+      }
+    }
     default:
-      // shell/agent-switched/model-switched/location-switched 等：系统样式占位（不臆造文案）
+      // shell/location-switched 等：系统样式占位（不臆造文案）
       return { id: message.id, role: 'system', createdAt, parts: [] }
   }
 }
@@ -595,8 +760,18 @@ export function createChatGateway(options: ChatGatewayOptions): ChatGateway {
           client.session.active().catch(() => ({}) as Record<string, { type: 'running' }>)
         ])
         const busy = new Set(Object.keys(active))
+        // T049：未持久化 model 的会话（引擎默认回退路径）按执行期默认模型回显，
+        // 保证刷新/重开后头部与 Composer 仍显示实际使用值（US2 AC3）。
+        const engineDefault = response.data.some((info) => info.model === undefined)
+          ? await resolveEngineDefaultModel(client, directory)
+          : null
         return {
-          items: response.data.map((info) => toSessionView(info, busy.has(info.id))),
+          items: response.data.map((info) => {
+            const view = toSessionView(info, busy.has(info.id))
+            return view.model === undefined && engineDefault !== null
+              ? { ...view, model: engineDefault }
+              : view
+          }),
           cursor: response.cursor.next ?? null
         }
       })
@@ -606,13 +781,50 @@ export function createChatGateway(options: ChatGatewayOptions): ChatGateway {
       const record = asRecord(input)
       const directory = requireNonEmptyString(record['directory'], 'directory')
       const title = optionalTitle(record['title'])
+      const model = readModelRefInput(record['model'])
+      const agent = optionalString(record['agent'], 'agent')
       const sdkInput: SessionCreateInput = {
         location: { directory },
-        ...(title !== undefined ? { title } : {})
+        ...(title !== undefined ? { title } : {}),
+        ...(model !== undefined ? { model } : {}),
+        ...(agent !== undefined ? { agent } : {})
       }
-      return await run(undefined, '创建会话失败', async (client) =>
-        toSessionView(await client.session.create(sdkInput), false)
-      )
+      return await run(undefined, '创建会话失败', async (client) => {
+        const view = toSessionView(await client.session.create(sdkInput), false)
+        if (model !== undefined || view.model !== undefined) {
+          return view
+        }
+        // T049（US2 AC3）：未传 model（未设默认或默认失效回退）→ 回显引擎实际默认；
+        // model.default 为空时保持占位（不伪造）。
+        const engineDefault = await resolveEngineDefaultModel(client, directory)
+        return engineDefault === null ? view : { ...view, model: engineDefault }
+      })
+    },
+
+    async switchModel(input) {
+      const record = asRecord(input)
+      const sessionID = requireNonEmptyString(record['sessionID'], 'sessionID')
+      const model = readModelRefInput(record['model'])
+      if (model === undefined) {
+        throw invalidInput('model 必须为 {providerID,id} 对象')
+      }
+      return await run('CHAT_SESSION_NOT_FOUND', '切换模型失败', async (client) => {
+        await client.session.switchModel({ sessionID, model })
+        return toSessionView(await client.session.get({ sessionID }), false)
+      })
+    },
+
+    async switchAgent(input) {
+      const record = asRecord(input)
+      const sessionID = requireNonEmptyString(record['sessionID'], 'sessionID')
+      const agent = optionalString(record['agent'], 'agent')
+      if (agent === undefined) {
+        throw invalidInput('agent 必须为非空字符串')
+      }
+      return await run('CHAT_SESSION_NOT_FOUND', '切换 Agent 失败', async (client) => {
+        await client.session.switchAgent({ sessionID, agent })
+        return toSessionView(await client.session.get({ sessionID }), false)
+      })
     },
 
     async getSession(input) {
@@ -623,7 +835,13 @@ export function createChatGateway(options: ChatGatewayOptions): ChatGateway {
           client.session.get({ sessionID }),
           client.session.active().catch(() => ({}) as Record<string, { type: 'running' }>)
         ])
-        return toSessionView(info, Object.prototype.hasOwnProperty.call(active, sessionID))
+        const view = toSessionView(info, Object.prototype.hasOwnProperty.call(active, sessionID))
+        if (view.model !== undefined) {
+          return view
+        }
+        // T049：单会话快照同样回显引擎默认（头部/Composer 不回落「—」，US2 AC3）。
+        const engineDefault = await resolveEngineDefaultModel(client, info.location.directory)
+        return engineDefault === null ? view : { ...view, model: engineDefault }
       })
     },
 
@@ -670,8 +888,9 @@ export function createChatGateway(options: ChatGatewayOptions): ChatGateway {
       return await run('CHAT_SESSION_NOT_FOUND', '获取消息失败', async (client) => {
         const response = await client.message.list(sdkInput)
         const nextCursor = response.cursor.next ?? null
+        const names = await resolveSwitchDisplayNames(client, response.data)
         return {
-          items: response.data.map(toMessageView),
+          items: response.data.map((message) => toMessageView(message, names)),
           cursor: nextCursor,
           hasMore: nextCursor !== null
         }

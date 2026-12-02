@@ -1,0 +1,15 @@
+{
+  "capturedAt": "2026-12-02T09:30:45.717Z",
+  "modelsTabFirstLoadMs": 667,
+  "switchRoundTripMs": 578,
+  "usageEventToRenderMs": 26,
+  "thresholds": {
+    "modelsTabFirstLoadMs": 2000,
+    "switchRoundTripMs": 1000,
+    "usageEventToRenderMs": 500
+  },
+  "usageProbe": {
+    "eventAt": 5390.5,
+    "renderAt": 5416.899999976158
+  }
+}

@@ -2,6 +2,7 @@ import { Drawer, Modal, Tabs } from 'antd'
 import { useCallback, useEffect, useState, type JSX } from 'react'
 import { isRError, type RError, type SavedPermissionView, type SettingsTab } from '@riccon/shared'
 import SavedPermissionsPanel from '../permissions/SavedPermissionsPanel'
+import ModelsSection from '../models/ModelsSection'
 import AboutSection from './AboutSection'
 import EngineSection from './EngineSection'
 import PrivacySection from './PrivacySection'
@@ -116,6 +117,8 @@ export default function SettingsDrawer({
         items={[
           { key: 'engine', label: '引擎', children: <EngineSection /> },
           { key: 'update', label: '更新', children: <UpdateSection /> },
+          // 003：模型页签（排序：引擎/更新/模型/隐私/权限规则/关于）
+          { key: 'models', label: '模型', children: <ModelsSection /> },
           { key: 'privacy', label: '隐私', children: <PrivacySection /> },
           {
             key: 'permissions',

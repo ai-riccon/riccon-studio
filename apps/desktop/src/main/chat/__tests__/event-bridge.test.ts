@@ -96,6 +96,7 @@ interface Harness {
   batches: ChatEventBatch[]
   logs: ChatEventLogEntry[]
   streams: StreamHandle[]
+  invalidations: number
   streamAt(index: number): StreamHandle
 }
 
@@ -112,6 +113,7 @@ function createHarness(options: {
   const states: ChatConnectionState[] = []
   const batches: ChatEventBatch[] = []
   const logs: ChatEventLogEntry[] = []
+  let invalidations = 0
 
   const createClient = async (): Promise<EventBridgeClient> => {
     const handle = streams[subscribeCount] ?? createStream()
@@ -135,6 +137,9 @@ function createHarness(options: {
     getEngineState: options.engineState ?? (() => READY),
     onConnection: (state) => states.push(state),
     onBatch: (batch) => batches.push(batch),
+    onModelsInvalidate: () => {
+      invalidations += 1
+    },
     logger: options.logger ?? {
       log: async (entry) => {
         logs.push(entry)
@@ -151,6 +156,9 @@ function createHarness(options: {
     batches,
     logs,
     streams,
+    get invalidations() {
+      return invalidations
+    },
     streamAt: (index) => streams[index] as StreamHandle
   }
 }
@@ -219,6 +227,49 @@ describe('event bridge — subscription, mapping, batching', () => {
     harness.streamAt(0).push(textDelta('c', 3))
     await vi.waitFor(() => expect(harness.batches).toHaveLength(1))
     expect(harness.batches[0]?.events).toHaveLength(3)
+  })
+
+  it('maps 003 usage/model/agent events into the stream and emits models:invalidate for directory events', async () => {
+    const harness = track(createHarness({ batchIntervalMs: 5 }))
+    harness.bridge.start()
+    harness.streamAt(0).push(raw('server.connected', {}))
+    await vi.waitFor(() => expect(harness.states.at(-1)?.status).toBe('connected'))
+
+    const tokens = { input: 10, output: 5, reasoning: 2, cache: { read: 3, write: 1 } }
+    harness.streamAt(0).push(
+      raw('session.usage.updated', { sessionID: 'ses_1', cost: 0.2, tokens })
+    )
+    harness.streamAt(0).push(
+      raw('session.model.selected', {
+        sessionID: 'ses_1',
+        model: { providerID: 'p', id: 'm1' }
+      })
+    )
+    harness.streamAt(0).push(
+      raw('session.agent.selected', { sessionID: 'ses_1', agent: 'build' })
+    )
+    await vi.waitFor(() =>
+      expect(harness.batches.some((batch) => batch.events.some((e) => e.type === 'usage'))).toBe(
+        true
+      )
+    )
+    const mappedTypes = harness.batches.flatMap((batch) => batch.events.map((event) => event.type))
+    expect(mappedTypes).toEqual(expect.arrayContaining(['usage', 'session', 'session']))
+
+    const batchesBefore = harness.batches.length
+    for (const type of [
+      'provider.updated',
+      'model.updated',
+      'agent.updated',
+      'integration.updated',
+      'credential.updated'
+    ]) {
+      harness.streamAt(0).push(raw(type, { integrationID: 'int_1' }))
+    }
+    await vi.waitFor(() => expect(harness.invalidations).toBe(5))
+    // 轻量失效信号：不进入 chat:events、不写诊断日志
+    expect(harness.batches.length).toBe(batchesBefore)
+    expect(harness.logs).toHaveLength(0)
   })
 
   it('silently ignores known unconsumed events and logs unknown/invalid payloads once per type', async () => {

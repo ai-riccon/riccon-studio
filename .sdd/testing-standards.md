@@ -49,6 +49,9 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 |---|---|---|
 | `apps/desktop/src/main/**` | 对应 `*.test.ts`（main） | IPC 契约测试全集 + 受该通道影响的 renderer store 测试 |
 | `apps/desktop/src/main/chat/**` | chat-gateway/event-bridge 集成测试（fake SDK/HTTP + 真实引擎桥接冒烟） | IPC 契约全集 + `renderer/events/**` 测试 + 受影响 chat E2E 冒烟 |
+| `apps/desktop/src/main/models/**`（003） | models-gateway/oauth 集成测试（fake SDK + 真实引擎桥接冒烟） | IPC 契约全集（含脱敏断言）+ `renderer/models/**` 测试 + settings store 测试 + chat E2E 冒烟 |
+| `apps/desktop/src/renderer/models/**`（003） | 组件/store 单测 | `renderer/events/**` 测试 + chat E2E 冒烟（切换/默认模型） |
+| `apps/desktop/src/main/settings/**`（003 扩展） | settings store 单测（normalize/迁移/默认模型） | 设置 IPC 契约 + 002 设置抽屉组件测试 |
 | `apps/desktop/src/main/workspace/**` | workspace service 单测 | IPC 契约（`workspaces:*`）+ 受影响 chat E2E |
 | `apps/desktop/src/preload/**` | preload 契约测试 | IPC 契约测试全集 + typecheck |
 | `apps/desktop/src/renderer/**` | `vitest related <files>` | 事件流全局 store/Provider 变更时 → 冒烟 E2E |
@@ -103,3 +106,4 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | 2026-12-02 | v1.1.0 | 002 增补：main/chat、main/workspace、renderer/events、renderer/permissions、chat E2E fixture 的 L2 闭包映射 | 门②通过（2026-12-02） |
 | 2026-12-02 | v1.1.1 | L4 命令与 002 B11 实跑对齐（build + Electron 启动探针）；登记 US1 EBUSY / US5 banner flake | 002 B11 核验通过（2026-12-02） |
 | 2026-12-02 | v1.2.0 | 002 交付后复盘：E2E 预算（实现期仅受影响 spec；全套仅终局一次；两轮仅 flake/用户批准）；闭包增加“全局壳/主题/路由→既有特性 E2E”；L4 触发对齐构建配置/依赖/打包变更 | 用户 2026-12-02 批准（按审计建议优化） |
+| 2026-12-02 | v1.3.0 | 003 增补：main/models、renderer/models、settings（默认模型）的 L2 闭包映射；IPC 事件映射/settings schema 变更命中横切清单（converge 必查 002 E2E） | 门②通过（2026-12-02） |

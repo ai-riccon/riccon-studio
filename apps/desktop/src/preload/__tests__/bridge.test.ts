@@ -81,6 +81,27 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     await bridge.chat.pickAttachments({ workspacePath: 'D:/ws/a' })
     await bridge.chat.getConnection()
 
+    // 003 模型目录、凭证与切换
+    await bridge.models.listProviders()
+    await bridge.models.listModels()
+    await bridge.models.listAgents()
+    await bridge.models.createCredential({
+      providerID: 'p',
+      type: 'key',
+      key: 'sk-test-riccon-0123456789'
+    })
+    await bridge.models.activateCredential({ credentialID: 'cred_1' })
+    await bridge.models.removeCredential({ credentialID: 'cred_1' })
+    await bridge.models.oauthConnect({ providerID: 'p', methodID: 'm_1' })
+    await bridge.models.oauthStatus({ attemptID: 'att_1' })
+    await bridge.models.oauthComplete({ attemptID: 'att_1', code: 'code' })
+    await bridge.models.oauthCancel({ attemptID: 'att_1' })
+    await bridge.chat.switchModel({
+      sessionID: 'ses_1',
+      model: { providerID: 'p', id: 'm1' }
+    })
+    await bridge.chat.switchAgent({ sessionID: 'ses_1', agent: 'build' })
+
     const channels = recorded.map((call) => call.channel)
     expect([...channels].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
     expect(new Set(channels).size).toBe(IPC_INVOKE_CHANNELS.length)
@@ -97,6 +118,26 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
       text: '你好',
       delivery: 'queue'
     })
+
+    const createCredentialCall = recorded.find(
+      (call) => call.channel === 'models:createCredential'
+    )
+    expect(createCredentialCall?.payload).toEqual({
+      providerID: 'p',
+      type: 'key',
+      key: 'sk-test-riccon-0123456789'
+    })
+
+    const switchModelCall = recorded.find((call) => call.channel === 'chat:switchModel')
+    expect(switchModelCall?.payload).toEqual({
+      sessionID: 'ses_1',
+      model: { providerID: 'p', id: 'm1' }
+    })
+
+    const zeroArgChannels = ['models:listProviders', 'models:listModels', 'models:listAgents']
+    for (const channel of zeroArgChannels) {
+      expect(recorded.find((call) => call.channel === channel)?.payload).toBeUndefined()
+    }
   })
 
   it('subscribes to exactly the contract event channels and returns unsubscribe', () => {
@@ -121,7 +162,8 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
       error: vi.fn(),
       navigate: vi.fn(),
       chatEvents: vi.fn(),
-      chatConnection: vi.fn()
+      chatConnection: vi.fn(),
+      modelsInvalidate: vi.fn()
     }
     const offState = bridge.onEngineStateChanged(listeners.state)
     bridge.onUpdateProgress(listeners.progress)
@@ -129,6 +171,7 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     bridge.onNavigateSettings(listeners.navigate)
     bridge.onChatEvents(listeners.chatEvents)
     bridge.onChatConnection(listeners.chatConnection)
+    bridge.onModelsInvalidate(listeners.modelsInvalidate)
 
     expect(subscriptions.map((item) => item.channel)).toEqual([
       'engine:stateChanged',
@@ -136,7 +179,8 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
       'app:error',
       'app:navigateSettings',
       'chat:events',
-      'chat:connection'
+      'chat:connection',
+      'models:invalidate'
     ])
 
     subscriptions[3]?.listener({ tab: 'about' })
@@ -152,6 +196,9 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     const connection: ChatConnectionState = { status: 'connected', reconnected: true }
     subscriptions[5]?.listener(connection)
     expect(listeners.chatConnection).toHaveBeenCalledWith(connection)
+
+    subscriptions[6]?.listener({})
+    expect(listeners.modelsInvalidate).toHaveBeenCalledTimes(1)
 
     offState()
     subscriptions[0]?.unsubscribe()

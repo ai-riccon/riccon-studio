@@ -26,6 +26,7 @@ import type {
  * 仅暴露契约方法，不暴露 ipcRenderer 原始能力；本模块不 import electron，
  * 通过注入 invoke/subscribe 实现（preload/index.ts 注入 ipcRenderer，测试注入 fake）。
  * 002 增量：workspaces 与 chat 命令通道，chat:events / chat:connection 事件。
+ * 003 增量：models:* 目录/凭证/OAuth 通道，chat:switchModel/switchAgent，models:invalidate 事件。
  */
 
 export type IpcInvoke = (channel: IpcInvokeChannel, payload?: unknown) => Promise<unknown>
@@ -110,6 +111,31 @@ export interface RicconBridge {
       input: BridgeRequest<'chat:pickAttachments'>
     ): BridgeResponse<'chat:pickAttachments'>
     getConnection(): BridgeResponse<'chat:getConnection'>
+    /** 003：会话内切换模型（返回更新后的 SessionView）。 */
+    switchModel(input: BridgeRequest<'chat:switchModel'>): BridgeResponse<'chat:switchModel'>
+    /** 003：会话内切换 Agent。 */
+    switchAgent(input: BridgeRequest<'chat:switchAgent'>): BridgeResponse<'chat:switchAgent'>
+  }
+  /** 003：模型目录、凭证与 OAuth（契约见 contracts/ipc-contract.md §模型目录）。 */
+  models: {
+    listProviders(): BridgeResponse<'models:listProviders'>
+    listModels(): BridgeResponse<'models:listModels'>
+    listAgents(): BridgeResponse<'models:listAgents'>
+    createCredential(
+      input: BridgeRequest<'models:createCredential'>
+    ): BridgeResponse<'models:createCredential'>
+    activateCredential(
+      input: BridgeRequest<'models:activateCredential'>
+    ): BridgeResponse<'models:activateCredential'>
+    removeCredential(
+      input: BridgeRequest<'models:removeCredential'>
+    ): BridgeResponse<'models:removeCredential'>
+    oauthConnect(input: BridgeRequest<'models:oauthConnect'>): BridgeResponse<'models:oauthConnect'>
+    oauthStatus(input: BridgeRequest<'models:oauthStatus'>): BridgeResponse<'models:oauthStatus'>
+    oauthComplete(
+      input: BridgeRequest<'models:oauthComplete'>
+    ): BridgeResponse<'models:oauthComplete'>
+    oauthCancel(input: BridgeRequest<'models:oauthCancel'>): BridgeResponse<'models:oauthCancel'>
   }
   onEngineStateChanged(listener: (state: EngineRuntimeState) => void): () => void
   onUpdateProgress(listener: (progress: UpdateProgress) => void): () => void
@@ -117,6 +143,8 @@ export interface RicconBridge {
   onNavigateSettings(listener: (payload: { tab: SettingsTab }) => void): () => void
   onChatEvents(listener: (batch: ChatEventBatch) => void): () => void
   onChatConnection(listener: (state: ChatConnectionState) => void): () => void
+  /** 003：引擎目录变更（provider/model/agent/credential.updated）。 */
+  onModelsInvalidate(listener: () => void): () => void
 }
 
 export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): RicconBridge {
@@ -174,7 +202,21 @@ export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): 
       listSavedPermissions: (input) => call('chat:listSavedPermissions', input),
       removeSavedPermission: (input) => call('chat:removeSavedPermission', input),
       pickAttachments: (input) => call('chat:pickAttachments', input),
-      getConnection: () => call('chat:getConnection')
+      getConnection: () => call('chat:getConnection'),
+      switchModel: (input) => call('chat:switchModel', input),
+      switchAgent: (input) => call('chat:switchAgent', input)
+    },
+    models: {
+      listProviders: () => call('models:listProviders'),
+      listModels: () => call('models:listModels'),
+      listAgents: () => call('models:listAgents'),
+      createCredential: (input) => call('models:createCredential', input),
+      activateCredential: (input) => call('models:activateCredential', input),
+      removeCredential: (input) => call('models:removeCredential', input),
+      oauthConnect: (input) => call('models:oauthConnect', input),
+      oauthStatus: (input) => call('models:oauthStatus', input),
+      oauthComplete: (input) => call('models:oauthComplete', input),
+      oauthCancel: (input) => call('models:oauthCancel', input)
     },
     onEngineStateChanged: (listener) =>
       subscribe('engine:stateChanged', (payload) => listener(payload as EngineRuntimeState)),
@@ -188,6 +230,7 @@ export function createRicconBridge(invoke: IpcInvoke, subscribe: IpcSubscribe): 
     onChatEvents: (listener) =>
       subscribe('chat:events', (payload) => listener(payload as ChatEventBatch)),
     onChatConnection: (listener) =>
-      subscribe('chat:connection', (payload) => listener(payload as ChatConnectionState))
+      subscribe('chat:connection', (payload) => listener(payload as ChatConnectionState)),
+    onModelsInvalidate: (listener) => subscribe('models:invalidate', () => listener())
   }
 }

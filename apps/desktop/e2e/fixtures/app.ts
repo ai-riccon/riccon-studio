@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import {
@@ -18,13 +18,108 @@ import {
 /**
  * E2E 隔离基座（testing-standards §4）：
  * - 每用例独立临时 userData（--user-data-dir）与独立 XDG_STATE_HOME（opencode service 注册隔离）
+ * - 每用例独立 XDG_DATA_HOME/XDG_CACHE_HOME/XDG_CONFIG_HOME（禁止读取开发者真实 opencode.db）
  * - 随机空闲端口经 RICCON_ENGINE_PORT 注入（产品 locate 读取并传 `serve --port`）
+ * - T048 冷启动稳定化：预置 models.dev 注册表 seed（`OPENCODE_MODELS_PATH` +
+ *   `OPENCODE_DISABLE_MODELS_FETCH=1`），消除每用例网络抓取造成的冷启动抖动；
+ *   seed 首次从 models.dev 官方 JSON 抓取后缓存于系统临时目录（仅供测试，不入库），
+ *   每次启动复制到本用例临时根，跨用例/跨轮次结果一致
  * - teardown：关闭应用 → 仅清理本临时 state 目录注册的引擎进程（禁止误杀用户自装 opencode）
  *   → 删除临时目录
  * - launchStartedAt：应用 spawn 前的起始时间戳（SC-001 计时口径）
  */
 
 const desktopRoot = path.resolve(__dirname, '../..')
+
+/**
+ * T048：models.dev 注册表 seed 缓存（系统临时目录，跨用例/轮次复用）。
+ * models.dev api.json 约 6.7MB；模型注册表解析在引擎侧约 10s（isolated 探测：
+ * seed 生效后 provider/integration 无网络可用）。缺少/过期时抓取官方源；
+ * 抓取失败则退回引擎默认网络抓取（测试仍可运行，批次报告登记该情况）。
+ */
+const modelsSeedDir = path.join(tmpdir(), 'riccon-e2e-models-seed')
+const modelsSeedPath = path.join(modelsSeedDir, 'models.json')
+const modelsSeedMetaPath = path.join(modelsSeedDir, 'meta.json')
+const MODELS_SEED_MIN_BYTES = 1_000_000
+const MODELS_SEED_TTL_MS = 7 * 24 * 60 * 60 * 1000
+
+let modelsSeedPromise: Promise<string | null> | null = null
+
+async function readModelsSeedMeta(): Promise<{ size: number; fetchedAt: number } | null> {
+  try {
+    const meta = JSON.parse(await readFile(modelsSeedMetaPath, 'utf8')) as {
+      size?: unknown
+      fetchedAt?: unknown
+    }
+    if (typeof meta.size !== 'number' || typeof meta.fetchedAt !== 'number') {
+      return null
+    }
+    return { size: meta.size, fetchedAt: meta.fetchedAt }
+  } catch {
+    return null
+  }
+}
+
+async function modelsSeedIsValid(): Promise<boolean> {
+  try {
+    const meta = await readModelsSeedMeta()
+    if (meta === null) {
+      return false
+    }
+    const info = await stat(modelsSeedPath)
+    return info.size === meta.size && info.size >= MODELS_SEED_MIN_BYTES
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 确保 models.dev seed 可用，返回 seed 文件路径；不可用时返回 null（回退网络）。
+ * 并发启动共享同一 Promise（workers=1 仍防御同进程重复解析）。
+ */
+export function ensureModelsSeed(): Promise<string | null> {
+  modelsSeedPromise ??= (async () => {
+    if (await modelsSeedIsValid()) {
+      const meta = await readModelsSeedMeta()
+      if (meta !== null && Date.now() - meta.fetchedAt < MODELS_SEED_TTL_MS) {
+        return modelsSeedPath
+      }
+    }
+    try {
+      await mkdir(modelsSeedDir, { recursive: true })
+      const response = await fetch('https://models.dev/api.json', {
+        signal: AbortSignal.timeout(30_000)
+      })
+      if (!response.ok) {
+        throw new Error(`models.dev HTTP ${response.status}`)
+      }
+      const text = await response.text()
+      const bytes = Buffer.byteLength(text, 'utf8')
+      if (bytes < MODELS_SEED_MIN_BYTES) {
+        throw new Error(`models.dev payload too small: ${bytes}`)
+      }
+      const tempPath = `${modelsSeedPath}.${process.pid}.tmp`
+      await writeFile(tempPath, text, 'utf8')
+      await rename(tempPath, modelsSeedPath)
+      await writeFile(
+        modelsSeedMetaPath,
+        JSON.stringify({ size: bytes, fetchedAt: Date.now(), source: 'https://models.dev/api.json' }),
+        'utf8'
+      )
+      return modelsSeedPath
+    } catch (error) {
+      // 过期但完整的旧 seed 仍优于无 seed（避免每用例网络抖动）
+      if (await modelsSeedIsValid()) {
+        return modelsSeedPath
+      }
+      console.warn(
+        `[e2e] models.dev seed unavailable, falling back to engine network fetch: ${String(error)}`
+      )
+      return null
+    }
+  })()
+  return modelsSeedPromise
+}
 
 /** Windows 临时目录/文件句柄释放存在延迟：清理失败时重试（T044）。 */
 export async function retryCleanup(
@@ -122,12 +217,43 @@ export interface LaunchAppOptions {
 export async function launchElectronApp(
   options: LaunchAppOptions
 ): Promise<ElectronApplication> {
+  // T047：隔离全部 XDG 目录（DATA/CACHE 曾缺失 → 引擎读取开发者真实 opencode.db，
+  // 设置页出现真实凭证 label（PII）并写入验收截图）。置于测试临时 userData 根内：
+  // - 跨同测试 relaunch 复用（会话/模型持久状态仍在隔离 DB 中）；
+  // - userDataDir fixture 的 retryCleanup（40×300ms 退避）统一清理（Windows 句柄 EBUSY）。
+  const xdgDataHome = path.join(options.userDataDir, 'xdg-data')
+  const xdgCacheHome = path.join(options.userDataDir, 'xdg-cache')
+  const xdgConfigHome = path.join(options.userDataDir, 'xdg-config')
+  await mkdir(xdgDataHome, { recursive: true })
+  await mkdir(xdgCacheHome, { recursive: true })
+  await mkdir(xdgConfigHome, { recursive: true })
+  // T048：预置 models.dev 注册表（引擎支持 OPENCODE_MODELS_PATH/OPENCODE_DISABLE_MODELS_FETCH，
+  // 二进制内 `models:{url,file,fetch}` 解析 env）。复制到本用例临时根后只读挂载，
+  // 关闭网络抓取 → 冷启动时序稳定；seed 不可用时回退引擎默认网络行为。
+  const modelsSeed = await ensureModelsSeed()
+  let modelsEnv: Record<string, string> = {}
+  if (modelsSeed !== null) {
+    try {
+      const seedTarget = path.join(options.userDataDir, 'models-seed.json')
+      await copyFile(modelsSeed, seedTarget)
+      modelsEnv = {
+        OPENCODE_MODELS_PATH: seedTarget,
+        OPENCODE_DISABLE_MODELS_FETCH: '1'
+      }
+    } catch (error) {
+      console.warn(`[e2e] models seed copy failed, falling back to network fetch: ${String(error)}`)
+    }
+  }
   const electronApp = await _electron.launch({
     args: ['.', `--user-data-dir=${options.userDataDir}`],
     cwd: desktopRoot,
     env: {
       ...process.env,
       XDG_STATE_HOME: options.stateDir,
+      XDG_DATA_HOME: xdgDataHome,
+      XDG_CACHE_HOME: xdgCacheHome,
+      XDG_CONFIG_HOME: xdgConfigHome,
+      ...modelsEnv,
       RICCON_ENGINE_PORT: String(options.enginePort),
       RICCON_E2E_LAUNCH_STARTED_AT: String(Date.now()),
       ELECTRON_ENABLE_LOGGING: '1',

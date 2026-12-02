@@ -337,3 +337,108 @@
 - 会话：builder 031d16fd 接续（R-SES-03）；批次幂等号 002-B10
 - 范围：mock provider 场景、1000 条长会话种子/E2E、002 E2E 全套整合、B9 UX 修复（右栏展开/长 system 折叠/横幅文案/滚动条）
 - 下一步：等待回调 → lead 独立核验（全 002 L5 + 截图）→ B11（全量收口）
+
+## 2026-12-02 10:02 state-rotation — state-log 轮换
+- 证据：原 `state-log.md` 334 行 >150；旧内容整体移入 `state-log-archive.md`；本文件重新计数。
+- 说明：归档中 `b10-dispatch` 原位于 `gate3-pass` 之后（历史编辑造成），按“只追加”原则未改写；v2.1.4 起由 `state-lint` 检查标题时间序。
+- 下一步：交付后证据/状态更正。
+
+## 2026-12-02 10:04 audit-correction — 002/001 Skill 证据更正（交付后）
+- 证据：`.sdd/features/002-workspace-chat-core/process-audit.md` + `process-audit-raw.txt`；`.sdd/features/001-desktop-shell/process-audit.md` + raw；`skill-runs/002` 与 `skill-runs/001` 更正段；002 的 9 份归档批次报告（B2–B9/B12）与 001 的 10 份批次报告追加更正段。
+- 结论：002 原记 B2–B9/B12 `Skill工具` 不成立（实际仅 B1/B10/B11/B13 共 4 次调用）；001 的 10 条 `degraded(Agent子代理宿主展开)` 为误标（实际 10 次 `Skill工具`）。实现/测试/L3/验收证据不变，002/001 已交付，不重开门③。
+- 下一步：文档批准状态回写 + state-lint 复核。
+
+## 2026-12-02 10:06 doc-status — 批准状态回写
+- 证据：`.specify/memory/constitution.md` 批准日期=2026-12-01（门①通过）；`.sdd/testing-standards.md` v1.2.0（门①/门②/B11 通过 + 用户 2026-12-02 批准）；`.sdd/requirements.md` 变更记录门①/门②通过。
+- 下一步：state-lint + 交付后收尾。
+
+## 2026-12-02 10:08 state-lint — 复核
+- 证据：`state-lint` 输出见 `.sdd/state/state-lint-2026-12-02.txt`。
+- 下一步：等待下一次特性的新会话（003/004/005）。
+
+## 2026-12-02 10:10 lesson — L015 落地
+- 证据：`.sdd/lessons.md` L015（Skill 执行证据必须由会话原始记录核验）；process-audit + v2.1.4 机检。
+- 下一步：新特性 003/004/005 按 v2.1.4 执行。
+
+## 2026-12-02 10:12 requirement-status — FR 来源/状态回写 + 001 编号冲突澄清
+- 证据：`.sdd/requirements.md` 回写 22 个全局 FR（001: FR-001~004/019/020；002: FR-005~013/018/030~035）来源/状态为已交付；001 spec/验收矩阵追加 spec-local FR-021/022 澄清；L016 入 lessons。
+- 规则：v2.1.5 G3 校验 spec FR 编号语义一致（spec-local 用 LOCAL-*）；门③回写 FR 来源/状态。
+- 下一步：state-lint 复核 → 新特性 003/004/005。
+
+## 2026-12-02 10:14 doc-lint — FR 状态机检通过
+- 证据：`.sdd/state/doc-lint-2026-12-02.txt`（PASS：001 6 + 002 16 = 22 全局 FR，0 fail/0 warn）；`process-audit.md` 附 doc-lint 段。
+- 规则：v2.1.6 doc-lint；G3/门③运行并留证。
+- 下一步：新特性 003/004/005 按 v2.1.6 执行。
+
+## 2026-12-02 11:14 state-lint — updated_at 修正后复核
+- 证据：`state-lint-2026-12-02.txt`（PASS）；current.json updated_at 同步到 11:14。
+- 下一步：新特性 003/004/005 按 v2.1.6 执行。
+
+## 2026-12-02 11:20 doc-lint FR/SC — SC 编号与定义复核通过
+- 证据：`.sdd/state/doc-lint-2026-12-02.txt`（PASS：22 FR + 14 SC，0 fail/0 warn）；001 spec-local SC-004~006 已标注，全局 SC-010 验收行已补；002 补 SC-006 定义。
+- 规则：v2.1.6 doc-lint 扩展 FR/SC；L017。
+- 下一步：新特性 003/004/005 按 v2.1.6 执行。
+
+## 2026-12-02 11:40 sc-nfr-status — SC/NFR 来源/状态回写 + doc-lint 扩展
+- 证据：requirements SC 25 行、NFR 12 行回写来源/状态（SC 14 已交付/11 规划；NFR 8 已交付/2 进行中/2 规划）；doc-lint PASS（22 FR/14 SC/11 NFR）；state-lint PASS。
+- 规则：v2.1.7（SC/NFR 列 + doc-lint SC/NFR 状态检查）。
+- 下一步：新特性 003/004/005 按 v2.1.7 执行。
+
+## 2026-12-02 12:18 feature-start — 003-model-and-usage 启动
+- 范围：FR-014 游客模型配置 + FR-015 会话级模型/Agent 切换 + FR-017 用量展示（SC-007）；用户确认三合一方案（AskUserQuestion），短名沿用门①批准 P1 拆分命名。
+- 状态：current.json active=003/clarify；skill-runs/003-model-and-usage.md 已建（8 列格式）；master 干净 @7f35ba8；启动检测全通过（constitution/测试标准/模板/机检工具齐备）。
+- 下一步：grilling 第 1 轮 → 需求/架构回写 → 门①。
+
+## 2026-12-02 13:03 batch-verify — B1 核验通过
+- 证据：独立重跑 `.sdd/state/verify-003-B1.log`（L0 PASS / L1 desktop 427/427 + shared 71/71 / L2 20 passed+1 skipped），与 builder 报告数字一致；tasks 仅 T001–T004 勾选；14 文件变更核对写入边界；会话空闲确认（ready/0 活动 Turn）。
+- 裁决：D1/D2/D4 接受（测试闭包与类型同步）；D3 有条件接受（T011 必须移除 CHAT_SWITCH_CHANNELS_PENDING_T011 allowlist，已写入 T011）；R3 → T007 补 MODEL_LIST_PAGE_SIZE=500；R4 → 修复 shared test:unit 接线（packages/shared/package.json，L1/L3 将覆盖 shared 测试）。
+- 基线更正：L1 总量由 427 变为 427+71（shared 接线后 workspaces 全量执行）。
+- 下一步：派发 B2（T005–T009，接续 builder 会话）。
+
+## 2026-12-02 13:16 batch-verify — B2 核验通过
+- 证据：独立重跑 `.sdd/state/verify-003-B2.log`（L0 PASS / L1 desktop 453/453 + shared 71/71 / L2 20 passed+1 skipped），与 builder 报告一致；tasks 仅 T005–T009 勾选；9 文件变更在写入边界内（无偏差）；会话空闲确认。
+- 事实更新：`integration.oauth.complete` 由引擎自动落凭证并默认激活（引擎内嵌文档 + SDK 签名证据）；客户端实现为完成后校验/激活、未落则 MODEL_OAUTH_FAILED 保留 attempt 可重试（sdk-facts 已补 B2 实测段）。
+- 下一步：派发 B3（T010–T014：models IPC 注册/chat 切换/事件映射/renderer 状态基座）。
+
+## 2026-12-02 13:27 batch-verify — B3 核验通过
+- 证据：独立重跑 `.sdd/state/verify-003-B3.log`（L0 PASS / L1 desktop 475/475 + shared 75/75 / L2 21 passed+1 skipped），与 builder 报告一致；tasks 仅 T010–T014 勾选；17 文件在写入边界内。
+- 裁决：D3 allowlist 已移除（PENDING_T011 无匹配，全量断言恢复）；脱敏断言覆盖 10 个 models:* 响应（不含 sk-test-/refresh-secret/access-secret/"value"）；3 处既有测试修改接受（增强/覆盖迁移）。
+- 下一步：派发 B4（US1：Provider/凭证/OAuth 向导/设置页签 + E2E 片段）。
+
+## 2026-12-02 13:42 batch-verify — B4 核验通过
+- 证据：独立重跑 `.sdd/state/verify-003-B4.log`（L0 PASS / L1 desktop 505/505 + shared 75/75 / L2 21+1s / build PASS / us8 E2E 1 passed 7.2s），与 builder 报告一致；tasks 仅 T015–T019 勾选；12 文件在写入边界内。
+- 裁决：E2E 首次真实覆盖 credential CRUD（openai key method，未触发降级，隔离 XDG+无害值+零回显断言）；B4 R3 关闭（window.open → 既有 setWindowOpenHandler → shell.openExternal，无需新通道）；R1/R2 交接 T020/T032 记录。
+- 下一步：派发 B5（US2：默认模型列表/持久化/无会话临时选择 + E2E 片段）。
+
+## 2026-12-02 14:06 batch-verify — B5 核验通过
+- 证据：独立重跑 `.sdd/state/verify-003-B5.log`（L0 PASS / L1 desktop 522/522 + shared 76/76 / L2 21+1s / build PASS / us8 E2E 4 passed 24.8s 含重启），与 builder 报告一致；tasks 仅 T020–T023 勾选；17 文件在边界内（D1–D4 已申报）。
+- 裁决：规格疑点「createSession 请求不变」与 FR-015 冲突 → 实现按 spec 增加可选 model，contracts/data-model 已回源（2f674f4）；D1 sanitizeSettingsPatch models 透传、D2 App 创建弹窗接线、D3 测试闭包、D4 扁平选择器均接受；E2E 重启持久化/临时不写回/失效回退提示均真实覆盖。
+- 下一步：派发 B6（US3：Composer 模型/Agent 切换/头部徽标/切换提示/失败路径）。
+
+## 2026-12-02 14:45 batch-verify — B6 核验通过 + 工具链升级
+- 证据：独立重跑 `.sdd/state/verify-003-B6.log`（L0 PASS / L1 desktop 542/542 + shared 76/76 / L2 21+1s / build PASS / us8 6 passed 43.1s），与 builder 报告一致；tasks 仅 T024–T028 勾选；13 文件在边界内（D1 ChatPane 最小接线已申报）。
+- 裁决：D1 接受（Composer toolbar 为可选 prop、002 行为不变）；无既有测试修改；切换失败回滚/生成中禁用/系统提示均真实覆盖。
+- 环境：宿主自动升级 spec-kit 1.4.5 → 1.4.6（`.qoder/skills`+`.specify` 同步），独立提交 3aa8e76；`.specify/extensions/.cache/` 加入 gitignore。
+- 下一步：派发 B7（US4：用量卡/消息级用量/快照校正 + E2E 片段）。
+
+## 2026-12-02 14:56 batch-verify — B7 核验通过
+- 证据：独立重跑 `.sdd/state/verify-003-B7.log`（L0 PASS / L1 desktop 553/553 + shared 77/77 / L2 21+1s / build PASS / us8 7 passed 1.2m），与 builder 报告一致；tasks 仅 T029–T031 勾选；12 文件在边界内。
+- 裁决：D1 App usage 传递接受；SessionView/消息 cost·tokens 快照映射（lead 授权）落地；用量卡事件优先+快照校正、USD 4 位、消息级无值不渲染；B7 R1 → T032 补真实重启后用量一致性断言。
+- 下一步：派发 B8（Polish：全场景 E2E/三档截图/性能测量/i18n/002 全量回归/quickstart 证据）。
+
+## 2026-12-02 15:15 batch-verify — B8 核验（flake 判定 → T037 修复）
+- 证据：lead 独立全量重跑 `.sdd/state/verify-003-B8.log`（L0 PASS / L1 553+77 / L2 21+1s / build PASS）；全量 E2E **28/29** —— us8 Polish 场景「中断生成」toBeVisible 30s 超时；失败快照（error-context）显示助手回复已完成、状态空闲、用量正常 → 瞬时断言时序缺陷（mock 响应过快错过按钮），非产品缺陷。
+- 判定：Polish isolated 复跑 **2/2 通过**（11.1s/10.9s，`.sdd/state/verify-003-B8-polish-rerun.log`）→ **flake**；按 R-TST-04 不静默放行 → 追加 **T037**（结果导向断言：等待助手回复 + 消息级用量 + 用量增长；中断 UI 覆盖保留 US3 hang 场景）。
+- 其他：B8 证据 performance.json（713/560/34ms）与验收矩阵/B8 报告（689/608/37ms）为两次测量，均达阈值，交 auditor 以 performance.json 为准；002 acceptance 截图被 002 us7 E2E 重写（副作用，最终还原）；003 acceptance 截图将由最终重跑生成后确认。
+- 下一步：派发 B9 修复批（T037）→ lead 复验（Polish×2 + us8 全场景 + 全量 E2E 一轮）→ converge。
+
+## 2026-12-02 15:25 复验 — B9 后全量 E2E 仍失败（根因：mock 队列串扰 → T038）
+- 证据：lead 复验 `.sdd/state/verify-003-B9.log`：Polish isolated 2/2 通过（12.4s/12.3s）；**全量 E2E 28/29** —— Polish 断言 `getByText('Polish 用量回复')` 60s 未出现；失败快照显示实际助手回复为前序场景文本「用量测试回复」、用量正常 → **共享 mock server 响应队列场景间串扰**（isolated 不复现），非产品缺陷。
+- 判定：B9 修复不彻底（未解决根因）；R-TST-04 判定为测试基建缺陷 → 追加 **T038**（Polish 前 `modelServer.reset()` 对齐队列 + 文本无关断言或 hang 可控 busy）；验证升级为 Polish×2 + us8 连续 2 轮 + 全量 E2E 1 轮。
+- 下一步：派发 B10（T038 根因修复）→ 复验 → converge。
+
+## 2026-12-02 15:39 batch-verify — B10 核验通过（实现收口）
+- 证据：lead 独立复验 `.sdd/state/verify-003-B10.log`（Polish isolated 2/2 11.9/11.8s；us8 全场景 8 passed 58.9s；全量 E2E **29 passed 3.6m**；FULL_EXIT=0）；T038 勾选（38/38）。
+- 裁决：根因修复有效（beforeEach reset + enqueue 前 reset + Polish 文本无关断言；中断覆盖保留 US3 hang 场景）；B8/B9 两次全量失败场景在连续运行中稳定通过。
+- 收口：工作区副作用已还原（002/003 acceptance 截图回到 git 基线）；实现阶段 B1–B10 全部核验通过；进入 converge（spec-auditor 新会话）。
+- 下一步：创建 auditor 会话（converge → E2E 验收 → 终局 L3/L4/L5 → process-audit/state-lint）；审计窗口内 lead 不提交。

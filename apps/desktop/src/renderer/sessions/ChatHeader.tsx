@@ -1,3 +1,4 @@
+import { zhCN } from '../i18n/zh-CN'
 import React, { useEffect, useRef, useState, type ReactNode } from 'react'
 
 /**
@@ -37,6 +38,10 @@ export interface ChatHeaderProps {
   busy: boolean
   /** 生成开始时间（busy=true 时传入；用于运行计时）。 */
   startedAt?: number | null
+  /** 003：当前模型/Agent 只读徽标（与 store 同源）。 */
+  modelLabel?: string
+  agentLabel?: string
+  switching?: boolean
   actions?: ReactNode
 }
 
@@ -62,6 +67,28 @@ export default function ChatHeader(props: ChatHeaderProps): React.JSX.Element {
         </span>
       </div>
       <div className="ric-chat-header__actions">
+        {props.modelLabel !== undefined || props.agentLabel !== undefined ? (
+          <span
+            className="ric-chat-header__badges"
+            data-testid="header-badges"
+            aria-busy={props.switching === true}
+          >
+            <span
+              className="ric-chat-header__badge ric-truncate"
+              data-testid="header-model"
+              title={`${zhCN.sessionControls.headerModel}${props.modelLabel ?? '—'}`}
+            >
+              {zhCN.sessionControls.headerModel}{props.modelLabel ?? '—'}
+            </span>
+            <span
+              className="ric-chat-header__badge ric-truncate"
+              data-testid="header-agent"
+              title={`${zhCN.sessionControls.headerAgent}${props.agentLabel ?? zhCN.sessionControls.defaultAgent}`}
+            >
+              {zhCN.sessionControls.headerAgent}{props.agentLabel ?? zhCN.sessionControls.defaultAgent}
+            </span>
+          </span>
+        ) : null}
         {props.busy ? (
           <span
             className="ric-chat-header__status ric-chat-header__status--busy"

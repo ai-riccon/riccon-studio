@@ -12,10 +12,12 @@ import {
   isRError,
   type AttachmentRef,
   type ChatEventBatch,
+  type ModelView,
   type PermissionDecision,
   type PermissionRequestView,
   type RError,
   type SessionView,
+  type SettingsTab,
   type WorkspaceStateView
 } from '@riccon/shared'
 import AppShell from './app-shell/AppShell'
@@ -31,6 +33,9 @@ import {
 } from './events/selectors'
 import SettingsDrawer from './settings/SettingsDrawer'
 import ChatPane from './sessions/ChatPane'
+import { zhCN } from './i18n/zh-CN'
+import { modelUnavailableGuidance } from './models/model-guidance'
+import { NoSessionModelPicker } from './sessions/Composer'
 import ConnectionBanner from './sessions/ConnectionBanner'
 import SessionSidebar from './sessions/SessionSidebar'
 import WorkspaceSwitcher from './sessions/WorkspaceSwitcher'
@@ -70,10 +75,15 @@ export default function App(): JSX.Element {
   const [error, setError] = useState<RError | null>(null)
   const [promptState, setPromptState] = useState<PromptState>(null)
   const [promptTitle, setPromptTitle] = useState('')
+  /** 003 US2：新建会话的临时模型选择（null = 跟随 settings 默认；不写回）。 */
+  const [createModel, setCreateModel] = useState<{ providerID: string; id: string } | null>(null)
+  const [createModelDefault, setCreateModelDefault] = useState<{
+    providerID: string
+    id: string
+  } | null>(null)
+  const [createModelOptions, setCreateModelOptions] = useState<ModelView[]>([])
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [settingsTab, setSettingsTab] = useState<'engine' | 'update' | 'privacy' | 'about'>(
-    'engine'
-  )
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('engine')
   /** 消息落盘/生成终态触发 chat:refresh 后 +1 → ChatPane 合并最新一页（工具名/终态补齐）。 */
   const [chatRefreshToken, setChatRefreshToken] = useState(0)
   const [composerAttachments, setComposerAttachments] = useState<AttachmentRef[]>([])
@@ -93,7 +103,13 @@ export default function App(): JSX.Element {
   const handleChatError = useCallback((caught: unknown) => {
     if (isRError(caught)) {
       setError(caught)
-      message.error(caught.message)
+      // 003 T042：无可用模型 → 引导「设置 → 模型」配置（可操作提示）
+      const guidance = modelUnavailableGuidance(caught)
+      if (guidance !== null) {
+        message.warning(guidance)
+      } else {
+        message.error(caught.message)
+      }
     }
   }, [])
 
@@ -388,6 +404,26 @@ export default function App(): JSX.Element {
   const openCreatePrompt = (): void => {
     setPromptState({ mode: 'create' })
     setPromptTitle('')
+    setCreateModel(null)
+    setCreateModelDefault(null)
+    setCreateModelOptions([])
+    // 003 US2：读取默认模型与可选模型（加载失败不阻断创建，main 仍注入默认模型）
+    void (async () => {
+      try {
+        const [settingsResult, modelsResult] = await Promise.all([
+          window.riccon.settings.get(),
+          window.riccon.models.listModels()
+        ])
+        if (!isRError(settingsResult)) {
+          setCreateModelDefault(settingsResult.models?.defaultModel ?? null)
+        }
+        if (!isRError(modelsResult)) {
+          setCreateModelOptions(modelsResult)
+        }
+      } catch {
+        // 选择器不可用：保持“跟随默认”
+      }
+    })()
   }
 
   const openRenamePrompt = (session: SessionView): void => {
@@ -403,8 +439,14 @@ export default function App(): JSX.Element {
       if (promptState.mode === 'create') {
         const session = await actions.createSession(api, {
           directory: workspacePath,
-          title: promptTitle
+          title: promptTitle,
+          ...(createModel !== null ? { model: createModel } : {})
         })
+        // 003 US2：默认模型失效回退提示（每次创建仅提示一次）
+        if (session.defaultModelFallback === true) {
+          void message.warning(zhCN.models.defaultFallbackHint)
+        }
+        setCreateModel(null)
         updateActiveSelection(workspacePath, session.id)
         setSearch('')
         setShowArchived(false)
@@ -600,6 +642,7 @@ export default function App(): JSX.Element {
             attachments={composerAttachments}
             workspacePath={workspacePath}
             sessionCount={sessions.length}
+            usage={activeSession !== null ? (chatState.sessionUsage[activeSession.id] ?? null) : null}
           />
         }
         chat={
@@ -647,6 +690,7 @@ export default function App(): JSX.Element {
         onCancel={() => {
           setPromptState(null)
           setPromptTitle('')
+          setCreateModel(null)
         }}
       >
         <Input
@@ -659,6 +703,26 @@ export default function App(): JSX.Element {
             void submitPrompt()
           }}
         />
+        {promptState?.mode === 'create' ? (
+          <div style={{ marginTop: 12 }}>
+            <NoSessionModelPicker
+              models={createModelOptions}
+              value={
+                createModel ??
+                (createModelDefault !== null &&
+                createModelOptions.some(
+                  (model) =>
+                    model.enabled &&
+                    model.providerID === createModelDefault.providerID &&
+                    model.id === createModelDefault.id
+                )
+                  ? createModelDefault
+                  : null)
+              }
+              onChange={setCreateModel}
+            />
+          </div>
+        ) : null}
       </Modal>
       <SettingsDrawer
         open={settingsOpen}

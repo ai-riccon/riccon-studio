@@ -51,6 +51,8 @@ export interface ChatEventBridgeOptions {
   getEngineState: () => EngineRuntimeState
   onBatch: (batch: ChatEventBatch) => void
   onConnection: (state: ChatConnectionState) => void
+  /** 003：模型目录失效（provider/model/agent/integration/credential.updated → models:invalidate）。 */
+  onModelsInvalidate?: () => void
   logger?: ChatEventLogger
   batchIntervalMs?: number
   batchMax?: number
@@ -92,7 +94,20 @@ const MAPPED_EVENT_TYPES: ReadonlySet<string> = new Set([
   'session.idle',
   'permission.asked',
   'permission.replied',
-  'session.message.content.updated'
+  'session.message.content.updated',
+  // 003
+  'session.usage.updated',
+  'session.model.selected',
+  'session.agent.selected'
+])
+
+/** 003：模型目录失效事件（无载荷轻量事件，渲染层据此重拉 models:*）。 */
+const MODELS_INVALIDATE_EVENT_TYPES: ReadonlySet<string> = new Set([
+  'provider.updated',
+  'model.updated',
+  'agent.updated',
+  'integration.updated',
+  'credential.updated'
 ])
 
 /** 已知但本特性不消费的引擎事件（静默忽略，不写诊断日志）。 */
@@ -101,7 +116,6 @@ const KNOWN_IGNORED_EVENT_TYPES: ReadonlySet<string> = new Set([
   'models-dev.refreshed',
   'location.shutdown',
   'session.viewed',
-  'session.usage.updated',
   'session.synthetic',
   'session.skill.activated',
   'session.shell.started',
@@ -122,8 +136,6 @@ const KNOWN_IGNORED_EVENT_TYPES: ReadonlySet<string> = new Set([
   'session.revert.staged',
   'session.revert.cleared',
   'session.revert.committed',
-  'session.agent.selected',
-  'session.model.selected',
   'session.moved',
   'session.metadata.updated',
   'session.permissions',
@@ -133,9 +145,6 @@ const KNOWN_IGNORED_EVENT_TYPES: ReadonlySet<string> = new Set([
   'session.inbox.enqueued',
   'session.inbox.cancelled',
   'session.inbox.delivery.changed',
-  'provider.updated',
-  'model.updated',
-  'agent.updated',
   'project.updated',
   'worktree.updated',
   'worktree.resolved',
@@ -172,9 +181,7 @@ const KNOWN_IGNORED_EVENT_TYPES: ReadonlySet<string> = new Set([
   'mcp.status.changed',
   'mcp.resources.changed',
   'experimental.mcp.event',
-  'credential.updated',
-  'credential.switched',
-  'integration.updated'
+  'credential.switched'
 ])
 
 function isKnownIgnoredType(type: string): boolean {
@@ -464,6 +471,14 @@ class EngineEventBridge implements ChatEventBridge {
         reason: 'invalid-payload',
         ...(envelope.sessionID !== undefined ? { sessionID: envelope.sessionID } : {})
       })
+      return
+    }
+    if (MODELS_INVALIDATE_EVENT_TYPES.has(envelope.type)) {
+      try {
+        this.options.onModelsInvalidate?.()
+      } catch {
+        // 广播失败不得中断订阅循环
+      }
       return
     }
     if (isKnownIgnoredType(envelope.type)) {
