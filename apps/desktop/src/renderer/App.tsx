@@ -44,11 +44,14 @@ import {
 import SettingsDrawer from './settings/SettingsDrawer'
 import ChatPane from './sessions/ChatPane'
 import { zhCN } from './i18n/zh-CN'
+import HomeView from './home/HomeView'
+import { sendHomePrompt } from './home/home-send'
 import { modelUnavailableGuidance } from './models/model-guidance'
 import { NoSessionModelPicker } from './sessions/Composer'
 import ConnectionBanner from './sessions/ConnectionBanner'
 import SessionSidebar from './sessions/SessionSidebar'
 import WorkspaceSwitcher from './sessions/WorkspaceSwitcher'
+import { useScratchSessions } from './sessions/useScratchSessions'
 import * as actions from './sessions/session-actions'
 import type { WorkspaceLoadResult, WorkspaceSessionApi } from './sessions/session-actions'
 
@@ -100,6 +103,14 @@ export default function App(): JSX.Element {
   const [chatRefreshToken, setChatRefreshToken] = useState(0)
   const [composerAttachments, setComposerAttachments] = useState<AttachmentRef[]>([])
   const refreshDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** 005：主页模型目录/默认模型（只读 chip 与「无启用模型」引导）。 */
+  const [homeModels, setHomeModels] = useState<ModelView[]>([])
+  const [homeDefaultModel, setHomeDefaultModel] = useState<{
+    providerID: string
+    id: string
+  } | null>(null)
+  const [homeModelsLoading, setHomeModelsLoading] = useState(false)
+  const [homeError, setHomeError] = useState<RError | null>(null)
 
   const workspacePath = workspaceState?.activeWorkspacePath ?? null
   const workspaceName =
@@ -108,8 +119,13 @@ export default function App(): JSX.Element {
       : (workspaceState?.workspaces.find((workspace) => workspace.path === workspacePath)?.name ??
         zhCN.scratch.label)
   const workspacePaths = workspaceState?.workspaces.map((workspace) => workspace.path) ?? []
+  const scratchPaths = workspaceState?.scratchWorkspaces.map((workspace) => workspace.path) ?? []
   const workspacePathsKey = workspacePaths.join('|')
   const engineReady = engineState?.status === 'ready'
+  /** 005：活动路径是否为真实目录（否则处于 scratch 模式：含 null 与临时空间）。 */
+  const activeIsRealWorkspace =
+    workspacePath !== null && workspacePaths.includes(workspacePath)
+  const scratchActive = !activeIsRealWorkspace
   const selectionRestoredRef = useRef(false)
   const workspacePathsRef = useRef<string[]>([])
   workspacePathsRef.current = workspacePaths
@@ -125,6 +141,34 @@ export default function App(): JSX.Element {
   const previewTarget = filePreviewState.target
   /** 本地（bundled）工作空间才展示「用系统应用打开」；外部模式由 main 拒绝。 */
   const localFileActions = engineState?.mode === 'bundled'
+
+  /** 005 T012：scratch 模式聚合全部临时会话（重启后侧栏「最近」；≤20 并行）。 */
+  const scratchSessionsState = useScratchSessions({
+    workspaces: workspaceState?.scratchWorkspaces ?? [],
+    active: engineReady === true && scratchActive
+  })
+  /**
+   * 005：scratch 模式下侧栏聚合全部临时会话；当前活动目录的 store 会话优先覆盖
+   * （主页首次发送后立即可见，无需等待聚合刷新）。
+   */
+  const realSessions = workspacePath !== null ? selectSessions(chatState, workspacePath) : []
+  const sessions = useMemo(() => {
+    if (!scratchActive) {
+      return realSessions
+    }
+    const byId = new Map<string, SessionView>()
+    for (const session of scratchSessionsState.sessions) {
+      byId.set(session.id, session)
+    }
+    for (const session of realSessions) {
+      byId.set(session.id, session)
+    }
+    return [...byId.values()].sort(
+      (a, b) =>
+        b.updatedAt - a.updatedAt ||
+        (a.directory < b.directory ? -1 : a.directory > b.directory ? 1 : 0)
+    )
+  }, [scratchActive, realSessions, scratchSessionsState.sessions])
 
   /** T022：复制文本（renderer Clipboard API；不经过 main）。 */
   const copyTextToClipboard = async (text: string): Promise<void> => {
@@ -380,23 +424,27 @@ export default function App(): JSX.Element {
   }, [workspacePath, search, showArchived, reloadSessions, engineReady])
 
   // 引擎首次就绪后恢复会话列表（005 FR-039(c)：不自动打开上次会话，activeSessionID 保持 null）
+  // 仅启动时执行一次：无活动工作空间也标记完成，避免首次 scratch/目录激活时误清空用户选择。
   useEffect(() => {
-    if (!engineReady || workspacePath === null || selectionRestoredRef.current) {
+    if (!engineReady || workspaceState === null || selectionRestoredRef.current) {
       return
     }
     selectionRestoredRef.current = true
+    if (workspacePath === null) {
+      setActiveSessionID(null)
+      return
+    }
     void (async () => {
       try {
         const sessions = await actions.listSessionsFiltered(api, workspacePath)
         store.mergeSessions(workspacePath, sessions)
-        setActiveSessionID(null)
         setError(null)
       } catch (caught) {
         selectionRestoredRef.current = false
         handleChatError(caught)
       }
     })()
-  }, [engineReady, workspacePath, api, store, handleChatError])
+  }, [engineReady, workspaceState, workspacePath, api, store, handleChatError])
 
   refreshRef.current = () => {
     if (workspacePath === null) {
@@ -476,6 +524,88 @@ export default function App(): JSX.Element {
     )
   }
 
+  // 005：主页模型目录/默认模型（只读 chip；models:invalidate 时重拉）
+  useEffect(() => {
+    if (!engineReady) {
+      return
+    }
+    let cancelled = false
+    const load = async (): Promise<void> => {
+      setHomeModelsLoading(true)
+      try {
+        const [settingsResult, modelsResult] = await Promise.all([
+          window.riccon.settings.get(),
+          window.riccon.models.listModels()
+        ])
+        if (cancelled) {
+          return
+        }
+        if (!isRError(settingsResult)) {
+          setHomeDefaultModel(settingsResult.models?.defaultModel ?? null)
+        }
+        if (!isRError(modelsResult)) {
+          setHomeModels(modelsResult)
+        }
+      } catch {
+        // 目录不可用：保持空列表（发送禁用 + 引导）
+      } finally {
+        if (!cancelled) {
+          setHomeModelsLoading(false)
+        }
+      }
+    }
+    void load()
+    const off = window.riccon.onModelsInvalidate(() => {
+      void load()
+    })
+    return () => {
+      cancelled = true
+      off()
+    }
+  }, [engineReady])
+
+  // 005 T012：主页发送编排（真实目录 → createSession+sendPrompt；否则 scratch）
+  const handleHomeSend = async (text: string): Promise<boolean> => {
+    setHomeError(null)
+    try {
+      const outcome = await sendHomePrompt(
+        {
+          createScratch: async () => await api.workspaces.createScratch(),
+          createSession: async (input) => await actions.createSession(api, input),
+          sendPrompt: async (input) => {
+            const result = await window.riccon.chat.sendPrompt(input)
+            if (isRError(result)) {
+              throw result
+            }
+            return result
+          }
+        },
+        {
+          text,
+          activeWorkspacePath: workspacePath,
+          realWorkspacePaths: workspacePaths,
+          scratchWorkspacePaths: scratchPaths
+        }
+      )
+      if (outcome.workspaceState !== null) {
+        setWorkspaceState(outcome.workspaceState)
+      }
+      updateActiveSelection(outcome.directory, outcome.session.id)
+      store.mergeSessions(outcome.directory, [outcome.session])
+      if (outcome.session.defaultModelFallback === true) {
+        void message.warning(zhCN.models.defaultFallbackHint)
+      }
+      await reloadSessions(outcome.directory, { search: '', archived: false })
+      return true
+    } catch (caught) {
+      if (isRError(caught)) {
+        setHomeError(caught)
+        handleChatError(caught)
+      }
+      return false
+    }
+  }
+
   const handleOpenWorkspace = async (): Promise<void> => {
     try {
       const result = await actions.openWorkspace(api)
@@ -512,14 +642,29 @@ export default function App(): JSX.Element {
   }
 
   const handleSelectSession = async (sessionID: string): Promise<void> => {
-    if (workspacePath === null) {
-      return
-    }
+    const target = sessions.find((session) => session.id === sessionID)
     try {
-      await actions.selectSession(api, workspacePath, sessionID)
-      updateActiveSelection(workspacePath, sessionID)
+      let path = workspacePath
+      // 005 T012：scratch 模式下选中聚合会话 → setActive(scratch) + setActiveSession + 打开
+      if (scratchActive && (path === null || (target !== undefined && target.directory !== path))) {
+        const targetPath = target?.directory ?? path
+        if (targetPath === null) {
+          return
+        }
+        const state = await api.workspaces.setActive({ path: targetPath })
+        if (isRError(state)) {
+          throw state
+        }
+        setWorkspaceState(state)
+        path = targetPath
+      }
+      if (path === null) {
+        return
+      }
+      await actions.selectSession(api, path, sessionID)
+      updateActiveSelection(path, sessionID)
       // 切换会话时补齐该空间待处理权限（快照 counts 与卡片条目保持一致）
-      void refreshWorkspacePermissions([workspacePath])
+      void refreshWorkspacePermissions([path])
     } catch (caught) {
       handleChatError(caught)
     }
@@ -681,7 +826,6 @@ export default function App(): JSX.Element {
     }
   }
 
-  const sessions = workspacePath !== null ? selectSessions(chatState, workspacePath) : []
   const activeSession =
     activeSessionID === null ? null : (sessions.find((session) => session.id === activeSessionID) ?? null)
   const busy =
@@ -714,7 +858,9 @@ export default function App(): JSX.Element {
         activeSessionID={activeSessionID}
         search={search}
         showArchived={showArchived}
-        loading={sessionsLoading}
+        loading={
+          sessionsLoading || (scratchActive && scratchSessionsState.status === 'loading')
+        }
         disabled={workspacePath === null || engineState?.status !== 'ready'}
         permissionCountBySession={permissionCountBySession}
         onSearchChange={setSearch}
@@ -765,6 +911,7 @@ export default function App(): JSX.Element {
           session: activeSession !== null ? actions.sessionTitle(activeSession) : null
         }}
         sessionStatus={activeSession !== null ? { status: activeSession.status } : null}
+        isHome={activeSession === null}
         workspaceCard={workspaceCard}
         sidePanelView={sidePanelView}
         onToggleFiles={() => {
@@ -837,7 +984,7 @@ export default function App(): JSX.Element {
                 onAttachmentsChange={setComposerAttachments}
               />
             </div>
-          ) : chatState.connection.status !== 'connected' ? (
+          ) : (
             <div className="ric-chat-stack">
               <ConnectionBanner
                 connection={chatState.connection}
@@ -846,8 +993,23 @@ export default function App(): JSX.Element {
                   void restart()
                 }}
               />
+              {engineReady ? (
+                <HomeView
+                  engineReady={engineReady}
+                  models={homeModels}
+                  modelsLoading={homeModelsLoading}
+                  defaultModel={homeDefaultModel}
+                  attachmentsEnabled={activeIsRealWorkspace}
+                  error={homeError}
+                  onSend={handleHomeSend}
+                  onOpenModelSettings={() => {
+                    setSettingsTab('models')
+                    setSettingsOpen(true)
+                  }}
+                />
+              ) : null}
             </div>
-          ) : undefined
+          )
         }
       />
       <Modal

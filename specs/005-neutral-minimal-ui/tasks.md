@@ -54,10 +54,10 @@
 
 **Independent Test**: 清空用户数据启动 → 主页/建议卡/发送 → 会话出现在侧栏 → 重启仍主页
 
-- [ ] T011 [US1] 实现主页视图：`apps/desktop/src/renderer/home/HomeView.tsx`（问候/副标题/四卡/居中 Composer；点击填标题并 focus，不发送）＋单测 `apps/desktop/src/renderer/home/__tests__/home-view.test.tsx`
-- [ ] T012 [US1] 主页发送编排：`apps/desktop/src/renderer/App.tsx`（有真实目录 → `createSession` → `sendPrompt`；否则 `workspaces.createScratch()` → `createSession` → `sendPrompt`；失败保留草稿；会话出现在侧栏）；单测 `apps/desktop/src/renderer/home/__tests__/home-send.test.tsx`
-- [ ] T013 [US1] 主页 Composer 状态：`apps/desktop/src/renderer/home/HomeView.tsx` + `sessions/Composer.tsx`（引擎未就绪禁用；无启用模型禁用发送 + 「设置 → 模型」引导；无工作空间附件禁用，有真实目录可用；模型 chip 只读）＋测试
-- [ ] T014 [US1] 主页/scratch E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US1 段（启动主页/建议卡/发送建会话/重启仍主页）＋截图 `.sdd/features/005-neutral-minimal-ui/acceptance/screenshots/home-1280.png`；仅跑 `--grep "US1"`
+- [X] T011 [US1] 实现主页视图：`apps/desktop/src/renderer/home/HomeView.tsx`（问候/副标题/四卡/居中 Composer；点击填标题并 focus，不发送）＋单测 `apps/desktop/src/renderer/home/__tests__/home-view.test.tsx`
+- [X] T012 [US1] 主页发送编排：`apps/desktop/src/renderer/App.tsx`（有真实目录 → `createSession` → `sendPrompt`；否则 `workspaces.createScratch()` → `createSession` → `sendPrompt`；失败保留草稿；会话出现在侧栏）；单测 `apps/desktop/src/renderer/home/__tests__/home-send.test.tsx`
+- [X] T013 [US1] 主页 Composer 状态：`apps/desktop/src/renderer/home/HomeView.tsx` + `sessions/Composer.tsx`（引擎未就绪禁用；无启用模型禁用发送 + 「设置 → 模型」引导；无工作空间附件禁用，有真实目录可用；模型 chip 只读）＋测试
+- [X] T014 [US1] 主页/scratch E2E：`apps/desktop/e2e/neutral-ui.spec.ts` US1 段（启动主页/建议卡/发送建会话/重启仍主页）＋截图 `.sdd/features/005-neutral-minimal-ui/acceptance/screenshots/home-1280.png`；仅跑 `--grep "US1"`
 
 **Checkpoint**: US1 可独立演示（主页与一步开始）
 
@@ -69,7 +69,7 @@
 
 **Independent Test**: 1280×800 逐组件对照 A 截图；状态胶囊/权限卡/工具卡/Composer 一致；对比度 AA
 
-- [ ] T015 [US2] AppShell 壳层样式：`apps/desktop/src/renderer/styles.css`（顶栏/侧栏/品牌/底部引擎与设置/工作空间卡；顶部移除品牌/设置）＋更新 `app-shell/__tests__/app-shell.test.ts`
+- [X] T015 [US2] AppShell 壳层样式：`apps/desktop/src/renderer/styles.css`（顶栏/侧栏/品牌/底部引擎与设置/工作空间卡；顶部移除品牌/设置）＋更新 `app-shell/__tests__/app-shell.test.ts`
 - [ ] T016 [US2] 会话侧栏样式：`apps/desktop/src/renderer/sessions/SessionSidebar.tsx`/`SessionItem.tsx`（分组/选中 pill/运行脉冲/待审批角标/行高 33）＋更新 `sessions/__tests__/visual.test.tsx` 与组件测试
 - [ ] T017 [US2] 消息/权限/工具/空态样式：`sessions/MessageItem.tsx`、`permissions/PermissionCard.tsx`、`sessions/parts/*`、`sessions/EmptyState.tsx`（扁平 assistant/用户气泡/14 圆角卡/状态 chip）＋测试更新
 - [ ] T018 [US2] Composer 单停止与工具排：`apps/desktop/src/renderer/sessions/Composer.tsx`（busy 仅 stop、排队/插话保留、Enter 逻辑不变、单行工具排、圆角 24）＋测试 `sessions/__tests__/composer.test.tsx` 与 visual 更新

@@ -220,6 +220,11 @@ export const zhCN = {
     subtitle: '从建议卡开始，或直接输入你的问题；发送后自动创建会话。',
     composerPlaceholder: '给 Agent 发送消息…',
     suggestionHint: '点击建议卡填入标题，不会自动发送',
+    engineNotReady: '引擎尚未就绪，请稍候…',
+    attachmentsAfterFirst: '发送第一条消息后可用附件',
+    modelDefaultFallback: '引擎默认模型',
+    noModel: '无可用模型',
+    openModelSettings: '打开设置 → 模型',
     suggestions: {
       'explain-code': {
         title: '解释这个代码库',

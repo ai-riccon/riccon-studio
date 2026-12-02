@@ -73,7 +73,16 @@ function makeApi(options: { state?: WorkspaceStateView; sessionsByDirectory?: (d
         ...state,
         activeWorkspacePath: input.path
       })),
-      setActiveSession: vi.fn(async () => ({ ok: true }))
+      setActiveSession: vi.fn(async () => ({ ok: true })),
+      createScratch: vi.fn(async () => ({
+        state,
+        workspace: {
+          path: 'D:/userdata/scratch/2026-12-02/3f0c1e4a-0000-4000-8000-000000000001',
+          scratchId: '3f0c1e4a-0000-4000-8000-000000000001',
+          createdAt: '2026-12-02T00:00:00.000Z',
+          lastOpenedAt: '2026-12-02T00:00:00.000Z'
+        }
+      }))
     },
     chat: {
       listSessions: vi.fn(

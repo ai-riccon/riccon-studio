@@ -59,6 +59,15 @@ export interface ComposerProps {
   onStop(): void
   /** 003：工具栏模型/Agent 选择器（有会话时由 ChatPane 注入）。 */
   toolbar?: ReactNode
+  /** 005：受控草稿（缺省内部状态；主页建议卡填标题用）。 */
+  value?: string
+  onChange?(value: string): void
+  /** 005：递增令牌 >0 时聚焦输入框（建议卡点击后）。 */
+  focusToken?: number
+  /** 005：非 null 时禁用附件并以原生 tooltip 提示原因（主页无工作空间）。 */
+  attachmentsDisabledReason?: string | null
+  /** 005：false 时禁用发送（如无启用模型）；缺省 true。 */
+  canSend?: boolean
 }
 
 /** 003 T022：无会话/新建会话的模型选择（临时选择仅本次创建，不写回默认设置）。 */
@@ -137,12 +146,22 @@ export function NoSessionModelPicker(props: NoSessionModelPickerProps): React.JS
 }
 
 export default function Composer(props: ComposerProps): React.JSX.Element {
-  const [draft, setDraft] = useState('')
+  const [internalDraft, setInternalDraft] = useState('')
   const [sending, setSending] = useState(false)
   const composingRef = useRef(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
 
   const disabled = props.disabled === true
+  const controlled = props.value !== undefined
+  const draft = props.value ?? internalDraft
+  const setDraft = (next: string): void => {
+    if (controlled) {
+      props.onChange?.(next)
+    } else {
+      setInternalDraft(next)
+    }
+  }
+  const canSend = props.canSend !== false
 
   useEffect(() => {
     if (draft.length === 0) {
@@ -150,9 +169,17 @@ export default function Composer(props: ComposerProps): React.JSX.Element {
     }
   }, [draft])
 
+  // 005：建议卡点击后聚焦输入框（不自动发送）
+  useEffect(() => {
+    if (props.focusToken !== undefined && props.focusToken > 0) {
+      const element = textareaRef.current as unknown as { focus?: () => void } | null
+      element?.focus?.()
+    }
+  }, [props.focusToken])
+
   const submit = async (): Promise<void> => {
     const text = draft.trim()
-    if (disabled || sending || text.length === 0) {
+    if (disabled || !canSend || sending || text.length === 0) {
       return
     }
     setSending(true)
@@ -179,13 +206,29 @@ export default function Composer(props: ComposerProps): React.JSX.Element {
         </div>
       ) : null}
 
-      <AttachmentPicker
-        attachments={props.attachments}
-        disabled={disabled}
-        picking={props.picking === true}
-        onPick={props.onPickAttachments}
-        onRemove={props.onRemoveAttachment}
-      />
+      {props.attachmentsDisabledReason !== null &&
+      props.attachmentsDisabledReason !== undefined ? (
+        <span
+          className="ric-composer__attachments-blocked"
+          title={props.attachmentsDisabledReason}
+        >
+          <AttachmentPicker
+            attachments={props.attachments}
+            disabled
+            picking={false}
+            onPick={props.onPickAttachments}
+            onRemove={props.onRemoveAttachment}
+          />
+        </span>
+      ) : (
+        <AttachmentPicker
+          attachments={props.attachments}
+          disabled={disabled}
+          picking={props.picking === true}
+          onPick={props.onPickAttachments}
+          onRemove={props.onRemoveAttachment}
+        />
+      )}
 
       <textarea
         ref={textareaRef}
@@ -259,6 +302,7 @@ export default function Composer(props: ComposerProps): React.JSX.Element {
           {props.busy ? (
             <Button
               className="ric-composer__stop"
+              data-testid="composer-stop"
               shape="circle"
               danger
               icon={<StopOutlined />}
@@ -268,11 +312,12 @@ export default function Composer(props: ComposerProps): React.JSX.Element {
           ) : null}
           <Button
             className="ric-composer__send"
+            data-testid="composer-send"
             shape="circle"
             type="primary"
             icon={<SendOutlined />}
             aria-label="发送消息"
-            disabled={disabled || sending || draft.trim().length === 0}
+            disabled={disabled || !canSend || sending || draft.trim().length === 0}
             loading={sending}
             onClick={() => {
               void submit()

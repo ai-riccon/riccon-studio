@@ -1,5 +1,6 @@
 import {
   isRError,
+  type CreateScratchWorkspaceResult,
   type CreateSessionResult,
   type RError,
   type SessionPageView,
@@ -26,6 +27,8 @@ export interface WorkspaceSessionApi {
       workspacePath: string
       sessionID: string | null
     }): Promise<{ ok: boolean } | RError>
+    /** 005：创建临时工作空间（主页无目录发送）。 */
+    createScratch(): Promise<CreateScratchWorkspaceResult | RError>
   }
   chat: {
     listSessions(input: {

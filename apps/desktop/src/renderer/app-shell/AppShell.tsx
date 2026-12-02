@@ -44,6 +44,8 @@ export interface AppShellProps {
   breadcrumb?: WorkbenchBreadcrumb
   /** 005 T008：顶栏会话状态胶囊（无活动会话时省略）。 */
   sessionStatus?: WorkbenchSessionStatus | null
+  /** 005 T015：主页默认上下文 40 轨（UI contract §2；可手动展开）。 */
+  isHome?: boolean
   /** 004：右栏视图（缺省 context；由装配层控制）。 */
   sidePanelView?: SidePanelView
   /** 004：右栏「工作区文件」内容（FilePanel）。 */
@@ -155,12 +157,16 @@ function FilesPlaceholder(): React.JSX.Element {
 }
 
 export default function AppShell(props: AppShellProps): React.JSX.Element {
+  const isHome = props.isHome === true
   const [sidebarOpen, setSidebarOpen] = useState(() => initialPanelOpen('sidebarOpen'))
-  const [contextOpen, setContextOpen] = useState(() => initialPanelOpen('contextOpen'))
+  const [contextOpen, setContextOpen] = useState(
+    () => !isHome && initialPanelOpen('contextOpen')
+  )
   const sidebarManualRef = useRef(false)
   const contextManualRef = useRef(false)
 
   // 响应式（FR-035）：跨断点自动折叠/展开；用户手动切换后在当前会话内记忆（不跨重启）
+  // 005 T015：主页默认上下文 40 轨（FR-037(f)），手动展开仍生效
   useEffect(() => {
     const g = globalThis as {
       matchMedia?: (query: string) => {
@@ -181,7 +187,7 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
         setSidebarOpen(layout.sidebarOpen)
       }
       if (!contextManualRef.current) {
-        setContextOpen(layout.contextOpen)
+        setContextOpen(isHome ? false : layout.contextOpen)
       }
     }
     for (const query of queries) {
@@ -193,7 +199,7 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
         query.removeEventListener?.('change', update)
       }
     }
-  }, [])
+  }, [isHome])
 
   const engine = describeEngine(props.engineState, props.engineLoading === true)
   const sidePanelView: SidePanelView = props.sidePanelView ?? 'context'

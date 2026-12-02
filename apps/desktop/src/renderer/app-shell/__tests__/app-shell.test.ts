@@ -257,6 +257,12 @@ describe('AppShell — 005 skeleton (T008)', () => {
     // 无面包屑数据时显示占位文案
     expect(plain).toContain('工作空间')
   })
+
+  it('defaults the context panel to the 40px rail on the home view (UI contract §2)', () => {
+    const html = render({ isHome: true })
+    expect(html).toContain('data-testid="context-rail-toggle"')
+    expect(html).toMatch(/class="ric-context" data-open="false"/)
+  })
 })
 
 describe('styles.css — layout contract', () => {
@@ -281,5 +287,12 @@ describe('styles.css — layout contract', () => {
     expect(stylesCss).toContain('.ric-sidebar__engine')
     expect(stylesCss).toContain('.ric-session-pill')
     expect(stylesCss).toContain('.ric-topbar__breadcrumb')
+    // 005 T015：52px 顶栏/发丝线、移除顶栏品牌与副标题残留、主页样式
+    expect(stylesCss).toContain('height: var(--ric-topbar-height)')
+    expect(stylesCss).toContain('border-bottom: 1px solid var(--ric-divider)')
+    expect(stylesCss).not.toContain('.ric-topbar__brand')
+    expect(stylesCss).not.toContain('.ric-brand__subtitle')
+    expect(stylesCss).toContain('.ric-home__suggestion')
+    expect(stylesCss).toContain('border-radius: var(--ric-radius-composer)')
   })
 })

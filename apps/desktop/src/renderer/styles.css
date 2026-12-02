@@ -32,7 +32,7 @@ body {
   background: var(--ric-canvas);
 }
 
-/* 顶栏 */
+/* 顶栏（005 T015：52px / 白底 / 发丝线；仅面包屑 + 状态胶囊 + 面板开关） */
 .ric-topbar {
   display: flex;
   align-items: center;
@@ -41,25 +41,13 @@ body {
   height: var(--ric-topbar-height);
   padding: 0 var(--ric-space-4);
   background: var(--ric-topbar);
-  border-bottom: 1px solid var(--ric-border);
-}
-
-.ric-topbar__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--ric-space-2);
-  min-width: 0;
+  border-bottom: 1px solid var(--ric-divider);
 }
 
 .ric-brand {
-  font-size: var(--ric-font-size-title);
+  font-size: var(--ric-font-size-body);
   font-weight: 600;
-  white-space: nowrap;
-}
-
-.ric-brand__subtitle {
-  font-size: var(--ric-font-size-meta);
-  color: var(--ric-text-secondary);
+  color: var(--ric-text);
   white-space: nowrap;
 }
 
@@ -130,8 +118,16 @@ body {
   background: var(--ric-warning);
 }
 
-.ric-sidebar__header .ric-brand {
-  font-size: var(--ric-font-size-body);
+.ric-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ric-space-2);
+  padding: var(--ric-space-3) var(--ric-space-4) var(--ric-space-2);
+}
+
+.ric-sidebar__workspace-card {
+  padding: 0 var(--ric-space-1);
 }
 
 .ric-sidebar__footer {
@@ -139,7 +135,7 @@ body {
   flex-direction: column;
   gap: var(--ric-space-2);
   padding: var(--ric-space-2) var(--ric-space-3) var(--ric-space-3);
-  border-top: 1px solid var(--ric-border);
+  border-top: 1px solid var(--ric-divider);
 }
 
 .ric-sidebar__engine {
@@ -223,7 +219,7 @@ body {
   width: var(--ric-sidebar-width);
   min-width: var(--ric-sidebar-width-min);
   background: var(--ric-sidebar);
-  border-right: 1px solid var(--ric-border);
+  border-right: 1px solid var(--ric-divider);
   transition: width var(--ric-motion), min-width var(--ric-motion);
 }
 
@@ -2369,4 +2365,131 @@ body {
   color: var(--ric-text-muted);
   font-size: var(--ric-font-size-meta);
   word-break: break-all;
+}
+
+/* ------------------------------------------------------------------ */
+/* 005 T011/T015：主页（ChatGPT 式问候/建议卡/居中 Composer）           */
+/* ------------------------------------------------------------------ */
+.ric-home {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--ric-space-8) var(--ric-space-6);
+  background: var(--ric-canvas);
+}
+
+.ric-home__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ric-space-2);
+  width: 100%;
+  max-width: var(--ric-content-max-width);
+}
+
+.ric-home__greeting {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ric-text);
+  text-align: center;
+}
+
+.ric-home__subtitle {
+  margin: 0 0 var(--ric-space-3);
+  font-size: var(--ric-font-size-body);
+  color: var(--ric-text-secondary);
+  text-align: center;
+}
+
+.ric-home__suggestions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ric-space-3);
+  width: 100%;
+}
+
+.ric-home__suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ric-space-1);
+  padding: var(--ric-space-3) var(--ric-space-4);
+  border: 1px solid var(--ric-border);
+  border-radius: var(--ric-radius-card);
+  background: var(--ric-surface);
+  color: var(--ric-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ric-motion), border-color var(--ric-motion);
+}
+
+.ric-home__suggestion:hover {
+  background: var(--ric-hover);
+  border-color: var(--ric-border-strong);
+}
+
+.ric-home__suggestion-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ric-radius-control);
+  background: var(--ric-glyph-bg);
+  color: var(--ric-glyph-fg);
+  font-size: 13px;
+}
+
+.ric-home__suggestion-title {
+  font-size: var(--ric-font-size-body);
+  font-weight: 600;
+}
+
+.ric-home__suggestion-description {
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+}
+
+.ric-home__composer {
+  width: 100%;
+  margin-top: var(--ric-space-2);
+}
+
+.ric-home__composer .ric-composer {
+  margin: 0;
+  border-radius: var(--ric-radius-composer);
+  box-shadow: var(--ric-shadow-composer);
+}
+
+.ric-home__model-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  font-size: var(--ric-font-size-meta);
+  white-space: nowrap;
+}
+
+.ric-home__notice {
+  display: flex;
+  align-items: center;
+  gap: var(--ric-space-2);
+  width: 100%;
+  margin-top: var(--ric-space-2);
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+}
+
+.ric-home__notice--warning {
+  color: var(--ric-warning-text);
+}
+
+.ric-composer__attachments-blocked {
+  display: contents;
 }
