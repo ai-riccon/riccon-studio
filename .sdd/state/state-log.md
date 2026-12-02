@@ -128,3 +128,9 @@
 - D2 已恢复：3 处全通道断言移除排除并覆盖 createScratch；`.sdd` 事实源/spec/plan/data-model/contracts 零修改。
 - 新风险：D1 scratch 目录缺失清理归 T028；D3 ChatHeader 组件暂留待 T020；D4 顶栏计时接线归 T015/T017；D5 运行期工作空间选中仍沿用 002。
 - 下一步：派发 B3（T011–T015，幂等号 005-B3）。
+
+## 2026-12-03 00:32 implement-dispatch — B3 派发（接续 builder 会话）
+- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B3`；开工 HEAD `694717e`。
+- 范围：T011–T015（HomeView/主页发送/Composer 状态/neutral-ui US1 E2E/壳层样式）。
+- 验证：L0 + L1 全量（基线 884）+ E2E neutral-ui US1 + us7 定向；构建先行；不跑全套。
+- 下一步：等待回调 → lead 核验（L1/E2E/勾选/范围/PII 截图）→ B4。
