@@ -1,0 +1,13 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 e2e\neutral-ui.spec.ts:224:1 › US1：启动回主页/建议卡填标题/发送创建临时会话/重启仍主页 (4.8s)
+  ok 2 e2e\neutral-ui.spec.ts:544:1 › US4：临时空间聚合/切换器标题/移除重建/重启/真实目录分离 (11.2s)
+
+  2 passed (16.5s)
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\us7-ui-ux.spec.ts:194:1 › US7：三档截图/关键状态/键盘焦点/Esc/对比度 (22.3s)
+
+  1 passed (22.8s)

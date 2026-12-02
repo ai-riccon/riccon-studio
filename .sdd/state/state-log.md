@@ -172,3 +172,10 @@
 - 范围：T026–T030（切换器 scratch 分组/侧栏 scratch 模式/生命周期/ US4 E2E/ IPC 兼容边界）。
 - 验证：L0 + L1 全量（基线 904）+ L2 ipc-contract+workspace-session + E2E neutral-ui US1|US4 + us7 定向；构建先行。
 - 下一步：等待回调 → lead 核验（scratch 聚合/移除重建/重启/PII/L1/L2/E2E）→ B7。
+
+## 2026-12-03 01:47 verify — B6 核验通过
+- 证据：B6 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B6.md`；commit `07db9a7` + `13c9090`。
+- Lead 独立复跑：L0 PASS；L1 **923/923**（desktop 836 + shared 87）；L2 **13/13**；E2E neutral-ui US1|US4 **2/2** + us7 **1/1**（日志 `.sdd/state/verify-005-B6*.log`）。
+- 截图：scratch-recent-1280 1280×800，无 PII；目视侧栏最近聚合/切换器临时空间标题/上下文展开正确；002 截图已 restore。
+- 修正：B3「复用活动 scratch」偏差已按 FR-040(a) 改为「一会话一独立 scratch」；新增 D8 遗留同目录多会话风险；无显式回主页入口（产品决策，005 未定义）。
+- 下一步：派发 B7（T031–T035；幂等号 005-B7）。
