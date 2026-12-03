@@ -2,7 +2,8 @@
 
 - 批次幂等号：006-B2-20261203
 - 执行会话：builder 会话（MCP 派发；委派源会话 9fb89c0d-7a37-48c3-b3f9-9b230a73210c）
-- 分支：006-ux-debt-polish ｜ 起始 HEAD：802b304 ｜ 结束 HEAD：aa905e2（产品+测试+证据+tasks 提交；本报告与 skill-runs 紧随其后单独提交）
+- 分支：006-ux-debt-polish ｜ 起始 HEAD：802b304 ｜ 结束 HEAD：aa905e2（产品+测试+证据+tasks 提交）→ 6044f4f（本报告与 skill-runs 台账提交）
+- 并发说明：批次期间 lead 提交 d3a3f60（B2 派发台账：.sdd/state/current.json、state-log.md）；builder 提交叠加其上（aa905e2^ = d3a3f60），未代提交他人改动
 - 本批任务子集：T003, T006, T007, T008, T009（与 tasks.md 勾选一一对应：是；全部 9 任务已勾选）
 - [X] 跳过语义确认：是（本批外任务未触碰：是）
 
