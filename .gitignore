@@ -14,3 +14,5 @@ playwright-report/
 apps/desktop/resources/engine/**
 !apps/desktop/resources/engine/.gitkeep
 !apps/desktop/resources/engine/NOTICE-opencode.md
+# upgrade 备份目录（回滚用，不入库）
+.sdd/.sdd-agents-backups/
