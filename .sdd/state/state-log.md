@@ -87,3 +87,8 @@
 - 事实源：`.sdd/requirements.md` 变更记录新增 006 行（待批）；设计决策 `.sdd/features/006-ux-debt-polish/design-decisions.md`；skill-runs `006-ux-debt-polish.md` 建档（grilling 入账）。
 - 状态：active=006（phase=gate1，branch=006-ux-debt-polish）；gate3/delivery 清空（005 留痕于 state-log）；baseline 暂留 005 终局数字并标注开工后重建（R-LEAD-06）。
 - 下一步：用户门①评审；通过后回写 requirements 门①状态并运行 `/speckit-specify`。
+
+## 2026-12-03 16:12 gate1-pass — 006 门①通过
+- 用户批准（2026-12-03 16:12，user）；requirements 变更记录 006 行「待批→门①通过（2026-12-03）」。
+- 状态：phase=plan-pipeline；下一步 `/speckit-specify` 新建 `specs/006-ux-debt-polish`。
+- 分支 `006-ux-debt-polish`（基于 master 387b650+state-only）；门①提交 7e1f5bf / cabcfcb。

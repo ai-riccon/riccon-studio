@@ -6,9 +6,9 @@
     "id": "006-ux-debt-polish",
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
-    "phase": "gate1",
-    "gate": "grilling 收敛（Q1–Q4 用户全部按推荐 16:03）；门①材料已提交（待用户批准）",
-    "next": "等待用户门①批准；通过后回写 requirements 门①状态，创建 specs/006-ux-debt-polish 并运行 /speckit-specify（LOCAL-DEBT-*）→ G1 clarify"
+    "phase": "plan-pipeline",
+    "gate": "门①通过（2026-12-03，user）；requirements 变更记录已回写",
+    "next": "运行 /speckit-specify 新建 specs/006-ux-debt-polish（输入 design-decisions + 003/004 ux-review；LOCAL-DEBT-*）→ G1 /speckit-clarify"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
