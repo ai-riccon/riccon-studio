@@ -105,3 +105,9 @@
 - 门禁时间链：gate3 17:47:00 ≤ merge b4b91cb 17:50:34 ≤ push 17:52:21（remote private，push_authorized_by=user）。
 - 状态：phase=delivered；head=b4b91cb（最后非 state；其后仅 `.sdd`）；sessions 空；risk_watch 收敛（003/004 backlog → 006 收债结果）。
 - 下一步：最终 HEAD 四机检（state-lint 必须 0 WARN）→ 输出 `final-state-*.txt` → 交付完成。
+
+## 2026-12-03 18:05 final-state — 006 最终状态机检与推送收尾
+- 最终四机检（HEAD 5a367dd）：state-lint **0/0**、doc-lint **0/0**（6/41/20/21）、repo-audit **0F/2W**（私有 PII 已知）、skill-audit **0F/0W/11P**；输出 `converge-evidence/final-state-*.txt` + 索引 `final-state-machine-checks.md`。
+- 推送收尾：`9cd66b4..69714a3`（17:53:18，用户授权）；`pushed_at` 更新为 17:53:18；head=b4b91cb（最后非 state；其后仅 `.sdd`）。
+- **006-ux-debt-polish 交付完成**：Converged R1、0 追加；L3 986/987、L4 PASS、L5 53/53；门③通过；merge b4b91cb；远端 origin/master 69714a3。
+- 残余：私有仓库 PII/邮箱 2 WARN（公开前脱敏/改写历史）；O1 已澄清关闭；无活跃特性。

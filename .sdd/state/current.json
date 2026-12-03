@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T17:53:00+08:00",
+  "updated_at": "2026-12-03T17:54:00+08:00",
   "active": {
     "kind": "feature",
     "id": "006-ux-debt-polish",
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
     "phase": "delivered",
-    "gate": "门③通过（2026-12-03T17:47:00+08:00，user）；合并 b4b91cb（17:50:34，--no-ff）；已推送 origin/master 9cd66b4（17:52:21，用户授权）",
+    "gate": "门③通过（2026-12-03T17:47:00+08:00，user）；合并 b4b91cb（17:50:34，--no-ff）；已推送 origin/master 69714a3（17:53:18，用户授权；含交付证据与最终四机检输出）",
     "next": "无活跃特性；006 已交付并同步；后续 backlog/新需求按入口 A 新会话（R-SES-02）"
   },
   "head": "b4b91cb",
@@ -32,7 +32,7 @@
     "name": "origin",
     "url": "https://github.com/ai-riccon/riccon-studio.git",
     "visibility": "private",
-    "pushed_at": "2026-12-03T17:52:21+08:00",
+    "pushed_at": "2026-12-03T17:53:18+08:00",
     "push_authorized_by": "user"
   },
   "sessions": [],
