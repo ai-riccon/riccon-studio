@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T17:25:00+08:00",
+  "updated_at": "2026-12-03T17:30:00+08:00",
   "active": {
     "kind": "feature",
     "id": "006-ux-debt-polish",
@@ -8,7 +8,7 @@
     "branch": "006-ux-debt-polish",
     "phase": "implement",
     "gate": "门②通过；G3 0C/0H；基线 951/951；B1 核验通过（独立重跑 L1 958/958、L2 296/296、L0 PASS；HEAD 62e9878）",
-    "next": "接续同一 builder 会话派发 B2（T003/T006–T009，幂等号 006-B2-20261203；E2E 定向 us8/file-panel + 验收截图）"
+    "next": "等待 builder B2 回调（同会话 64f75ae7；幂等号 006-B2-20261203）；返回后独立核验（E2E 定向数字/截图/证据）→ converge 派发 auditor"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
@@ -37,8 +37,8 @@
       "feature": "006-ux-debt-polish",
       "phase": "implement",
       "batches": 2,
-      "status": "idle",
-      "last_batch": "B1"
+      "status": "running",
+      "last_batch": "B2"
     }
   ],
   "decisions": [

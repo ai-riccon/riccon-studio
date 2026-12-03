@@ -137,3 +137,8 @@
 - 独立重跑：typecheck+lint PASS；**L1 958/958**（shared 87 + desktop 871/93 文件；基线 951 + 新增 7）；**L2 闭包 296/296**（32 文件）。
 - skill-runs：builder 行 dispatch_path=MCP / skill_invoked=yes / 通道 Skill工具；行时间修正（tasks 16:58、analyze 17:00）以保持非降序（builder 实际 17:02）。
 - 下一步：接续同一会话派发 B2（T003/T006–T009）。
+
+## 2026-12-03 17:30 dispatch-b2 — 006 B2 已派发（接续）
+- 同一 builder 会话 `64f75ae7`（R-SES-03：同特性同阶段、会话 idle、无压缩信号）；幂等号 006-B2-20261203；起始 HEAD 802b304。
+- 简报：T003/T006/T007/T008/T009；L0+L1 全量+L2 闭包+**定向 E2E {us8-models-usage, file-panel}**；验收截图/证据落 `.sdd/features/006-ux-debt-polish/acceptance/`；禁 L3/全套 E2E。
+- 台账：sessions builder/running/B2；下一步等待回调并独立核验。
