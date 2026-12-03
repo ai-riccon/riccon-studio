@@ -76,3 +76,11 @@
 - 简报：T061（L5 标题）、T062（E2E 断言同步 + 定向执行）、T063（L4/L6 防回归）、T064（迭代截图）；先修正 B13 报告 sessionId/skill 时间。
 - 预算：L0+L1 全量；E2E 定向 7 spec；截图入 acceptance/iteration；不跑全套/L3。
 - 下一步：等待回调 → 核验 → 委派 auditor converge。
+
+## 2026-12-03 13:40 batch-verify — B14 核验通过（R-VER-01）
+- 证据：B14 报告；提交 `43dc2ce`（B13 报告更正）、`8489474`（T061–T064 实现+测试+截图+tasks 勾选）、`78d52f0`（报告/skill-runs）；tasks 64/64。
+- 独立复跑：L0 PASS；L1 **949/949**（desktop 862 + shared 87），与报告一致；B13 报告 sessionId/时间已更正。
+- 机检：skill-audit B14 PASS（cbee29af JSONL 04:40:04Z）；state-lint PASS。
+- E2E：builder 定向 40/40（3.4m，7 spec）；仓库无原始日志 → 终局 L5 由 auditor 复跑落盘；迭代截图 7 张 + manifest（1920 例外、预算内）。
+- 遗留：24 张 003/004 E2E 副作用截图未跟踪（删除需用户批准；auditor 不得提交）；B14 2 次操作未授权（R-MCP-03）已记录。
+- 下一步：新开 auditor 会话（converge → 终局 L3/L4/L5 → process-audit）。

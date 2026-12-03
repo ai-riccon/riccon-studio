@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T13:32:00+08:00",
+  "updated_at": "2026-12-03T13:40:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "master",
-    "phase": "implement（005 UX backlog 迭代）",
-    "gate": "门②通过；G3 analyze 0 CRITICAL/0 HIGH（迭代 11 需求全覆盖）",
-    "next": "等待 builder B14（session cbee29af）回调 → R-VER-01 核验（L0+L1、定向 E2E、截图/PII、报告修正）→ 委派 auditor converge"
+    "phase": "converge（005 UX backlog 迭代）",
+    "gate": "门②通过；G3 0C/0H；B13/B14 核验通过（L1 949/949；E2E 定向 40/40）",
+    "next": "派发 auditor 新会话：converge + 终局 L3/L4/L5 + E2E 全套 + process-audit（最终产品/测试 HEAD 78d52f0）"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
@@ -43,7 +43,7 @@
       "feature": "005-neutral-minimal-ui",
       "phase": "implement",
       "batches": 2,
-      "status": "running",
+      "status": "idle",
       "last_batch": "B14"
     }
   ],
@@ -137,6 +137,12 @@
       "gate": "门②",
       "type": "user",
       "text": "门②通过（2026-12-03）：批准迭代 spec（Story 6/LOCAL-UI）、plan（10/10 PASS、测试预算）与 ux-backlog checklist 20/20；进入 tasks→G3→实现"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "B14",
+      "type": "machine",
+      "text": "B14 两次「操作未获得授权」（12:54/12:55，R-MCP-03）：疑似清理未跟踪截图被拒；批次仍完成，无产品影响；清理待用户批准"
     }
   ],
   "risk_watch": [
@@ -159,7 +165,7 @@
     "005 迭代：L2 chip 文案「Riccon Agent · 默认」保持只读（FR-039(e)）",
     "005 迭代：L4/L6 用户裁决不修（002 列表语义与断点外手动状态；不再重开）",
     "005 迭代残留：zhCN.models.sectionHint 仍为 003 时期「模型列表与默认模型在后续提供」旧文案（T060 范围仅标题），待后续清理",
-    "005 B13 报告两处记录待 B14 修正：执行会话 sessionId 误写为 lead 会话、skill 调用时间「约 12:18」（实际 12:25:55，见 cbee29af JSONL）"
+    "B14 遗留：E2E 定向 40/40 仅有报告/会话记录，仓库无原始日志（终局 L5 由 auditor 落盘）；24 张 003/004 副作用截图未跟踪待用户批准清理（auditor 不得提交）；2 次操作未授权（R-MCP-03）无产品影响"
   ],
   "evidence": {
     "screenshot_width_exceptions": [
