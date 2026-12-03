@@ -111,3 +111,10 @@
 - 推送收尾：`9cd66b4..69714a3`（17:53:18，用户授权）；`pushed_at` 更新为 17:53:18；head=b4b91cb（最后非 state；其后仅 `.sdd`）。
 - **006-ux-debt-polish 交付完成**：Converged R1、0 追加；L3 986/987、L4 PASS、L5 53/53；门③通过；merge b4b91cb；远端 origin/master 69714a3。
 - 残余：私有仓库 PII/邮箱 2 WARN（公开前脱敏/改写历史）；O1 已澄清关闭；无活跃特性。
+
+## 2026-12-04 00:13 resume-inspection — 续跑盘点与状态纠偏
+- 盘点：master=origin/master=**98c31ab**（工作树干净、+0/-0）；无活跃特性（006 phase=delivered，tasks 9/9 [X]）；sessions/batches 空；批次已归档 archive/006-ux-debt-polish。
+- 观察到 006 交付后流程维护提交（git 可观测事实）：2430368 模板同步 / e47d368 PII 残余接受 / 38faf24 机检入库 / 17f5b81 通用包接入 / b5eed7a merge 流程优化 / 268c3fa 工具迁 .sdd/tools/ / 5cf0ad7 visibility 实测 public + 重写后 SHA 映射 / 98c31ab sdd-agents v3.1.2 升级（00:10:28 推送，reflog 实证）。
+- 纠偏（R-STA-02 以磁盘为准）：current.json head 6e643c5→98c31ab（最近核验 HEAD；baseline.head 896dc8c 不动）；remote.pushed_at 17:53:18→2026-12-04T00:10:28+08:00；active.next 更新为等待用户方向。
+- sdd-agents v3.1.2 已就位（.sdd/.sdd-agents.json；工具在 .sdd/tools/）；spec-kit 1.4.7 未变。
+- 下一步：等待用户给出 backlog/新需求/bug 方向（入口 A/B 新会话）。
