@@ -10,14 +10,14 @@
     "gate": "门③通过（2026-12-03T17:47:00+08:00，user）；合并 b4b91cb（17:50:34，--no-ff）；已推送 origin/master 69714a3（17:53:18，用户授权；含交付证据与最终四机检输出）",
     "next": "无活跃特性；006 已交付并同步；后续 backlog/新需求按入口 A 新会话（R-SES-02）"
   },
-  "head": "b4b91cb",
+  "head": "6e643c5",
   "speckit_version": "1.4.7",
   "baseline": {
     "tier": "L3+L4+L5（终局）",
     "passed": 986,
     "total": 987,
     "at": "2026-12-03T17:41:00+08:00",
-    "head": "a93b8db",
+    "head": "896dc8c",
     "note": "L3 typecheck+lint + unit 960（shared 87 + desktop 873）+ integration 26+1s = 986/987（1 既有 skip）；L4 build PASS（7.13s）+ 首窗 447ms/引擎就绪 898ms；L5 全套 53/53（13 spec，5.0m）；产品/测试 HEAD eed719b，执行 HEAD a93b8db（其后仅 .sdd/规格文档）。"
   },
   "gate3": {
@@ -26,18 +26,20 @@
   },
   "delivery": {
     "merged_at": "2026-12-03T17:50:34+08:00",
-    "merge_commit": "b4b91cb"
+    "merge_commit": "6e643c5"
   },
   "remote": {
     "name": "origin",
     "url": "https://github.com/ai-riccon/riccon-studio.git",
-    "visibility": "private",
+    "visibility": "public",
     "pushed_at": "2026-12-03T17:53:18+08:00",
     "push_authorized_by": "user",
     "pii_residual": {
       "acknowledged_by": "user",
       "acknowledged_at": "2026-12-03T20:39:20+08:00",
-      "plan_before_public": "公开前脱敏 23 个受跟踪文本中的 home 路径/用户名，并改写历史提交 author email（历史重写/force-push 须用户另行明确批准）"
+      "plan_before_public": "已于 2026-12-03 执行：全历史脱敏 25 个证据文件（用户名→<user>）+ 改写 369 提交 author/committer 为 GitHub noreply；产品代码逐字节未变",
+      "status": "remediated",
+      "remediated_at": "2026-12-03T14:13:09.540Z"
     }
   },
   "sessions": [],
@@ -169,5 +171,15 @@
         "approved_at": "2026-12-03T11:05:00+08:00"
       }
     ]
+  },
+  "history_rewrite": {
+    "at": "2026-12-03T14:13:09.541Z",
+    "reason": "远端实测为 public 而声明 private，真实邮箱与 home 路径已公开暴露",
+    "scope": "369 提交 author/committer email → noreply；25 个 .sdd 证据文件脱敏",
+    "old_tip": "350e7f0",
+    "new_tip": "268c3fa",
+    "backup_mirror": "D:/Development/riccon-studio-pre-rewrite-20261203-215359.git",
+    "product_tree_diff": 0,
+    "commits_preserved": 369
   }
 }
