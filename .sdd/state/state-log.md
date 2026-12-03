@@ -144,3 +144,8 @@
 - 用户批准迭代 spec/plan/checklist（ux-backlog 20/20；requirements 16/16）；范围 M1/L1/L2/L3/L5，L4/L6 不修。
 - 下一步：Skill `/speckit-tasks`（迭代任务 T056+）→ G3 `/speckit-analyze` → 派发 builder。
 
+## 2026-12-03 13:10 tasks-done — 迭代任务生成（T056–T064，B13/B14）
+- Skill `/speckit-tasks`：保留 T001–T055；新增 Phase 13（US6）T056–T064；追溯表增 FR-036(c)/037(h)/038(b)/039(a)(e)(f) 与 LOCAL-UI-001..006；B13=T056–T060、B14=T061–T064。
+- E2E 预算：仅定向集合，不预置全量/两轮；T062 依赖 T056–T061。
+- 下一步：Skill `/speckit-analyze`（G3）→ 派发 B13。
+

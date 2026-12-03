@@ -158,6 +158,8 @@
 | `SettingsModalState.open/activeTab` | T031 | T031 |
 | `PreviewStatusMeta.language/encoding/eol/readOnly` | T021 | T021 |
 
+> 迭代（T056–T064）不新增/修改 data-model 字段；`HomeSuggestion`/`SettingsModalState`/`WorkbenchLayout` 结构不变（data-model §7）。
+
 ## Requirement Traceability
 
 | Requirement | Tasks |
@@ -174,6 +176,16 @@
 | SC-022 | T011/T012/T013/T014/T026/T027/T028/T029/T038 |
 | NFR-013 | T003/T036 |
 | NFR-014 | T004/T022/T024/T037 |
+| FR-036(c)（迭代） | T057/T062 |
+| FR-037(h)（迭代） | T061/T062 |
+| FR-038(b)（迭代） | T059/T060/T062 |
+| FR-039(a)(e)(f)（迭代） | T056/T058/T062 |
+| LOCAL-UI-001 | T056/T062/T064 |
+| LOCAL-UI-002 | T057/T062 |
+| LOCAL-UI-003 | T058/T062 |
+| LOCAL-UI-004 | T059/T060/T062 |
+| LOCAL-UI-005 | T061/T062 |
+| LOCAL-UI-006 | T063 |
 
 ## Batch Plan（每批 ≤5，MCP/子代理均适用）
 
@@ -187,12 +199,15 @@
 | B6 | T026–T030 | US4 scratch UI/边界 + US5 起步 |
 | B7 | T031–T035 | US5 设置模态/Provider/入口/E2E |
 | B8 | T036–T040 + T043 | Polish：a11y/响应式/性能/PII/L4 + 菜单设置项 |
+| B13 | T056–T060 | US6 视觉/文案实现（M1/L1/L2/L3） |
+| B14 | T061–T064 | US6 L5 标题 + E2E/防回归/迭代截图 |
 
 ## Dependencies & Execution Order
 
 - Setup（T001–T005）→ Foundational（T006–T010）：类型/契约先于服务；主题/布局先于壳层。
 - US1（T011–T014）依赖 T008–T010；US2（T015–T020）依赖 T008/T003；US3（T021–T025）依赖 T004/T008/T021；US4（T026–T030）依赖 T006/T009/T015/T016；US5（T031–T035）依赖 T008/T009。
 - Polish（T036–T040 + T043）依赖全部用户故事。
+- US6（T056–T064）依赖既有全部任务（交付后迭代）；T056–T061 可并行（不同文件），T062 依赖 T056–T061，T063 依赖 T056–T061，T064 依赖 T062。
 - 每批结束 L1 全量 + L2 闭包；E2E 仅受影响 spec；**全套 E2E 仅 converge 终局一次**。
 
 ## Notes
@@ -240,3 +255,21 @@
 - [X] T053 更新 `e2e/us3-update-privacy.spec.ts` 设置导航适配 005 模态：`openSettings`/T036 使用 `getByRole('tab')`/`aria-selected` 已不存在（SettingsDrawer→Modal 左导航按钮），改为 `[data-testid="settings-nav"]` 按钮点击 + `aria-current="page"` 断言；保留「关于」菜单入口与「打开日志目录」等既有断言（非削弱）per FR-038(b)/FR-041(e) (contradicts)。文件：`apps/desktop/e2e/us3-update-privacy.spec.ts`；验证：该 spec 全量重跑通过（含未运行的 3 个用例）
 - [X] T054 更新 `e2e/us4-permissions.spec.ts` 设置导航适配 005 模态：`openPermissionsSettings` 的 `getByRole('tab', {name:'权限规则'})` 与关闭后 `tab hidden` 断言改为模态导航按钮（`settings-nav` + aria-current）与模态关闭断言；保留三决策/跨会话跨空间角标/规则撤销重问全部行为断言（非削弱）per FR-038(b)/FR-041(e) (contradicts)。文件：`apps/desktop/e2e/us4-permissions.spec.ts`；验证：该 spec 全量重跑通过（含未运行用例）
 - [X] T055 稳定 `neutral-ui.spec.ts` US3 的 1248 断点溢出断言（flake）：全套运行中在侧栏 264→48 的 160ms 宽度过渡未结束时测得 `scrollWidth 1257`（稳态 1248；单跑 2/2 通过）。修复：断言前等待布局过渡结束（如轮询 `.ric-sidebar` 宽度稳定 48 或 `document.getAnimations()` 结束），保留「稳态 `scrollWidth ≤ innerWidth+1`、会话 ≥640」断言（非削弱）；如产品决定去除 rail 过渡须另行评审。文件：`apps/desktop/e2e/neutral-ui.spec.ts`（必要时 styles.css）；验证：neutral-ui 全套连续 2 轮通过；flake 登记由 lead 写入 `.sdd/testing-standards.md`（审计不改）per NFR-014/R-TST-04 (partial)
+
+---
+
+## Phase 13: User Story 6 - 原型保真补齐（UX backlog 迭代）(Priority: P2)
+
+**Goal**: 按 2026-12-03 裁决补齐 M1（建议卡布局）、L1（顶栏胶囊顺序）、L2（Composer 提示/chip）、L3（设置导航图标/版本 footer/标题）、L5（「工作区文件」标题）；L4/L6 不修并保留防回归断言。
+
+**Independent Test**: 1280×800 主页/会话/设置 + 1920×1080 四栏 + 1280/960 预览与覆盖层；逐项对照 `ux-review.md` M1/L1/L2/L3/L5 与 plan 迭代落点；截图入 `.sdd/features/005-neutral-minimal-ui/acceptance/iteration/`。
+
+- [ ] T056 [P] [US6] M1 建议卡网格布局：`apps/desktop/src/renderer/styles.css` 将 `.ric-home__suggestion` 改为两列 grid（icon 30×30 跨两行、gap 11、padding 14×15、文本列 title/description），保持 DOM 与点击行为；更新 `apps/desktop/src/renderer/home/__tests__/home-view.test.tsx` 结构断言（非削弱）per FR-039(a)/LOCAL-UI-001
+- [ ] T057 [P] [US6] L1 顶栏顺序：`apps/desktop/src/renderer/app-shell/WorkbenchTopbar.tsx` 将 `session-status-pill` 移入 `ric-topbar__left`（面包屑后），`ric-topbar__actions` 仅保留面板开关/展开按钮；同步 `styles.css`；更新 `apps/desktop/src/renderer/app-shell/__tests__/app-shell.test.ts` DOM 顺序断言（非削弱）per FR-036(c)/LOCAL-UI-002
+- [ ] T058 [P] [US6] L2 Composer：`apps/desktop/src/renderer/sessions/Composer.tsx` 将提示移至输入卡下方（composer-wrap 内、卡外居中），`styles.css` 调整；`apps/desktop/src/renderer/home/HomeView.tsx` 模型 chip 固定只读文案「Riccon Agent · 默认」；`apps/desktop/src/renderer/i18n/zh-CN.ts` 文案；更新 `composer.test.tsx`/`home-view.test.tsx`（非削弱）per FR-039(e)(f)/LOCAL-UI-003
+- [ ] T059 [P] [US6] L3 设置导航：`apps/desktop/src/renderer/settings/SettingsModal.tsx` NAV_ITEMS 增线性图标（engine=ControlOutlined、update=SyncOutlined、models=ThunderboltOutlined、privacy=SafetyCertificateOutlined、permissions=KeyOutlined、about=InfoCircleOutlined；装饰性 `aria-hidden`），nav 底部 `Riccon Studio v<appVersion>`（`app:getInfo`，失败隐藏）；`styles.css` 与设置测试更新（非削弱）per FR-038(b)/LOCAL-UI-004
+- [ ] T060 [P] [US6] L3 模型页标题：`apps/desktop/src/renderer/models/ModelsSection.tsx` 区块标题改「模型」、`ModelList` 列表标题改「可用模型」；`i18n/zh-CN.ts` 文案；更新模型/设置测试（非削弱）；不新增「查看模型」入口 per FR-038(b)/LOCAL-UI-004
+- [ ] T061 [P] [US6] L5 文件面板标题：`apps/desktop/src/renderer/app-shell/AppShell.tsx` 覆盖层 header、常驻列 title 与对应 aria-label 统一使用 `zhCN.layout.fileTree`（值改「工作区文件」）；顶栏开关动作文案保留「切换文件树」；更新 `home/__tests__/suggestions.test.ts` 期望与 app-shell 测试（非削弱）per FR-037(h)/LOCAL-UI-005
+- [ ] T062 [US6] E2E 断言同步（定向）：`apps/desktop/e2e/neutral-ui.spec.ts`（M1 computed style ≤1px、L1 pill 顺序、L2 hint/chip、L3 图标/footer/标题、L5 标题）、`us8-models-usage.spec.ts`、`us1-shell-engine.spec.ts`、`file-panel.spec.ts`、`us3-update-privacy.spec.ts`、`us4-permissions.spec.ts` 的必要选择器/文案；批次报告声明非削弱；仅定向执行，不跑全套 per plan §测试与 E2E 预算
+- [ ] T063 [US6] L4/L6 防回归：在 `neutral-ui.spec.ts`/相关组件测试断言会话行不出现新增时间/状态文案、1024 非预览聊天 440 与 T050 无叠压行为保持（LOCAL-UI-006）；不做行为变更
+- [ ] T064 [US6] 迭代截图与证据：1280×800 主页/会话/设置、1920×1080 四栏、1280/960 预览与覆盖层 → `.sdd/features/005-neutral-minimal-ui/acceptance/iteration/`；校验尺寸/PII（非用户目录、无 home/邮箱）；1920 例外沿用既有记录
