@@ -1,0 +1,71 @@
+# 过程证据审计（skill-audit）
+
+- 项目：`D:\Development\riccon-studio`
+- 特性：`005-neutral-minimal-ui`
+- 会话目录：`~\.qoder-cn\projects\D--Development-riccon-studio`
+- 匹配模式：**one-to-one-nearest**（一行一调用；重复匹配 0）｜batch=-
+- 结论：**PASS**（FAIL 0 / WARN 0 / PASS 47 / WAIVED 2 / UNVERIFIED 0）
+- Waiver：`D:\Development\riccon-studio\.sdd\state\waivers\005-neutral-minimal-ui.json`（声明 1 条，命中 2）
+
+## skill-runs 逐行
+| 时间 | 角色 | skill | 声明通道 | 匹配调用 | 判定 | 说明 |
+|---|---|---|---|---|---|---|
+| 2026-12-02 23:48 | lead | speckit-specify | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:47:24.847Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:49 | lead | speckit-clarify | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:48:54.791Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:52 | lead | speckit-plan | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:49:50.243Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:53 | lead | speckit-checklist | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:52:43.385Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:57 | lead | speckit-tasks | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:56:27.325Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:58 | lead | speckit-analyze | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:57:40.872Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 00:05 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:05:03.466Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 00:13 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:14:13.865Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 00:29 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:30:03.936Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 00:47 | builder | speckit-implement | Skill工具 | - | WAIVED | 用户书面豁免（user 2026-12-03T08:54:00+08:00）：B4 批次未真实调用 Skill 工具（R-SKL-01 历史虚报）；用户 2026-12-03 书面豁免，允许以事故记录+披露继续门③，不等于认可虚报，后续批次不得再犯 |
+| 2026-12-03 01:00 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:03:04.999Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 01:28 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:32:19.964Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 02:05 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:46:23.163Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 02:22 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T18:22:15.066Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 02:40 | auditor | speckit-converge | Skill工具 | 6e4f9985-c10e-50f0-ac22-7d4a92068dcf.jsonl@2026-12-02T18:40:52.833Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 02:54 | builder | speckit-implement | Skill工具 | 7c928204-d55d-5c99-abb5-982d7f7b19d8.jsonl@2026-12-02T18:54:45.481Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 03:09 | auditor | speckit-converge | Skill工具 | 6e4f9985-c10e-50f0-ac22-7d4a92068dcf.jsonl@2026-12-02T19:09:50.400Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 03:24 | builder | speckit-implement | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-02T19:24:30.783Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 03:50 | auditor | speckit-converge | Skill工具 | 6e4f9985-c10e-50f0-ac22-7d4a92068dcf.jsonl@2026-12-02T19:50:31.331Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 08:05 | builder | speckit-implement | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-03T00:05:15.896Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 08:16 | auditor | speckit-converge | Skill工具 | 6e4f9985-c10e-50f0-ac22-7d4a92068dcf.jsonl@2026-12-03T00:16:54.083Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 08:58 | builder | speckit-implement | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-03T00:58:54.343Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 09:10 | auditor | speckit-converge | Skill工具 | 6e4f9985-c10e-50f0-ac22-7d4a92068dcf.jsonl@2026-12-03T01:10:11.869Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 12:14 | lead | speckit-specify | Skill工具 | e0c85f4c-35ad-41dc-9895-1557292480d4.jsonl@2026-12-03T04:14:30.596Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 12:16 | lead | speckit-clarify | Skill工具 | e0c85f4c-35ad-41dc-9895-1557292480d4.jsonl@2026-12-03T04:16:08.913Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 12:17 | lead | speckit-plan | Skill工具 | e0c85f4c-35ad-41dc-9895-1557292480d4.jsonl@2026-12-03T04:17:00.601Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 12:19 | lead | speckit-checklist | Skill工具 | e0c85f4c-35ad-41dc-9895-1557292480d4.jsonl@2026-12-03T04:19:09.179Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 12:21 | lead | speckit-tasks | Skill工具 | e0c85f4c-35ad-41dc-9895-1557292480d4.jsonl@2026-12-03T04:21:06.594Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 12:21 | lead | speckit-analyze | Skill工具 | e0c85f4c-35ad-41dc-9895-1557292480d4.jsonl@2026-12-03T04:21:56.764Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 12:25 | builder | speckit-implement | Skill工具 | cbee29af-872b-5297-aace-e903b9c84e38.jsonl@2026-12-03T04:25:55.277Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 12:40:04（+08；JSONL call_00_fNSiEED3MkybllGUwX8Z0993 @2026-12-03T04:40:04.113Z） | builder | speckit-implement | Skill工具 | cbee29af-872b-5297-aace-e903b9c84e38.jsonl@2026-12-03T04:40:04.001Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 13:01:32（+08；JSONL 861b1d5f@2026-12-03T05:01:32.305Z） | auditor | speckit-converge | Skill工具 | 861b1d5f-8447-5a12-a52a-8f9347e3a680.jsonl@2026-12-03T05:01:32.305Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 13:10:50（+08；JSONL call_00_8li0UUJ81BPQ3j7kfK9c4458 @2026-12-03T05:10:50.265Z） | builder | speckit-implement | Skill工具 | cbee29af-872b-5297-aace-e903b9c84e38.jsonl@2026-12-03T05:10:50.265Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 13:21:05（+08；JSONL 861b1d5f@2026-12-03T05:21:05.560Z） | auditor | speckit-converge | Skill工具 | 861b1d5f-8447-5a12-a52a-8f9347e3a680.jsonl@2026-12-03T05:21:05.560Z | PASS | 声明 Skill工具且有真实调用 |
+
+## 批次报告逐份
+| 批次 | 声明 | 匹配调用 | 判定 | 说明 |
+|---|---|---|---|---|
+| 005-neutral-minimal-ui-builder-B1.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:05:03.466Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B10.md | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-02T19:24:30.783Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B11.md | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-03T00:05:15.896Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B12.md | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-03T00:58:54.343Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B13.md | Skill工具 | cbee29af-872b-5297-aace-e903b9c84e38.jsonl@2026-12-03T04:25:55.277Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B14.md | Skill工具 | cbee29af-872b-5297-aace-e903b9c84e38.jsonl@2026-12-03T04:40:04.001Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B15.md | Skill工具 | cbee29af-872b-5297-aace-e903b9c84e38.jsonl@2026-12-03T05:10:50.265Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B2.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:14:13.865Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B3.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:30:03.936Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B4.md | Skill工具 | - | WAIVED | 用户书面豁免（user 2026-12-03T08:54:00+08:00）：B4 批次未真实调用 Skill 工具（R-SKL-01 历史虚报）；用户 2026-12-03 书面豁免，允许以事故记录+披露继续门③，不等于认可虚报，后续批次不得再犯 |
+| 005-neutral-minimal-ui-builder-B5.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:03:04.999Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B6.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:32:19.964Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B7.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:46:23.163Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B8.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T18:22:15.066Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+| 005-neutral-minimal-ui-builder-B9.md | Skill工具 | 7c928204-d55d-5c99-abb5-982d7f7b19d8.jsonl@2026-12-02T18:54:45.481Z | PASS | 报告声称已调用且有匹配 builder 调用 |
+
+## 处置
+- FAIL：阻断门③；由 lead 追加更正/事故记录，或用户书面豁免。
+- WARN：channel 误标/缺字段；更正或在 process-audit 中登记。
+- UNVERIFIED：无会话日志，不得默认通过；须用户裁决。
+

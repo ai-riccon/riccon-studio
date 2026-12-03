@@ -124,3 +124,8 @@
 - 门③ 14:03:53 ≤ merge `8d622af` 14:04:26（--no-ff）；分支待删除；批次 B13–B15 移入 `.sdd/state/archive/005-neutral-minimal-ui/`；sessions 清空。
 - 决策归档：`decision-archive: 005 迭代 6 条（Q1–Q7 范围/门①/门②/B14 未授权/截图清理）`；current 仅保留 standing（12 条）。
 - 下一步：push origin master（用户授权）→ 更新 pushed_at/head → delivered 四机检与收尾。
+
+## 2026-12-03 14:10 push-complete — 迭代交付推送 origin/master
+- `git push origin master`：`dcffc13..67dfd3e`（14:05:12）；merge `8d622af`（14:04:26）；gate③ 14:03:53 ≤ merge ≤ push。
+- 分支 `iterate/005-ux-backlog` 已删除；sessions 清空；批次 B13–B15 已归档；decisions 12 条全部 standing。
+- 下一步：delivered 四机检输出入库；005 UX backlog 迭代交付完成。
