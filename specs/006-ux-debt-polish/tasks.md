@@ -69,7 +69,7 @@ description: "Task list for 006-ux-debt-polish"
 
 **Independent Test**: L1 断言 header title；1024 展开文件面板 E2E 可取 title；图片预览可辨识。
 
-- [X] T006 [P] [US3] LOCAL-DEBT-005 预览头提示：`apps/desktop/src/renderer/files/FilePreview.tsx` 给预览 header 增加 `title={meta.join(' · ') || undefined}`（体积 · 修改时间），保留 `@container (max-width:560px)` 隐藏策略与 ≥560px 显示；`apps/desktop/src/renderer/files/__tests__/file-preview.test.tsx` 增 title 有/无断言（非削弱）。契约 C5；data-model.md 视图状态 3（FilePreviewHeader.meta/title）
+- [X] T006 [P] [US3] LOCAL-DEBT-005 预览头提示：`apps/desktop/src/renderer/files/FilePreview.tsx` 给预览 header 增加 `title={meta.join(' · ') || undefined}`（体积 · 修改时间），保留 `@container (max-width:560px)` 隐藏策略与 >560px 显示（≤560px 含恰 560 为隐藏档，O1 裁决 a）；`apps/desktop/src/renderer/files/__tests__/file-preview.test.tsx` 增 title 有/无断言（非削弱）。契约 C5；data-model.md 视图状态 3（FilePreviewHeader.meta/title）
 - [X] T007 [P] [US3] LOCAL-DEBT-006 fixture：`apps/desktop/e2e/fixtures/files.ts` 将 1×1 PNG 替换为 32×32 不透明确定性彩色 PNG 常量（注释同步）；`apps/desktop/e2e/file-panel.spec.ts` 既有 `naturalWidth>0` 断言保持（不削弱，不新增易腐精确像素断言）。契约 C6；data-model.md 视图状态 5（fixture 尺寸/不透明/内容/既有断言）
 - [X] T008 [US3] 定向 E2E 断言：`apps/desktop/e2e/file-panel.spec.ts` 增加——1024×768 展开文件面板时预览 header `title` 含体积/修改时间；图片预览打开后图像可辨识（naturalWidth>0 保持，截图由 T009）；仅定向执行 `file-panel`，不跑全套。依赖 T006/T007。契约 C5/C6、LOCAL-DEBT-SC-004
 
@@ -120,6 +120,6 @@ description: "Task list for 006-ux-debt-polish"
 |---|---|
 | 视图状态 1 · ModelSelectDisplay.loading/loaded（回退 ref.id；value 协议不变） | T002 |
 | 视图状态 2 · SwitchNotice.kind/target/视觉（flex/1px/次要色） | T001、T003 |
-| 视图状态 3 · FilePreviewHeader.meta/title（体积 · 修改时间；<560 隐藏） | T006、T008 |
+| 视图状态 3 · FilePreviewHeader.meta/title（体积 · 修改时间；≤560 隐藏） | T006、T008 |
 | 视图状态 4 · CredentialToast.content/key（合并语义） | T005 |
 | 视图状态 5 · 图片 fixture（32×32 不透明彩色） | T007、T008 |

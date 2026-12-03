@@ -31,7 +31,7 @@
 
 ## C5 · 预览头原生提示（LOCAL-DEBT-005）
 
-- header `title` MUST 为 `体积 · 修改时间`（meta 为空则无 title）；≥560px meta 照常显示；<560px 隐藏策略不变。
+- header `title` MUST 为 `体积 · 修改时间`（meta 为空则无 title）；>560px meta 照常显示；≤560px（含恰 560px）隐藏策略不变（005 基线）。
 
 **可断言信号**：L1 `title` 属性断言；E2E 1024 展开文件面板读取 header title。
 

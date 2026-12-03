@@ -1,25 +1,24 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T17:55:00+08:00",
+  "updated_at": "2026-12-03T17:50:00+08:00",
   "active": {
     "kind": "feature",
     "id": "006-ux-debt-polish",
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
-    "phase": "implement",
-    "phase": "converge",
-    "gate": "门②通过；G3 0C/0H；B1 核验通过（L1 958/958、L2 296/296）；B2 核验通过（独立重跑 L1 960/960、L2 298/298、定向 E2E 3/3；skill-audit B2 PASS；tasks 9/9；HEAD eed719b）",
-    "next": "发送 auditor 正式审计简报（session 6317ad8e；converge→E2E 验收→终局 L3/L4/L5→process-audit）；审计窗口 lead 零提交，等待回调"
+    "phase": "gate3",
+    "gate": "converge R1 Converged（0 追加）；L3 986/987（1 既有 skip）、L4 PASS（447/898ms）、L5 53/53；process-audit PASS（0F/0W/11P；repo 2 已知 WARN）；O1 裁决 a（>560px）",
+    "next": "门③四机检（state-lint/doc-lint/repo-audit/skill-audit）与材料核对 → 提交门③评审；通过后合并/push/回写"
   },
-  "head": "ecf200d1c614845f453149752367f6e32a679828",
+  "head": "eed719b",
   "speckit_version": "1.4.7",
   "baseline": {
-    "tier": "L1+L4(build)（006 开工基线）",
-    "passed": 951,
-    "total": 951,
-    "at": "2026-12-03T17:12:00+08:00",
-    "head": "9c2d4d0",
-    "note": "L0 typecheck PASS；L1 951/951（shared 87 + desktop 864，22.4s+20.3s）；L4 build PASS（7.13s）；产品/测试树与 master 387b650 一致（006 仅 .sdd/spec 变更）。"
+    "tier": "L3+L4+L5（终局）",
+    "passed": 986,
+    "total": 987,
+    "at": "2026-12-03T17:41:00+08:00",
+    "head": "a93b8db",
+    "note": "L3 typecheck+lint + unit 960（shared 87 + desktop 873）+ integration 26+1s = 986/987（1 既有 skip）；L4 build PASS（7.13s）+ 首窗 447ms/引擎就绪 898ms；L5 全套 53/53（13 spec，5.0m）；产品/测试 HEAD eed719b，执行 HEAD a93b8db（其后仅 .sdd/规格文档）。"
   },
   "gate3": null,
   "delivery": null,
@@ -47,7 +46,7 @@
       "ref": null,
       "feature": "006-ux-debt-polish",
       "phase": "converge",
-      "batches": 0,
+      "batches": 1,
       "status": "idle",
       "last_batch": null
     }
@@ -142,6 +141,12 @@
       "gate": "v2.1.13",
       "type": "standing",
       "text": "v2.1.13 state-only 收尾：head 可保留最后非 state 提交；.sdd/.codegraph 后代 state-lint 放行；remote.pushed_at 对齐 upstream；repo-audit 不告警非产品本地领先"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "converge",
+      "type": "tradeoff",
+      "text": "O1（LOW，规格措辞）：560px 边界裁决 a——澄清为「>560px 显示；≤560px（含边界）隐藏」，不改产品代码、不重跑终局；记录 .sdd/features/006-ux-debt-polish/o1-resolution.md"
     },
     {
       "date": "2026-12-03",

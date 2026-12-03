@@ -65,7 +65,7 @@
 - 简报：T003/T006/T007/T008/T009；L0+L1 全量+L2 闭包+**定向 E2E {us8-models-usage, file-panel}**；验收截图/证据落 `.sdd/features/006-ux-debt-polish/acceptance/`；禁 L3/全套 E2E。
 - 台账：sessions builder/running/B2；下一步等待回调并独立核验。
 
-## 2026-12-03 17:45 b2-verified — B2 独立核验通过，准备 converge
+## 2026-12-03 17:37 b2-verified — B2 独立核验通过，准备 converge
 - 会话 `64f75ae7` idle（0 后台/0 待交互）；提交 aa905e2（产品+测试+fixture+证据+tasks）、6044f4f（报告+skill-runs）、eed719b（并发说明）；HEAD eed719b。
 - 范围：14 文件（含 5 张截图）与 T003/T006–T009 一致；tasks 9/9；checklists/.sdd 事实源/003·004 历史证据（802b304..HEAD diff=0）零改动。
 - 独立重跑：L0 PASS；**L1 960/960**（shared 87 + desktop 873）；**L2 闭包 298/298**；**定向 E2E 3/3**（us8 2/2 13.8s、file-panel 1/1 3.7s）；重跑后证据目录已恢复至提交快照（工作树干净）。
@@ -74,7 +74,16 @@
 - 批准：T008 `naturalWidth/Height===32` 属 fixture 尺寸契约 + 保留 `naturalWidth>0` 双防线（R-TST-06 登记，lead 批准）。
 - 下一步：commit 编排状态 → 新开 auditor 会话 converge（行为审计→E2E 验收→终局 L3/L4/L5→process-audit）。
 
-## 2026-12-03 17:55 auditor-created — 006 审计会话创建（待发送正式简报）
+## 2026-12-03 17:40 auditor-created — 006 审计会话创建（待发送正式简报）
 - 会话：`6317ad8e-bcc6-5729-a4e7-5f0c724cee81`（spec-auditor，supervise，待命指令）；开发 HEAD `d26b962`（产品/测试 HEAD `eed719b`，其后仅 `.sdd`）。
 - 台账：sessions builder(idle/B2) + auditor(idle/converge)；审计窗口 lead 零提交。
 - 下一步：发送正式审计简报（converge → Converged 后 E2E 验收 → 终局 L3/L4/L5 同 HEAD 各一次 → process-audit 落盘）。
+
+## 2026-12-03 17:50 converge-complete — 006 Converged 与门③材料整理
+- auditor 结果：**Converged**（0 任务追加，tasks.md blob 未变）；converge R1 + E2E 验收 + 终局 + process-audit 一次完成；审计提交 f2c315f 及 state-only 后续（cc1378f/04d664c/1b7fc83）。
+- 终局：L3 **986/987**（unit 960 + integration 26/1s；1 既有 skip）、L4 PASS（构建 7.13s；首窗 447ms/就绪 898ms）、L5 **53/53**（13 spec，5.0m）；全套副作用 41 文件恢复 + 24 未跟踪删除，SC-005 diff=0。
+- 验收：LOCAL-DEBT 6/6、SC 5/5、US AC 9/9、关闭项 5/5（6 项）、引用 FR 1/1；截图 13 张（审计 8 + builder 5）770,241B ≤20MB，宽 ≤1280；UX 0C/0H/0M/1L（O1）+ 观察 2。
+- process-audit PASS：skill-audit 0F/0W/11P；state-lint 0/0；doc-lint 0/0；repo-audit 0F/2W（私有仓库 PII/邮箱，已知）。
+- O1 裁决 a：澄清「>560px 显示；≤560px（含边界）隐藏」，不改代码不重跑；记录 `.sdd/features/006-ux-debt-polish/o1-resolution.md`；spec/plan/data-model/contracts/tasks 措辞已更新（产品/测试 0 改动：a93b8db..HEAD apps/packages/scripts/package*.json = 0）。
+- 状态：phase=gate3；baseline 更新为 L3+L4+L5（986/987，head a93b8db）；head=eed719b；lessons L050–L053。
+- 下一步：四机检（state-lint/doc-lint/repo-audit/skill-audit）→ 门③材料提交与用户评审。

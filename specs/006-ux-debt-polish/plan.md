@@ -79,7 +79,7 @@ apps/desktop/e2e/{us8-models-usage,file-panel}.spec.ts          # 定向 E2E 断
 - **LOCAL-DEBT-002**：`ModelSelect` 使用 AntD `labelRender`：目录未含该模型时显示 `ref.id`（无 `providerID::` 前缀）；`value`/选项值协议不变；加载完成后显示展示名。L1 覆盖空目录与已加载两态。
 - **LOCAL-DEBT-003**：`zh-CN.ts` 模型页签说明删除「模型列表与默认模型在后续提供」，改为准确描述（Provider 凭证 + 模型列表 + 默认模型均在此页管理）。
 - **LOCAL-DEBT-004**：凭证保存成功提示使用固定 key（命名空间 `ric-credentials-saved`）合并同名文案；其它提示（默认模型/外部凭证）内容不同，不受影响。L1 断言调用参数含 key。
-- **LOCAL-DEBT-005**：`FilePreview` header 增加 `title` = `体积 · 修改时间`（meta 为空则不加）；窄档（<560px）隐藏策略与 ≥560px 显示均保持。L1 断言 title；E2E 1024 展开面板断言 title 可取。
+- **LOCAL-DEBT-005**：`FilePreview` header 增加 `title` = `体积 · 修改时间`（meta 为空则不加）；窄档（≤560px，含恰 560px 边界）隐藏策略与 >560px 显示均保持（O1 裁决 a）。L1 断言 title；E2E 1024 展开面板断言 title 可取。
 - **LOCAL-DEBT-006**：`fixtures/files.ts` 1×1 → 32×32 不透明确定性彩色 PNG（新常量名，注释同步）；file-panel 既有 `naturalWidth>0` 断言保留；本轮验收截图展示可辨识图像。
 
 ## Testing & Evidence Plan
