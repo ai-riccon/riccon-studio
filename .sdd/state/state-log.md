@@ -141,3 +141,9 @@
 - 范围：T051（设置-模型页 Provider 状态 Tag AA + T048 扫描覆盖模型页/全部 Provider Tag）。
 - 验证：L0 + L1 全量（基线 941）+ E2E neutral-ui 9 + us8 定向；构建先行；不跑全套。
 - 下一步：等待回调 → lead 核验 → 接续 auditor `6e4f9985` 执行 R4（用户批准；若再发现新差距再次上升）。
+
+## 2026-12-03 04:08 verify — B11 修复核验通过（51/51）
+- 证据：B11 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B11.md`；commit `e376d22` + `204b8a4`。
+- Lead 独立复跑：L0 PASS；L1 **942/942**（desktop 855 + shared 87）；E2E neutral-ui **9/9**（含设置-模型页 AA 扫描）+ us8 **9/9**（日志 `.sdd/state/verify-005-B11*.log`）；L2 不适用。
+- 修复：gold「需认证」2.76→5.40:1；green/blue/red/default Tag 实测达标；T048 覆盖 Provider 行全部 Tag；51/51 任务。
+- 下一步：接续 auditor `6e4f9985` R4（用户批准；审计窗口 lead 零提交；若再发现新差距暂停上升）。
