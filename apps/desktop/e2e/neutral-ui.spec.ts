@@ -109,6 +109,33 @@ async function waitEngineReady(window: Page, timeout = 45_000): Promise<void> {
   await expect(window.locator('.ric-status')).toContainText('引擎就绪', { timeout })
 }
 
+/**
+ * 005 T055：等待侧栏宽度过渡稳定（264→48 rail 的 160ms transition）。
+ * 连续 2 次采样等于期望宽度才继续，避免过渡中间态参与溢出断言。
+ */
+async function waitForSidebarWidth(window: Page, expected: number): Promise<void> {
+  let stableSamples = 0
+  await expect
+    .poll(
+      async () => {
+        const width = await window.evaluate(() => {
+          interface ElementLike {
+            getBoundingClientRect(): { width: number }
+          }
+          const view = globalThis as unknown as {
+            document: { querySelector(selector: string): ElementLike | null }
+          }
+          const sidebar = view.document.querySelector('.ric-sidebar')
+          return sidebar === null ? -1 : Math.round(sidebar.getBoundingClientRect().width)
+        })
+        stableSamples = width === expected ? stableSamples + 1 : 0
+        return stableSamples
+      },
+      { timeout: 5_000, intervals: [50] }
+    )
+    .toBeGreaterThanOrEqual(2)
+}
+
 async function waitModelsLoaded(window: Page): Promise<void> {
   // 模型目录加载完成前 chip 显示「无可用模型」；加载后显示默认/引擎默认
   await expect(window.getByTestId('home-model-chip')).not.toContainText('无可用模型', {
@@ -485,6 +512,8 @@ test('US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图', as
 
     // 1248：侧栏 48 窄轨
     await resizeWindow(app, window, 1248, 800)
+    // 005 T055：等待 264→48 的 160ms 宽度过渡结束（稳态再断言溢出）
+    await waitForSidebarWidth(window, 48)
     await expect(layout).toHaveAttribute('data-layout-sidebar', 'rail')
     // 005 T037/T046：rail 提供展开入口，但预览态宽度不足以容纳 264+640+560=1464 → 禁用
     const railExpand = window.locator('.ric-sidebar__rail').getByRole('button', { name: '展开侧栏' })
