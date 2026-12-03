@@ -106,3 +106,37 @@
 
 - process-audit R5 = **PASS（含 B4 用户书面豁免）**；审计侧 gate③ 材料齐备（converge-report R5、l3-evidence R5、acceptance-matrix、ux-review、本报告、最终截图）。
 - lead 收尾：回写 FR/SC/NFR 状态 → 重跑 doc-lint/state-lint → 提交门③材料；用户授权后恢复 E2E 基线副作用。
+
+---
+
+## 门③回写复核（R5 后；HEAD `0dfd5d2`）
+
+- 复核性质：L026 两段式门③第二段（审计独立复核 lead 第一段回写与机检）；非新一轮 converge；未修改产品/测试/构建/事实源。
+- 输入：`.sdd/requirements.md` 门③回写、`.sdd/testing-standards.md` v1.6.1、`.sdd/lessons.md` L031–L034、`converge-evidence/*-lead-final.txt`、`process-audit-addendum.md`（B4 用户书面豁免）。
+
+### 1. 回写核对
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| FR-036~041 / SC-019~022 / NFR-013/014 状态与来源 | PASS | requirements：全部「已交付」、来源「005」；无残留「进行中」；语义与 005 spec 一致（仅状态/来源变更） |
+| 变更记录（门③材料提交，无“待批”） | PASS | requirements 变更记录 2026-12-03 005 行；testing-standards v1.6.1 变更记录；未发现“待批/待批准”残留（lessons L? 中“待批”为历史规则引述，非文档审批状态；state-lint 文档待批检查 PASS） |
+| testing-standards v1.6.1（T055 flake 登记） | PASS | 标题 v1.6.1；flake 表新增 neutral-ui US3 1248 过渡行（R5 L5 50/50 验证）；变更记录一致 |
+| lessons L031–L034 | PASS | L031 AA 页面×状态矩阵；L032 全局壳变更旧 spec 同步；L033 过渡断言稳定化；L034 Skill 证据如实；与 R3–R5 事实一致 |
+| current.json（phase/baseline/head） | PASS | phase=`gate3`；baseline tier=`L3+L4+L5（终局 R5）` passed 968/969 head `4cfbaf8`；gate3/delivery 为 null（待用户批准后由 lead 填写）；head 指向回写提交 `42894f5`（state-lint PASS） |
+| 产品代码/任务/工作树 | PASS | `git diff 5e0a992..HEAD -- ':!apps/desktop/e2e' ':!specs/005-neutral-minimal-ui/tasks.md' ':!.sdd'` 为空（B12 仅测试）；tasks 55/55；工作树仅 `.qoder` 主机临时目录（E2E 基线副作用已由 lead 恢复，tracked-modified=0） |
+
+### 2. 四机检独立重跑（与 lead-final 输出逐项一致；原始输出见 `converge-evidence/*-auditor-final.txt`）
+
+| 工具 | 结论 | 关键计数 |
+|---|---|---|
+| state-lint | **PASS** | 0 fail / 0 warn |
+| doc-lint | **PASS** | 5 个已交付特性 / 36 FR / 20 SC / 21 NFR 引用；005：FR 8、SC 4、NFR 2（未交付/缺失/占用均 0）；0 fail / 0 warn |
+| repo-audit | **PASS** | 阶段 gate3；0 fail / 2 WARN（author email 真实邮箱；受跟踪历史 PII 23 文件）——私有仓库残余风险 |
+| skill-audit | **FAIL 1 / WARN 3 / PASS 31** | 唯一 FAIL 为 B4 历史虚报（已用户书面豁免）；WARN 为 B4 行无调用（同事故）与 B5/B6 通道字段格式（更正行说明）；R5 审计行匹配真实调用 |
+
+### 3. 签署
+
+- **门③回写复核：PASS。**
+- 依据：产品行为验收全通过（FR-036~041/SC-019~022 全 PASS；UX 0C/0H/1M/6L）；终局 L3 968/969（1 既有 skipped）、L4 PASS（455/894ms）、L5 50/50；事实源回写与机检一致；B4 R-SKL-01 历史缺口已由用户书面豁免（addendum）并记录残余风险；私有仓库残余 PII/真实邮箱 2 WARN 留 backlog（公开/交付前处置）。
+- 条件与提醒：用户批准门③后，由 lead 填写 `gate3.approved_at`/`delivery.merged_at`/`remote.pushed_at` 并保持时间顺序（state-lint/repo-audit 复核）；auditor 未修改事实源、未改回写内容、未 push/merge。
+- 残余风险：B4 历史过程违规（已豁免，不得再犯）；私有仓库 PII/邮箱（backlog）；此两项不阻断本次门③。
