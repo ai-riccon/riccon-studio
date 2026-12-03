@@ -245,6 +245,19 @@ describe('AppShell — 005 skeleton (T008)', () => {
     expect(header).not.toContain('企业 Agent 客户端')
     expect(header).not.toContain('aria-label="设置"')
 
+    // 005 T057（L1）：状态胶囊紧跟面包屑（左侧文本链），右侧操作区仅面板开关
+    const leftIndex = header.indexOf('ric-topbar__left')
+    const breadcrumbEnd = header.indexOf('</nav>', leftIndex)
+    const pillIndex = header.indexOf('data-testid="session-status-pill"')
+    const actionsIndex = header.indexOf('ric-topbar__actions')
+    expect(leftIndex).toBeGreaterThan(-1)
+    expect(breadcrumbEnd).toBeGreaterThan(-1)
+    expect(pillIndex).toBeGreaterThan(breadcrumbEnd)
+    expect(actionsIndex).toBeGreaterThan(pillIndex)
+    const actions = header.slice(actionsIndex)
+    expect(actions).not.toContain('session-status-pill')
+    expect(actions).toContain('aria-label="打开工作区文件"')
+
     // 品牌在侧栏头部；引擎状态与设置齿轮在侧栏底部
     expect(html).toContain('ric-sidebar__header')
     expect(html).toContain('Riccon Studio')
@@ -352,6 +365,9 @@ describe('styles.css — layout contract', () => {
     expect(stylesCss).toContain('.ric-sidebar__engine')
     expect(stylesCss).toContain('.ric-session-pill')
     expect(stylesCss).toContain('.ric-topbar__breadcrumb')
+    // 005 T057：左侧自适应、胶囊不收缩（胶囊紧跟面包屑，不与右侧操作区争位）
+    expect(stylesCss).toMatch(/\.ric-topbar__left\s*\{[^}]*flex:\s*0 1 auto/)
+    expect(stylesCss).toContain('.ric-topbar__left .ric-session-pill')
     // 005 T015：52px 顶栏/发丝线、移除顶栏品牌与副标题残留、主页样式
     expect(stylesCss).toContain('height: var(--ric-topbar-height)')
     expect(stylesCss).toContain('border-bottom: 1px solid var(--ric-divider)')

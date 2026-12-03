@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
@@ -12,7 +13,10 @@ import Composer, {
 /**
  * T025 Composer：键盘语义 helper、自增高钳制、结构（queue/steer 分段、停止/发送、
  * 附件 chips、队列列表、错误回显）。交互级验证（Enter/Shift+Enter/IME/发送）由 E2E 覆盖。
+ * 005 T058（L2）：提示文案位于输入卡下方（wrap 内、卡外居中），流式态不显示。
  */
+
+const STYLES_CSS = new URL('../../styles.css', import.meta.url)
 
 function render(overrides: Partial<React.ComponentProps<typeof Composer>> = {}): string {
   return renderToStaticMarkup(
@@ -56,6 +60,38 @@ describe('Composer structure', () => {
     expect(html).toContain('aria-label="添加附件"')
     expect(html).not.toContain('aria-label="中断生成"')
     expect(html).not.toContain('aria-label="队列投递"')
+  })
+
+  it('places the hint below the input card, inside the wrapper (T058)', () => {
+    const html = render()
+    expect(html).toContain('ric-composer-wrap')
+    const cardEnd = html.indexOf('</footer>')
+    const hintIndex = html.indexOf('ric-composer__hint')
+    // 提示在输入卡之后（卡外、wrap 内）
+    expect(cardEnd).toBeGreaterThan(-1)
+    expect(hintIndex).toBeGreaterThan(cardEnd)
+    // 工具栏内不再包含提示
+    const toolbar = html.slice(html.indexOf('ric-composer__toolbar'), cardEnd)
+    expect(toolbar).not.toContain('ric-composer__hint')
+  })
+
+  it('hides the hint while streaming (prototype parity)', () => {
+    const html = render({ busy: true })
+    expect(html).not.toContain('ric-composer__hint')
+    expect(html).toContain('aria-label="中断生成"')
+  })
+
+  it('styles the hint below the card, centered, with the wrap carrying page padding (T058)', async () => {
+    const css = await readFile(STYLES_CSS, 'utf8')
+    expect(css).toContain('.ric-composer-wrap')
+    expect(css).toMatch(
+      /\.ric-composer-wrap\s*\{[^}]*width:\s*calc\(100% - 48px\)/
+    )
+    expect(css).toContain('.ric-composer-wrap > .ric-composer')
+    const hintRules = css.match(/\.ric-composer__hint \{[^}]*\}/g) ?? []
+    const positioned = hintRules.find((rule) => rule.includes('max-width')) ?? ''
+    expect(positioned).toContain('margin: 7px auto 0')
+    expect(positioned).toContain('text-align: center')
   })
 
   it('shows queue/steer segments, stop button and queued list while busy', () => {

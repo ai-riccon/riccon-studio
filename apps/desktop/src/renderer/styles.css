@@ -58,12 +58,17 @@ body {
 }
 
 /* 005 T008：壳层骨架（品牌入侧栏头部、顶栏面包屑/状态胶囊、侧栏底部引擎/设置）；视觉细化见 T015 */
+/* 005 T057（L1）：左侧 = 展开入口 + 面包屑 + 状态胶囊（胶囊紧跟面包屑）；右侧仅面板开关 */
 .ric-topbar__left {
   display: flex;
   align-items: center;
   gap: var(--ric-space-2);
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+}
+
+.ric-topbar__left .ric-session-pill {
+  flex: none;
 }
 
 .ric-topbar__breadcrumb {
@@ -1415,7 +1420,7 @@ body {
 }
 
 .ric-composer__hint {
-  font-size: var(--ric-font-size-meta);
+  font-size: 11px;
   color: var(--ric-text-tertiary);
 }
 
@@ -2157,6 +2162,9 @@ body {
 }
 
 .ric-settings__nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   height: 34px;
   padding: 0 10px;
   border: 0;
@@ -2167,6 +2175,23 @@ body {
   text-align: left;
   cursor: pointer;
   transition: background var(--ric-motion), color var(--ric-motion);
+}
+
+.ric-settings__nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+/* 005 T059：导航底部应用版本（可读信息用 secondary，满足 AA） */
+.ric-settings__nav-foot {
+  margin-top: auto;
+  padding: 10px;
+  font-size: 11px;
+  color: var(--ric-text-secondary);
+  white-space: nowrap;
 }
 
 .ric-settings__nav-item:hover {
@@ -2576,12 +2601,16 @@ body {
   width: 100%;
 }
 
+/* 005 T056（M1/LOCAL-UI-001）：图标居左 + 标题/描述文本列的两列 grid；
+   icon 30×30 跨两行、column-gap 11、padding 14×15（原型 shared/base.css .suggestion）。 */
 .ric-home__suggestion {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--ric-space-1);
-  padding: var(--ric-space-3) var(--ric-space-4);
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: start;
+  column-gap: 11px;
+  row-gap: 2px;
+  padding: 14px 15px;
   border: 1px solid var(--ric-border);
   border-radius: var(--ric-radius-card);
   background: var(--ric-surface);
@@ -2597,30 +2626,44 @@ body {
 }
 
 .ric-home__suggestion-icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--ric-radius-control);
   background: var(--ric-glyph-bg);
   color: var(--ric-glyph-fg);
-  font-size: 13px;
+  font-size: 17px;
 }
 
 .ric-home__suggestion-title {
-  font-size: var(--ric-font-size-body);
-  font-weight: 600;
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--ric-font-size-sidebar);
+  font-weight: 500;
 }
 
 .ric-home__suggestion-description {
-  font-size: var(--ric-font-size-meta);
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 11.5px;
+  line-height: 1.5;
   color: var(--ric-text-secondary);
 }
 
 .ric-home__composer {
   width: 100%;
   margin-top: var(--ric-space-2);
+}
+
+/* 005 T058：主页 Composer wrap 不重复页边距（外层 .ric-home__composer 已定位） */
+.ric-home__composer .ric-composer-wrap {
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .ric-home__composer .ric-composer {
@@ -3074,7 +3117,9 @@ body {
 }
 
 .ric-composer__hint {
-  margin-left: auto;
+  max-width: var(--ric-content-max-width);
+  margin: 7px auto 0;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -3253,7 +3298,9 @@ body {
   min-width: var(--ric-chat-min-width);
 }
 
-/* 005 T042：会话线程/权限区/Composer max-width 720 居中 */
+/* 005 T042/T058：会话线程/权限区 max-width 720 居中；
+   Composer 外层 wrap 承载宽度与页边距，输入卡本身不再设外边距；
+   按键提示位于卡片下方、wrap 内并居中（原型 .composer__hint）。 */
 .ric-messages__plain,
 .ric-messages__inner {
   max-width: var(--ric-content-max-width);
@@ -3266,10 +3313,17 @@ body {
   padding: 0;
 }
 
-.ric-composer {
+.ric-composer-wrap {
+  flex: none;
   width: calc(100% - 48px);
   max-width: var(--ric-content-max-width);
   margin: 8px auto 16px;
+}
+
+.ric-composer-wrap > .ric-composer {
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 /* 预览列（独立中栏；不隐藏会话） */
@@ -3430,9 +3484,10 @@ body {
   padding-top: 10px;
 }
 
-/* 005 T037：长会话标题在顶栏真正省略（flex 子项可收缩） */
+/* 005 T037/T057：长会话标题在顶栏真正省略（flex 子项可收缩，但不吸走剩余空间，
+   保证状态胶囊紧跟面包屑；剩余空间由 space-between 留给右侧操作区） */
 .ric-topbar__breadcrumb {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
 }
 
 .ric-topbar__breadcrumb-workspace {
@@ -3522,8 +3577,5 @@ body {
     row-gap: 4px;
   }
 
-  /* 隐藏按键提示，把空间留给模型/Agent 选择器与发送按钮（T050 允许项） */
-  .ric-composer__hint {
-    display: none;
-  }
+  /* 005 T058：按键提示已移至卡片下方（不在工具栏内），窄列无需隐藏 */
 }

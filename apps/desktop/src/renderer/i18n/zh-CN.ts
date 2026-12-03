@@ -104,7 +104,7 @@ export const zhCN = {
     failedHint: '授权失败，请重试'
   },
   models: {
-    listTitle: '模型',
+    listTitle: '可用模型',
     priceHint: '价格为 USD / 1M tokens（引擎原值）',
     defaultTag: '默认',
     setDefault: '设为默认',
@@ -124,7 +124,7 @@ export const zhCN = {
     emptyHint: '在 Provider 配置凭证后，可用模型将显示在此处',
     setDefaultAria: (name: string): string => `将 ${name} 设为默认模型`,
     alreadyDefaultAria: (name: string): string => `${name} 已是默认模型`,
-    sectionTitle: 'Provider 与凭证',
+    sectionTitle: '模型',
     refreshAria: '刷新',
     sectionHint:
       '管理模型 Provider 的认证方式与凭证（脱敏展示，密钥不进入界面与日志）。模型列表与默认模型在后续提供。',
@@ -227,8 +227,7 @@ export const zhCN = {
     suggestionHint: '点击建议卡填入标题，不会自动发送',
     engineNotReady: '引擎尚未就绪，请稍候…',
     attachmentsAfterFirst: '发送第一条消息后可用附件',
-    modelDefaultFallback: '引擎默认模型',
-    noModel: '无可用模型',
+    modelChip: 'Riccon Agent · 默认',
     openModelSettings: '打开设置 → 模型',
     suggestions: {
       'explain-code': {

@@ -194,138 +194,141 @@ export default function Composer(props: ComposerProps): React.JSX.Element {
   }
 
   return (
-    <footer className="ric-composer" data-testid="composer">
-      {props.queued !== undefined && props.queued.length > 0 ? (
-        <div className="ric-composer__queue" data-testid="composer-queue">
-          {props.queued.map((item) => (
-            <div key={item.id} className="ric-composer__queue-item" title={item.text}>
-              <span className="ric-composer__queue-tag">排队中</span>
-              <span className="ric-composer__queue-text">{item.text}</span>
-            </div>
-          ))}
-        </div>
-      ) : null}
+    <div className="ric-composer-wrap">
+      <footer className="ric-composer" data-testid="composer">
+        {props.queued !== undefined && props.queued.length > 0 ? (
+          <div className="ric-composer__queue" data-testid="composer-queue">
+            {props.queued.map((item) => (
+              <div key={item.id} className="ric-composer__queue-item" title={item.text}>
+                <span className="ric-composer__queue-tag">排队中</span>
+                <span className="ric-composer__queue-text">{item.text}</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
 
-      {props.attachmentsDisabledReason !== null &&
-      props.attachmentsDisabledReason !== undefined ? (
-        <span
-          className="ric-composer__attachments-blocked"
-          title={props.attachmentsDisabledReason}
-        >
+        {props.attachmentsDisabledReason !== null &&
+        props.attachmentsDisabledReason !== undefined ? (
+          <span
+            className="ric-composer__attachments-blocked"
+            title={props.attachmentsDisabledReason}
+          >
+            <AttachmentPicker
+              attachments={props.attachments}
+              disabled
+              picking={false}
+              onPick={props.onPickAttachments}
+              onRemove={props.onRemoveAttachment}
+            />
+          </span>
+        ) : (
           <AttachmentPicker
             attachments={props.attachments}
-            disabled
-            picking={false}
+            disabled={disabled}
+            picking={props.picking === true}
             onPick={props.onPickAttachments}
             onRemove={props.onRemoveAttachment}
           />
-        </span>
-      ) : (
-        <AttachmentPicker
-          attachments={props.attachments}
-          disabled={disabled}
-          picking={props.picking === true}
-          onPick={props.onPickAttachments}
-          onRemove={props.onRemoveAttachment}
-        />
-      )}
-
-      <textarea
-        ref={textareaRef}
-        className="ric-composer__input"
-        aria-label="消息输入"
-        placeholder="输入消息，Enter 发送，Shift+Enter 换行"
-        rows={1}
-        disabled={disabled}
-        value={draft}
-        onChange={(event) => {
-          const target = event.target as unknown as ResizableTextarea & { value: string }
-          setDraft(target.value)
-          resizeTextarea(target)
-        }}
-        onCompositionStart={() => {
-          composingRef.current = true
-        }}
-        onCompositionEnd={() => {
-          composingRef.current = false
-        }}
-        onKeyDown={(event) => {
-          const native = event.nativeEvent as { isComposing?: boolean }
-          if (
-            shouldSubmitOnKey({
-              key: event.key,
-              shiftKey: event.shiftKey,
-              isComposing: composingRef.current || native.isComposing === true
-            })
-          ) {
-            event.preventDefault()
-            void submit()
-          }
-        }}
-      />
-
-      {props.error !== null && props.error !== undefined ? (
-        <div className="ric-composer__error" role="alert">
-          {props.error.message}
-        </div>
-      ) : null}
-
-      <div className="ric-composer__toolbar">
-        {props.toolbar !== undefined ? (
-          <div className="ric-composer__selectors">{props.toolbar}</div>
-        ) : null}
-        {props.busy ? (
-          <div className="ric-composer__delivery" role="group" aria-label="投递方式">
-            <button
-              type="button"
-              className={`ric-composer__segment ${props.mode === 'queue' ? 'is-active' : ''}`}
-              aria-label="队列投递"
-              aria-pressed={props.mode === 'queue'}
-              onClick={() => props.onModeChange('queue')}
-            >
-              排队
-            </button>
-            <button
-              type="button"
-              className={`ric-composer__segment ${props.mode === 'steer' ? 'is-active' : ''}`}
-              aria-label="插话投递"
-              aria-pressed={props.mode === 'steer'}
-              onClick={() => props.onModeChange('steer')}
-            >
-              插话
-            </button>
-          </div>
-        ) : (
-          <span className="ric-composer__hint">Enter 发送 · Shift+Enter 换行</span>
         )}
-        <div className="ric-composer__actions">
+
+        <textarea
+          ref={textareaRef}
+          className="ric-composer__input"
+          aria-label="消息输入"
+          placeholder="输入消息，Enter 发送，Shift+Enter 换行"
+          rows={1}
+          disabled={disabled}
+          value={draft}
+          onChange={(event) => {
+            const target = event.target as unknown as ResizableTextarea & { value: string }
+            setDraft(target.value)
+            resizeTextarea(target)
+          }}
+          onCompositionStart={() => {
+            composingRef.current = true
+          }}
+          onCompositionEnd={() => {
+            composingRef.current = false
+          }}
+          onKeyDown={(event) => {
+            const native = event.nativeEvent as { isComposing?: boolean }
+            if (
+              shouldSubmitOnKey({
+                key: event.key,
+                shiftKey: event.shiftKey,
+                isComposing: composingRef.current || native.isComposing === true
+              })
+            ) {
+              event.preventDefault()
+              void submit()
+            }
+          }}
+        />
+
+        {props.error !== null && props.error !== undefined ? (
+          <div className="ric-composer__error" role="alert">
+            {props.error.message}
+          </div>
+        ) : null}
+
+        <div className="ric-composer__toolbar">
+          {props.toolbar !== undefined ? (
+            <div className="ric-composer__selectors">{props.toolbar}</div>
+          ) : null}
           {props.busy ? (
-            // 005 T018：流式态圆形区仅停止按钮（发送隐藏；排队/插话切换保留）
-            <Button
-              className="ric-composer__stop"
-              data-testid="composer-stop"
-              shape="circle"
-              icon={<StopOutlined />}
-              aria-label="中断生成"
-              onClick={props.onStop}
-            />
-          ) : (
-            <Button
-              className="ric-composer__send"
-              data-testid="composer-send"
-              shape="circle"
-              type="primary"
-              icon={<SendOutlined />}
-              aria-label="发送消息"
-              disabled={disabled || !canSend || sending || draft.trim().length === 0}
-              loading={sending}
-              onClick={() => {
-                void submit()
-              }}
-            />
-          )}
+            <div className="ric-composer__delivery" role="group" aria-label="投递方式">
+              <button
+                type="button"
+                className={`ric-composer__segment ${props.mode === 'queue' ? 'is-active' : ''}`}
+                aria-label="队列投递"
+                aria-pressed={props.mode === 'queue'}
+                onClick={() => props.onModeChange('queue')}
+              >
+                排队
+              </button>
+              <button
+                type="button"
+                className={`ric-composer__segment ${props.mode === 'steer' ? 'is-active' : ''}`}
+                aria-label="插话投递"
+                aria-pressed={props.mode === 'steer'}
+                onClick={() => props.onModeChange('steer')}
+              >
+                插话
+              </button>
+            </div>
+          ) : null}
+          <div className="ric-composer__actions">
+            {props.busy ? (
+              // 005 T018：流式态圆形区仅停止按钮（发送隐藏；排队/插话切换保留）
+              <Button
+                className="ric-composer__stop"
+                data-testid="composer-stop"
+                shape="circle"
+                icon={<StopOutlined />}
+                aria-label="中断生成"
+                onClick={props.onStop}
+              />
+            ) : (
+              <Button
+                className="ric-composer__send"
+                data-testid="composer-send"
+                shape="circle"
+                type="primary"
+                icon={<SendOutlined />}
+                aria-label="发送消息"
+                disabled={disabled || !canSend || sending || draft.trim().length === 0}
+                loading={sending}
+                onClick={() => {
+                  void submit()
+                }}
+              />
+            )}
+          </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+      {!props.busy ? (
+        <div className="ric-composer__hint">Enter 发送 · Shift+Enter 换行</div>
+      ) : null}
+    </div>
   )
 }

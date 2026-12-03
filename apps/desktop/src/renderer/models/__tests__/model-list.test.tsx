@@ -127,6 +127,8 @@ describe('ModelList rendering', () => {
     )
     expect(html).toContain('data-testid="model-list"')
     expect(html).toContain('data-testid="model-group"')
+    // 005 T060（L3）：列表标题「可用模型」（区块标题「模型」由 ModelsSection 提供）
+    expect(html).toMatch(/<h5[^>]*>可用模型<\/h5>/)
     expect(html).toContain('Echo')
     expect(html).toContain('GPT-4o mini')
     expect(html).toContain('Reasoner')

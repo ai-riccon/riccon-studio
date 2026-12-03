@@ -139,6 +139,40 @@ describe('SettingsModal 壳契约 (T031)', () => {
   })
 })
 
+describe('SettingsModal 导航图标与版本 footer (T059)', () => {
+  it('adds one linear icon per nav item, marked decorative (aria-hidden)', async () => {
+    const source = await readFile(SETTINGS_SOURCE, 'utf8')
+    // 六项图标映射（plan 迭代 L3 / ui-contract §6）
+    for (const icon of [
+      'ControlOutlined',
+      'SyncOutlined',
+      'ThunderboltOutlined',
+      'SafetyCertificateOutlined',
+      'KeyOutlined',
+      'InfoCircleOutlined'
+    ]) {
+      expect(source).toContain(icon)
+    }
+    expect(source).toContain('ric-settings__nav-icon')
+    expect(source).toContain('aria-hidden="true"')
+    // 可访问名来自按钮文本：图标容器不作为可访问名来源
+    expect(source).toContain('{item.label}')
+  })
+
+  it('shows the app version at the nav bottom via app:getInfo and hides it on failure', async () => {
+    // SettingsModal 依赖 window/document（node 测试不 import 运行时组件），沿用源级契约；
+    // footer 的可见性与格式由 T062 定向 E2E 在真实 Electron 复核。
+    const source = await readFile(SETTINGS_SOURCE, 'utf8')
+    expect(source).toContain('window.riccon.app.getInfo()')
+    expect(source).toContain('settingsVersionLabel')
+    expect(source).toContain('data-testid="settings-version"')
+    // 空值/读取失败 → null（footer 隐藏，不阻断导航）；格式 Riccon Studio v<version>
+    expect(source).toContain('appVersion.trim().length === 0')
+    expect(source).toContain('Riccon Studio v${appVersion}')
+    expect(source).toContain('versionLabel !== null')
+  })
+})
+
 describe('SettingsModal 焦点编排 (T044)', () => {
   it('plans focus into the dialog: first nav item when focus is outside', () => {
     const navItem = { focus: vi.fn() }
@@ -181,7 +215,7 @@ describe('SettingsModal 焦点编排 (T044)', () => {
 })
 
 describe('ModelsSection 区块（回归）', () => {
-  it('renders provider list with refresh action', () => {
+  it('renders provider list with refresh action and T060 page/list titles', () => {
     const html = renderToStaticMarkup(
       React.createElement(ModelsSection, {
         store: fakeStore(readyState([provider()])),
@@ -190,7 +224,13 @@ describe('ModelsSection 区块（回归）', () => {
       })
     )
     expect(html).toContain('data-testid="models-section"')
-    expect(html).toContain('Provider 与凭证')
+    // 005 T060（L3/FR-038(b)）：区块标题「模型」，模型列表标题「可用模型」
+    expect(zhCN.models.sectionTitle).toBe('模型')
+    expect(zhCN.models.listTitle).toBe('可用模型')
+    expect(html).toMatch(/<h5[^>]*>模型<\/h5>/)
+    expect(html).toMatch(/<h5[^>]*>可用模型<\/h5>/)
+    // 不新增「查看模型」入口
+    expect(html).not.toContain('查看模型')
     expect(html).toMatch(/刷\s*新/)
     expect(html).toContain('data-testid="provider-row"')
     expect(html).toContain('aria-label="Provider One（需认证）"')
