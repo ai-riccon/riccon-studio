@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T12:20:00+08:00",
+  "updated_at": "2026-12-03T12:26:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "master",
-    "phase": "clarify(G1)（005 UX backlog 迭代）",
-    "gate": "门①通过（2026-12-03 12:14）；specify 完成（spec 迭代：Story 6 + LOCAL-UI-001..006）",
-    "next": "spec-lead：Skill /speckit-clarify（G1；重点 L3「查看模型」条件与 L5 覆盖层标题范围；≤5 问，事实源可答则批量代答）→ /speckit-plan"
+    "phase": "plan（005 UX backlog 迭代）",
+    "gate": "门①通过；G1 clarify 完成（5 问代答，Clarifications Session 2026-12-03）",
+    "next": "spec-lead：Skill /speckit-plan（迭代 plan：M1/L1/L2/L3/L5 设计落点、测试闭包与 E2E 预算）→ G2 /speckit-checklist"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",

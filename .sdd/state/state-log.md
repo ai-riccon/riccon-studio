@@ -124,3 +124,9 @@
 - 质量清单 `checklists/requirements.md` 复核 16/16 通过；hooks no-op；skill-runs 已入账。
 - 下一步：Skill `/speckit-clarify`（G1）→ `/speckit-plan`。
 
+## 2026-12-03 12:26 clarify-done — G1 完成（5 问代答）
+- Skill `/speckit-clarify`：check-prerequisites -Json -PathsOnly ok；hooks no-op；5 问全部由事实源/实现事实代答并入 Clarifications Session 2026-12-03。
+- 回写：FR-036(c)（面板开关右侧）、FR-038(b)（不新增「查看模型」）、FR-039(f)（无模型 chip 文案不变）、LOCAL-UI-001（容差 ≤1px）；design-decisions I4 更新为「不新增」。
+- 依据：`SettingsModal.tsx:158`→`ModelsSection` 已同页展示 Provider+模型列表；原型 `app.js:75/310`、`base.css`。
+- 下一步：Skill `/speckit-plan`（迭代）→ G2 checklist。
+
