@@ -1,0 +1,417 @@
+{
+  "aaHome": {
+    "root": "body",
+    "includeDisabled": false,
+    "scanned": 20,
+    "violations": [],
+    "unverifiable": []
+  },
+  "timer": "运行中 · 0m00s",
+  "busy": {
+    "stop": true,
+    "send": 0,
+    "queue": true,
+    "steer": true
+  },
+  "aaChatBusy": {
+    "root": "body",
+    "includeDisabled": false,
+    "scanned": 80,
+    "violations": [],
+    "unverifiable": []
+  },
+  "aaChatSettled": {
+    "root": "body",
+    "includeDisabled": false,
+    "scanned": 74,
+    "violations": [],
+    "unverifiable": []
+  },
+  "settings": {
+    "navCount": 6,
+    "dialogCount": 1
+  },
+  "aaSettingsEngine": {
+    "root": "[data-testid=\"settings-modal\"]",
+    "includeDisabled": false,
+    "scanned": 28,
+    "violations": [],
+    "unverifiable": []
+  },
+  "aaSettingsModels": {
+    "root": "[data-testid=\"settings-modal\"]",
+    "includeDisabled": false,
+    "scanned": 40,
+    "violations": [],
+    "unverifiable": []
+  },
+  "aaProviderList": {
+    "root": "[data-testid=\"provider-list\"]",
+    "includeDisabled": true,
+    "scanned": 130,
+    "violations": [
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "tag": "SPAN",
+        "ratio": 1.81,
+        "size": 14,
+        "weight": 400,
+        "color": "rgba(0, 0, 0, 0.25)",
+        "bg": "rgb(234.23999999999998, 234.23999999999998, 235.2)"
+      },
+      {
+        "text": "Seaglass Alpha Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      },
+      {
+        "text": "Tidepool Alpha Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      },
+      {
+        "text": "Hy4 flash Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      },
+      {
+        "text": "Iceman Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      },
+      {
+        "text": "Flint 40B Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      },
+      {
+        "text": "DeepSeek V4.1 Flash Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      },
+      {
+        "text": "Nemotron 3.5 Super VL Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      },
+      {
+        "text": "MiMo-V2.6-Flash Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      },
+      {
+        "text": "Nemotron 3.5 Lightning Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      },
+      {
+        "text": "Big Pickle",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "tag": "SPAN",
+        "ratio": 2.75,
+        "size": 14,
+        "weight": 400,
+        "color": "rgb(147, 148, 155)",
+        "bg": "rgb(244, 244, 245)"
+      }
+    ],
+    "unverifiable": []
+  },
+  "tags": [
+    {
+      "text": "需认证",
+      "cls": "ant-tag ant-tag-gold css-wzyfsh",
+      "color": "rgb(143, 93, 18)",
+      "bg": "rgb(255, 251, 230)",
+      "ratio": 5.4,
+      "size": "12px"
+    },
+    {
+      "text": "API key (service account)",
+      "cls": "ant-tag css-wzyfsh",
+      "color": "rgb(17, 17, 19)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 18.07,
+      "size": "12px"
+    },
+    {
+      "text": "Environment (OPENCODE_API_KEY)",
+      "cls": "ant-tag css-wzyfsh",
+      "color": "rgb(17, 17, 19)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 18.07,
+      "size": "12px"
+    },
+    {
+      "text": "OpenCode account",
+      "cls": "ant-tag css-wzyfsh",
+      "color": "rgb(17, 17, 19)",
+      "bg": "rgb(250, 250, 250)",
+      "ratio": 18.07,
+      "size": "12px"
+    },
+    {
+      "text": "免认证",
+      "cls": "ant-tag ant-tag-blue css-wzyfsh",
+      "color": "rgb(9, 88, 217)",
+      "bg": "rgb(230, 244, 255)",
+      "ratio": 5.5,
+      "size": "12px"
+    }
+  ],
+  "settingsEsc": true,
+  "w1920": {
+    "sidebar": {
+      "width": 264
+    },
+    "chat": {
+      "width": 776
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": {
+      "width": 320
+    },
+    "sidebarMode": "full",
+    "treeMode": "column",
+    "previewWidth": "560",
+    "scrollWidth": 1920,
+    "innerWidth": 1920
+  },
+  "w1560": {
+    "sidebar": {
+      "width": 264
+    },
+    "chat": {
+      "width": 736
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": null,
+    "sidebarMode": "full",
+    "treeMode": "hidden",
+    "previewWidth": "560",
+    "scrollWidth": 1560,
+    "innerWidth": 1560
+  },
+  "w1464": {
+    "sidebar": {
+      "width": 264
+    },
+    "chat": {
+      "width": 640
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": null,
+    "sidebarMode": "full",
+    "treeMode": "hidden",
+    "previewWidth": "560",
+    "scrollWidth": 1464,
+    "innerWidth": 1464
+  },
+  "w1248": {
+    "sidebar": {
+      "width": 48
+    },
+    "chat": {
+      "width": 640
+    },
+    "preview": {
+      "width": 560
+    },
+    "tree": null,
+    "sidebarMode": "rail",
+    "treeMode": "hidden",
+    "previewWidth": "560",
+    "scrollWidth": 1248,
+    "innerWidth": 1248
+  },
+  "w1024": {
+    "sidebar": {
+      "width": 0
+    },
+    "chat": {
+      "width": 640
+    },
+    "preview": {
+      "width": 384
+    },
+    "tree": null,
+    "sidebarMode": "hidden",
+    "treeMode": "hidden",
+    "previewWidth": "384",
+    "scrollWidth": 1024,
+    "innerWidth": 1024
+  },
+  "aaFiles1280": {
+    "root": "body",
+    "includeDisabled": false,
+    "scanned": 34,
+    "violations": [],
+    "unverifiable": []
+  },
+  "overlayFocus": "切换文件树",
+  "blocked960": 0,
+  "t050": {
+    "chat": 440,
+    "hintDisplay": "none",
+    "wrap": "wrap",
+    "scrollWidth": 330,
+    "clientWidth": 330,
+    "docScrollWidth": 1024,
+    "innerWidth": 1024
+  },
+  "settings960Esc": true,
+  "reducedMotion": "0ms",
+  "darkTheme": true,
+  "darkBodyBg": "rgb(255, 255, 255)",
+  "fonts": {
+    "fontFace": 0,
+    "qoder": false,
+    "bodyFont": "-apple-system, blinkmacsystemfont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\","
+  },
+  "column720": {
+    "messageMax": "720px",
+    "composerMax": "720px"
+  }
+}

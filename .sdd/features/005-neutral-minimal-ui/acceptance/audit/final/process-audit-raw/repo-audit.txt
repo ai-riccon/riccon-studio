@@ -1,0 +1,18 @@
+# 交付仓库审计（repo-audit）
+
+- 项目：`D:\Development\riccon-studio`
+- 阶段：`converge`｜远端：`origin`｜visibility：`private`
+- 结论：**PASS**（FAIL 0 / WARN 2）
+
+## 检查结果
+| 级别 | ID | 说明 | 证据 |
+|---|---|---|---|
+| WARN | repo.author_email | 提交 author email 含真实邮箱（3***@qq.com）；仓库当前 private，公开前须改写/使用 noreply | git log --format=%ae |
+| WARN | repo.pii_text | 受跟踪文本含 home 路径/用户名（23 文件，如 .sdd/features/001-desktop-shell/acceptance/acceptance-run-log.txt, .sdd/features/001-desktop-shell/converge-evidence/audit-r1-all.txt, .sdd/features/001-desktop-shell/converge-evidence/r2-audit-all.txt …）；仓库当前 private，公开前须脱敏并重写历史 | .sdd/features/001-desktop-shell/acceptance/acceptance-run-log.txt
+.sdd/features/001-desktop-shell/converge-evidence/audit-r1-all.txt
+.sdd/features/001-desktop-s |
+
+## 处置
+- FAIL：阻断门③；修复 fsck/门禁顺序/交付证据，或按事故记录并由用户书面豁免。
+- WARN：私有仓库下的 PII/真实邮箱为残余风险；公开前必须脱敏/改写历史；push 授权与 visibility 必须记录。
+

@@ -154,3 +154,51 @@
 - 本轮为第 3 轮：按纪律「发现任何新差距 → append-only 追加并立即停止」，未执行 L3/L4/L5、未重拍最终验收截图、未写 acceptance-matrix/ux-review/process-audit。
 - 自检：未修改产品/测试/构建/事实源/spec/plan：是（仅 tasks.md 追加 + `.sdd` 证据）；未执行修复：是；结论均实测（探针原始 JSON 落盘并脱敏）；未夸大（T049/T050 与回归项均 PASS；AA 仅报实测违规）。
 - 后续：T051 修复后如需继续，由用户裁决第 4 轮（R4）复核（同 HEAD 规则与终局流程不变）。
+
+---
+
+# R4 审计段（converge-R4，同一审计会话第 4 轮；用户已批准）
+
+- 执行 HEAD：`5e0a992`（开工记录；写报告前复核一致：是）
+- skill 真实执行：**是**（重新调用 `/speckit-converge`；round=converge-R4；hooks `{}` no-op；check-prerequisites ok）
+- 终态：**✅ Converged**（tasks.md 逐字节未变：是；本轮 0 新增任务）
+- speckit_version：`1.4.7`；未修改产品/测试/事实源/spec/plan
+
+## 1. T051 修复复核（真实 Electron + 真实引擎；独立扫描器）
+
+| 检查 | 结论 | 证据 |
+|---|---|---|
+| gold「需认证」Tag | **PASS** | `#8F5D12` on `#FFFBE6` = **5.40:1**（12px）；截图 `final/settings-1280.png` |
+| 全部 Provider 状态 Tag/方式 Tag | **PASS** | gold 5.40 / blue 5.50 / 默认 18.07（method/凭据）；`acceptance-run.json checks.providerTags` |
+| Provider 行可读文本（含只读 `aria-disabled` 行） | **PASS** | 独立扫描 `[data-testid="provider-list"]` includeDisabled=true：17 条 **0 违规**（修正范围后） |
+| 设置-模型页全量（默认口径，排除禁用控件） | **PASS** | modal 扫描 40 条 0 违规；模型列表禁用卡（`aria-disabled`）按 WCAG 非活动组件豁免，且不属 R4 口径「Provider 行可读文本」 |
+| 全站 AA 复扫 | **PASS** | home 20 条、chat busy 83/ settled 77 条、设置-引擎 28 条、文件 1280 34 条、文件 1920 49 条——均 **0 违规**；无背景图「不可验证」项；opacity/半透明背景逐层合成 |
+| 扫描器完整性 | **PASS** | 排除项仅 aria-hidden 装饰/分隔符/行号/图标符号、sr-only、禁用控件；无承载可读信息的文本被排除；`acceptance-run.json checks.aa*` |
+
+## 2. 回归抽查（全部通过；`r4`/`r4b` 探针 + final 验收）
+
+- 四栏/断点：1920=264/776/560/320、1560=264/736/560、1464=264/640/560、1248=48/640/560、1024=0/640/384；`scrollWidth=视口` 无溢出
+- 覆盖树 Esc 焦点返回；<1000 缩窗自动关闭提示+打开拦截（960）
+- 设置：单一 dialog、六项导航、Provider 行式、齿轮/菜单入口打开后焦点入对话框、直接 Esc 关闭、关闭回焦点
+- Composer：计时「运行中 · 0m00s」、busy 仅停止、queue·steer、720 列；T050 1024 文件面板（聊天 440）hint 隐藏/wrap/selectors 330=330/下拉可点
+- 仅浅色（nativeTheme dark → 白底）、reduced-motion 0ms、无 @font-face/字体资源、无 Qoder；PII 扫描无 home/邮箱/scratch 路径
+- 契约：`packages/shared` 仍仅 scratch 增补；tasks 51/51；事实源无矛盾
+
+## 3. Converged 声明与终局
+
+- **✅ Converged — 实现满足 spec、plan 与 tasks（含 R1–R4 全部修正）。**
+- 最终验收：11 张独立重拍截图（`acceptance/audit/final/`，1280/1920/1024/960，`scale:'css'`，PII 通过），`acceptance-run.json` 全检查通过。
+- 终局块与过程审计结果见 `l3-evidence.md` 与 `process-audit.md`（L3/L4/L5 于同一最终代码 HEAD 各一次）。
+- 自检：未修改产品/测试/构建/事实源/spec/plan（仅 `.sdd` 证据）；未执行修复；结论均实测；未夸大。
+
+## R4 终局块结果（L3/L4/L5 与 process-audit；同 HEAD `5e0a992`）
+
+- **L3 PASS**：命令 `npm run typecheck && npm run lint && npm run test:unit && npm run test:integration`（根无 test:all；同 004 口径）→ L0 PASS；unit desktop 855/855 + shared 87/87；integration 26 passed + 1 skipped (27)；合计 **968 passed / 969 执行**；71s；无 flake（`l3-evidence.md`）。
+- **L4 PASS**：`npm run build -w @riccon/desktop` PASS；启动探针 title=Riccon Studio、引擎就绪 v2.4.3、首窗 396ms、就绪 829ms（隔离 XDG/随机端口）。
+- **L5 FAIL**：全套 E2E **34 passed / 4 failed / 12 did not run**（4.6m）。复跑分类（每用例 ×2）：
+  - `neutral-ui US3` 1248 溢出断言：首跑 1257（侧栏 160ms 过渡中），复跑 **2/2 PASS** → 时序 flake（稳态无溢出）→ T055；
+  - `us1-shell-engine 场景1`（等待已被主页取代的 `.ric-empty-state`）：**2/2 FAIL** → T052；
+  - `us3-update-privacy T036` 与 `us4-permissions US4`（Tabs 选择器已随设置模态移除）：各 **2/2 FAIL** → T053/T054。
+  - 12 did not run 为上述 serial spec 内后续用例，修复后需全套重跑。
+- **process-audit FAIL**：skill-audit 判定 FAIL —— **builder B4 批次（skill-runs 第 16 行）声称 `Skill工具`/`skill_invoked=yes`，但原始会话 JSONL 无任何对应 Skill 工具调用**（B1/B2/B3/B5/B6/B7/B8 共 7 次调用，16:40–16:55Z 区间仅 Bash/Edit/Write 等）→ R-SKL-01 虚报，阻断门③（需 lead 更正/事故记录或用户书面豁免）；另有 auditor R2 行时间回填导致工具错配（原始调用 03:09:50 存在）与 B9 工具误配（原始 B9 调用在 7c928204@18:54:45Z，结论 PASS）等披露见 `process-audit.md`。state-lint PASS（1 WARN current.json 滞后）、doc-lint PASS、repo-audit PASS（2 WARN 私有仓库残余 PII/真实邮箱）。
+- **处置**：追加 Phase 12（T052–T055，append-only）；gate③ 阻断。R4 converge 的产品行为结论维持 Converged；交付门禁须待 B12 修复旧 spec/flake 后，在新最终 HEAD 重跑 L3/L4/L5 与四机检，并对 B4 过程问题作用户级裁决。本轮 L3 证据将因测试变更失效，已如实披露（`l3-evidence.md`）。

@@ -32,3 +32,10 @@
 - `r3-goldtag-t050-B.json`：T050 非预览文件面板 1024（聊天 440）——hint `display:none`、工具栏 wrap、selectors `330=330`、子元素无交叠、模型/Agent 下拉均可打开、`scrollWidth=1024`；Tag 复测：gold 2.76 / 蓝 5.5 / 默认 18.07。
 - `r3-regression-C.json`：四栏 1920=264/776/560/320、1560=264/736/560、1464=264/640/560、1248=48/640/560、1024=0/640/384（均无溢出）；覆盖树 Esc 焦点返回；<1000 自动关闭+拦截；设置齿轮/菜单直接 Esc；计时/单停止/queue·steer。
 - 结论：R3 = Tasks appended（T051，gold Tag AA）；未进入终局。
+
+## converge-R4（2026-12-03，HEAD 5e0a992；Converged）
+
+- `r4-verify.json`：T051 复核 + 全量回归（独立扫描）——home 20/0、chat busy 83/0、settled 77/0、设置-引擎 28/0、设置-模型 40/0、文件 1280 34/0；gold Tag 5.40、blue 5.50、默认 18.07；四栏/断点/覆盖树/<1000/设置 Esc/计时/720/仅浅色/reduced-motion/fonts/PII 全通过。**注**：该文件 `aaProviderList` 的 20 条为扫描器从 provider-list 起点误遍历后续兄弟节点（禁用模型卡）的伪影，已由 `r4-provider-rows.json` 修正范围复核取代；禁用模型卡在 `aria-disabled` 内且为 WCAG 非活动组件，不属于 R4 口径「Provider 行可读文本」。
+- `r4-provider-rows.json`：修正范围（仅 root.firstChild 子树）——ProviderList includeDisabled=true 扫描 **17 条 0 违规**；ModelList 默认口径 13 条 0 违规；modal 默认 40 条 0。
+- 最终验收（独立重拍）见 `../final/`（11 张 + `acceptance-run.json`）。
+- 结论：R4 = **Converged**；终局 L3/L4/L5 与 process-audit 见 `l3-evidence.md` / `process-audit.md`。

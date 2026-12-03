@@ -229,3 +229,14 @@
 > 来源：converge R3（审计 HEAD `c1ce384`，2026-12-03）。证据：`.sdd/features/005-neutral-minimal-ui/converge-report.md` R3、`acceptance/audit/converge-probes/r3-*.json`。T049/T050 复核通过；T048 仍有 1 处 AA 遗漏。
 
 - [X] T051 修复设置-模型页 Provider 状态 Tag「需认证」AA：AntD 预设 `ant-tag-gold` 文字 `#D48806` on `#FFFBE6` 实测 **2.76:1**（12px），B10 仅覆盖绿 Tag；须使可读状态 Tag 文字 ≥4.5:1（gold→`--ric-warning-text` 或自定义 class），并检查其它 AntD 预设 Tag（needs-auth 金/connected 绿/已禁用 默认/no-auth 蓝/凭据 Tag）per SC-019/NFR-013 (partial)。测试：`neutral-ui.spec.ts` T048 扫描须覆盖**设置-模型页**（存在 needs-auth Provider 时）而非仅引擎页，并断言所有 `[data-testid="provider-row"] .ant-tag` 对比度 ≥4.5（新增断言，非削弱）；`settings-visual` 同步。验证：真实 Electron 设置-模型页全量扫描 0 违规、截图重拍；L1 + E2E 定向 {neutral-ui T048/US5}
+
+---
+
+## Phase 12: Convergence（R4 终局 L5 回归缺口）
+
+> 来源：converge R4 终局块 L5 全套 E2E（审计 HEAD `5e0a992`，2026-12-03）。34 passed / 4 failed / 12 did not run；失败按 flake 政策复跑分类：neutral-ui US3 复跑 2/2 通过（时序 flake），其余 3 个旧特性 spec 2 次均稳定失败（选择器过期/未随 005 更新）。证据：`.sdd/features/005-neutral-minimal-ui/l3-evidence.md`、`acceptance/audit/final/l5-raw.log` 与 `l5-rerun-raw.log`。gate③ 阻断，需修复后重跑 L3/L4/L5（当前 L3 证据将因测试变更失效）。
+
+- [ ] T052 更新 `e2e/us1-shell-engine.spec.ts` 场景1 适配 005 主页语义：旧断言等待 `.ric-chat .ric-empty-state`（已由主页取代，FR-039(c)），改为断言 `[data-testid="home"]` + 问候可见，保留 SC-001 首启 ≤3s/引擎就绪/顶栏断言（非削弱：以新行为更强断言替代旧空态，声明理由）per FR-041(e) (contradicts)。文件：`apps/desktop/e2e/us1-shell-engine.spec.ts`；验证：该 spec 全量重跑通过；L5 全套重跑纳入
+- [ ] T053 更新 `e2e/us3-update-privacy.spec.ts` 设置导航适配 005 模态：`openSettings`/T036 使用 `getByRole('tab')`/`aria-selected` 已不存在（SettingsDrawer→Modal 左导航按钮），改为 `[data-testid="settings-nav"]` 按钮点击 + `aria-current="page"` 断言；保留「关于」菜单入口与「打开日志目录」等既有断言（非削弱）per FR-038(b)/FR-041(e) (contradicts)。文件：`apps/desktop/e2e/us3-update-privacy.spec.ts`；验证：该 spec 全量重跑通过（含未运行的 3 个用例）
+- [ ] T054 更新 `e2e/us4-permissions.spec.ts` 设置导航适配 005 模态：`openPermissionsSettings` 的 `getByRole('tab', {name:'权限规则'})` 与关闭后 `tab hidden` 断言改为模态导航按钮（`settings-nav` + aria-current）与模态关闭断言；保留三决策/跨会话跨空间角标/规则撤销重问全部行为断言（非削弱）per FR-038(b)/FR-041(e) (contradicts)。文件：`apps/desktop/e2e/us4-permissions.spec.ts`；验证：该 spec 全量重跑通过（含未运行用例）
+- [ ] T055 稳定 `neutral-ui.spec.ts` US3 的 1248 断点溢出断言（flake）：全套运行中在侧栏 264→48 的 160ms 宽度过渡未结束时测得 `scrollWidth 1257`（稳态 1248；单跑 2/2 通过）。修复：断言前等待布局过渡结束（如轮询 `.ric-sidebar` 宽度稳定 48 或 `document.getAnimations()` 结束），保留「稳态 `scrollWidth ≤ innerWidth+1`、会话 ≥640」断言（非削弱）；如产品决定去除 rail 过渡须另行评审。文件：`apps/desktop/e2e/neutral-ui.spec.ts`（必要时 styles.css）；验证：neutral-ui 全套连续 2 轮通过；flake 登记由 lead 写入 `.sdd/testing-standards.md`（审计不改）per NFR-014/R-TST-04 (partial)
