@@ -104,3 +104,7 @@
 - G2 处置：32/32 勾选；回源补强 2 处——plan §Testing 增截图预算 ≤100/≤20MB；性能约束明确无新增请求/定时器/轮询。
 - 材料：spec/plan/research/data-model/contracts/ui-contract/quickstart + requirements checklist 16/16 + ux-debt 32/32。
 - 下一步：用户门②评审；通过后 `/speckit-tasks` → G3 `/speckit-analyze`。
+
+## 2026-12-03 16:55 gate2-pass — 006 门②通过
+- 用户批准（2026-12-03 16:55，user）：spec/plan/checklists/ui-contract 就绪；G2 32/32 无豁免。
+- 状态：phase=plan-pipeline（tasks 前）；下一步 `/speckit-tasks`。

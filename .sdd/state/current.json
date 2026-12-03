@@ -7,8 +7,8 @@
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
     "phase": "plan-pipeline",
-    "gate": "门①通过（2026-12-03）；G1 clarify 完成；plan（Constitution 10/10）；G2 checklist 32/32（0 豁免，2026-12-03 16:50）",
-    "next": "等待用户门②批准；通过后 /speckit-tasks（任务+批次划分，E2E 定向预算）→ G3 /speckit-analyze"
+    "gate": "门②通过（2026-12-03，user）；G1 clarify 完成；plan 10/10；G2 32/32（0 豁免）",
+    "next": "运行 /speckit-tasks（LOCAL-DEBT 任务 + 2 批划分 + E2E 定向预算）→ G3 /speckit-analyze"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
