@@ -71,3 +71,8 @@
 - 归档：批次报告 `.sdd/state/batches/005-neutral-minimal-ui/` → `.sdd/state/archive/005-neutral-minimal-ui/`；sessions 台账清空。
 - 残余：B4 R-SKL-01 历史豁免；私有仓库 PII/真实邮箱 2 WARN；UX backlog 1M/6L；`.qoder` 主机临时目录未入库。
 - 下一步：无活跃特性；下一特性入口 A（新开会话 + 新 builder/auditor）或专项 backlog。
+
+## 2026-12-03 10:27 push-authorized — 用户要求推送 005 交付到远端
+- 用户明确要求「推送到远端」；记录 `remote.push_authorized_by=user`（005 交付推送）。
+- 目标：origin master（private），本地 `5426d54`；push 后记录 pushed_at/upstream。
+- 随后用户将新开会话处理 005 UX backlog（1M/6L），无活跃特性。
