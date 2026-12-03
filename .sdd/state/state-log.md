@@ -71,3 +71,8 @@
 - 范围：13 文件均在写边界（renderer/product/tests/i18n/styles/tasks）；非削弱 6 条已在报告声明；T061–T064 未勾选。
 - 待办：B14 修正 B13 报告 sessionId（应为 cbee29af）与 skill 时间（12:25）；`models.sectionHint` 旧文案入风险观察。
 - 下一步：接续 cbee29af 派发 B14（T061–T064）。
+
+## 2026-12-03 13:32 batch-dispatch — B14 派发（接续 cbee29af）
+- 简报：T061（L5 标题）、T062（E2E 断言同步 + 定向执行）、T063（L4/L6 防回归）、T064（迭代截图）；先修正 B13 报告 sessionId/skill 时间。
+- 预算：L0+L1 全量；E2E 定向 7 spec；截图入 acceptance/iteration；不跑全套/L3。
+- 下一步：等待回调 → 核验 → 委派 auditor converge。

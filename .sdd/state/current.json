@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T13:30:00+08:00",
+  "updated_at": "2026-12-03T13:32:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
@@ -8,7 +8,7 @@
     "branch": "master",
     "phase": "implement（005 UX backlog 迭代）",
     "gate": "门②通过；G3 analyze 0 CRITICAL/0 HIGH（迭代 11 需求全覆盖）",
-    "next": "接续 builder 会话 cbee29af 派发 B14（T061–T064；先修正 B13 报告 sessionId/skill 时间）→ 核验 → 委派 auditor converge"
+    "next": "等待 builder B14（session cbee29af）回调 → R-VER-01 核验（L0+L1、定向 E2E、截图/PII、报告修正）→ 委派 auditor converge"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
@@ -42,9 +42,9 @@
       "ref": null,
       "feature": "005-neutral-minimal-ui",
       "phase": "implement",
-      "batches": 1,
-      "status": "idle",
-      "last_batch": "B13"
+      "batches": 2,
+      "status": "running",
+      "last_batch": "B14"
     }
   ],
   "decisions": [
