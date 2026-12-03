@@ -1,0 +1,27 @@
+schema_version: 1
+module_path: apps_desktop_renderer/app_shell
+title: 桌面应用 Shell、引擎状态订阅与文件面板容器
+scope:
+    - apps/desktop/src/renderer/app-shell/
+source_files: []
+depends_on: []
+related_to:
+    - path: apps_desktop_main/engine_launcher
+      reason: app_shell 通过 window.riccon.engine.getState/onEngineStateChanged 订阅主进程引擎生命周期状态（loading/error/restart），驱动三栏 UI 加载态。
+kk_module_id: b7a6c294-bf53-46b7-a046-f0b540c78322
+kk_cards:
+    architecture_design:
+        id: 30f56254-be88-443c-a1de-f581debf5b7c
+        title: 桌面应用 Shell、引擎状态订阅与文件面板容器
+    coding_conventions:
+        id: 6ef1ccf6-5004-4037-bd85-8bd46e82f5dd
+        title: 桌面应用 Shell、引擎状态订阅与文件面板容器
+    overview:
+        id: 5acbf81f-37d1-426d-94b3-9cf02c0b2a72
+        title: 桌面应用 Shell、引擎状态订阅与文件面板容器
+    tech_stack:
+        id: 76d9442a-50e0-4088-b0c5-919211807bfd
+        title: 桌面应用 Shell、引擎状态订阅与文件面板容器
+    unique_setup_and_commands:
+        id: ec16d68d-ac16-4bbe-9cb5-8b697121dcc0
+        title: 桌面应用 Shell、引擎状态订阅与文件面板容器

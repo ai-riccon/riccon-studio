@@ -80,3 +80,19 @@
 ## 2026-12-03 10:28 push-complete — 005 交付推送 origin/master
 - `git push origin master`：`177aecb..792cf7d`；origin/master=792cf7d（本轮状态提交前）；pushed_at 记录 2026-12-03T10:27:53+08:00（gh 不可用，按本地完成时刻记录）；仓库 private。
 - 事后：当前状态提交将再次 push 使远端与本地一致；用户将新开会话处理 005 UX backlog（1M/6L）。
+
+## 2026-12-03 11:05 audit-disposition — 005 审计裁决、v2.1.10 与状态收敛
+- 用户接受 005 审计建议并批准优化：B4 waiver 结构化、skill-audit 批次匹配修复、表格转义/容错、R5 计数更正、全局壳旧 spec 同批闭包、state 收敛、1920 例外显式记录。
+- 决策归档：`decision-archive: 004 audit + 005 G1/3轮/R4/门③ 共 5 条`（详见本日志 2026-12-03 08:54/09:39 段与 `state-log-archive.md`；current.json 只留 standing）。
+- 状态收敛：`risk_watch` 48→15（已解决 005 B1–B12/converge 风险保留在批次报告/audit 材料，不丢证据）；`decisions` 13→11（全部 standing）；`head=830c047`；`remote.pushed_at=2026-12-03T10:28:05+08:00`。
+- 005 证据处置：`files-1920.png` 的 1920×1080 作为 SC-019/FR-037(a) 四栏例外，写入 `current.json.evidence.screenshot_width_exceptions` 与 testing-standards v1.7.0（用户批准）；其余截图仍 ≤1280。
+- v2.1.10：skill-audit 批次只匹配 `speckit-implement/bug-fix` + 显式 `scope=`，B9 已匹配真实 `7c928204@18:54:45Z`；B4 行/批次经 `waivers/005-neutral-minimal-ui.json` 转 WAIVED；未转义 `|` 行容错；`--batch` 逐批核对；state-lint 增加 risk_watch/decisions/head/单元格检查；repo-audit 增加截图宽度/数量/字节检查。
+- 005 报告更正：`process-audit.md`/`converge-report.md` 追加 Post-audit correction（v2.1.9 最终 raw = FAIL1/WARN3/PASS31；v2.1.10 = PASS/WARN0/WAIVED2/PASS33；R5 段 FAIL2/PASS30 为陈旧计数）。
+- 验证：state-lint PASS 0/0；doc-lint PASS；repo-audit PASS（2 WARN 私有仓库 PII/邮箱，1920 例外已记录）；skill-audit PASS（WAIVED 2，B4 豁免）。
+- 下一步：无活跃特性；005 UX backlog 1M/6L 与新特性按入口 A 新会话处理（R-SES-02）。
+
+## 2026-12-03 11:10 v2.1.10-installed — 规则库/智能体/模板安装与复验
+- 安装：`~/.qoder-cn/agents` 与 `~/.qoder-cn/sdd-rules/{agents,rules/tools,rules/templates}` 已更新 v2.1.10；项目 `.sdd/templates` 9 份已同步；分发包 `dist/sdd-agents-v2.1.10.zip`（83.8KB，脱敏）。
+- 复验（安装版）：state-lint PASS 0/0；doc-lint PASS（5 特性/36 FR/20 SC/21 NFR）；skill-audit PASS（FAIL0/WARN0/PASS33/WAIVED2；B9→7c928204，B4 行/批次 WAIVED）；repo-audit PASS（WARN2：author email/23 文件历史 PII；1920 例外已记录，无 width WARN）。
+- 005 证据：`converge-evidence/*-v2.1.10-post-audit.txt` 已落盘；`process-audit.md`/`converge-report.md` Post-audit correction；`waivers/005-neutral-minimal-ui.json`；testing-standards v1.7.0；lessons L035–L040。
+- 未 commit/未 push；宿主重启后新会话加载 v2.1.10。

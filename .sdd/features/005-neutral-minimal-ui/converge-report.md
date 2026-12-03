@@ -252,3 +252,11 @@
 - E2E 全套重写了受跟踪的 002/003/004/005 acceptance 截图与 003/004/005 performance.json（工作树 modified，未提交；`git restore` 受宿主安全策略限制）；HEAD 基线未变，需用户授权后由 lead 恢复；003/004 新截图 untracked 需清理。
 - 私有仓库残余 PII/真实邮箱（repo-audit WARN）与 B4 历史过程违规残余风险已记录；公开/交付前须按既有 backlog 处理。
 - 自检：未修改产品/测试/构建/事实源/spec/plan（仅 `.sdd` 证据）；未执行修复；结论均实测（原始日志落盘）；未夸大。
+
+---
+
+## Post-audit correction（2026-12-03 11:05，v2.1.10）
+
+- R5 段 `skill-audit FAIL 2 / WARN 3 / PASS 30` 为陈旧计数；v2.1.9 最终 raw 为 **FAIL 1 / WARN 3 / PASS 31**，唯一实质失败 B4。
+- v2.1.10 复跑为 **PASS（FAIL 0 / WARN 0 / PASS 33 / WAIVED 2）**：B9 匹配真实 builder 调用；B5/B6 未转义 `|` 容错；B4 行/批次经 `.sdd/state/waivers/005-neutral-minimal-ui.json` 转 WAIVED。
+- 详细更正见 `process-audit.md` 的 Post-audit correction；005 交付结论不变。

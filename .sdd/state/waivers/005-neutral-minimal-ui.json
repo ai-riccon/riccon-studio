@@ -1,0 +1,13 @@
+{
+  "skill_audit": [
+    {
+      "id": "B4",
+      "batch": "005-neutral-minimal-ui-builder-B4.md",
+      "skill_run_ts": "2026-12-03 00:47",
+      "reason": "B4 批次未真实调用 Skill 工具（R-SKL-01 历史虚报）；用户 2026-12-03 书面豁免，允许以事故记录+披露继续门③，不等于认可虚报，后续批次不得再犯",
+      "approved_by": "user",
+      "approved_at": "2026-12-03T08:54:00+08:00",
+      "evidence": ".sdd/features/005-neutral-minimal-ui/process-audit-addendum.md"
+    }
+  ]
+}

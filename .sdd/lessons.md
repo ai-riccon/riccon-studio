@@ -177,3 +177,33 @@
 - **现象**：005 B4 批次报告与 skill-runs 声称 Skill工具调用，但原始会话 JSONL 无对应 tool_use；process-audit FAIL，最终由用户书面豁免并记录事故（`process-audit-addendum.md`）。
 - **证据**：process-audit R4/R5；addendum；skill-runs 更正行。
 - **建议**：每批开工即真实调用并即时入账；报告只写真实通道；虚报按 incident 处理并如实上报，不补记、不改原文；skill-audit 异常必须核对原始 JSONL 后再申辩。
+
+### L035 · skill-audit 批次匹配必须限定 builder skill 与显式 scope
+- **现象**：005 B9 批次被工具匹配到 auditor converge R2 调用（`6e4f9985@19:09:50Z`），真实 builder 调用在 `7c928204@18:54:45Z`；根因是批次候选允许 converge，且把 auditor args 正文“复核 T044–T047”当任务交集。
+- **证据**：005 审计 F2；v2.1.10 修复后 B9 匹配 7c928204。
+- **建议**：批次报告只匹配 `speckit-implement/speckit-bug-fix`，调用侧只认显式 `scope=`；无匹配即 FAIL，不得回退 auditor 调用。
+
+### L036 · skill-runs 表格单元格必须转义 `|`
+- **现象**：B4/B5/B6 的 args 含 `US1|US2` 等未转义管道，表格被切成 >8 列，工具误报“缺通道”，process-audit 误判为格式字段问题。
+- **证据**：005 审计 F3；v2.1.10 容错解析 + state-lint 6/8 列检查。
+- **建议**：模板/规则明确 `|` 写 `\|` 或改用 `/`；state-lint 对活动未交付特性校验数据行列数；工具对坏表容错并提示。
+
+### L037 · process-audit / converge-report 计数必须从最终 raw 生成
+- **现象**：005 R5 段写 `skill-audit FAIL 2 / PASS 30`，同文件门③复核与最终 raw 是 `FAIL 1 / PASS 31`；R2 时间回填被误当实质 FAIL。
+- **证据**：005 审计 F4；v2.1.10 Post-audit correction。
+- **建议**：报告计数逐项对照最终 raw；FAIL 列表必须等于 raw FAIL 行；分段报告标注生成时刻，不用旧轮计数。
+
+### L038 · 全局壳/主页/设置入口变更必须在同批跑受影响旧 spec
+- **现象**：005 B3/B4 改主页/顶栏/设置入口后未跑 us1-shell-engine/us3/us4；R4 L5 出现 3 个确定性旧 spec 失败 + 1 flake，追加 T052–T055、B12 与 R5。
+- **证据**：005 l3-evidence R4/R5；testing-standards v1.7.0 映射。
+- **建议**：全局壳批次闭包固定列出 us1-shell-engine/us3-update-privacy/us4-permissions/us7/file-panel（按影响面），不跑全套；批次报告记录“已跑旧 spec 清单”。
+
+### L039 · 交付后 current.json 必须收敛 risk_watch/decisions
+- **现象**：005 交付后 risk_watch 48 条（约 28 条已解决）、5 条非 standing decisions 仍在 current.json；state-lint 直到 v2.1.10 才检查。
+- **证据**：005 审计 F7；v2.1.10 state-lint 检查 + 本次 48→15、13→11。
+- **建议**：门③收尾把已解决风险/非 standing 裁决移入 state-log（一行摘要），current 只留残余与 standing；state-lint 对 delivered 检查上限与 head。
+
+### L040 · 1920 四栏截图是显式例外，不是默认预算
+- **现象**：005 `files-1920.png` 1920×1080，与 R-E2E-08 通用 ≤1280 冲突；项目 testing-standards v1.6.0/spec SC-019 要求 1920，但未记录例外。
+- **证据**：005 审计 F6；testing-standards v1.7.0 例外行；current.evidence 记录。
+- **建议**：默认 ≤1280；1920 四栏需 spec SC + 用户批准 + current.evidence 记录（最多 1 张）；repo-audit 机检宽度。

@@ -28,3 +28,4 @@
 1. R5 重新运行 skill-audit/state-lint/doc-lint/repo-audit，并在 `process-audit.md` R5 段记录本豁免与 B4 残余风险。
 2. 门③材料包含本附录与用户豁免记录；若用户后续撤回豁免，门③阻断。
 3. 终局 L3/L4/L5 必须在 B12 修复后的新最终 HEAD 重跑（测试变更使 R4 L3 失效）。
+4. **v2.1.10 结构化豁免**：本豁免已落盘为 `.sdd/state/waivers/005-neutral-minimal-ui.json`（`skill_audit` 条目，id=B4、batch、skill_run_ts）；`skill-audit` 自动读取并将 B4 行/批次转 `WAIVED`，门③后续复跑不再因该历史项 FAIL。原始报告/skill-runs 仍不改写；若撤回豁免，删除/修改 waiver 文件即可使门禁重新阻断。

@@ -1,7 +1,8 @@
-# riccon-studio 分层测试标准（v1.6.1）
+# riccon-studio 分层测试标准（v1.7.0）
 
 > 由 spec-lead 依模板建立，经用户确认后生效。硬性不变式（不可豁免）：**批次 = L1 全量 + L2 闭包定向；终局 = L3 全量一次 + E2E**。任何档位豁免须用户书面批准并记录。
-> **E2E 预算（v1.5.0）**：实现期只跑受影响 spec/旅程；**跨特性闭包只跑受影响旧特性的定向 spec 文件/用例，不跑全套**；全套 E2E 只在 converge 终局执行一次；连续两轮全套仅用于 flake 判定或用户书面批准；**tasks 不得写“全量 E2E/全套两轮”**，全量复跑须用户批准并记录 state-log。
+> **E2E 预算（v1.7.0，沿用 v1.5.0 语义）**：实现期只跑受影响 spec/旅程；**跨特性闭包只跑受影响旧特性的定向 spec 文件/用例，不跑全套**；全套 E2E 只在 converge 终局执行一次；连续两轮全套仅用于 flake 判定或用户书面批准；**tasks 不得写“全量 E2E/全套两轮”**，全量复跑须用户批准并记录 state-log。
+> **截图宽度（v1.7.0）**：默认 ≤1280px；**1920×1080 四栏证据**仅当 spec SC 明确要求且用户书面批准，记录于 `current.json.evidence.screenshot_width_exceptions`；每特性最多 1 张；其余截图 ≤1280。总预算仍为 ≤100 张 / ≤20MB。
 
 ## 0. 档位定义
 
@@ -63,7 +64,7 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | `apps/desktop/src/renderer/**` | `vitest related <files>` | 事件流全局 store/Provider 变更时 → 冒烟 E2E |
 | `apps/desktop/src/renderer/events/**` | 事件映射/归并 reducer 单测全部 | 所有消费该事件族的组件/store 测试 + chat E2E 冒烟 |
 | `apps/desktop/src/renderer/permissions/**` | 权限卡片/角标组件测试 | 事件 store 测试 + 权限 E2E（真实引擎） |
-| `apps/desktop/src/renderer/theme/**` / `app-shell/**` | theme/布局组件测试；005 断点纯函数六档边界 + 主页/顶栏/覆盖树 | 1280/1024/960 三档视觉 E2E + 1920 四栏；us7 定向 + neutral-ui；**全局壳/主题/路由变更 → 受影响既有特性的定向 spec（文件/用例），在当前批执行，不跑全套 E2E；全套仅终局或用户批准** |
+| `apps/desktop/src/renderer/theme/**` / `app-shell/**` | theme/布局组件测试；005 断点纯函数六档边界 + 主页/顶栏/覆盖树 | 1280/1024/960 三档视觉 E2E + 1920 四栏（例外记录）；us7 定向 + neutral-ui；**全局壳/主题/路由/主页/设置入口变更 → 同批执行受影响旧特性定向 spec：至少 us1-shell-engine、us3-update-privacy、us4-permissions、us7、file-panel（按影响面选择），不跑全套 E2E；全套仅终局或用户批准** |
 | `packages/shared/**` | shared 单测 | **全部引用该包的测试**（desktop main/renderer 全量相关） |
 | 引擎管理（engine/updater/service 探测） | 引擎集成测试 | 含 spawn/探活的全部集成测试（隔离 XDG 状态目录） |
 | `electron-builder.*` / 打包脚本 / 原生依赖 | 打包 smoke | L4 启动探针 + 目标平台矩阵 smoke |
@@ -118,3 +119,4 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | 2026-12-02 | v1.5.0 | 004 增补：`main/files/**`、`renderer/files/**`、`main/menu/**`（打开工作区文件）的 L2 闭包映射；IPC `files:*` 契约与 AppShell 视图变更命中横切清单（converge 必查 002 壳/会话定向 E2E） | 门②通过（2026-12-02） |
 | 2026-12-02 | v1.6.0 | 005 增补：workspace scratch（`main/workspace/**`）、`renderer/app-shell/**` 六档断点/主页/顶栏、`renderer/settings/**` 模态、`renderer/home/**`、`renderer/files/**` 预览中栏/状态栏的映射；新增 `neutral-ui` E2E 定向；us1 重启断言按 Q11-B 更新（非削弱声明）；1920 四栏截图 | 门②通过（2026-12-02） |
 | 2026-12-03 | v1.6.1 | T055 flake 登记：neutral-ui US3 1248 过渡断言等待侧栏宽度稳定；005 R5 L5 50/50 验证（无产品变更） | 门③通过（2026-12-03） |
+| 2026-12-03 | v1.7.0 | 005 交付后审计：1920×1080 四栏截图显式例外（spec + 用户批准 + current.evidence 记录，最多 1 张）；全局壳/主页/设置入口变更的同批旧 spec 闭包明确列出 us1-shell-engine/us3-update-privacy/us4-permissions/us7/file-panel；截图默认 ≤1280 | 用户 2026-12-03 批准（005 审计建议） |

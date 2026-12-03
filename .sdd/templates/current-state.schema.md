@@ -1,4 +1,4 @@
-# 状态双文件与轮换规范（current-state.schema v1.3 / 规则 v2.1.9）
+# 状态双文件与轮换规范（current-state.schema v1.4 / 规则 v2.1.10）
 
 > 用途：项目编排状态的双文件规范。**当前态唯一、日志只追加、视图按特性轮换**；续跑只读 current.json。
 > 维护人：spec-lead（R-STA-04），不得委派。
@@ -16,6 +16,8 @@
 │   └── <feature>-archive<n>.md# 特性内超限时最旧半段归档（顶部留指针）
 ├── batches/
 │   └── <feature>/             # 每特性独立；门③后整体移入 archive/
+├── waivers/
+│   └── <feature>.json         # v2.1.10：结构化用户豁免（skill_audit 条目）
 └── archive/
     └── <feature>/             # 门③通过后的批次报告归档（git 保留）
 ```
@@ -41,6 +43,9 @@
   "gate3": { "approved_at": "2026-12-01T15:00:00+08:00", "approved_by": "user" },
   "delivery": { "merged_at": "2026-12-01T15:02:00+08:00", "merge_commit": "abc1234" },
   "remote": { "name": "origin", "url": "https://github.com/<org>/<repo>.git", "visibility": "private", "pushed_at": "2026-12-01T15:05:00+08:00", "push_authorized_by": "user" },
+  "evidence": { "screenshot_width_exceptions": [
+    { "feature": "NNN-...", "max_width": 1920, "reason": "SC-xxx 四栏证据", "approved_by": "user", "approved_at": "2026-12-01T15:00:00+08:00" }
+  ] },
   "sessions": [
     { "role": "builder", "sessionId": "sess-xxx", "ref": null, "feature": "007-...", "phase": "implement", "batches": 1, "status": "idle", "last_batch": "B1" },
     { "role": "auditor", "sessionId": null, "ref": null, "feature": null, "phase": null, "batches": 0, "status": "none", "last_batch": null }
@@ -63,6 +68,7 @@
 | gate3 | `approved_at`（用户门③批准 ISO 时间）、`approved_by` | 门③批准时 |
 | delivery | `merged_at`、`merge_commit` | 合并后 |
 | remote | `name`、`url`、`visibility`（private/public/unknown）、`pushed_at`、`push_authorized_by` | push/可见性变更时 |
+| evidence | `screenshot_width_exceptions[]`（feature/max_width/reason/approved_by/approved_at）；1920 四栏等超 1280 例外 | 验收/门③ |
 | sessions | 会话台账（R-SES-01） | 派发/核验/终止时 |
 | decisions | 用户裁决与豁免；**只保留当前特性裁决与常设指令（type=standing）** | 裁决产生时；门③后清理旧条目入 state-log |
 | risk_watch | converge 必查项（横切命中、建议加查）与残余风险 | 批次核验后 |
@@ -99,6 +105,7 @@ v2.1.4 起推荐 8 列：
 - 无记录 = 未执行（R-SKL-01）；**虚报 `Skill工具` = 证据造假，skill-audit 会 FAIL**。
 - 每行最多 200 字符（超出以产物路径指向详情）。旧 6 列行仍可解析：从“结果”列读取通道。
 - **v2.1.9 行时间非降序**；追加时不插入历史段；乱序由 state-lint 对活动未交付特性 WARN。
+- **v2.1.10 表格格式**：args/结果内的 `|` 写成 `\|` 或改用 `/`；数据行必须 6/8 列；>8 列会被 state-lint WARN（未转义管道）。
 
 ## state-lint 机检（R-STA-01/05）
 
@@ -113,8 +120,31 @@ v2.1.4 起推荐 8 列：
 7. **v2.1.9 门禁时间**：`gate3.approved_at ≤ delivery.merged_at ≤ remote.pushed_at`；`delivery.merged_at` 与 merge commit 时间差 ≤5 分钟（>5m WARN）；远端存在但缺 `visibility` → WARN。
 8. **v2.1.9 交付证据集**：`active.phase=delivered` 时 `.sdd/features/<active.id>/` 必须含 converge-report/l3-evidence/process-audit/acceptance 矩阵与 UX。
 9. **v2.1.9 skill-runs 顺序**：当前活动且未交付特性的 skill-runs 行时间非降序；历史交付件不回溯告警。
+10. **v2.1.10 skill-runs 列数**：当前活动且未交付特性的数据行必须 6/8 列；>8 列通常是 args/结果内未转义 `|` → WARN。
+11. **v2.1.10 delivered 收敛**：risk_watch ≤20（>40 FAIL）；非 standing decisions=0（否则 WARN）；`head` 必须等于当前 HEAD（落后 WARN，非祖先 FAIL）；`remote.pushed_at` 不应早于 HEAD 提交 >5 分钟。
 
 FAIL 阻断派发/门③；输出随门③材料入库。
+
+## waivers/<feature>.json（v2.1.10）
+
+```json
+{
+  "skill_audit": [
+    {
+      "id": "B4",
+      "batch": "<feature>-builder-B4.md",
+      "skill_run_ts": "YYYY-MM-DD HH:MM",
+      "reason": "用户书面豁免的具体事实与约束（不等于认可违规）",
+      "approved_by": "user",
+      "approved_at": "YYYY-MM-DDTHH:MM:SS+08:00",
+      "evidence": ".sdd/features/<feature>/process-audit-addendum.md"
+    }
+  ]
+}
+```
+
+- `skill-audit` 自动读取；命中的 FAIL/WARN 转 `WAIVED`，不计入 FAIL；撤回豁免 = 删除/修改该文件。
+- 只允许用户明确书面批准；不得由 agent 自行写入“豁免”。
 
 ## repo-audit（v2.1.9，门③仓库审计）
 

@@ -1,0 +1,196 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+commit: 2fd8eff2360828d0ab8cae3e76b86f7cf0a03d88
+branch: 005-neutral-minimal-ui
+exported_at: "2026-12-02T17:20:27Z"
+modules:
+    apps_desktop_main:
+        dir_name: 桌面主进程应用核心（Electron Main）
+        title: 桌面主进程应用核心（Electron Main）
+        scope:
+            - apps/desktop/src/main/
+        source_files: []
+        children:
+            - apps_desktop_main/app_config
+            - apps_desktop_main/chat_gateway
+            - apps_desktop_main/engine_launcher
+            - apps_desktop_main/ipc_channels
+            - apps_desktop_main/ui_shell
+        depends_on: []
+        related_to: []
+    apps_desktop_main/app_config:
+        dir_name: 主进程配置存储与更新引擎
+        title: 主进程配置存储与更新引擎
+        scope:
+            - apps/desktop/src/main/settings/
+            - apps/desktop/src/main/updater/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_renderer/settings_pages
+              reason: settings_pages 调用 window.riccon.update.check/install/rollback 触发 app_config 中自更新与引擎更新流程。
+    apps_desktop_main/chat_gateway:
+        dir_name: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）
+        title: 聊天网关与事件桥（Main 进程 OpenCode 客户端封装）
+        scope:
+            - apps/desktop/src/main/chat/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    apps_desktop_main/engine_launcher:
+        dir_name: Desktop Engine Launcher (Bundled_External Server Lifecycle)
+        title: Desktop Engine Launcher (Bundled/External Server Lifecycle)
+        scope:
+            - apps/desktop/src/main/engine/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    apps_desktop_main/ipc_channels:
+        dir_name: 主进程 IPC 通道注册层
+        title: 主进程 IPC 通道注册层
+        scope:
+            - apps/desktop/src/main/ipc/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_preload_and_e2e
+              reason: apps_desktop_renderer 所有 window.riccon.* 调用都经过 apps_desktop_preload_and_e2e 的白名单桥，再由 apps_desktop_main/ipc_channels 的 IpcRegistry 路由到主进程具体服务。
+    apps_desktop_main/ui_shell:
+        dir_name: 桌面主进程菜单、Workspace 与 Files 服务
+        title: 桌面主进程菜单、Workspace 与 Files 服务
+        scope:
+            - apps/desktop/src/main/menu/
+            - apps/desktop/src/main/workspace/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    apps_desktop_preload_and_e2e:
+        dir_name: Electron Preload Bridge 与桌面端 E2E_集成测试
+        title: Electron Preload Bridge 与桌面端 E2E/集成测试
+        scope:
+            - apps/desktop/src/preload/
+            - apps/desktop/e2e/
+            - apps/desktop/tests/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_renderer/settings_pages
+              reason: renderer settings 经 preload bridge 调用 window.riccon.settings.get()，对应 apps_desktop_main/app_config 暴露的设置 IPC 通道。
+    apps_desktop_renderer:
+        dir_name: 桌面端 Electron 渲染进程应用层
+        title: 桌面端 Electron 渲染进程应用层
+        scope:
+            - apps/desktop/src/renderer/
+        source_files: []
+        children:
+            - apps_desktop_renderer/app_shell
+            - apps_desktop_renderer/permissions_panel
+            - apps_desktop_renderer/sessions_and_chat_composer
+            - apps_desktop_renderer/settings_pages
+            - apps_desktop_renderer/theme_and_events
+        depends_on: []
+        related_to: []
+    apps_desktop_renderer/app_shell:
+        dir_name: 桌面应用 Shell、引擎状态订阅与文件面板容器
+        title: 桌面应用 Shell、引擎状态订阅与文件面板容器
+        scope:
+            - apps/desktop/src/renderer/app-shell/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_main/engine_launcher
+              reason: app_shell 通过 window.riccon.engine.getState/onEngineStateChanged 订阅主进程引擎生命周期状态（loading/error/restart），驱动三栏 UI 加载态。
+    apps_desktop_renderer/permissions_panel:
+        dir_name: 权限规则面板 UI 组件集
+        title: 权限规则面板 UI 组件集
+        scope:
+            - apps/desktop/src/renderer/permissions/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+        similar_to:
+            - path: apps_desktop_main/chat_gateway
+              reason: permissions_panel 与 chat_gateway 共同处理 PendingPermission：网关从 OpenCode 接收/派发审批请求，面板展示审批 UI；结构上都是“等待许可-接受/拒绝”的双向交互，但网关是 IPC 桥而面板仅负责展示。
+    apps_desktop_renderer/sessions_and_chat_composer:
+        dir_name: 会话列表与对话面板（Sessions & Chat Composer）
+        title: 会话列表与对话面板（Sessions & Chat Composer）
+        scope:
+            - apps/desktop/src/renderer/sessions/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_preload_and_e2e
+              reason: sessions_and_chat_composer 通过 window.riccon.chat.* 与 preload bridge 通信，最终由 main 侧 chat_gateway 的 @opencode/client 会话/消息/权限端点服务渲染层的聊天工作流。
+        similar_to:
+            - path: apps_desktop_main/chat_gateway
+              reason: chat_gateway 与 sessions_and_chat_composer 均围绕 ChatConnectionState/PendingPermission 做订阅式状态管理 + SSE 事件流，但前者在 main 封装 OpenCode 客户端，后者为渲染层消息 UI 组件，业务目的不同。
+    apps_desktop_renderer/settings_pages:
+        dir_name: 桌面端设置面板
+        title: 桌面端设置面板
+        scope:
+            - apps/desktop/src/renderer/settings/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: apps_desktop_main/engine_launcher
+              reason: settings_pages 通过 window.riccon.engine.testConnection/setMode、onEngineStateChanged 调用 engine_launcher 主进程处理器，切换 bundled/external 引擎模式并监听状态。
+    apps_desktop_renderer/theme_and_events:
+        dir_name: 聊天状态存储与主题系统
+        title: 聊天状态存储与主题系统
+        scope:
+            - apps/desktop/src/renderer/theme/
+            - apps/desktop/src/renderer/events/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: shared_package
+              reason: theme_and_events 中的 ChatConnectionState/PendingPermission/EngineRuntimeState 类型与事件规范来自 @riccon/shared，渲染侧主题/事件 store 引用这些共享契约类型。
+    root:
+        dir_name: riccon-studio 工作台根工作区
+        title: riccon-studio 工作台根工作区
+        scope:
+            - package.json
+            - eslint.config.mjs
+            - .gitignore
+            - .editorconfig
+        source_files: []
+        children:
+            - apps_desktop_main
+            - apps_desktop_preload_and_e2e
+            - apps_desktop_renderer
+            - scripts_and_specs
+            - shared_package
+        depends_on: []
+        related_to: []
+    scripts_and_specs:
+        dir_name: 构建、打包与特性规格文档基础设施
+        title: 构建、打包与特性规格文档基础设施
+        scope:
+            - scripts/
+            - specs/
+            - .github/workflows/build.yml
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    shared_package:
+        dir_name: "@riccon_shared 跨进程共享契约与纯函数包"
+        title: "@riccon/shared 跨进程共享契约与纯函数包"
+        scope:
+            - packages/shared/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []

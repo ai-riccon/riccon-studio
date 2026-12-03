@@ -140,3 +140,13 @@
 - 依据：产品行为验收全通过（FR-036~041/SC-019~022 全 PASS；UX 0C/0H/1M/6L）；终局 L3 968/969（1 既有 skipped）、L4 PASS（455/894ms）、L5 50/50；事实源回写与机检一致；B4 R-SKL-01 历史缺口已由用户书面豁免（addendum）并记录残余风险；私有仓库残余 PII/真实邮箱 2 WARN 留 backlog（公开/交付前处置）。
 - 条件与提醒：用户批准门③后，由 lead 填写 `gate3.approved_at`/`delivery.merged_at`/`remote.pushed_at` 并保持时间顺序（state-lint/repo-audit 复核）；auditor 未修改事实源、未改回写内容、未 push/merge。
 - 残余风险：B4 历史过程违规（已豁免，不得再犯）；私有仓库 PII/邮箱（backlog）；此两项不阻断本次门③。
+
+---
+
+## Post-audit correction（2026-12-03 11:05，v2.1.10）
+
+- **计数更正**：v2.1.9 最终 raw（`converge-evidence/skill-audit-*-final.txt`）为 **FAIL 1 / WARN 3 / PASS 31**；R5 §1 与 `converge-report.md` R5 段的 `FAIL 2 / PASS 30` 是陈旧计数（把 R2 时间回填当 FAIL）。R5 的实质结论不变：唯一实质失败为 B4。
+- **v2.1.10 复跑**：`skill-audit` = **PASS（FAIL 0 / WARN 0 / PASS 33 / WAIVED 2）**。B9 现在匹配真实 `7c928204@18:54:45Z`（不再误配 auditor R2）；B5/B6 未转义 `|` 行已由容错解析恢复通道；B4 skill-runs 行与 B4 批次报告经用户豁免转 WAIVED（`.sdd/state/waivers/005-neutral-minimal-ui.json`）。
+- **状态收敛**：`current.json` risk_watch 48→15、非 standing decisions 0、head=830c047；1920×1080 四栏截图作为显式例外记录（`current.evidence.screenshot_width_exceptions` + testing-standards v1.7.0）。
+- **原始输出**：`converge-evidence/{skill-audit,state-lint,doc-lint,repo-audit}-v2.1.10-post-audit.txt`。
+- 本更正不改写上方历史段，不改变 005 交付结论；B4 残余风险仍记录。
