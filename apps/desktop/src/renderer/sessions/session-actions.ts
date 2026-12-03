@@ -1,5 +1,6 @@
 import {
   isRError,
+  type CreateScratchWorkspaceResult,
   type CreateSessionResult,
   type RError,
   type SessionPageView,
@@ -26,6 +27,8 @@ export interface WorkspaceSessionApi {
       workspacePath: string
       sessionID: string | null
     }): Promise<{ ok: boolean } | RError>
+    /** 005：创建临时工作空间（主页无目录发送）。 */
+    createScratch(): Promise<CreateScratchWorkspaceResult | RError>
   }
   chat: {
     listSessions(input: {
@@ -171,7 +174,11 @@ export async function loadWorkspaceSelection(
   return { sessions, activeSessionID }
 }
 
-/** 启动恢复：activeWorkspacePath → 会话列表与选中会话；失败返回空列表与错误（不阻塞启动）。 */
+/**
+ * 启动恢复（005 FR-039(c) 替代 002 重启行为）：
+ * 恢复活动工作空间与会话列表，但**不自动选中/打开**上次会话（activeSessionID 恒 null）。
+ * 失败返回空列表与错误（不阻塞启动）。
+ */
 export async function restoreWorkspace(
   api: WorkspaceSessionApi
 ): Promise<WorkspaceLoadResult & { error?: RError }> {
@@ -181,12 +188,8 @@ export async function restoreWorkspace(
     return { state, sessions: [], activeSessionID: null }
   }
   try {
-    const selection = await loadWorkspaceSelection(
-      api,
-      workspacePath,
-      state.activeSessionByWorkspace[workspacePath] ?? null
-    )
-    return { state, ...selection }
+    const sessions = await listSessionsFiltered(api, workspacePath)
+    return { state, sessions, activeSessionID: null }
   } catch (error) {
     if (isRError(error)) {
       return { state, sessions: [], activeSessionID: null, error }
@@ -249,6 +252,23 @@ export async function selectWorkspace(
   return { state, ...selection }
 }
 
+/**
+ * 005 T026/T028：选择临时工作空间 → setActive + 打开其（唯一）最新会话；无会话则回主页。
+ * 目录缺失/引擎不可用时 listSessions 抛 RError（调用方提示并回主页）。
+ */
+export async function selectScratchWorkspace(
+  api: WorkspaceSessionApi,
+  workspacePath: string
+): Promise<WorkspaceLoadResult> {
+  const state = unwrap(await api.workspaces.setActive({ path: workspacePath }))
+  const sessions = await listSessionsFiltered(api, workspacePath)
+  const target = sessions.find((session) => !session.archived) ?? null
+  if (target !== null) {
+    await persistActiveSession(api, workspacePath, target.id)
+  }
+  return { state, sessions, activeSessionID: target?.id ?? null }
+}
+
 /** 移除最近项；移除活动空间时清空选中。 */
 export async function removeWorkspace(
   api: WorkspaceSessionApi,
@@ -266,6 +286,24 @@ export async function selectSession(
   sessionID: string | null
 ): Promise<void> {
   await persistActiveSession(api, workspacePath, sessionID)
+}
+
+/**
+ * 005 T045：新建会话的目标目录（FR-040(a)「scratchId 与 sessionId 一一映射」）。
+ * - 真实活动目录：原地新建（002 语义不变）；
+ * - scratch/未选真实目录：先创建**全新**临时空间，再在新目录建会话（不得复用当前 scratch 目录）；
+ * 返回最新 WorkspaceStateView 供 App 更新切换器/聚合；真实目录返回 null。
+ */
+export async function resolveNewSessionDirectory(
+  api: WorkspaceSessionApi,
+  input: { activeWorkspacePath: string | null; realWorkspacePaths: readonly string[] }
+): Promise<{ directory: string; state: WorkspaceStateView | null }> {
+  const active = input.activeWorkspacePath
+  if (active !== null && input.realWorkspacePaths.includes(active)) {
+    return { directory: active, state: null }
+  }
+  const created = unwrap(await api.workspaces.createScratch())
+  return { directory: created.workspace.path, state: created.state }
 }
 
 /** 新建会话（可留空标题由引擎自动命名）→ 选中并持久化。 */

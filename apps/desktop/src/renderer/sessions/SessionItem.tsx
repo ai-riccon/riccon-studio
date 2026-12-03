@@ -5,7 +5,8 @@ import type { SessionView } from '@riccon/shared'
 import PermissionBadge from '../permissions/PermissionBadge'
 
 /**
- * 会话行（T017）：选中 pill / 运行中或归档状态 / 待审批角标 / 操作菜单
+ * 会话行（T017；005 T016 方案 A 样式）：
+ * 选中 pill / 运行脉冲/归档状态 / 待审批角标 / 操作菜单
  * （重命名、归档/取消归档、删除——删除的二次确认在 App 层 Modal.confirm）。
  */
 
@@ -58,6 +59,13 @@ export default function SessionItem(props: SessionItemProps): React.JSX.Element 
           <span className="ric-session__meta">
             {props.permissionCount !== undefined && props.permissionCount > 0 ? (
               <PermissionBadge count={props.permissionCount} />
+            ) : null}
+            {session.status === 'busy' || session.status === 'retry' ? (
+              <span
+                className="ric-session__pulse"
+                data-status={session.status}
+                aria-hidden="true"
+              />
             ) : null}
             {badge !== null ? <span className="ric-session__badge">{badge}</span> : null}
           </span>

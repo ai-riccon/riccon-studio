@@ -22,6 +22,8 @@ function makeInvoke(recorded: RecordedCall[], result: unknown = { ok: true }): I
 
 const workspaceState = {
   workspaces: [],
+  // 005：契约新增 scratchWorkspaces（类型要求；本测试不涉及 scratch 行为）
+  scratchWorkspaces: [],
   activeWorkspacePath: null,
   activeSessionByWorkspace: {}
 }
@@ -55,6 +57,8 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     await bridge.workspaces.remove({ path: 'D:/ws/b' })
     await bridge.workspaces.setActive({ path: 'D:/ws/a' })
     await bridge.workspaces.setActiveSession({ workspacePath: 'D:/ws/a', sessionID: 'ses_1' })
+    // 005：createScratch（无请求）
+    await bridge.workspaces.createScratch()
 
     // 002 会话与消息
     await bridge.chat.listSessions({ directory: 'D:/ws/a', search: 'x', archived: false })
@@ -110,8 +114,15 @@ describe('createRicconBridge surface (contract-only exposure)', () => {
     await bridge.files.open({ directory: 'D:/ws/a', path: 'src/main.ts' })
 
     const channels = recorded.map((call) => call.channel)
+    // 005 T007：createScratch 已补桥，恢复全通道覆盖（003 D2 排除已移除）
     expect([...channels].sort()).toEqual([...IPC_INVOKE_CHANNELS].sort())
     expect(new Set(channels).size).toBe(IPC_INVOKE_CHANNELS.length)
+
+    // 005：createScratch 无请求载荷
+    const createScratchCall = recorded.find(
+      (call) => call.channel === 'workspaces:createScratch'
+    )
+    expect(createScratchCall?.payload).toBeUndefined()
 
     const updateCall = recorded.find((call) => call.channel === 'settings:update')
     expect(updateCall?.payload).toEqual({ update: { autoCheck: false } })

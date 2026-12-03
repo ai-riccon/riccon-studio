@@ -32,6 +32,7 @@ const CSS_VAR_BY_TOKEN: Record<keyof typeof RICCON_TOKENS, string> = {
   accent: '--ric-accent',
   accentSoft: '--ric-accent-soft',
   actionStrong: '--ric-action-strong',
+  primary: '--ric-primary',
   sectionTitle: '--ric-section-title',
   danger: '--ric-danger',
   warning: '--ric-warning'
@@ -64,8 +65,11 @@ describe('tokens.css — US6 closeout', () => {
       ['--ric-space-6', '24px'],
       ['--ric-space-8', '32px'],
       ['--ric-radius-control', '8px'],
-      ['--ric-radius-card', '12px'],
-      ['--ric-radius-bubble', '16px'],
+      // 005：方案 A 圆角（卡片 14 / 气泡 18 / Composer 24 / 模态 16）
+      ['--ric-radius-card', '14px'],
+      ['--ric-radius-bubble', '18px'],
+      ['--ric-radius-composer', '24px'],
+      ['--ric-radius-modal', '16px'],
       ['--ric-font-size-meta', '12px'],
       ['--ric-font-size-sidebar', '13px'],
       ['--ric-font-size-body', '14px'],
@@ -132,8 +136,8 @@ describe('createRicconTheme — AntD mapping closeout', () => {
     expect(theme.token?.fontSizeXL).toBe(20)
     expect(theme.token?.lineHeight).toBe(1.6)
     expect(theme.token?.borderRadius).toBe(8)
-    expect(theme.token?.borderRadiusLG).toBe(12)
-    expect(theme.token?.boxShadow).toContain('rgba(20, 24, 18')
+    expect(theme.token?.borderRadiusLG).toBe(14)
+    expect(theme.token?.boxShadow).toContain('rgba(16, 17, 20')
     expect(theme.token?.motionDurationMid).toBe(RICCON_MOTION_DURATION)
   })
 })

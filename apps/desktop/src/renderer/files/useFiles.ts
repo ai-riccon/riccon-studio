@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import {
   isRError,
   type FileEntryView,
@@ -162,6 +162,10 @@ export interface FilesControllerOptions {
   /** 测试注入 Blob URL 工厂（缺省使用 globalThis.URL/Blob）。 */
   createObjectUrl?: CreateObjectUrl
   revokeObjectUrl?: RevokeObjectUrl
+  /** 005 T023：预览守门（<1000 拒绝）；缺省按 globalThis.innerWidth ≥ PREVIEW_BLOCK_WIDTH。 */
+  canPreview?: () => boolean
+  /** 005 T023：预览被拒绝时的 UI 提示回调。 */
+  onPreviewBlocked?: () => void
 }
 
 export interface FilesController {
@@ -561,6 +565,11 @@ export function createFilesController(options: FilesControllerOptions): FilesCon
       if (entry.type !== 'file' || directory === null) {
         return
       }
+      // 005 T023：<1000 禁止打开预览（FR-037(b)(g)，NFR-014）
+      if (options.canPreview !== undefined && !options.canPreview()) {
+        options.onPreviewBlocked?.()
+        return
+      }
       patch({ selectedPath: entry.path })
       startPreview({ directory, path: entry.path })
     },
@@ -616,6 +625,10 @@ export interface UseFilesOptions {
   directory: string | null
   /** 文件面板当前可见（首次可见时加载根目录）。 */
   active: boolean
+  /** 005 T023：预览守门（<1000 拒绝）；缺省按 innerWidth。 */
+  canPreview?: () => boolean
+  /** 005 T023：预览被拒绝时的提示回调（toast 由装配层执行）。 */
+  onPreviewBlocked?: () => void
 }
 
 export interface UseFilesResult {
@@ -644,13 +657,24 @@ function bridgeFilesApi(): FilesListApi & FilesReadApi & FilesFindApi {
 
 /** React 订阅壳：控制器持有会话内状态；preload 桥为唯一数据通道。 */
 export function useFiles(options: UseFilesOptions): UseFilesResult {
+  const optionsRef = useRef(options)
+  optionsRef.current = options
   const controller = useMemo(
     () =>
       createFilesController({
         list: (input) => bridgeFilesApi().list(input),
         read: (input) => bridgeFilesApi().read(input),
         find: (input) => bridgeFilesApi().find(input),
-        directory: null
+        directory: null,
+        canPreview: () => {
+          const explicit = optionsRef.current.canPreview
+          if (explicit !== undefined) {
+            return explicit()
+          }
+          const width = (globalThis as { innerWidth?: number }).innerWidth
+          return typeof width !== 'number' || width >= 1000
+        },
+        onPreviewBlocked: () => optionsRef.current.onPreviewBlocked?.()
       }),
     // 控制器生命周期 = 组件生命周期；工作空间/可见性经 setDirectory/setActive 同步
     []

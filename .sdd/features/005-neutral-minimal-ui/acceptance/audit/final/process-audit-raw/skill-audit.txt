@@ -1,0 +1,53 @@
+# 过程证据审计（skill-audit）
+
+- 项目：`D:\Development\riccon-studio`
+- 特性：`005-neutral-minimal-ui`
+- 会话目录：`~\.qoder-cn\projects\D--Development-riccon-studio`
+- 匹配模式：**one-to-one-nearest**（一行一调用；重复匹配 0）
+- 结论：**FAIL**（FAIL 2 / WARN 3 / PASS 27 / UNVERIFIED 0）
+
+## skill-runs 逐行
+| 时间 | 角色 | skill | 声明通道 | 匹配调用 | 判定 | 说明 |
+|---|---|---|---|---|---|---|
+| 2026-12-02 23:48 | lead | speckit-specify | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:47:24.847Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:49 | lead | speckit-clarify | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:48:54.791Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:52 | lead | speckit-plan | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:49:50.243Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:53 | lead | speckit-checklist | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:52:43.385Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:57 | lead | speckit-tasks | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:56:27.325Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-02 23:58 | lead | speckit-analyze | Skill工具 | e03bbd18-d271-47fe-bb68-d1432ef73686.jsonl@2026-12-02T15:57:40.872Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 00:05 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:05:03.466Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 00:13 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:14:13.865Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 00:29 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:30:03.936Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 00:47 | builder | speckit-implement | - | - | WARN | 缺通道字段且无调用（请补正/说明） |
+| 2026-12-03 01:00 | builder | speckit-implement | - | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:03:04.999Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-03 01:28 | builder | speckit-implement | - | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:32:19.964Z | WARN | 缺通道字段但存在调用（请补正） |
+| 2026-12-03 02:05 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:46:23.163Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 02:22 | builder | speckit-implement | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T18:22:15.066Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 02:58 | auditor | speckit-converge | Skill工具 | 6e4f9985-c10e-50f0-ac22-7d4a92068dcf.jsonl@2026-12-02T19:09:50.400Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 03:06 | builder | speckit-implement | Skill工具 | 7c928204-d55d-5c99-abb5-982d7f7b19d8.jsonl@2026-12-02T18:54:45.481Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 03:22 | auditor | speckit-converge | Skill工具 | - | FAIL | 声明 Skill工具但会话无匹配调用 |
+| 2026-12-03 03:24 | builder | speckit-implement | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-02T19:24:30.783Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 03:52 | auditor | speckit-converge | Skill工具 | 6e4f9985-c10e-50f0-ac22-7d4a92068dcf.jsonl@2026-12-02T19:50:31.331Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 08:05 | builder | speckit-implement | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-03T00:05:15.896Z | PASS | 声明 Skill工具且有真实调用 |
+| 2026-12-03 08:25 | auditor | speckit-converge | Skill工具 | 6e4f9985-c10e-50f0-ac22-7d4a92068dcf.jsonl@2026-12-03T00:16:54.083Z | PASS | 声明 Skill工具且有真实调用 |
+
+## 批次报告逐份
+| 批次 | 声明 | 匹配调用 | 判定 | 说明 |
+|---|---|---|---|---|
+| 005-neutral-minimal-ui-builder-B1.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:05:03.466Z | PASS | 报告声称已调用且有匹配会话调用 |
+| 005-neutral-minimal-ui-builder-B10.md | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-02T19:24:30.783Z | PASS | 报告声称已调用且有匹配会话调用 |
+| 005-neutral-minimal-ui-builder-B11.md | Skill工具 | 0e49d6c7-b93c-55ec-a8c1-172ff7d6f233.jsonl@2026-12-03T00:05:15.896Z | PASS | 报告声称已调用且有匹配会话调用 |
+| 005-neutral-minimal-ui-builder-B2.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:14:13.865Z | PASS | 报告声称已调用且有匹配会话调用 |
+| 005-neutral-minimal-ui-builder-B3.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T16:30:03.936Z | PASS | 报告声称已调用且有匹配会话调用 |
+| 005-neutral-minimal-ui-builder-B4.md | Skill工具 | - | FAIL | 报告声称 Skill 工具已调用但会话无匹配调用 |
+| 005-neutral-minimal-ui-builder-B5.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:03:04.999Z | PASS | 报告声称已调用且有匹配会话调用 |
+| 005-neutral-minimal-ui-builder-B6.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:32:19.964Z | PASS | 报告声称已调用且有匹配会话调用 |
+| 005-neutral-minimal-ui-builder-B7.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T17:46:23.163Z | PASS | 报告声称已调用且有匹配会话调用 |
+| 005-neutral-minimal-ui-builder-B8.md | Skill工具 | d2d45df3-bfee-5700-a3d2-29a8a8ea33c0.jsonl@2026-12-02T18:22:15.066Z | PASS | 报告声称已调用且有匹配会话调用 |
+| 005-neutral-minimal-ui-builder-B9.md | Skill工具 | 6e4f9985-c10e-50f0-ac22-7d4a92068dcf.jsonl@2026-12-02T19:09:50.400Z | PASS | 报告声称已调用且有匹配会话调用 |
+
+## 处置
+- FAIL：阻断门③；由 lead 追加更正/事故记录，或用户书面豁免。
+- WARN：channel 误标/缺字段；更正或在 process-audit 中登记。
+- UNVERIFIED：无会话日志，不得默认通过；须用户裁决。
+

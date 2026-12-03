@@ -1,0 +1,43 @@
+{
+  "t047": {
+    "visible": true,
+    "disabled": true,
+    "title": "请先打开工作空间，或从主页发送消息创建临时空间",
+    "ariaDisabled": "true",
+    "forceClick": "clicked",
+    "modalAfterForceClick": 0,
+    "homeStillVisible": true,
+    "activeAfterForceClick": {
+      "tag": "BODY",
+      "label": null,
+      "inSettings": false,
+      "inNav": false
+    }
+  },
+  "afterHomeSend": {
+    "entries": 1,
+    "paths": [
+      "<HOME>\\AppData\\Local\\Temp\\<USERDATA>\\scratch\\2026-12-02\\e41badd8-9b14-47e2-89f5-bc62e104fb53"
+    ],
+    "oldDirSessions": 1
+  },
+  "t047AfterSend": {
+    "disabled": false
+  },
+  "t045": {
+    "entries": 2,
+    "distinct": 2,
+    "activeIsNewest": true,
+    "oldDirSessions": 1,
+    "newDirSessions": 1
+  },
+  "afterRestart": {
+    "home": true,
+    "sessionCount": 2,
+    "titles": [
+      "R2 第二条",
+      "echo: Here is the first message of the conversation:"
+    ],
+    "switcherCount": 2
+  }
+}

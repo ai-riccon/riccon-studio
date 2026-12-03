@@ -1,0 +1,28 @@
+{
+  "feature": "005-neutral-minimal-ui",
+  "generatedAt": "2026-12-02T18:33:24.396Z",
+  "environment": "electron=n/a node=v24.21.0 platform=win32",
+  "layout": {
+    "operation": "computeWorkbenchLayout",
+    "iterations": 1000,
+    "widths": [
+      1000,
+      1248,
+      1464,
+      1560,
+      1784,
+      1920
+    ],
+    "totalMs": 0.4192,
+    "avgMs": 0.0004,
+    "targetMs": 16,
+    "pass": true
+  },
+  "scratchAggregation": {
+    "operation": "20x chat.listSessions (Promise.all, local bundled engine)",
+    "entries": 20,
+    "parallelMs": 724.3,
+    "targetMs": 2000,
+    "pass": true
+  }
+}

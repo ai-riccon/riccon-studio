@@ -1,0 +1,30 @@
+
+Running 3 tests using 1 worker
+
+  ok 1 e2e\neutral-ui.spec.ts:138:1 › US2：会话视觉（权限卡/工具卡/流式 Composer）与 chat-1280 截图 (3.6s)
+  ok 2 e2e\neutral-ui.spec.ts:224:1 › US1：启动回主页/建议卡填标题/发送创建临时会话/重启仍主页 (4.7s)
+  ok 3 e2e\neutral-ui.spec.ts:355:1 › US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图 (8.5s)
+
+  3 passed (17.3s)
+
+Running 11 tests using 1 worker
+
+  ok  1 e2e\file-panel.spec.ts:191:1 › US1：无工作空间时打开文件面板显示引导并可切回上下文 (1.6s)
+  ok  2 e2e\file-panel.spec.ts:204:1 › US1：浏览根层/隐藏规则/排序/逐层懒加载/选中/折叠 (3.7s)
+  ok  3 e2e\file-panel.spec.ts:271:1 › US1：空工作空间显示空态 (2.6s)
+  ok  4 e2e\file-panel.spec.ts:296:1 › US2：文本预览（面包屑/行号）→ 返回对话并保留树状态 (3.3s)
+  ok  5 e2e\file-panel.spec.ts:340:1 › US2：大文本截断提示、图片内嵌与二进制说明 (3.7s)
+  ok  6 e2e\file-panel.spec.ts:398:1 › US3：唯一文件名搜索返回结果、可打开预览并清空恢复树 (3.2s)
+  ok  7 e2e\file-panel.spec.ts:436:1 › US3：无匹配时显示空结果引导 (3.1s)
+  ok  8 e2e\file-panel.spec.ts:455:1 › US3：超过 50 条时显示前 50 条与细化提示 (3.1s)
+  ok  9 e2e\file-panel.spec.ts:482:1 › US4：右键菜单复制路径/相对路径且仅本地动作可见 (4.4s)
+  ok 10 e2e\file-panel.spec.ts:559:1 › US5：键盘打开预览/Esc 返回/焦点可见/对比度与 1024×768 响应式 (4.1s)
+  ok 11 e2e\file-panel.spec.ts:807:1 › US5：性能基线（浏览/展开/预览/搜索，SC-008） (4.3s)
+
+  11 passed (37.7s)
+
+Running 1 test using 1 worker
+
+  ok 1 e2e\us7-ui-ux.spec.ts:194:1 › US7：三档截图/关键状态/键盘焦点/Esc/对比度 (21.9s)
+
+  1 passed (22.4s)

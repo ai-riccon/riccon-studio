@@ -7,7 +7,7 @@ import {
   MinusCircleOutlined,
   StopFilled
 } from '@ant-design/icons'
-import { Alert, Button, Space, Tag, Typography } from 'antd'
+import { Alert, Button, Tag, Typography } from 'antd'
 import React from 'react'
 import type {
   AuthMethodView,
@@ -18,10 +18,11 @@ import type {
 import EmptyState from '../sessions/EmptyState'
 
 /**
- * 003 T015 Provider 行与列表（data-model.md §ProviderView.status/§CredentialView.label）：
- * - 四态徽标：图标 + 文案（不只靠颜色）；禁用只读
- * - 认证方式标签（AuthMethodView.label）与凭证脱敏列表（label + 激活态；无 secret）
- * - 操作入口：key/external 凭证新增、OAuth 登录、激活/删除
+ * 005 T032 Provider 行式布局（FR-038(c)；003 T015 行为不变）：
+ * - 头部：Provider 名 + 四态徽标（图标+文案）+ 操作（添加 Key/外部凭证/OAuth 授权）
+ * - 「连接方式」一行：认证方式标签仅出现一次（不再散落重复按钮文案）
+ * - 「凭证」一行：脱敏 label + 激活/删除（无 secret/无 value）
+ * - 禁用只读；no-auth 提示；四态/禁用/OAuth/key/external 行为不变
  */
 
 export interface ProviderStatusMeta {
@@ -84,6 +85,7 @@ export default function ProviderRow(props: ProviderRowProps): React.JSX.Element 
   const disabled = provider.status === 'disabled'
   const busy = props.busy === true
   const readOnly = disabled || busy
+  const showActions = !disabled && provider.status !== 'no-auth'
 
   return (
     <section
@@ -93,23 +95,9 @@ export default function ProviderRow(props: ProviderRowProps): React.JSX.Element 
       data-status={provider.status}
       aria-label={zhCN.provider.itemAria(provider.name, meta.label)}
       aria-disabled={disabled}
-      style={{
-        border: '1px solid var(--ric-border)',
-        borderRadius: 12,
-        background: 'var(--ric-surface)',
-        padding: 12,
-        marginBottom: 8
-      }}
     >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 8
-        }}
-      >
-        <Space size={8} wrap>
+      <header className="ric-provider-row__head">
+        <div className="ric-provider-row__identity">
           <Typography.Text strong>{provider.name}</Typography.Text>
           <Tag
             data-testid="provider-status"
@@ -119,54 +107,92 @@ export default function ProviderRow(props: ProviderRowProps): React.JSX.Element 
           >
             {meta.label}
           </Tag>
-        </Space>
-        {disabled ? (
-          <Typography.Text type="secondary" data-testid="provider-disabled-hint">
-            {zhCN.provider.disabledHint}
-          </Typography.Text>
+          {disabled ? (
+            <Typography.Text type="secondary" data-testid="provider-disabled-hint">
+              {zhCN.provider.disabledHint}
+            </Typography.Text>
+          ) : null}
+        </div>
+        {showActions ? (
+          <div className="ric-provider-row__actions" data-testid="provider-actions">
+            {hasMethod(provider, 'key') ? (
+              <Button
+                size="small"
+                icon={<KeyOutlined />}
+                disabled={busy}
+                aria-label={zhCN.provider.addKeyAria(provider.name)}
+                onClick={() => props.onAddKey?.(provider)}
+              >
+                {zhCN.provider.addKey}
+              </Button>
+            ) : null}
+            {hasMethod(provider, 'external') ? (
+              <Button
+                size="small"
+                icon={<LinkOutlined />}
+                disabled={busy}
+                aria-label={zhCN.provider.addExternalAria(provider.name)}
+                onClick={() => props.onAddExternal?.(provider)}
+              >
+                {zhCN.provider.addExternal}
+              </Button>
+            ) : null}
+            {oauthMethods(provider).map((method) => (
+              <Button
+                key={method.methodID ?? method.label}
+                size="small"
+                disabled={busy}
+                aria-label={zhCN.provider.oauthAria(provider.name, method.label)}
+                onClick={() => props.onOAuth?.(provider, method)}
+              >
+                {zhCN.provider.oauthLogin}
+              </Button>
+            ))}
+          </div>
         ) : null}
-      </div>
+      </header>
 
-      <div style={{ marginTop: 8 }}>
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {zhCN.provider.authMethods}
-        </Typography.Text>
+      <div className="ric-provider-row__line" data-testid="provider-methods">
+        <span className="ric-provider-row__label">{zhCN.provider.connectionMethod}</span>
         {provider.methods.length === 0 ? (
           <Typography.Text type="secondary" data-testid="provider-no-methods">
             {zhCN.provider.noMethods}
           </Typography.Text>
         ) : (
-          <Space size={4} wrap>
+          <span className="ric-provider-row__method-tags">
             {provider.methods.map((method, index) => (
-              <Tag key={`${method.type}-${method.methodID ?? index}`} data-method-type={method.type}>
+              <Tag
+                key={`${method.type}-${method.methodID ?? index}`}
+                data-method-type={method.type}
+                data-testid="provider-method"
+              >
                 {method.label}
               </Tag>
             ))}
-          </Space>
+          </span>
         )}
       </div>
 
-      <div style={{ marginTop: 8 }} data-testid="provider-credentials">
-        {provider.credentials.length === 0 ? (
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {zhCN.provider.noCredentials}
-          </Typography.Text>
-        ) : (
-          <Space direction="vertical" size={4} style={{ width: '100%' }}>
-            {provider.credentials.map((credential) => (
+      <div
+        className="ric-provider-row__line ric-provider-row__line--credentials"
+        data-testid="provider-credentials"
+      >
+        <span className="ric-provider-row__label">{zhCN.provider.credentialsLabel}</span>
+        <div className="ric-provider-row__credentials">
+          {provider.credentials.length === 0 ? (
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {zhCN.provider.noCredentials}
+            </Typography.Text>
+          ) : (
+            provider.credentials.map((credential) => (
               <div
                 key={credential.id}
+                className="ric-credential-row"
                 data-testid="credential-item"
                 data-credential-id={credential.id}
                 data-active={credential.active}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8
-                }}
               >
-                <Space size={6} wrap>
+                <span className="ric-credential-row__label">
                   <Typography.Text>{credential.label}</Typography.Text>
                   {credential.active ? (
                     <Tag color="green" data-testid="credential-active">
@@ -176,9 +202,9 @@ export default function ProviderRow(props: ProviderRowProps): React.JSX.Element 
                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                     {zhCN.credentialTypes[credential.type] ?? credential.type}
                   </Typography.Text>
-                </Space>
+                </span>
                 {readOnly ? null : (
-                  <Space size={4}>
+                  <span className="ric-credential-row__actions">
                     <Button
                       size="small"
                       type="link"
@@ -197,54 +223,20 @@ export default function ProviderRow(props: ProviderRowProps): React.JSX.Element 
                     >
                       {zhCN.provider.remove}
                     </Button>
-                  </Space>
+                  </span>
                 )}
               </div>
-            ))}
-          </Space>
-        )}
+            ))
+          )}
+        </div>
       </div>
 
-      {!disabled && provider.status !== 'no-auth' ? (
-        <Space size={8} wrap style={{ marginTop: 8 }}>
-          {hasMethod(provider, 'key') ? (
-            <Button
-              size="small"
-              icon={<KeyOutlined />}
-              disabled={busy}
-              aria-label={zhCN.provider.addKeyAria(provider.name)}
-              onClick={() => props.onAddKey?.(provider)}
-            >
-              {zhCN.provider.addKey}
-            </Button>
-          ) : null}
-          {hasMethod(provider, 'external') ? (
-            <Button
-              size="small"
-              icon={<LinkOutlined />}
-              disabled={busy}
-              aria-label={zhCN.provider.addExternalAria(provider.name)}
-              onClick={() => props.onAddExternal?.(provider)}
-            >
-              {zhCN.provider.addExternal}
-            </Button>
-          ) : null}
-          {oauthMethods(provider).map((method) => (
-            <Button
-              key={method.methodID ?? method.label}
-              size="small"
-              disabled={busy}
-              aria-label={zhCN.provider.oauthAria(provider.name, method.label)}
-              onClick={() => props.onOAuth?.(provider, method)}
-            >
-              {method.label}
-            </Button>
-          ))}
-        </Space>
-      ) : null}
-
       {provider.status === 'no-auth' ? (
-        <Typography.Text type="secondary" style={{ fontSize: 12 }} data-testid="provider-no-auth-hint">
+        <Typography.Text
+          type="secondary"
+          style={{ fontSize: 12 }}
+          data-testid="provider-no-auth-hint"
+        >
           {zhCN.provider.noAuthHint}
         </Typography.Text>
       ) : null}

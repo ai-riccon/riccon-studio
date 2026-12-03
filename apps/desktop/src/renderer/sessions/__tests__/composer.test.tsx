@@ -67,8 +67,12 @@ describe('Composer structure', () => {
     expect(html).toContain('aria-label="插话投递"')
     expect(html).toContain('aria-pressed="true"')
     expect(html).toContain('aria-label="中断生成"')
+    expect(html).toContain('data-testid="composer-stop"')
     expect(html).toContain('data-testid="composer-queue"')
     expect(html).toContain('排队中的消息')
+    // 005 T018：流式态圆形区仅停止按钮（发送隐藏）
+    expect(html).not.toContain('aria-label="发送消息"')
+    expect(html).not.toContain('data-testid="composer-send"')
   })
 
   it('marks steer as active when selected', () => {

@@ -10,6 +10,10 @@ import { countEngineProcesses } from './fixtures/engine'
  * 9) update.channel=disabled → 检查提示「更新已禁用」且无网络请求（用计数服务器实证 0 请求）；
  *    dev/未打包模式（mirror 源）→ 可读降级提示，同样无网络请求
  * 10) 全新 userData 隐私默认 false（telemetry/crash 均关闭），开关可改并持久化
+ *
+ * T053 修改声明（非削弱）：设置 Drawer/Tabs 已由 005 统一 Modal 取代；
+ * `openSettingsTab` 与 T036「关于」入口改为 `settings-nav` 按钮 + `aria-current="page"`，
+ * 更新/隐私/关于/日志目录等原断言全部保留。
  */
 
 test.describe.configure({ mode: 'serial' })
@@ -58,7 +62,12 @@ async function seedSettings(
 async function openSettingsTab(page: Page, tab: '更新' | '隐私'): Promise<void> {
   await expect(page.getByText(/引擎就绪/)).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: /设\s*置/ }).click()
-  await page.getByRole('tab', { name: tab }).click()
+  // 005 T053：设置 Drawer/Tabs → Modal 左导航按钮（settings-nav + aria-current）
+  const nav = page.getByTestId('settings-nav')
+  await expect(nav).toBeVisible({ timeout: 10_000 })
+  const navItem = nav.getByRole('button', { name: tab })
+  await navItem.click()
+  await expect(navItem).toHaveAttribute('aria-current', 'page')
 }
 
 interface CountingServer {
@@ -108,7 +117,13 @@ test('T036：应用菜单「关于」打开设置-关于页签', async ({ app, w
     return true
   })
   expect(clicked).toBe(true)
-  await expect(window.getByRole('tab', { name: '关于' })).toHaveAttribute('aria-selected', 'true')
+  // 005 T053：设置模态左导航（原 Drawer Tabs 已移除），「关于」页签以 aria-current 标记
+  await expect(window.getByTestId('settings-modal')).toBeVisible({ timeout: 10_000 })
+  const nav = window.getByTestId('settings-nav')
+  await expect(nav.getByRole('button', { name: '关于' })).toHaveAttribute(
+    'aria-current',
+    'page'
+  )
   await expect(window.getByText('打开日志目录')).toBeVisible({ timeout: 10_000 })
 })
 

@@ -1,4 +1,4 @@
-import type { WorkspaceStateView } from '@riccon/shared'
+import type { CreateScratchWorkspaceResult, WorkspaceStateView } from '@riccon/shared'
 import type { WorkspaceService } from '../workspace/service'
 import type { IpcRegistry } from './registry'
 
@@ -7,6 +7,7 @@ import type { IpcRegistry } from './registry'
  * - 最近列表/活动空间/各空间选中会话（WorkspaceStateView）
  * - openDialog 原生目录选择（main/index 注入 electron dialog；取消返回 null）
  * - 目录校验/去重/上限/未知项错误均在 WorkspaceService 内
+ * 005 增量：workspaces:createScratch（临时工作空间创建 + 索引 + 激活）。
  */
 
 export interface WorkspaceDialogResult {
@@ -47,5 +48,10 @@ export function registerWorkspaceIpc(registry: IpcRegistry, deps: WorkspaceIpcDe
   registry.register(
     'workspaces:setActiveSession',
     async (input) => await deps.service.setActiveSession(input.workspacePath, input.sessionID)
+  )
+  // 005：临时工作空间创建（mkdir + 索引 + 激活；错误由 service 抛 RError 并统一规范化）
+  registry.register(
+    'workspaces:createScratch',
+    async (): Promise<CreateScratchWorkspaceResult> => await deps.service.createScratchWorkspace()
   )
 }

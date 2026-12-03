@@ -254,8 +254,10 @@ test('US1：浏览根层/隐藏规则/排序/逐层懒加载/选中/折叠', asy
     await expect(tree.locator('[data-path="src/nested/deep/deep.txt"]')).toBeVisible()
     await screenshot(window, 'us1-browse-expanded-1280.png')
 
-    // 选中态（B3 仅选中；预览属 US2）
+    // 选中态（005 T022：点击文件即打开预览；1280 预览态树收起 → 关闭预览后校验选中保留）
     await tree.locator('[data-path="README.md"]').click()
+    await expect(window.locator('.ric-file-preview')).toBeVisible()
+    await window.getByLabel('关闭预览').click()
     await expect(tree.locator('[data-path="README.md"]')).toHaveAttribute('data-selected', 'true')
 
     // 折叠：隐藏已加载子层（缓存保留，展开不重拉由单测覆盖）
@@ -318,12 +320,13 @@ test('US2：文本预览（面包屑/行号）→ 返回对话并保留树状态
     }
     await expect(preview.locator('.ric-file-preview__line-number').first()).toHaveText('1')
     await expect(preview.locator('.ric-file-preview__line-text').first()).toHaveText('deep file')
-    await expect(preview.locator('.ric-file-preview__meta')).toContainText('UTF-8')
-    // 对话画布保持挂载但隐藏 → 返回后滚动位置自然保留
-    await expect(window.locator('.ric-chat__body')).toBeHidden()
+    await expect(preview.locator('.ric-file-preview__statusbar')).toContainText('UTF-8')
+    // 005 T022：预览独立中栏，会话列保持可见（不再隐藏）
+    await expect(window.locator('.ric-chat__body')).toBeVisible()
+    await expect(window.getByTestId('chat-column')).toBeVisible()
     await screenshot(window, 'us2-text-preview-1280.png')
 
-    await window.getByLabel('返回对话').click()
+    await window.getByLabel('关闭预览').click()
     await expect(window.locator('.ric-chat__preview')).toHaveCount(0)
     await expect(window.locator('.ric-chat__body')).toBeVisible()
     // 树展开状态保留（面板未卸载）
@@ -336,7 +339,8 @@ test('US2：文本预览（面包屑/行号）→ 返回对话并保留树状态
 
 test('US2：大文本截断提示、图片内嵌与二进制说明', async ({ app, window }) => {
   await waitEngineReady(window)
-  await resizeWindow(app, window, 1280, 800)
+  // 005 T025：预览为独立中栏，1920 下文件树常驻以便切换文件（1280 时树收起需覆盖层）
+  await resizeWindow(app, window, 1920, 1080)
 
   const workspace = await createTempWorkspace({})
   try {
@@ -366,7 +370,7 @@ test('US2：大文本截断提示、图片内嵌与二进制说明', async ({ ap
         await image.evaluate((node) => (node as unknown as { naturalWidth: number }).naturalWidth)
       )
       .toBeGreaterThan(0)
-    await expect(preview.locator('.ric-file-preview__meta')).toContainText('image/png')
+    await expect(preview.locator('.ric-file-preview__statusbar')).toContainText('image/png')
     await screenshot(window, 'us2-image-preview-1280.png')
 
     // 二进制：说明 + MIME 提示；本地模式提供「用系统应用打开」（不实际触发）
@@ -375,7 +379,7 @@ test('US2：大文本截断提示、图片内嵌与二进制说明', async ({ ap
     await expect(preview.locator('.ric-file-preview__reason')).toContainText(
       '二进制文件，暂不支持预览'
     )
-    await expect(preview.locator('.ric-file-preview__meta')).toContainText(
+    await expect(preview.locator('.ric-file-preview__statusbar')).toContainText(
       'application/octet-stream'
     )
     await expect(window.getByLabel('用系统应用打开')).toBeVisible()
@@ -393,7 +397,8 @@ test('US2：大文本截断提示、图片内嵌与二进制说明', async ({ ap
 
 test('US3：唯一文件名搜索返回结果、可打开预览并清空恢复树', async ({ app, window }) => {
   await waitEngineReady(window)
-  await resizeWindow(app, window, 1280, 800)
+  // 005 T025：1920 下预览态文件树常驻，搜索/清空流程保持可用
+  await resizeWindow(app, window, 1920, 1080)
 
   const workspace = await createTempWorkspace({})
   try {
@@ -556,7 +561,8 @@ test('US5：键盘打开预览/Esc 返回/焦点可见/对比度与 1024×768 �
   window
 }) => {
   await waitEngineReady(window)
-  await resizeWindow(app, window, 1280, 800)
+  // 005 T025：预览态四栏（1920）——文件树常驻，键盘/对比度/切换文件流程沿用
+  await resizeWindow(app, window, 1920, 1080)
 
   const workspace = await createTempWorkspace({})
   try {
@@ -757,17 +763,21 @@ test('US5：键盘打开预览/Esc 返回/焦点可见/对比度与 1024×768 �
     await expect(window.locator('.ric-chat__body')).toBeVisible()
     await expect(window.locator('.ric-file-tree')).toBeVisible()
 
-    // 1024×768：右栏文件面板保持 360–400px；预览不破版（无横向溢出）
+    // 005 T023：文件树/面板固定 320（004 的 360–400 band 已迁移）
     await resizeWindow(app, window, 1024, 768)
     await expect(window.locator('[aria-label="工作区文件面板"]')).toBeVisible()
     const panelWidth = await window
       .locator('.ric-context--files')
       .evaluate((node) => (node as unknown as { getBoundingClientRect(): { width: number } }).getBoundingClientRect().width)
-    expect(panelWidth).toBeGreaterThanOrEqual(360)
-    expect(panelWidth).toBeLessThanOrEqual(400)
+    expect(panelWidth).toBe(320)
 
     await window.locator('.ric-file-tree [data-path="README.md"]').click()
     await expect(window.locator('.ric-file-preview')).toHaveAttribute('data-kind', 'text')
+    // 005 T022：1024 预览态 → 侧栏隐藏、预览 clamp=384、会话 ≥640，无横向溢出
+    const workarea = window.locator('.ric-workspace')
+    await expect(workarea).toHaveAttribute('data-preview-open', 'true')
+    await expect(workarea).toHaveAttribute('data-preview-width', '384')
+    await expect(workarea).toHaveAttribute('data-layout-sidebar', 'hidden')
     const overflow = await window.evaluate(() => {
       const view = globalThis as unknown as {
         innerWidth: number

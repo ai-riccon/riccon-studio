@@ -1,0 +1,27 @@
+START 2026-12-03T09:11:58+08:00
+HEAD 4cfbaf838f253d926fe434eccd534f72eb26e22c
+CMD npm run typecheck && npm run lint && npm run test:unit && npm run test:integration
+
+> riccon-studio@0.1.0 typecheck
+> npm run typecheck --workspaces --if-present
+
+
+> @riccon/desktop@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.tests.json
+
+
+> @riccon/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> riccon-studio@0.1.0 lint
+> eslint .
+
+
+D:\Development\riccon-studio\apps\desktop\.audit-tmp\l4-probe.mjs
+  2:33  error  'mkdir' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (1 error, 0 warnings)
+
+EXIT:1
+END 2026-12-03T09:12:15+08:00

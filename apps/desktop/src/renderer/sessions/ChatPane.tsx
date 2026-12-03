@@ -1,5 +1,5 @@
 import { message } from 'antd'
-import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   MAX_ATTACHMENTS,
   isRError,
@@ -13,11 +13,10 @@ import {
   type RError,
   type SessionView
 } from '@riccon/shared'
-import AgentSelect, { agentDisplayName } from '../models/AgentSelect'
+import AgentSelect from '../models/AgentSelect'
 import { modelUnavailableGuidance } from '../models/model-guidance'
-import ModelSelect, { modelDisplayName } from '../models/ModelSelect'
+import ModelSelect from '../models/ModelSelect'
 import PermissionCard from '../permissions/PermissionCard'
-import ChatHeader from './ChatHeader'
 import Composer from './Composer'
 import { createComposerController, pendingToMessageView } from './composer-state'
 import MessageList from './MessageList'
@@ -30,6 +29,7 @@ import { mergeWithOverlays, useMessageWindow } from './useMessageWindow'
  * - 完整 Composer（US3：附件/queue·steer/停止/发送）替换 US2 最小发送入口
  * - 乐观用户消息（pending）与 engine 真实用户消息按文本收敛（composer.reconcile）
  * - execution.* 终态由 App 触发 chat:refresh → refreshToken +1 → 合并最新一页
+ * - 005 T008：移除 ChatHeader（面包屑/状态迁至 WorkbenchTopbar；模型/Agent 选择器保留在 Composer）
  */
 
 export interface ChatPaneProps {
@@ -58,13 +58,6 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
   const [models, setModels] = useState<ModelView[]>([])
   const [agents, setAgents] = useState<AgentView[]>([])
   const [switching, setSwitching] = useState<'model' | 'agent' | null>(null)
-  const busyStartedAtRef = useRef<number | null>(null)
-  if (props.busy && busyStartedAtRef.current === null) {
-    busyStartedAtRef.current = Date.now()
-  }
-  if (!props.busy) {
-    busyStartedAtRef.current = null
-  }
 
   const composer = useMemo(
     () =>
@@ -287,20 +280,8 @@ export default function ChatPane(props: ChatPaneProps): React.JSX.Element {
     )
   }
 
-  const title = session.title.length > 0 ? session.title : '未命名会话'
-
   return (
     <div className="ric-chat-pane" data-testid="chat-pane" data-session-id={session.id}>
-      <ChatHeader
-        title={title}
-        directory={session.directory}
-        busy={props.busy}
-        startedAt={busyStartedAtRef.current}
-        modelLabel={modelDisplayName(models, session.model)}
-        agentLabel={agentDisplayName(agents, session.agent) ?? '默认'}
-        switching={switching !== null}
-      />
-
       {props.pendingPermissions.length > 0 ? (
         <div className="ric-permissions" aria-label="待处理权限">
           {props.pendingPermissions.map((request) => (

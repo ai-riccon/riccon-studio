@@ -41,16 +41,24 @@ import {
   selectSessionPermissionCount,
   selectSessions
 } from './events/selectors'
-import SettingsDrawer from './settings/SettingsDrawer'
+import SettingsModal from './settings/SettingsModal'
 import ChatPane from './sessions/ChatPane'
 import { zhCN } from './i18n/zh-CN'
+import HomeView from './home/HomeView'
+import { sendHomePrompt } from './home/home-send'
 import { modelUnavailableGuidance } from './models/model-guidance'
 import { NoSessionModelPicker } from './sessions/Composer'
 import ConnectionBanner from './sessions/ConnectionBanner'
 import SessionSidebar from './sessions/SessionSidebar'
 import WorkspaceSwitcher from './sessions/WorkspaceSwitcher'
+import { useScratchSessions } from './sessions/useScratchSessions'
 import * as actions from './sessions/session-actions'
 import type { WorkspaceLoadResult, WorkspaceSessionApi } from './sessions/session-actions'
+import {
+  buildScratchSwitcherItems,
+  filterScratchSessions,
+  mergeScratchSessionSources
+} from './sessions/scratch-mode'
 
 /**
  * 002 应用入口（US1/US2，T017/T018/T021/T023）：
@@ -100,21 +108,47 @@ export default function App(): JSX.Element {
   const [chatRefreshToken, setChatRefreshToken] = useState(0)
   const [composerAttachments, setComposerAttachments] = useState<AttachmentRef[]>([])
   const refreshDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** 005 T022：文件选择令牌（+1 → AppShell 关闭覆盖式文件树）。 */
+  const [treeOverlayCloseToken, setTreeOverlayCloseToken] = useState(0)
+  /** 005 T042：运行中计时起点（busy/retry 时由顶栏格式化）。 */
+  const [busyStartedAt, setBusyStartedAt] = useState<number | null>(null)
+  /** 005：主页模型目录/默认模型（只读 chip 与「无启用模型」引导）。 */
+  const [homeModels, setHomeModels] = useState<ModelView[]>([])
+  const [homeDefaultModel, setHomeDefaultModel] = useState<{
+    providerID: string
+    id: string
+  } | null>(null)
+  const [homeModelsLoading, setHomeModelsLoading] = useState(false)
+  const [homeError, setHomeError] = useState<RError | null>(null)
 
   const workspacePath = workspaceState?.activeWorkspacePath ?? null
+  const workspaceName =
+    workspacePath === null
+      ? null
+      : (workspaceState?.workspaces.find((workspace) => workspace.path === workspacePath)?.name ??
+        zhCN.scratch.label)
   const workspacePaths = workspaceState?.workspaces.map((workspace) => workspace.path) ?? []
   const workspacePathsKey = workspacePaths.join('|')
   const engineReady = engineState?.status === 'ready'
-  const workspaceStateRef = useRef<WorkspaceStateView | null>(null)
-  workspaceStateRef.current = workspaceState
+  /** 005：活动路径是否为真实目录（否则处于 scratch 模式：含 null 与临时空间）。 */
+  const activeIsRealWorkspace =
+    workspacePath !== null && workspacePaths.includes(workspacePath)
+  const scratchActive = !activeIsRealWorkspace
   const selectionRestoredRef = useRef(false)
   const workspacePathsRef = useRef<string[]>([])
   workspacePathsRef.current = workspacePaths
   const previousConnectionStatusRef = useRef<string | null>(null)
-  /** 004 T013：文件面板树加载编排（仅文件视图可见时加载；工作空间切换重置）。 */
+  /** 004 T013：文件面板树加载编排（文件视图可见或预览打开时加载；工作空间切换重置）。 */
   const filesView = useFiles({
     directory: workspacePath,
-    active: sidePanelView === 'files'
+    active: sidePanelView === 'files',
+    canPreview: () => {
+      const width = (globalThis as { innerWidth?: number }).innerWidth
+      return typeof width !== 'number' || width >= 1000
+    },
+    onPreviewBlocked: () => {
+      void message.warning(zhCN.layout.previewBlocked)
+    }
   })
   /** 004 T017：预览状态驱动中央画布主视图；关闭后对话画布恢复（保持挂载 → 滚动位置保留）。 */
   const filePreviewState = filesView.previewState
@@ -122,6 +156,88 @@ export default function App(): JSX.Element {
   const previewTarget = filePreviewState.target
   /** 本地（bundled）工作空间才展示「用系统应用打开」；外部模式由 main 拒绝。 */
   const localFileActions = engineState?.mode === 'bundled'
+
+  /**
+   * 005 T049：切换器标题源独立于当前模式——只要存在 scratch 索引且引擎就绪，
+   * 即后台并行（≤20 目录）聚合每目录最新会话标题；真实工作空间激活时同样生效。
+   */
+  const scratchTitleState = useScratchSessions({
+    workspaces: workspaceState?.scratchWorkspaces ?? [],
+    active: engineReady === true && (workspaceState?.scratchWorkspaces.length ?? 0) > 0,
+    archived: false
+  })
+  /** 005 T027：归档视图聚合（仅 scratch 模式且查看已归档时）。 */
+  const scratchArchivedState = useScratchSessions({
+    workspaces: workspaceState?.scratchWorkspaces ?? [],
+    active: engineReady === true && scratchActive && showArchived,
+    archived: true
+  })
+  const scratchSessionsState = showArchived ? scratchArchivedState : scratchTitleState
+  /**
+   * 005：scratch 模式下侧栏聚合全部临时会话；当前活动目录的 store 会话优先覆盖
+   * （主页首次发送后立即可见，无需等待聚合刷新）。
+   */
+  const realSessions = workspacePath !== null ? selectSessions(chatState, workspacePath) : []
+  const scratchMergedSessions = useMemo(() => {
+    if (!scratchActive) {
+      return realSessions
+    }
+    const byId = new Map<string, SessionView>()
+    for (const session of scratchSessionsState.sessions) {
+      byId.set(session.id, session)
+    }
+    for (const session of realSessions) {
+      byId.set(session.id, session)
+    }
+    return [...byId.values()].sort(
+      (a, b) =>
+        b.updatedAt - a.updatedAt ||
+        (a.directory < b.directory ? -1 : a.directory > b.directory ? 1 : 0)
+    )
+  }, [scratchActive, realSessions, scratchSessionsState.sessions])
+  /** 005 T027：scratch 模式本地标题搜索 + 已归档过滤；真实目录保持 002 引擎语义。 */
+  const sessions = useMemo(
+    () =>
+      scratchActive
+        ? filterScratchSessions(scratchMergedSessions, { query: search, showArchived })
+        : scratchMergedSessions,
+    [scratchActive, scratchMergedSessions, search, showArchived]
+  )
+  /**
+   * 005 T026/T049：切换器临时空间条目——后台聚合（≤20 目录）∪ 当前已知 scratch 会话；
+   * 与当前模式无关；时间戳仅在该目录尚无会话标题时兜底；不携带路径展示。
+   */
+  const scratchSwitcherItems = useMemo(
+    () =>
+      buildScratchSwitcherItems(
+        workspaceState?.scratchWorkspaces ?? [],
+        mergeScratchSessionSources({
+          aggregated: scratchTitleState.sessions,
+          sessionsByWorkspace: chatState.sessionsByWorkspace,
+          workspaces: workspaceState?.scratchWorkspaces ?? []
+        })
+      ),
+    [
+      workspaceState?.scratchWorkspaces,
+      scratchTitleState.sessions,
+      chatState.sessionsByWorkspace
+    ]
+  )
+
+  /** 005 T028：聚合中单条临时空间失败（目录缺失/引擎不可用）→ 跳过并提示一次。 */
+  const scratchWarningRef = useRef('')
+  useEffect(() => {
+    const failed = scratchSessionsState.failedCount
+    if (!scratchActive || failed === 0) {
+      scratchWarningRef.current = ''
+      return
+    }
+    const signature = `${failed}:${scratchSessionsState.error?.code ?? ''}`
+    if (scratchWarningRef.current !== signature) {
+      scratchWarningRef.current = signature
+      void message.warning(zhCN.scratch.unavailableCount(failed))
+    }
+  }, [scratchActive, scratchSessionsState.failedCount, scratchSessionsState.error])
 
   /** T022：复制文本（renderer Clipboard API；不经过 main）。 */
   const copyTextToClipboard = async (text: string): Promise<void> => {
@@ -360,9 +476,9 @@ export default function App(): JSX.Element {
     previousConnectionStatusRef.current = status
   }, [chatState.connection, refreshWorkspacePermissions])
 
-  // 搜索（引擎 search，防抖）/ 已归档筛选变化 → 重新查询（引擎就绪后才可查询）
+  // 搜索（引擎 search，防抖）/ 已归档筛选变化 → 重新查询（真实目录 002 语义；scratch 本地过滤）
   useEffect(() => {
-    if (workspacePath === null || !engineReady) {
+    if (workspacePath === null || !engineReady || scratchActive) {
       return
     }
     const timer = setTimeout(
@@ -374,39 +490,30 @@ export default function App(): JSX.Element {
     return () => {
       clearTimeout(timer)
     }
-  }, [workspacePath, search, showArchived, reloadSessions, engineReady])
+  }, [workspacePath, search, showArchived, reloadSessions, engineReady, scratchActive])
 
-  // 引擎首次就绪后恢复会话列表与选中（重启恢复：会话校验依赖引擎 ready）
+  // 引擎首次就绪后恢复会话列表（005 FR-039(c)：不自动打开上次会话，activeSessionID 保持 null）
+  // 仅启动时执行一次：无活动工作空间也标记完成，避免首次 scratch/目录激活时误清空用户选择。
   useEffect(() => {
-    if (!engineReady || workspacePath === null || selectionRestoredRef.current) {
+    if (!engineReady || workspaceState === null || selectionRestoredRef.current) {
       return
     }
     selectionRestoredRef.current = true
-    const persisted =
-      workspaceStateRef.current?.activeSessionByWorkspace[workspacePath] ?? null
+    if (workspacePath === null) {
+      setActiveSessionID(null)
+      return
+    }
     void (async () => {
       try {
-        const selection = await actions.loadWorkspaceSelection(api, workspacePath, persisted)
-        store.mergeSessions(workspacePath, selection.sessions)
-        setActiveSessionID(selection.activeSessionID)
-        setWorkspaceState((previous) =>
-          previous === null
-            ? previous
-            : {
-                ...previous,
-                activeSessionByWorkspace: {
-                  ...previous.activeSessionByWorkspace,
-                  [workspacePath]: selection.activeSessionID
-                }
-              }
-        )
+        const sessions = await actions.listSessionsFiltered(api, workspacePath)
+        store.mergeSessions(workspacePath, sessions)
         setError(null)
       } catch (caught) {
         selectionRestoredRef.current = false
         handleChatError(caught)
       }
     })()
-  }, [engineReady, workspacePath, api, store, handleChatError])
+  }, [engineReady, workspaceState, workspacePath, api, store, handleChatError])
 
   refreshRef.current = () => {
     if (workspacePath === null) {
@@ -486,6 +593,87 @@ export default function App(): JSX.Element {
     )
   }
 
+  // 005：主页模型目录/默认模型（只读 chip；models:invalidate 时重拉）
+  useEffect(() => {
+    if (!engineReady) {
+      return
+    }
+    let cancelled = false
+    const load = async (): Promise<void> => {
+      setHomeModelsLoading(true)
+      try {
+        const [settingsResult, modelsResult] = await Promise.all([
+          window.riccon.settings.get(),
+          window.riccon.models.listModels()
+        ])
+        if (cancelled) {
+          return
+        }
+        if (!isRError(settingsResult)) {
+          setHomeDefaultModel(settingsResult.models?.defaultModel ?? null)
+        }
+        if (!isRError(modelsResult)) {
+          setHomeModels(modelsResult)
+        }
+      } catch {
+        // 目录不可用：保持空列表（发送禁用 + 引导）
+      } finally {
+        if (!cancelled) {
+          setHomeModelsLoading(false)
+        }
+      }
+    }
+    void load()
+    const off = window.riccon.onModelsInvalidate(() => {
+      void load()
+    })
+    return () => {
+      cancelled = true
+      off()
+    }
+  }, [engineReady])
+
+  // 005 T012：主页发送编排（真实目录 → createSession+sendPrompt；否则 scratch）
+  const handleHomeSend = async (text: string): Promise<boolean> => {
+    setHomeError(null)
+    try {
+      const outcome = await sendHomePrompt(
+        {
+          createScratch: async () => await api.workspaces.createScratch(),
+          createSession: async (input) => await actions.createSession(api, input),
+          sendPrompt: async (input) => {
+            const result = await window.riccon.chat.sendPrompt(input)
+            if (isRError(result)) {
+              throw result
+            }
+            return result
+          }
+        },
+        {
+          text,
+          activeWorkspacePath: workspacePath,
+          realWorkspacePaths: workspacePaths
+        }
+      )
+      if (outcome.workspaceState !== null) {
+        setWorkspaceState(outcome.workspaceState)
+      }
+      updateActiveSelection(outcome.directory, outcome.session.id)
+      store.mergeSessions(outcome.directory, [outcome.session])
+      if (outcome.session.defaultModelFallback === true) {
+        void message.warning(zhCN.models.defaultFallbackHint)
+      }
+      await reloadSessions(outcome.directory, { search: '', archived: false })
+      return true
+    } catch (caught) {
+      if (isRError(caught)) {
+        setHomeError(caught)
+        handleChatError(caught)
+      }
+      return false
+    }
+  }
+
   const handleOpenWorkspace = async (): Promise<void> => {
     try {
       const result = await actions.openWorkspace(api)
@@ -513,7 +701,10 @@ export default function App(): JSX.Element {
       const result = await actions.removeWorkspace(api, path)
       setWorkspaceState(result.state)
       if (result.activeCleared) {
+        // 005 T028：移除当前临时空间 → 主页；下次发送自动重建
         setActiveSessionID(null)
+        setSearch('')
+        setShowArchived(false)
         store.mergeSessions(path, [])
       }
     } catch (caught) {
@@ -521,15 +712,50 @@ export default function App(): JSX.Element {
     }
   }
 
-  const handleSelectSession = async (sessionID: string): Promise<void> => {
-    if (workspacePath === null) {
-      return
-    }
+  /** 005 T026：选中临时空间 → setActive + 打开其最新会话；无会话回主页。 */
+  const handleSelectScratchWorkspace = async (path: string): Promise<void> => {
     try {
-      await actions.selectSession(api, workspacePath, sessionID)
-      updateActiveSelection(workspacePath, sessionID)
+      const result = await actions.selectScratchWorkspace(api, path)
+      setWorkspaceState(result.state)
+      store.mergeSessions(path, result.sessions)
+      setActiveSessionID(result.activeSessionID)
+      setSearch('')
+      setShowArchived(false)
+      void refreshWorkspacePermissions([path])
+    } catch (caught) {
+      // 目录缺失/引擎失败：跳过该临时空间并提示，不阻塞真实工作空间
+      setActiveSessionID(null)
+      if (isRError(caught)) {
+        void message.error(zhCN.scratch.selectFailed)
+      }
+      handleChatError(caught)
+    }
+  }
+
+  const handleSelectSession = async (sessionID: string): Promise<void> => {
+    const target = sessions.find((session) => session.id === sessionID)
+    try {
+      let path = workspacePath
+      // 005 T012：scratch 模式下选中聚合会话 → setActive(scratch) + setActiveSession + 打开
+      if (scratchActive && (path === null || (target !== undefined && target.directory !== path))) {
+        const targetPath = target?.directory ?? path
+        if (targetPath === null) {
+          return
+        }
+        const state = await api.workspaces.setActive({ path: targetPath })
+        if (isRError(state)) {
+          throw state
+        }
+        setWorkspaceState(state)
+        path = targetPath
+      }
+      if (path === null) {
+        return
+      }
+      await actions.selectSession(api, path, sessionID)
+      updateActiveSelection(path, sessionID)
       // 切换会话时补齐该空间待处理权限（快照 counts 与卡片条目保持一致）
-      void refreshWorkspacePermissions([workspacePath])
+      void refreshWorkspacePermissions([path])
     } catch (caught) {
       handleChatError(caught)
     }
@@ -566,13 +792,21 @@ export default function App(): JSX.Element {
   }
 
   const submitPrompt = async (): Promise<void> => {
-    if (workspacePath === null || promptState === null) {
+    if (promptState === null) {
       return
     }
     try {
       if (promptState.mode === 'create') {
+        // 005 T045：scratch/未选真实目录 → 先创建全新临时空间（一会话一目录），不复用当前 scratch
+        const target = await actions.resolveNewSessionDirectory(api, {
+          activeWorkspacePath: workspacePath,
+          realWorkspacePaths: workspacePaths
+        })
+        if (target.state !== null) {
+          setWorkspaceState(target.state)
+        }
         const session = await actions.createSession(api, {
-          directory: workspacePath,
+          directory: target.directory,
           title: promptTitle,
           ...(createModel !== null ? { model: createModel } : {})
         })
@@ -581,11 +815,15 @@ export default function App(): JSX.Element {
           void message.warning(zhCN.models.defaultFallbackHint)
         }
         setCreateModel(null)
-        updateActiveSelection(workspacePath, session.id)
+        updateActiveSelection(target.directory, session.id)
         setSearch('')
         setShowArchived(false)
-        await reloadSessions(workspacePath, { search: '', archived: false })
+        store.mergeSessions(target.directory, [session])
+        await reloadSessions(target.directory, { search: '', archived: false })
       } else {
+        if (workspacePath === null) {
+          return
+        }
         await actions.renameSession(api, promptState.session.id, promptTitle)
         await reloadSessions(workspacePath)
       }
@@ -691,12 +929,20 @@ export default function App(): JSX.Element {
     }
   }
 
-  const sessions = workspacePath !== null ? selectSessions(chatState, workspacePath) : []
   const activeSession =
     activeSessionID === null ? null : (sessions.find((session) => session.id === activeSessionID) ?? null)
   const busy =
     activeSession !== null &&
     (activeSession.status === 'busy' || activeSession.status === 'retry')
+
+  // 005 T042：运行中计时起点（顶栏胶囊显示 0m00s 起）
+  useEffect(() => {
+    if (busy) {
+      setBusyStartedAt((previous) => previous ?? Date.now())
+    } else {
+      setBusyStartedAt(null)
+    }
+  }, [busy])
   const liveOverlays =
     activeSessionID === null
       ? []
@@ -712,6 +958,14 @@ export default function App(): JSX.Element {
     permissionCountBySession[session.id] = selectSessionPermissionCount(chatState, session.id)
   }
 
+  /** 005 T047：新建会话禁用原因（引擎未就绪 / 无工作空间），作为按钮可读提示。 */
+  const createSessionDisabledReason =
+    engineState?.status !== 'ready'
+      ? '引擎未就绪，请等待引擎启动完成再新建会话'
+      : workspacePath === null
+        ? '请先打开工作空间，或从主页发送消息创建临时空间'
+        : null
+
   const sidebar = (
     <div className="ric-sidebar__stack">
       {error !== null ? (
@@ -719,27 +973,16 @@ export default function App(): JSX.Element {
           {error.message}
         </div>
       ) : null}
-      <WorkspaceSwitcher
-        workspaces={workspaceState?.workspaces ?? []}
-        activeWorkspacePath={workspacePath}
-        permissionCountByWorkspace={chatState.permissionCountByWorkspace}
-        onSelect={(path) => {
-          void handleSelectWorkspace(path)
-        }}
-        onRemove={(path) => {
-          void handleRemoveWorkspace(path)
-        }}
-        onOpenDialog={() => {
-          void handleOpenWorkspace()
-        }}
-      />
       <SessionSidebar
         sessions={sessions}
         activeSessionID={activeSessionID}
         search={search}
         showArchived={showArchived}
-        loading={sessionsLoading}
+        loading={
+          sessionsLoading || (scratchActive && scratchSessionsState.status === 'loading')
+        }
         disabled={workspacePath === null || engineState?.status !== 'ready'}
+        createDisabledReason={createSessionDisabledReason}
         permissionCountBySession={permissionCountBySession}
         onSearchChange={setSearch}
         onToggleArchived={() => setShowArchived((value) => !value)}
@@ -756,6 +999,30 @@ export default function App(): JSX.Element {
     </div>
   )
 
+  const workspaceCard = (
+    <WorkspaceSwitcher
+      workspaces={workspaceState?.workspaces ?? []}
+      scratchWorkspaces={scratchSwitcherItems}
+      activeWorkspacePath={workspacePath}
+      permissionCountByWorkspace={chatState.permissionCountByWorkspace}
+      onSelect={(path) => {
+        void handleSelectWorkspace(path)
+      }}
+      onRemove={(path) => {
+        void handleRemoveWorkspace(path)
+      }}
+      onSelectScratch={(path) => {
+        void handleSelectScratchWorkspace(path)
+      }}
+      onRemoveScratch={(path) => {
+        void handleRemoveWorkspace(path)
+      }}
+      onOpenDialog={() => {
+        void handleOpenWorkspace()
+      }}
+    />
+  )
+
   return (
     <>
       <AppShell
@@ -767,6 +1034,25 @@ export default function App(): JSX.Element {
           void restart()
         }}
         onOpenSettings={() => setSettingsOpen(true)}
+        breadcrumb={{
+          workspace: workspaceName,
+          session: activeSession !== null ? actions.sessionTitle(activeSession) : null
+        }}
+        sessionStatus={
+          activeSession !== null
+            ? {
+                status: activeSession.status,
+                ...(busyStartedAt !== null ? { startedAt: busyStartedAt } : {})
+              }
+            : null
+        }
+        isHome={activeSession === null}
+        onPreviewTooNarrow={() => {
+          filesView.closePreview()
+          void message.warning(zhCN.layout.previewClosed)
+        }}
+        treeOverlayCloseToken={treeOverlayCloseToken}
+        workspaceCard={workspaceCard}
         sidePanelView={sidePanelView}
         onToggleFiles={() => {
           setSidePanelView((view) => (view === 'files' ? 'context' : 'files'))
@@ -777,13 +1063,10 @@ export default function App(): JSX.Element {
             <FilePreview
               state={filePreviewState}
               localActions={localFileActions}
-              onBack={filesView.closePreview}
+              onClose={filesView.closePreview}
               onRefresh={filesView.refreshPreview}
               onCopyPath={() => {
                 void copyPreviewPath(false)
-              }}
-              onCopyRelativePath={() => {
-                void copyPreviewPath(true)
               }}
               onOpenWithSystem={() => {
                 void openPreviewWithSystem()
@@ -797,7 +1080,11 @@ export default function App(): JSX.Element {
             workspacePath={workspacePath}
             onRefresh={filesView.refresh}
             onToggleExpand={filesView.toggleExpand}
-            onSelect={filesView.openFile}
+            onSelect={(entry) => {
+              filesView.openFile(entry)
+              // 005 T022：选中文件后关闭覆盖式文件树（四栏列/右侧面板不受影响）
+              setTreeOverlayCloseToken((token) => token + 1)
+            }}
             onQueryChange={filesView.setQuery}
             localActions={localFileActions}
             onFileAction={(action, entry) => {
@@ -814,6 +1101,7 @@ export default function App(): JSX.Element {
             attachments={composerAttachments}
             workspacePath={workspacePath}
             sessionCount={sessions.length}
+            scratchWorkspace={scratchActive && workspacePath !== null}
             usage={activeSession !== null ? (chatState.sessionUsage[activeSession.id] ?? null) : null}
           />
         }
@@ -838,7 +1126,7 @@ export default function App(): JSX.Element {
                 onAttachmentsChange={setComposerAttachments}
               />
             </div>
-          ) : chatState.connection.status !== 'connected' ? (
+          ) : (
             <div className="ric-chat-stack">
               <ConnectionBanner
                 connection={chatState.connection}
@@ -847,8 +1135,23 @@ export default function App(): JSX.Element {
                   void restart()
                 }}
               />
+              {engineReady ? (
+                <HomeView
+                  engineReady={engineReady}
+                  models={homeModels}
+                  modelsLoading={homeModelsLoading}
+                  defaultModel={homeDefaultModel}
+                  attachmentsEnabled={activeIsRealWorkspace}
+                  error={homeError}
+                  onSend={handleHomeSend}
+                  onOpenModelSettings={() => {
+                    setSettingsTab('models')
+                    setSettingsOpen(true)
+                  }}
+                />
+              ) : null}
             </div>
-          ) : undefined
+          )
         }
       />
       <Modal
@@ -896,7 +1199,7 @@ export default function App(): JSX.Element {
           </div>
         ) : null}
       </Modal>
-      <SettingsDrawer
+      <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         activeTab={settingsTab}

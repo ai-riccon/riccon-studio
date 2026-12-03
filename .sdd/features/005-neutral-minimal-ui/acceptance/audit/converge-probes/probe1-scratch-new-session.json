@@ -1,0 +1,30 @@
+{
+  "newSessionButtonVisible": true,
+  "newSessionButtonDisabled": false,
+  "modalOpensWithoutWorkspace": true,
+  "modalStillOpenAfterConfirm": true,
+  "homeStillVisible": true,
+  "scratchFileExists": true,
+  "scratchEntriesBefore": 1,
+  "scratchPathsBefore": [
+    "<HOME>\\AppData\\Local\\Temp\\<USERDATA>\\scratch\\2026-12-02\\891a340f-ad3e-4598-bac7-93d7e8ee1e69"
+  ],
+  "scratchEntriesAfter": 1,
+  "activeScratchPath": "<HOME>\\AppData\\Local\\Temp\\<USERDATA>\\scratch\\2026-12-02\\891a340f-ad3e-4598-bac7-93d7e8ee1e69",
+  "engineSessionsInScratchDir": {
+    "count": 2,
+    "titles": [
+      "同目录第二条",
+      "echo: Here is the first message of the conversation:"
+    ],
+    "directories": [
+      "<HOME>\\AppData\\Local\\Temp\\<USERDATA>\\scratch\\2026-12-02\\891a340f-ad3e-4598-bac7-93d7e8ee1e69",
+      "<HOME>\\AppData\\Local\\Temp\\<USERDATA>\\scratch\\2026-12-02\\891a340f-ad3e-4598-bac7-93d7e8ee1e69"
+    ]
+  },
+  "restartSidebarSessionCount": 2,
+  "restartSidebarTitles": [
+    "同目录第二条",
+    "echo: Here is the first message of the conversation:"
+  ]
+}

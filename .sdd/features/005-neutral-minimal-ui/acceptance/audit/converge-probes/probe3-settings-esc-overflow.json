@@ -1,0 +1,46 @@
+{
+  "gearOpen": {
+    "focus": {
+      "tag": "BUTTON",
+      "label": "设置",
+      "inModal": false
+    }
+  },
+  "gearDirectEsc": false,
+  "menuOpen": {
+    "focus": {
+      "tag": "BUTTON",
+      "label": "设置",
+      "inModal": false
+    },
+    "activeTab": "引擎"
+  },
+  "menuDirectEsc": false,
+  "at1248Steady": {
+    "innerWidth": 1248,
+    "docScrollWidth": 1248,
+    "bodyScrollWidth": 1248,
+    "sidebarMode": "rail",
+    "sidebarWidth": 48,
+    "chatWidth": 640,
+    "previewWidth": 560
+  },
+  "at1280Expanded": {
+    "innerWidth": 1280,
+    "docScrollWidth": 1464,
+    "bodyScrollWidth": 1464,
+    "sidebarMode": "full",
+    "sidebarWidth": 264,
+    "chatWidth": 640,
+    "previewWidth": 560
+  },
+  "at1024Expanded": {
+    "innerWidth": 1024,
+    "docScrollWidth": 1288,
+    "bodyScrollWidth": 1288,
+    "sidebarMode": "full",
+    "sidebarWidth": 264,
+    "chatWidth": 640,
+    "previewWidth": 384
+  }
+}

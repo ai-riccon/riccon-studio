@@ -20,6 +20,9 @@ export const zhCN = {
     } satisfies Record<ProviderAuthStatus, string>,
     disabledHint: '已禁用（只读）',
     authMethods: '认证方式：',
+    connectionMethod: '连接方式',
+    credentialsLabel: '凭证',
+    oauthLogin: 'OAuth 授权',
     noMethods: '无（免认证）',
     noCredentials: '暂无凭证',
     active: '已激活',
@@ -201,6 +204,7 @@ export const zhCN = {
     reveal: '在文件资源管理器中显示',
     openWithSystem: '用系统应用打开',
     backToChat: '返回对话',
+    closePreview: '关闭预览',
     previewTitle: '文件预览',
     previewLoading: '正在加载预览…',
     previewError: '预览失败',
@@ -213,5 +217,79 @@ export const zhCN = {
     modifiedAt: (value: string): string => `修改于 ${value}`,
     copied: '已复制',
     copyFailed: '复制失败'
+  },
+  /** 005：主页（FR-039；ChatGPT 式问候 + 四建议卡 + 居中 Composer）。 */
+  home: {
+    greeting: '今天想让 Agent 做什么？',
+    subtitle:
+      '描述任务或直接提问，Riccon 会在工作区中读取文件、调用工具并执行。',
+    composerPlaceholder: '给 Agent 发消息，描述你想完成的任务…',
+    suggestionHint: '点击建议卡填入标题，不会自动发送',
+    engineNotReady: '引擎尚未就绪，请稍候…',
+    attachmentsAfterFirst: '发送第一条消息后可用附件',
+    modelDefaultFallback: '引擎默认模型',
+    noModel: '无可用模型',
+    openModelSettings: '打开设置 → 模型',
+    suggestions: {
+      'explain-code': {
+        title: '解释这个代码库',
+        description: '梳理 src/ 的模块与调用关系'
+      },
+      'fix-build': {
+        title: '修复失败的构建',
+        description: '定位失败用例并给出补丁'
+      },
+      'release-notes': {
+        title: '生成发布说明',
+        description: '按提交记录起草 changelog'
+      },
+      'meeting-notes': {
+        title: '整理会议纪要',
+        description: '把讨论提炼成行动项'
+      }
+    }
+  },
+  /** 005：统一设置模态（FR-038；左侧六项导航）。 */
+  settings: {
+    title: '设置',
+    navAria: '设置导航',
+    tabs: {
+      engine: '引擎',
+      update: '更新',
+      models: '模型',
+      privacy: '隐私',
+      permissions: '权限规则',
+      about: '关于'
+    }
+  },
+  /** 005：默认临时工作空间（FR-040；展示名一律用会话标题，不显示绝对路径）。 */
+  scratch: {
+    label: '临时工作空间',
+    fallbackTitle: (stamp: string): string => `临时工作空间 · ${stamp}`,
+    createFailed: '无法创建临时空间，请重试',
+    emptyHint: '发送第一条消息后会自动创建临时空间',
+    unavailableCount: (count: number): string => `${count} 个临时空间暂不可用，已跳过`,
+    selectFailed: '无法打开临时空间，请重试'
+  },
+  /** 005：四栏布局与预览守门（FR-037）。 */
+  layout: {
+    fileTree: '文件树',
+    fileTreeOverlayAria: '文件树（覆盖层）',
+    toggleFileTree: '切换文件树',
+    toggleContext: '切换上下文面板',
+    previewBlocked: '窗口过窄，请扩大窗口后再打开预览',
+    previewClosed: '窗口过窄，预览已关闭'
+  },
+  /** 005：文件预览状态栏（FR-037(e)）。 */
+  preview: {
+    statusBar: {
+      language: '语言',
+      encoding: '编码',
+      eol: '换行',
+      readOnly: '只读',
+      utf8: 'UTF-8',
+      lf: 'LF',
+      crlf: 'CRLF'
+    }
   }
 } as const

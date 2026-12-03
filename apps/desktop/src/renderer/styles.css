@@ -32,7 +32,7 @@ body {
   background: var(--ric-canvas);
 }
 
-/* 顶栏 */
+/* 顶栏（005 T015：52px / 白底 / 发丝线；仅面包屑 + 状态胶囊 + 面板开关） */
 .ric-topbar {
   display: flex;
   align-items: center;
@@ -41,25 +41,13 @@ body {
   height: var(--ric-topbar-height);
   padding: 0 var(--ric-space-4);
   background: var(--ric-topbar);
-  border-bottom: 1px solid var(--ric-border);
-}
-
-.ric-topbar__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--ric-space-2);
-  min-width: 0;
+  border-bottom: 1px solid var(--ric-divider);
 }
 
 .ric-brand {
-  font-size: var(--ric-font-size-title);
+  font-size: var(--ric-font-size-body);
   font-weight: 600;
-  white-space: nowrap;
-}
-
-.ric-brand__subtitle {
-  font-size: var(--ric-font-size-meta);
-  color: var(--ric-text-secondary);
+  color: var(--ric-text);
   white-space: nowrap;
 }
 
@@ -67,6 +55,99 @@ body {
   display: flex;
   align-items: center;
   gap: var(--ric-space-3);
+}
+
+/* 005 T008：壳层骨架（品牌入侧栏头部、顶栏面包屑/状态胶囊、侧栏底部引擎/设置）；视觉细化见 T015 */
+.ric-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--ric-space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.ric-topbar__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--ric-font-size-sidebar);
+  color: var(--ric-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ric-topbar__breadcrumb-session {
+  color: var(--ric-text);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ric-session-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ric-surface-subtle);
+  white-space: nowrap;
+}
+
+.ric-session-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ric-text-tertiary);
+}
+
+.ric-session-pill[data-status='busy'] {
+  color: var(--ric-accent-ink);
+  background: var(--ric-accent-soft);
+}
+
+.ric-session-pill[data-status='busy']::before {
+  background: var(--ric-accent);
+}
+
+.ric-session-pill[data-status='retry']::before {
+  background: var(--ric-warning);
+}
+
+.ric-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ric-space-2);
+  padding: var(--ric-space-3) var(--ric-space-4) var(--ric-space-2);
+}
+
+.ric-sidebar__workspace-card {
+  padding: 0 var(--ric-space-1);
+}
+
+.ric-sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-2);
+  padding: var(--ric-space-2) var(--ric-space-3) var(--ric-space-3);
+  border-top: 1px solid var(--ric-divider);
+}
+
+.ric-sidebar__engine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ric-space-2);
+}
+
+.ric-sidebar[data-open='false'] .ric-sidebar__header,
+.ric-sidebar[data-open='false'] .ric-sidebar__footer {
+  display: none;
 }
 
 .ric-status {
@@ -125,6 +206,15 @@ body {
   color: var(--ric-text);
 }
 
+/* 005 T046/T047：禁用入口（预览态宽度不足 / 无工作空间新建）保持可读状态 */
+.ric-icon-button:disabled,
+.ric-icon-button:disabled:hover {
+  background: transparent;
+  color: var(--ric-text-tertiary);
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 /* 三栏 */
 .ric-workspace {
   display: flex;
@@ -138,7 +228,7 @@ body {
   width: var(--ric-sidebar-width);
   min-width: var(--ric-sidebar-width-min);
   background: var(--ric-sidebar);
-  border-right: 1px solid var(--ric-border);
+  border-right: 1px solid var(--ric-divider);
   transition: width var(--ric-motion), min-width var(--ric-motion);
 }
 
@@ -285,11 +375,11 @@ body {
   min-width: var(--ric-context-rail-width);
 }
 
-/* 004 T009：右栏「工作区文件」视图宽度 360–400 */
+/* 005 T023：文件树/面板固定 320（原 004 的 360–400 band 已迁移） */
 .ric-context--files {
-  width: var(--ric-context-files-width);
-  min-width: var(--ric-context-files-width-min);
-  max-width: var(--ric-context-files-width-max);
+  width: var(--ric-file-tree-width);
+  min-width: var(--ric-file-tree-width);
+  max-width: var(--ric-file-tree-width);
 }
 
 /* 折叠态窄轨：保留可见展开入口（T048①，1024/960 可手动展开） */
@@ -2007,37 +2097,192 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* 设置抽屉统一 tokens（B9 T040） */
-.ric-settings-root .ant-drawer-content,
-.ric-settings .ant-drawer-content {
-  background: var(--ric-surface);
+/* 005 T031：统一设置模态（居中 1024×640；左导航 216 + 单列内容内部滚动） */
+.ric-settings-root .ant-modal {
+  max-width: calc(100vw - 96px);
 }
 
-.ric-settings .ant-tabs-nav {
-  margin-bottom: var(--ric-space-4);
+.ric-settings-shell .ant-modal-content {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--ric-radius-modal);
+  box-shadow: var(--ric-shadow-modal);
 }
 
-.ric-settings .ant-tabs-tab {
-  font-size: var(--ric-font-size-sidebar);
+.ric-settings-shell .ant-modal-close {
+  top: 10px;
+  right: 10px;
+  z-index: 2;
 }
 
-.ric-settings .ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: var(--ric-accent);
+/* 005 T036：标题仅用于可访问名称（aria-labelledby），视觉隐藏不占高 */
+.ric-settings-shell .ant-modal-header {
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
 }
 
-.ric-settings .ant-tabs-ink-bar {
-  background: var(--ric-accent);
+.ric-settings-modal {
+  display: flex;
+  width: 100%;
+  height: 640px;
+  max-height: calc(100vh - 96px);
+  overflow: hidden;
 }
 
-.ric-settings .settings-section h3,
-.ric-settings .settings-section__title {
+/* 005 T044：容器仅作焦点兜底（导航首项优先），不显示容器焦点环 */
+.ric-settings-modal:focus {
+  outline: none;
+}
+
+.ric-settings__nav {
+  width: 216px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 12px;
+  background: var(--ric-sidebar);
+  border-right: 1px solid var(--ric-divider);
+  overflow-y: auto;
+}
+
+.ric-settings__nav-title {
+  padding: 0 10px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ric-text);
+}
+
+.ric-settings__nav-item {
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ric-text-secondary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ric-motion), color var(--ric-motion);
+}
+
+.ric-settings__nav-item:hover {
+  background: var(--ric-hover);
+  color: var(--ric-text);
+}
+
+.ric-settings__nav-item.is-active {
+  background: var(--ric-active);
+  color: var(--ric-text);
+  font-weight: 500;
+}
+
+.ric-settings__content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.ric-settings-modal .settings-section h3,
+.ric-settings-modal .settings-section__title {
   font-size: var(--ric-font-size-title);
   margin: 0 0 var(--ric-space-3);
 }
 
-.ric-settings .ant-form-item-label > label {
+.ric-settings-modal .ant-form-item-label > label {
   font-size: var(--ric-font-size-sidebar);
   color: var(--ric-text);
+}
+
+/* 005 T032：Provider 行式布局（连接方式/凭证各一行；操作在头部） */
+.ric-provider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--ric-border);
+  border-radius: var(--ric-radius-card);
+  background: var(--ric-surface);
+}
+
+.ric-provider-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ric-provider-row__identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ric-provider-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ric-provider-row__line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ric-divider);
+}
+
+.ric-provider-row__label {
+  flex: none;
+  width: 64px;
+  padding-top: 2px;
+  font-size: 11.5px;
+  color: var(--ric-text-secondary);
+}
+
+.ric-provider-row__method-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ric-provider-row__credentials {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ric-credential-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ric-credential-row__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ric-credential-row__actions {
+  display: flex;
+  gap: 4px;
+  flex: none;
 }
 
 /* 焦点与横向溢出（FR-035） */
@@ -2284,4 +2529,1001 @@ body {
   color: var(--ric-text-muted);
   font-size: var(--ric-font-size-meta);
   word-break: break-all;
+}
+
+/* ------------------------------------------------------------------ */
+/* 005 T011/T015：主页（ChatGPT 式问候/建议卡/居中 Composer）           */
+/* ------------------------------------------------------------------ */
+.ric-home {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--ric-space-8) var(--ric-space-6);
+  background: var(--ric-canvas);
+}
+
+.ric-home__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ric-space-2);
+  width: 100%;
+  max-width: var(--ric-content-max-width);
+}
+
+.ric-home__greeting {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ric-text);
+  text-align: center;
+}
+
+.ric-home__subtitle {
+  margin: 0 0 var(--ric-space-3);
+  font-size: var(--ric-font-size-body);
+  color: var(--ric-text-secondary);
+  text-align: center;
+}
+
+.ric-home__suggestions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ric-space-3);
+  width: 100%;
+}
+
+.ric-home__suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ric-space-1);
+  padding: var(--ric-space-3) var(--ric-space-4);
+  border: 1px solid var(--ric-border);
+  border-radius: var(--ric-radius-card);
+  background: var(--ric-surface);
+  color: var(--ric-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ric-motion), border-color var(--ric-motion);
+}
+
+.ric-home__suggestion:hover {
+  background: var(--ric-hover);
+  border-color: var(--ric-border-strong);
+}
+
+.ric-home__suggestion-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ric-radius-control);
+  background: var(--ric-glyph-bg);
+  color: var(--ric-glyph-fg);
+  font-size: 13px;
+}
+
+.ric-home__suggestion-title {
+  font-size: var(--ric-font-size-body);
+  font-weight: 600;
+}
+
+.ric-home__suggestion-description {
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+}
+
+.ric-home__composer {
+  width: 100%;
+  margin-top: var(--ric-space-2);
+}
+
+.ric-home__composer .ric-composer {
+  margin: 0;
+  border-radius: var(--ric-radius-composer);
+  box-shadow: var(--ric-shadow-composer);
+}
+
+.ric-home__model-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  font-size: var(--ric-font-size-meta);
+  white-space: nowrap;
+}
+
+.ric-home__notice {
+  display: flex;
+  align-items: center;
+  gap: var(--ric-space-2);
+  width: 100%;
+  margin-top: var(--ric-space-2);
+  font-size: var(--ric-font-size-meta);
+  color: var(--ric-text-secondary);
+}
+
+.ric-home__notice--warning {
+  color: var(--ric-warning-text);
+}
+
+.ric-composer__attachments-blocked {
+  display: contents;
+}
+
+/* ------------------------------------------------------------------ */
+/* 005 T016–T019/T041：方案 A US2 组件样式（覆盖旧主题细节）            */
+/* ------------------------------------------------------------------ */
+
+/* T041：应用框架——侧栏全高 + 主区列（顶栏仅占主区） */
+.ric-app {
+  flex-direction: row;
+}
+
+.ric-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ric-canvas);
+}
+
+.ric-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ric-brand__mark {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 7px;
+  background: var(--ric-primary);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ric-brand__name {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ric-sidebar__header {
+  padding: 6px 12px 10px;
+}
+
+.ric-sidebar__body {
+  padding: 0 8px 8px;
+}
+
+.ric-sidebar__new {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin: 0 2px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--ric-border);
+  background: var(--ric-surface);
+  color: var(--ric-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--ric-motion), border-color var(--ric-motion);
+}
+
+.ric-sidebar__new:hover {
+  background: var(--ric-hover);
+  border-color: var(--ric-border-strong);
+}
+
+/* 005 T047：无工作空间/引擎未就绪时禁用（title 提供可读原因） */
+.ric-sidebar__new:disabled,
+.ric-sidebar__new:disabled:hover {
+  background: var(--ric-surface);
+  border-color: var(--ric-border);
+  color: var(--ric-text-tertiary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ric-sidebar__new:disabled .anticon {
+  color: var(--ric-text-tertiary);
+}
+
+.ric-sidebar__new .anticon {
+  color: var(--ric-text-secondary);
+}
+
+/* T016：搜索 / 分组 / 会话行（33px、选中 pill、运行脉冲、角标） */
+.ric-sessions__search {
+  padding: 8px 2px 4px;
+}
+
+.ric-sessions__search .ant-input-affix-wrapper {
+  height: 32px;
+  border: none;
+  border-radius: 9px;
+  background: var(--ric-surface-subtle);
+  box-shadow: none;
+}
+
+.ric-sessions__search .ant-input-affix-wrapper:focus-within {
+  box-shadow: 0 0 0 2px var(--ric-accent-soft);
+}
+
+.ric-sessions__list {
+  padding: 0 2px var(--ric-space-2);
+}
+
+.ric-sessions__group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  /* NFR-013：分组标题需满足 WCAG AA（tertiary 在侧栏底仅 ~2.8:1） */
+  color: var(--ric-text-secondary);
+}
+
+.ric-sessions__pulse,
+.ric-session__pulse {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ric-accent);
+  box-shadow: 0 0 0 3px var(--ric-accent-soft);
+  animation: ric-pulse 1s ease-in-out infinite alternate;
+}
+
+.ric-session {
+  border-radius: 8px;
+}
+
+.ric-session[data-active='true'] {
+  background: var(--ric-active);
+}
+
+.ric-session__select {
+  height: 33px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.ric-session__select:hover {
+  background: var(--ric-hover);
+}
+
+.ric-session[data-active='true'] .ric-session__select {
+  background: transparent;
+  font-weight: 500;
+}
+
+.ric-session__meta {
+  gap: 5px;
+}
+
+.ric-session__badge {
+  font-size: 10.5px;
+  color: var(--ric-text-secondary);
+}
+
+.ric-session__pulse[data-status='retry'] {
+  background: var(--ric-warning);
+  box-shadow: 0 0 0 3px #f6ecdd;
+}
+
+/* T017：消息（assistant 扁平 / user 气泡 18 / 状态 chip 不只颜色） */
+.ric-message {
+  gap: 3px;
+}
+
+.ric-message__meta {
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-message__author {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ric-text);
+}
+
+.ric-message__avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--ric-glyph-bg);
+  color: var(--ric-glyph-fg);
+}
+
+.ric-message__meta .ric-message__avatar {
+  margin-right: 2px;
+}
+
+.ric-message__processed-chip,
+.ric-message__step {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ric-message__step--failed {
+  background: #fbeaea;
+  color: var(--ric-danger);
+}
+
+.ric-message--user .ric-message__parts {
+  max-width: 520px;
+  padding: 10px 14px;
+  border-radius: var(--ric-radius-bubble);
+  background: var(--ric-bubble-user);
+}
+
+.ric-message__meta--user .ric-message__author {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-markdown {
+  font-size: var(--ric-font-size-body);
+  line-height: 1.7;
+}
+
+/* T017：权限卡（14 圆角/细边框；三决策主次） */
+.ric-permissions {
+  padding: 14px var(--ric-space-6) 0;
+}
+
+.ric-permission {
+  padding: 13px 15px 12px;
+  border: 1px solid var(--ric-border);
+  border-radius: var(--ric-radius-card);
+  background: var(--ric-surface);
+  box-shadow: var(--ric-shadow-card);
+}
+
+.ric-permission__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #f6ecdd;
+  color: var(--ric-warning);
+}
+
+.ric-permission__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ric-permission__action.ant-tag {
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  font-family: var(--ric-font-mono);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.ric-permission__resources {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 8px;
+}
+
+.ric-permission__resource {
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text);
+  font-family: var(--ric-font-mono);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ric-permission__message {
+  margin: 0;
+  color: var(--ric-text-tertiary);
+  font-size: 11.5px;
+}
+
+.ric-permission__actions {
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ric-permission__reject.ant-btn {
+  color: var(--ric-danger);
+}
+
+.ric-permission__once.ant-btn-primary {
+  background: var(--ric-primary);
+  border-color: var(--ric-primary);
+}
+
+/* T017：工具卡（细边框/14 圆角/状态仍以文字+符号表达） */
+.ric-tool {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ric-tool__summary {
+  padding: 10px 12px 9px 14px;
+}
+
+.ric-tool__name {
+  font-family: var(--ric-font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.ric-tool__status {
+  width: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.ric-tool__chip {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ric-surface-subtle);
+  color: var(--ric-text-secondary);
+  font-size: 11px;
+}
+
+.ric-tool__body {
+  padding: 0 10px 10px;
+}
+
+.ric-tool__input,
+.ric-tool__output {
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: var(--ric-surface-subtle);
+  border: 0;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--ric-text-secondary);
+}
+
+/* T017：空态（留白 + 线性图标 + 一句引导） */
+.ric-empty-state {
+  gap: 10px;
+  padding: var(--ric-space-8) var(--ric-space-6);
+}
+
+.ric-empty-state__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--ric-surface-subtle);
+  font-size: 17px;
+}
+
+.ric-empty-state__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ric-empty-state__description {
+  font-size: 12.5px;
+}
+
+/* T018：Composer（圆角 24 / 阴影 / 单行工具排 / 仅停止或发送） */
+.ric-composer {
+  margin: 8px var(--ric-space-6) 16px;
+  padding: 11px 12px 8px 15px;
+  border-radius: var(--ric-radius-composer);
+  box-shadow: var(--ric-shadow-composer);
+}
+
+.ric-composer:focus-within {
+  border-color: var(--ric-border-strong);
+  box-shadow: var(--ric-shadow-composer);
+}
+
+.ric-composer__toolbar {
+  gap: 5px;
+  min-height: 32px;
+  flex-wrap: nowrap;
+}
+
+.ric-composer__selectors {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ric-composer__hint {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.ric-composer__actions {
+  gap: 4px;
+}
+
+.ric-composer__send.ant-btn,
+.ric-composer__stop.ant-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: var(--ric-primary);
+  border-color: var(--ric-primary);
+  color: #ffffff;
+}
+
+.ric-composer__stop.ant-btn-dangerous {
+  background: var(--ric-primary);
+  border-color: var(--ric-primary);
+  color: #ffffff;
+}
+
+.ric-composer__stop.ant-btn:hover,
+.ric-composer__send.ant-btn:hover:not(:disabled) {
+  background: #26262b;
+  border-color: #26262b;
+}
+
+.ric-composer__send.ant-btn:disabled {
+  background: var(--ric-surface-subtle);
+  border-color: var(--ric-border);
+  color: var(--ric-text-tertiary);
+}
+
+/* T019：上下文面板（分区/紧凑行/状态 chip） */
+.ric-context {
+  background: var(--ric-surface);
+  border-left: 1px solid var(--ric-divider);
+}
+
+.ric-context__header {
+  height: 52px;
+  padding: 0 12px 0 18px;
+  border-bottom: 1px solid var(--ric-divider);
+}
+
+.ric-context__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ric-context__body {
+  padding: 4px 0;
+}
+
+.ric-context__section {
+  padding: 12px 18px 13px;
+  border-bottom: 1px solid var(--ric-divider);
+}
+
+.ric-context__section-header {
+  margin-bottom: 8px;
+}
+
+.ric-context__section-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-context__section-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-context__row {
+  padding: 3.5px 0;
+  font-size: 12.5px;
+  color: var(--ric-text-secondary);
+}
+
+.ric-context__row-value {
+  color: var(--ric-text);
+  font-weight: 500;
+}
+
+.ric-context__row--empty {
+  font-size: 12px;
+  color: var(--ric-text-tertiary);
+}
+
+.ric-context__chip {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 500;
+}
+
+.ric-context__chip--ok {
+  color: var(--ric-accent-ink);
+}
+
+.ric-context__chip--warn {
+  color: var(--ric-warning);
+}
+
+.ric-context__chip--muted {
+  color: var(--ric-text-tertiary);
+}
+
+.ric-context__source {
+  font-family: var(--ric-font-mono);
+  font-size: 11.5px;
+  color: var(--ric-text-secondary);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ric-usage-card__title {
+  margin: 6px 0 2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ric-text-tertiary);
+}
+
+/* 005 T026：切换器临时空间分组（标题/选中 pill） */
+.ric-workspaces__group {
+  margin-top: 6px;
+}
+
+.ric-workspaces__group-title {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ric-text-secondary);
+}
+
+.ric-workspaces__item[data-active='true'] .ric-workspaces__select {
+  background: var(--ric-active);
+}
+
+/* ------------------------------------------------------------------ */
+/* 005 T022/T023/T042：四栏预览 / 文件树 320 / 覆盖树 / 720 列          */
+/* ------------------------------------------------------------------ */
+
+/* 侧栏模式（full / rail / hidden）——border 计入宽度，保证断点数学（会话 ≥640/736） */
+.ric-sidebar,
+.ric-context,
+.ric-chat__preview {
+  box-sizing: border-box;
+}
+
+.ric-sidebar[data-mode='rail'] {
+  width: var(--ric-sidebar-rail-width);
+  min-width: var(--ric-sidebar-rail-width);
+}
+
+.ric-sidebar[data-mode='hidden'] {
+  width: 0;
+  min-width: 0;
+  border-right: 0;
+  overflow: hidden;
+  transition: none;
+}
+
+.ric-sidebar[data-mode='hidden'] > * {
+  display: none;
+}
+
+/* 四栏：会话列保持可见且 ≥640（布局数学由 layout.ts 保证） */
+.ric-workspace[data-preview-open='true'] .ric-chat {
+  min-width: var(--ric-chat-min-width);
+}
+
+/* 005 T042：会话线程/权限区/Composer max-width 720 居中 */
+.ric-messages__plain,
+.ric-messages__inner {
+  max-width: var(--ric-content-max-width);
+}
+
+.ric-permissions {
+  width: 100%;
+  max-width: var(--ric-content-max-width);
+  margin: 14px auto 0;
+  padding: 0;
+}
+
+.ric-composer {
+  width: calc(100% - 48px);
+  max-width: var(--ric-content-max-width);
+  margin: 8px auto 16px;
+}
+
+/* 预览列（独立中栏；不隐藏会话） */
+.ric-chat__preview {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ric-surface);
+  border-left: 1px solid var(--ric-divider);
+  container-type: inline-size;
+}
+
+.ric-file-preview__header {
+  height: 52px;
+  gap: 10px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--ric-divider);
+}
+
+.ric-file-preview__meta {
+  font-size: 11.5px;
+  color: var(--ric-text-secondary);
+  white-space: nowrap;
+}
+
+.ric-file-preview__statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 16px;
+  border-top: 1px solid var(--ric-divider);
+  color: var(--ric-text-secondary);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 覆盖式文件树：覆盖预览右侧 320，不遮会话；Esc/外点关闭 */
+.ric-file-tree-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: var(--ric-file-tree-width);
+  background: var(--ric-surface);
+  border-left: 1px solid var(--ric-border);
+  box-shadow: -8px 0 24px rgb(16 17 20 / 10%);
+}
+
+.ric-file-tree-overlay:focus-visible {
+  outline: 2px solid var(--ric-accent);
+  outline-offset: -2px;
+}
+
+.ric-file-tree-overlay__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--ric-divider);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ric-file-tree-overlay__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+}
+
+.ric-file-tree-column .ric-context__body {
+  padding: 8px 10px;
+}
+
+/* 005 T023：文件树/面板 320、行高 29、选中 pill */
+.ric-files {
+  gap: 8px;
+}
+
+.ric-files__toolbar .ant-input-affix-wrapper {
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: var(--ric-surface-subtle);
+  box-shadow: none;
+}
+
+.ric-files__toolbar .ant-input-affix-wrapper:focus-within {
+  box-shadow: 0 0 0 2px var(--ric-accent-soft);
+}
+
+.ric-file-tree .ant-tree .ant-tree-node-content-wrapper {
+  min-height: 29px;
+  line-height: 29px;
+  border-radius: 8px;
+}
+
+.ric-file-tree .ant-tree .ant-tree-node-content-wrapper:hover {
+  background: var(--ric-hover);
+}
+
+.ric-file-tree .ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected {
+  background: var(--ric-active);
+  color: var(--ric-text);
+}
+
+.ric-file-tree__row {
+  height: 29px;
+}
+
+.ric-file-search__row {
+  height: 29px;
+  border-radius: 8px;
+}
+
+.ric-file-search__row:hover {
+  background: var(--ric-hover);
+}
+
+.ric-file-search__row[data-selected='true'] {
+  background: var(--ric-active);
+}
+
+/* 005 T036：承载可读信息的文字 ≥AA（--ric-text-tertiary 仅保留装饰/图标用途） */
+.ric-composer__input::placeholder,
+.ric-files__toolbar .ant-input::placeholder,
+.ric-sessions__search .ant-input::placeholder {
+  color: var(--ric-text-secondary);
+  opacity: 1;
+}
+
+.ric-composer__hint,
+.ric-context__section-title,
+.ric-usage-card__title,
+.ric-context__row--empty,
+.ric-message__time,
+.ric-message__pending,
+.ric-message__pending-label {
+  color: var(--ric-text-secondary);
+}
+
+/* 005 T037：预览态侧栏 rail 展开入口（不新增快捷键，沿用面板开关语义） */
+.ric-sidebar__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-top: 10px;
+}
+
+/* 005 T037：长会话标题在顶栏真正省略（flex 子项可收缩） */
+.ric-topbar__breadcrumb {
+  flex: 1 1 auto;
+}
+
+.ric-topbar__breadcrumb-workspace {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ric-topbar__breadcrumb-session {
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 005 T048：全量可读文本 WCAG AA（tertiary 仅保留 aria-hidden 装饰/图标） */
+/* ------------------------------------------------------------------ */
+.ric-message__meta,
+.ric-message__meta--system,
+.ric-message__meta--user .ric-message__author,
+.ric-message__usage,
+.ric-message-status__role,
+.ric-reasoning__summary,
+.ric-tool__ellipsis,
+.ric-system-note__label,
+.ric-composer__queue-tag,
+.ric-attach__size,
+.ric-saved-permissions__time,
+.ric-permission__message,
+.ric-context__section-count,
+.ric-context__chip--muted,
+.ric-context__rail-label,
+.ric-workspaces__empty,
+.ric-chat-pane__idle,
+.ric-messages__older,
+.ric-chat-header__separator,
+.ric-file-preview__crumb-sep,
+.ric-files__search-spinner,
+.ric-file-tree__spinner {
+  color: var(--ric-text-secondary);
+}
+
+/* 可交互图标需 ≥3:1（subtle 底上 tertiary 不足） */
+.ric-attach__remove {
+  color: var(--ric-text-secondary);
+}
+
+/* accent 仅用于圆点/底色/焦点；承载状态的文字用 accent-ink（白底 5.86:1） */
+.ric-markdown a,
+.ric-chat-pane__running,
+.ric-tool__status--running,
+.ric-tool__status--completed,
+.ric-context__tool-status--running,
+.ric-context__tool-status--completed {
+  color: var(--ric-accent-ink);
+}
+
+/* warning 文字用深色变体（白底 4.49:1 → 5.61:1） */
+.ric-message-status,
+.ric-context__chip--warn {
+  color: var(--ric-warning-text);
+}
+
+/* AntD 预设色标签/选中单选的文字色（预设绿 #389e0d 3.24:1、accent 3.26:1） */
+.ant-tag.ant-tag-green {
+  color: var(--ric-accent-ink);
+}
+
+/* 005 T051：Provider「需认证」gold Tag 文字 #D48806 on #FFFBE6 仅 2.76:1；
+   warning 深色变体为 5.40:1。blue 5.50 / red 5.07 / 默认 18.07 已满足 AA，无需覆盖。 */
+.ant-tag.ant-tag-gold {
+  color: var(--ric-warning-text);
+}
+
+.ric-settings-modal
+  .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  color: var(--ric-accent-ink);
+}
+
+/* ------------------------------------------------------------------ */
+/* 005 T050：窄聊天列 Composer 工具栏（容器查询；1024 文件面板 440 列） */
+/* ------------------------------------------------------------------ */
+.ric-composer {
+  container-type: inline-size;
+}
+
+@container (max-width: 560px) {
+  .ric-composer__toolbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  /* 隐藏按键提示，把空间留给模型/Agent 选择器与发送按钮（T050 允许项） */
+  .ric-composer__hint {
+    display: none;
+  }
 }

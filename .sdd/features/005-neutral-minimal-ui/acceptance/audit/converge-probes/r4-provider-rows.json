@@ -1,0 +1,174 @@
+{
+  "modelItems": {
+    "total": 11,
+    "enabled": 1,
+    "disabled": 10
+  },
+  "providerRows": {
+    "includeDisabled": {
+      "root": "[data-testid=\"provider-list\"]",
+      "includeDisabled": true,
+      "scanned": 17,
+      "violations": []
+    }
+  },
+  "modelListDefault": {
+    "root": "[data-testid=\"model-list\"]",
+    "includeDisabled": false,
+    "scanned": 13,
+    "violations": []
+  },
+  "modelListIncludeDisabled": {
+    "root": "[data-testid=\"model-list\"]",
+    "includeDisabled": true,
+    "scanned": 113,
+    "violations": [
+      {
+        "text": "Seaglass Alpha Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      },
+      {
+        "text": "Tidepool Alpha Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      },
+      {
+        "text": "Hy4 flash Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      },
+      {
+        "text": "Iceman Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      },
+      {
+        "text": "Flint 40B Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      },
+      {
+        "text": "DeepSeek V4.1 Flash Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      },
+      {
+        "text": "Nemotron 3.5 Super VL Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      },
+      {
+        "text": "MiMo-V2.6-Flash Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      },
+      {
+        "text": "Nemotron 3.5 Lightning Free",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      },
+      {
+        "text": "Big Pickle",
+        "cls": "ant-typography ric-truncate css-wzyfsh",
+        "ratio": 2.75,
+        "size": 14,
+        "color": "rgb(147, 148, 155)"
+      },
+      {
+        "text": "设为默认",
+        "cls": "",
+        "ratio": 1.81,
+        "size": 14,
+        "color": "rgba(0, 0, 0, 0.25)"
+      }
+    ]
+  },
+  "modalDefault": {
+    "root": "[data-testid=\"settings-modal\"]",
+    "includeDisabled": false,
+    "scanned": 40,
+    "violations": []
+  }
+}

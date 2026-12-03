@@ -9,6 +9,10 @@ import { createTempWorkspace } from './fixtures/workspace'
  * 真实引擎 + mock provider（workspace permissions shell=ask）：
  * 卡片 ≤1s / once / always / reject / 其他会话不串台 / 跨空间角标 /
  * always 规则设置可见 → 撤销后重新询问。
+ *
+ * T054 修改声明（非削弱）：设置 Drawer/Tabs 已由 005 统一 Modal 取代；
+ * 导航改为 `settings-nav` 按钮 + `aria-current="page"`，关闭改为模态关闭按钮 + 模态隐藏；
+ * 三决策/跨会话跨空间角标/规则撤销重问断言全部保留。
  */
 
 test.describe.configure({ mode: 'serial' })
@@ -92,13 +96,20 @@ function permissionCard(window: Page) {
 
 async function openPermissionsSettings(window: Page): Promise<void> {
   await window.getByRole('button', { name: /设\s*置/ }).click()
-  await window.getByRole('tab', { name: '权限规则' }).click()
+  // 005 T054：设置 Drawer/Tabs → Modal 左导航（settings-nav + aria-current）
+  const nav = window.getByTestId('settings-nav')
+  await expect(nav).toBeVisible({ timeout: 10_000 })
+  const permissionsItem = nav.getByRole('button', { name: '权限规则' })
+  await permissionsItem.click()
+  await expect(permissionsItem).toHaveAttribute('aria-current', 'page')
   await expect(window.getByLabel('已保存的权限规则')).toBeVisible({ timeout: 15_000 })
 }
 
 async function closeSettings(window: Page): Promise<void> {
-  await window.locator('.ant-drawer-close').click()
-  await expect(window.getByRole('tab', { name: '权限规则' })).toBeHidden({ timeout: 5_000 })
+  // 005 T054：Modal 关闭（原 .ant-drawer-close 已移除）；规则撤销后焦点可能回落到已移除控件，
+  // 使用模态关闭按钮（Close）而非 Esc，确保不受焦点位置影响
+  await window.locator('.ric-settings-root .ant-modal-close').click()
+  await expect(window.getByTestId('settings-modal')).toBeHidden({ timeout: 5_000 })
 }
 
 test('US4：权限卡片/三决策/跨会话与跨空间角标/规则撤销重问', async ({ window }) => {

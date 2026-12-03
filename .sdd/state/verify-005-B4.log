@@ -1,0 +1,140 @@
+
+> riccon-studio@0.1.0 test:unit
+> npm run test:unit --workspaces --if-present
+
+
+> @riccon/desktop@0.1.0 test:unit
+> vitest run --config vitest.config.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Development/riccon-studio/apps/desktop[39m
+
+ [32m✓[39m src/main/files/__tests__/local-backend.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 241[2mms[22m[39m
+[90mstderr[2m | src/main/updater/__tests__/engine-update.test.ts[2m > [22m[2mdisk space precheck (T044)[2m > [22m[2mproceeds when space is sufficient and tolerates probe failures (non-blocking)
+[22m[39m[update] 磁盘空间探测失败，跳过预检: statfs unsupported
+
+ [32m✓[39m src/main/workspace/__tests__/workspace-service.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 445[2mms[22m[39m
+ [32m✓[39m src/main/updater/__tests__/engine-update.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 509[2mms[22m[39m
+ [32m✓[39m src/main/files/__tests__/boundary.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 658[2mms[22m[39m
+ [32m✓[39m src/main/chat/__tests__/reconnect.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 769[2mms[22m[39m
+ [32m✓[39m src/main/settings/__tests__/store.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 723[2mms[22m[39m
+   [32m✓[39m SettingsStore workspaces (WorkspaceRef) [2m(1)[22m
+     [33m[2m✓[22m[39m records workspaces with basename, dedupes by path, caps at 10 and orders by recency[33m 390[2mms[22m[39m
+ [32m✓[39m src/main/workspace/__tests__/scratch.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 907[2mms[22m[39m
+   [32m✓[39m scratch workspace — create [2m(3)[22m
+     [33m[2m✓[22m[39m keeps at most MAX_SCRATCH_WORKSPACES entries, evicting the oldest index only[33m 417[2mms[22m[39m
+ [32m✓[39m src/main/engine/__tests__/locate.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 201[2mms[22m[39m
+ [32m✓[39m src/main/chat/__tests__/event-bridge.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1537[2mms[22m[39m
+ [32m✓[39m src/main/chat/__tests__/attachments.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 769[2mms[22m[39m
+ [32m✓[39m src/renderer/models/__tests__/credential-modal.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 278[2mms[22m[39m
+ [32m✓[39m src/renderer/models/__tests__/oauth-wizard.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[32m 265[2mms[22m[39m
+ [32m✓[39m src/renderer/files/__tests__/use-files.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 544[2mms[22m[39m
+ [32m✓[39m src/renderer/app-shell/__tests__/app-shell.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 584[2mms[22m[39m
+ [32m✓[39m src/renderer/files/__tests__/file-preview.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 456[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/sidebar.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 356[2mms[22m[39m
+ [32m✓[39m src/renderer/permissions/__tests__/saved-panel.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 188[2mms[22m[39m
+ [32m✓[39m src/renderer/files/__tests__/file-panel.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 439[2mms[22m[39m
+ [32m✓[39m src/renderer/models/__tests__/model-list.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 451[2mms[22m[39m
+ [32m✓[39m src/renderer/models/__tests__/provider-row.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 346[2mms[22m[39m
+ [32m✓[39m src/main/updater/__tests__/manifest.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 538[2mms[22m[39m
+ [32m✓[39m src/renderer/home/__tests__/home-view.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 128[2mms[22m[39m
+ [32m✓[39m src/main/settings/__tests__/privacy.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m src/main/files/__tests__/path.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 97[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/message-usage.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m src/renderer/models/__tests__/model-select.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 149[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/visual.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[32m 201[2mms[22m[39m
+ [32m✓[39m src/main/files/__tests__/read-only.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/composer-model.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 168[2mms[22m[39m
+ [32m✓[39m src/renderer/models/__tests__/models-store.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 100[2mms[22m[39m
+ [32m✓[39m src/renderer/settings/__tests__/settings-drawer.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m src/renderer/files/__tests__/file-tree.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+ [32m✓[39m src/renderer/app-shell/__tests__/responsive.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 238[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/update.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+ [32m✓[39m src/renderer/events/__tests__/refresh.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/use-scratch-sessions.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 97[2mms[22m[39m
+ [32m✓[39m src/main/chat/__tests__/gateway.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m src/renderer/permissions/__tests__/permission-card.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 137[2mms[22m[39m
+[90mstderr[2m | src/main/engine/__tests__/lifecycle.test.ts[2m > [22m[2mEngineLifecycle startup[2m > [22m[2mfails fast without retries when the binary is missing
+[22m[39m[engine] 引擎定位失败: 未找到引擎
+
+[90mstderr[2m | src/main/engine/__tests__/lifecycle.test.ts[2m > [22m[2mEngineLifecycle recovery[2m > [22m[2mmanual restart from failed recovers and counts restarts
+[22m[39m[engine] 启动失败: startup broken
+
+ [32m✓[39m src/main/engine/__tests__/lifecycle.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/renderer/permissions/__tests__/badges.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 178[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/composer.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 136[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/chat.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/main/files/__tests__/engine-backend.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/session-actions.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/renderer/home/__tests__/home-send.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/main/files/__tests__/service.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/main/models/__tests__/models-gateway.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/main/engine/__tests__/external.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/main/updater/__tests__/app-update.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/renderer/context-panel/__tests__/usage-card.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m src/renderer/context-panel/__tests__/context-panel.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m src/renderer/theme/__tests__/theme.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/renderer/events/__tests__/apply.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/parts.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32m✓[39m src/renderer/theme/__tests__/tokens.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/main/models/__tests__/oauth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/composer-state.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/main/chat/__tests__/connection.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/switch-notice.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/chat-default-model.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/workspace.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/renderer/events/__tests__/store.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/attachment-picker.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/files.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/main/engine/__tests__/version.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/main/chat/__tests__/permissions.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/main/chat/__tests__/switch-errors.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/registry.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/renderer/app-shell/__tests__/layout.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/contract.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/engine-mode.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/renderer/events/__tests__/models-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/preload/__tests__/bridge.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/main/menu/__tests__/app-menu.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/switch-failure.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/renderer/events/__tests__/streaming.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/main/files/__tests__/mime.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/renderer/home/__tests__/suggestions.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/renderer/files/__tests__/format.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/app.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/main/ipc/__tests__/engine.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/main/settings/__tests__/secure.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/renderer/files/__tests__/a11y.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/renderer/models/__tests__/model-guidance.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/main/engine/__tests__/smoke.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/renderer/settings/__tests__/settings-visual.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m src/renderer/files/__tests__/file-context-menu.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32m✓[39m src/renderer/sessions/__tests__/message-list.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m88 passed[39m[22m[90m (88)[39m
+[2m      Tests [22m [1m[32m808 passed[39m[22m[90m (808)[39m
+[2m   Start at [22m 01:00:34
+[2m   Duration [22m 18.34s[2m (import 89%, tests 10%, transform 1%, worker 1%)[22m
+
+[2m    Isolate [22m [33m88 workers spawned[39m[2m · ~357ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~2.50s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+
+> @riccon/shared@0.1.0 test:unit
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Development/riccon-studio/packages/shared[39m
+
+ [32m✓[39m src/__tests__/chat-types.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/__tests__/chat-events.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/__tests__/model-types.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/__tests__/ipc-contract.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/__tests__/errors.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/__tests__/files.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m87 passed[39m[22m[90m (87)[39m
+[2m   Start at [22m 01:00:53
+[2m   Duration [22m 305ms[2m (import 39%, tests 26%, transform 19%, worker 15%, environment 1%)[22m
+

@@ -1,0 +1,104 @@
+{
+  "metaFirst": {
+    "cls": "ric-message__meta ric-message__meta--user",
+    "text": "你03:18",
+    "color": "rgb(147, 148, 155)"
+  },
+  "sweep": [
+    {
+      "text": "你",
+      "cls": "ric-message__author",
+      "ratio": 3.02,
+      "size": 11.5,
+      "weight": "500"
+    },
+    {
+      "text": "…",
+      "cls": "ric-tool__ellipsis",
+      "ratio": 3.02,
+      "size": 14,
+      "weight": "400"
+    },
+    {
+      "text": "输入 16 · 输出 12 · 推理 0 · 缓",
+      "cls": "ric-message__usage",
+      "ratio": 3.02,
+      "size": 12,
+      "weight": "400"
+    },
+    {
+      "text": "输入 16 · 输出 8 · 推理 0 · 缓存",
+      "cls": "ric-message__usage",
+      "ratio": 3.02,
+      "size": 12,
+      "weight": "400"
+    },
+    {
+      "text": "模型",
+      "cls": "ant-typography ant-typography-secondary css-99szbx",
+      "ratio": 3.02,
+      "size": 12,
+      "weight": "400"
+    },
+    {
+      "text": "Agent",
+      "cls": "ant-typography ant-typography-secondary css-99szbx",
+      "ratio": 3.02,
+      "size": 12,
+      "weight": "400"
+    },
+    {
+      "text": "1",
+      "cls": "ric-context__section-count",
+      "ratio": 3.02,
+      "size": 11,
+      "weight": "400"
+    },
+    {
+      "text": "空闲",
+      "cls": "ric-context__row-value ric-context__chip ric-context__chip--muted",
+      "ratio": 3.02,
+      "size": 12.5,
+      "weight": "500"
+    },
+    {
+      "text": "0",
+      "cls": "ric-context__section-count",
+      "ratio": 3.02,
+      "size": 11,
+      "weight": "400"
+    },
+    {
+      "text": "1",
+      "cls": "ric-context__section-count",
+      "ratio": 3.02,
+      "size": 11,
+      "weight": "400"
+    },
+    {
+      "text": "0",
+      "cls": "ric-context__section-count",
+      "ratio": 3.02,
+      "size": 11,
+      "weight": "400"
+    },
+    {
+      "text": "1",
+      "cls": "ric-context__section-count",
+      "ratio": 3.02,
+      "size": 11,
+      "weight": "400"
+    }
+  ],
+  "switcher": {
+    "labels": [
+      "临时工作空间 · 12-03 03:18",
+      "临时工作空间 · 12-03 03:18"
+    ],
+    "engineTitles": [
+      "诊断临时乙",
+      "诊断临时甲"
+    ],
+    "activeWorkspace": "<WORKSPACE>"
+  }
+}

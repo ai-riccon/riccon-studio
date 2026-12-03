@@ -44,6 +44,8 @@ export type RErrorCode =
   | 'FILE_NOT_FOUND'
   | 'FILE_UNSUPPORTED'
   | 'FILE_ENGINE_UNAVAILABLE'
+  // 005 增量（specs/005-neutral-minimal-ui/contracts/ipc-contract.md §3）
+  | 'WORKSPACE_SCRATCH_FAILED'
 
 export type RErrorAction = 'retry' | 'rollback' | 'openSettings' | 'openLogs'
 

@@ -4,9 +4,9 @@ import React from 'react'
 import type { PermissionDecision, PermissionRequestView } from '@riccon/shared'
 
 /**
- * 权限审批卡片（T030）：
+ * 权限审批卡片（T030；005 T017 方案 A 样式）：
  * - 操作（action）/资源（resources）/说明（message）/来源（source 不单独展示，保留契约字段）
- * - 三决策：once / always / reject（reject danger 色）；决策中禁用防重复
+ * - 三决策（拒绝 ghost danger / 总是允许 outline / 允许一次 primary）；决策中禁用防重复
  * - 快照 createdAt=0（permission.request.list 无事件时间），UI 不展示时间
  */
 
@@ -49,16 +49,19 @@ export default function PermissionCard(props: PermissionCardProps): React.JSX.El
       <footer className="ric-permission__actions">
         <Button
           size="small"
-          type="primary"
+          type="text"
+          danger
+          className="ric-permission__reject"
           loading={props.deciding === true}
           disabled={props.disabled === true}
-          aria-label="权限允许一次"
-          onClick={() => props.onDecide('once')}
+          aria-label="权限拒绝"
+          onClick={() => props.onDecide('reject')}
         >
-          允许一次
+          拒绝
         </Button>
         <Button
           size="small"
+          className="ric-permission__always"
           loading={props.deciding === true}
           disabled={props.disabled === true}
           aria-label="权限总是允许"
@@ -68,13 +71,14 @@ export default function PermissionCard(props: PermissionCardProps): React.JSX.El
         </Button>
         <Button
           size="small"
-          danger
+          type="primary"
+          className="ric-permission__once"
           loading={props.deciding === true}
           disabled={props.disabled === true}
-          aria-label="权限拒绝"
-          onClick={() => props.onDecide('reject')}
+          aria-label="权限允许一次"
+          onClick={() => props.onDecide('once')}
         >
-          拒绝
+          允许一次
         </Button>
       </footer>
     </section>

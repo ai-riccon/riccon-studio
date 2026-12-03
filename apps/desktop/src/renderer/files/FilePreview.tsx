@@ -1,5 +1,5 @@
 import {
-  ArrowLeftOutlined,
+  CloseOutlined,
   CopyOutlined,
   ExportOutlined,
   FileExclamationOutlined,
@@ -14,16 +14,16 @@ import type {
   FileUnavailablePreview
 } from '@riccon/shared'
 import { zhCN } from '../i18n/zh-CN'
-import { formatBytes, splitPathSegments } from './format'
+import { formatBytes, previewStatusMeta, splitPathSegments } from './format'
 import type { FilePreviewState } from './useFiles'
 
 /**
- * 004 T015 中央画布文件预览（FR-016；design-decisions Q4/Q11/Q19；data-model §1 FilePreviewView）：
- * - 头部：返回对话、面包屑「工作空间 › 相对路径」、大小/修改时间（本地；外部 null 时隐藏）、
- *   刷新、复制路径、复制相对路径；「用系统应用打开」仅本地（localActions）
- * - 文本：行号 + 等宽不折行（样式契约）；UTF-8 标注；截断提示（本地含总大小，外部仅前缀）
- * - 图片：内嵌 <img>（Blob URL 由 useFiles 生成/回收）；二进制/超限：类型/大小/说明
- * - 纯展示组件；动作经回调交由容器执行（复制/系统打开）
+ * 005 T021 文件预览中栏（FR-037；data-model §4.4）：
+ * - 编辑器式头部：关闭、路径、「体积 · 修改时间」、刷新、复制绝对路径、外部打开
+ *   （相对路径复制保留在树/搜索右键菜单，不保留重复按钮）
+ * - 文本：行号 + 等宽不折行；截断提示；底部状态栏（语言/编码/换行/只读）
+ * - 图片：内嵌 <img>（Blob URL 由 useFiles 生成/回收）；二进制/超限：类型/大小/说明 + 只读
+ * - 纯展示组件；动作经回调交由容器执行
  */
 
 export interface FilePreviewProps {
@@ -31,10 +31,9 @@ export interface FilePreviewProps {
   state: FilePreviewState
   /** bundled 本地工作空间 → 显示「用系统应用打开」；外部模式隐藏。 */
   localActions: boolean
-  onBack: () => void
+  onClose: () => void
   onRefresh: () => void
   onCopyPath: () => void
-  onCopyRelativePath: () => void
   onOpenWithSystem: () => void
 }
 
@@ -88,14 +87,26 @@ function previewMeta(preview: FilePreviewView): string[] {
   if (modified !== null) {
     items.push(zhCN.files.modifiedAt(modified))
   }
-  if (preview.kind === 'text') {
-    items.push(zhCN.files.utf8)
-  } else if (preview.kind === 'image') {
-    items.push(preview.mime)
-  } else if (preview.mimeHint !== null) {
-    items.push(preview.mimeHint)
-  }
   return items
+}
+
+/** 005 T021：底部状态栏（语言/编码/换行/只读；非文本显示类型与只读）。 */
+function StatusBar(props: { preview: FilePreviewView | null }): React.JSX.Element | null {
+  if (props.preview === null) {
+    return null
+  }
+  const meta = previewStatusMeta(props.preview)
+  const items = [
+    meta.language,
+    meta.encoding,
+    meta.eol,
+    zhCN.preview.statusBar.readOnly
+  ].filter((item): item is string => item !== null)
+  return (
+    <footer className="ric-file-preview__statusbar" data-testid="preview-statusbar">
+      {items.join(' · ')}
+    </footer>
+  )
 }
 
 function TextBody(props: { preview: FileTextPreview }): React.JSX.Element {
@@ -230,15 +241,6 @@ export default function FilePreview(props: FilePreviewProps): React.JSX.Element 
       data-kind={state.preview?.kind ?? 'none'}
     >
       <header className="ric-file-preview__header">
-        <Tooltip title={zhCN.files.backToChat}>
-          <Button
-            size="small"
-            type="text"
-            icon={<ArrowLeftOutlined />}
-            aria-label={zhCN.files.backToChat}
-            onClick={props.onBack}
-          />
-        </Tooltip>
         {displayPath !== null ? <Breadcrumb path={displayPath} /> : <span className="ric-file-preview__breadcrumb" />}
         {meta.length > 0 ? (
           <span className="ric-file-preview__meta" aria-label={zhCN.files.previewMetaAria}>
@@ -255,16 +257,6 @@ export default function FilePreview(props: FilePreviewProps): React.JSX.Element 
               loading={busy}
               disabled={!hasTarget}
               onClick={props.onRefresh}
-            />
-          </Tooltip>
-          <Tooltip title={zhCN.files.copyRelativePath}>
-            <Button
-              size="small"
-              type="text"
-              icon={<CopyOutlined />}
-              aria-label={zhCN.files.copyRelativePath}
-              disabled={!hasTarget}
-              onClick={props.onCopyRelativePath}
             />
           </Tooltip>
           <Tooltip title={zhCN.files.copyPath}>
@@ -289,11 +281,21 @@ export default function FilePreview(props: FilePreviewProps): React.JSX.Element 
               />
             </Tooltip>
           ) : null}
+          <Tooltip title={zhCN.files.closePreview}>
+            <Button
+              size="small"
+              type="text"
+              icon={<CloseOutlined />}
+              aria-label={zhCN.files.closePreview}
+              onClick={props.onClose}
+            />
+          </Tooltip>
         </span>
       </header>
       <div className="ric-file-preview__body">
         <PreviewBody state={state} onRefresh={props.onRefresh} />
       </div>
+      <StatusBar preview={state.preview} />
     </section>
   )
 }

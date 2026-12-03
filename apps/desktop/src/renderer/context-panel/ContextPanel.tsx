@@ -13,12 +13,14 @@ import type {
   SessionView,
   ToolPartStatus
 } from '@riccon/shared'
+import { zhCN } from '../i18n/zh-CN'
 import UsageCard, { type SessionUsageLike } from './UsageCard'
 
 /**
- * 右侧上下文面板（T038，FR-034）：会话概览 / 待处理权限 / 工具活动 / 附件 / 来源。
- * 分区标题 12px 灰 + 线性图标 + 计数；紧凑行（28–30px）；折叠由 AppShell 头部控制。
- * 不做文件浏览/终端（002 范围外）；不展示未实现入口。
+ * 右侧上下文面板（T038，FR-034；005 T019 方案 A 样式）：
+ * 会话概览 / 待处理权限 / 工具活动 / 附件 / 来源。
+ * 分区标题灰 + 线性图标 + 计数；紧凑行；状态 chip。
+ * 005：scratch 会话「来源」显示「临时工作空间」而非绝对路径（FR-040(f)，不展示 PII）。
  */
 
 export interface ContextToolActivity {
@@ -110,6 +112,8 @@ export interface ContextPanelProps {
   sessionCount?: number
   /** 003：会话累计用量（usage 事件；快照校正由 UsageCard 处理）。 */
   usage?: SessionUsageLike | null
+  /** 005：活动空间为临时工作空间时，来源显示「临时工作空间」而非绝对路径（FR-040(f)）。 */
+  scratchWorkspace?: boolean
 }
 
 export default function ContextPanel(props: ContextPanelProps): React.JSX.Element {
@@ -128,6 +132,14 @@ export default function ContextPanel(props: ContextPanelProps): React.JSX.Elemen
           : props.session.status === 'retry'
             ? '重试中'
             : '空闲'
+  const statusTone =
+    props.session === null || props.session.archived
+      ? 'muted'
+      : props.session.status === 'busy'
+        ? 'ok'
+        : props.session.status === 'retry'
+          ? 'warn'
+          : 'muted'
 
   return (
     <div className="ric-context-panel" data-testid="context-panel" aria-label="上下文面板内容">
@@ -138,7 +150,12 @@ export default function ContextPanel(props: ContextPanelProps): React.JSX.Elemen
           <>
             <div className="ric-context__row">
               <span className="ric-context__row-label">状态</span>
-              <span className="ric-context__row-value">{statusText}</span>
+              <span
+                className={`ric-context__row-value ric-context__chip ric-context__chip--${statusTone}`}
+                data-status={props.session.status}
+              >
+                {statusText}
+              </span>
             </div>
             <div className="ric-context__row">
               <span className="ric-context__row-label">消息</span>
@@ -209,6 +226,10 @@ export default function ContextPanel(props: ContextPanelProps): React.JSX.Elemen
       <Section icon={<LinkOutlined />} title="来源" count={props.workspacePath === null ? 0 : 1}>
         {props.workspacePath === null ? (
           <EmptyRow text="未打开工作空间" />
+        ) : props.scratchWorkspace === true ? (
+          <div className="ric-context__source" data-testid="context-source-scratch">
+            {zhCN.scratch.label}
+          </div>
         ) : (
           <div className="ric-context__source" title={props.workspacePath}>
             {props.workspacePath}

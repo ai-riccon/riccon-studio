@@ -42,6 +42,8 @@ const STATE: WorkspaceStateView = {
     { path: 'D:/ws/a', name: 'a', lastOpenedAt: '2026-12-02T00:00:02.000Z' },
     { path: 'D:/ws/b', name: 'b', lastOpenedAt: '2026-12-02T00:00:01.000Z' }
   ],
+  // 005：scratch 聚合属后续批次；既有用例保持空列表
+  scratchWorkspaces: [],
   activeWorkspacePath: 'D:/ws/a',
   activeSessionByWorkspace: { 'D:/ws/a': 'ses_1', 'D:/ws/b': null }
 }
@@ -71,7 +73,16 @@ function makeApi(options: { state?: WorkspaceStateView; sessionsByDirectory?: (d
         ...state,
         activeWorkspacePath: input.path
       })),
-      setActiveSession: vi.fn(async () => ({ ok: true }))
+      setActiveSession: vi.fn(async () => ({ ok: true })),
+      createScratch: vi.fn(async () => ({
+        state,
+        workspace: {
+          path: 'D:/userdata/scratch/2026-12-02/3f0c1e4a-0000-4000-8000-000000000001',
+          scratchId: '3f0c1e4a-0000-4000-8000-000000000001',
+          createdAt: '2026-12-02T00:00:00.000Z',
+          lastOpenedAt: '2026-12-02T00:00:00.000Z'
+        }
+      }))
     },
     chat: {
       listSessions: vi.fn(
@@ -142,16 +153,18 @@ describe('filters and fallback', () => {
 })
 
 describe('workspace restore and switching', () => {
-  it('restores the persisted active session without re-persisting', async () => {
+  it('restores the active workspace and session list without auto-opening a session (005 FR-039(c))', async () => {
     const api = makeApi()
     const result = await restoreWorkspace(api)
     expect(result.state.activeWorkspacePath).toBe('D:/ws/a')
-    expect(result.activeSessionID).toBe('ses_1')
     expect(api.chat.listSessions).toHaveBeenCalledWith({ directory: 'D:/ws/a' })
+    // 005：启动回主页/空态，不自动打开上次会话；列表仍恢复
+    expect(result.activeSessionID).toBeNull()
+    expect(result.sessions.map((item) => item.id)).toEqual(['ses_4', 'ses_2', 'ses_1'])
     expect(api.workspaces.setActiveSession).not.toHaveBeenCalled()
   })
 
-  it('falls back and persists when the persisted session is unavailable', async () => {
+  it('does not restore or persist the last selected session on startup (Q11-B)', async () => {
     const api = makeApi({
       state: {
         ...STATE,
@@ -159,11 +172,8 @@ describe('workspace restore and switching', () => {
       }
     })
     const result = await restoreWorkspace(api)
-    expect(result.activeSessionID).toBe('ses_4')
-    expect(api.workspaces.setActiveSession).toHaveBeenCalledWith({
-      workspacePath: 'D:/ws/a',
-      sessionID: 'ses_4'
-    })
+    expect(result.activeSessionID).toBeNull()
+    expect(api.workspaces.setActiveSession).not.toHaveBeenCalled()
   })
 
   it('does not block startup when listing sessions fails', async () => {

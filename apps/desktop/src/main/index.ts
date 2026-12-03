@@ -456,6 +456,13 @@ async function bootstrap(): Promise<void> {
             focusMainWindow()
           }
         },
+        // 005 T043：独立「设置」菜单（无快捷键）→ 打开统一设置模态（默认引擎页）
+        onSettings: () => {
+          if (mainWindow !== null && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('app:navigateSettings', { tab: 'engine' })
+            focusMainWindow()
+          }
+        },
         onOpenFiles: () => {
           broadcast('app:navigateFiles', {})
           focusMainWindow()

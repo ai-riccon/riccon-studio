@@ -19,6 +19,10 @@ import { countEngineProcesses, isProcessAlive, waitForEnginePid } from './fixtur
  * - 场景3 旧壳 `.app-shell__footer` 重启计数不再存在；改为「新引擎 PID（excludePid）≠ 旧 PID
  *   且进程存活 + UI 回到引擎就绪」——比诊断计数更强的功能证据，覆盖自动重启路径。
  * - 场景4 错误卡/重试/无白屏断言保持，仅同步壳选择器。
+ *
+ * T052 修改声明（非削弱）：
+ * - 005 起启动即主页（FR-039(c)），旧断言 `.ric-chat .ric-empty-state` 已不再出现；
+ *   改为断言 `[data-testid="home"]` 可见 + 问候文案，并保留 SC-001 首启 ≤3s、引擎就绪与顶栏断言。
  */
 
 test.describe.configure({ mode: 'serial' })
@@ -86,8 +90,9 @@ test.afterAll(() => {
 
 test('场景1：首启 ≤3s 进入可交互且引擎就绪（SC-001）', async ({ window, launchStartedAt }) => {
   await expect(window.locator('.ric-topbar')).toBeVisible({ timeout: 30_000 })
-  // 002 新壳：无工作空间时对话区显示统一 EmptyState（顶栏/侧栏同步渲染）
-  await expect(window.locator('.ric-chat .ric-empty-state')).toBeVisible({ timeout: 30_000 })
+  // 005 T052：启动即主页（FR-039(c)）；旧 `.ric-chat .ric-empty-state` 已被主页取代
+  await expect(window.getByTestId('home')).toBeVisible({ timeout: 30_000 })
+  await expect(window.getByTestId('home')).toContainText('今天想让 Agent 做什么？')
   await expect(window.locator('.ric-status')).toContainText('引擎就绪', { timeout: 30_000 })
 
   const elapsedMs = Date.now() - launchStartedAt

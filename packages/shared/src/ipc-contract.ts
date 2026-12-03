@@ -1,7 +1,8 @@
 /**
  * IPC 契约（唯一来源：specs/001-desktop-shell/contracts/ipc-contract.md；
  * 002 增量：specs/002-workspace-chat-core/contracts/ipc-contract.md；
- * 004 增量：specs/004-workspace-file-panel/contracts/ipc-contract.md）。
+ * 004 增量：specs/004-workspace-file-panel/contracts/ipc-contract.md；
+ * 005 增量：specs/005-neutral-minimal-ui/contracts/ipc-contract.md（workspaces:createScratch））。
  * 通道常量与载荷映射为同一事实的两种视图；下方断言保证「映射键 = 常量清单」双向无遗漏。
  */
 
@@ -30,6 +31,7 @@ import type {
   ChatSwitchAgentInput,
   ChatSwitchModelInput,
   CreateCredentialInput,
+  CreateScratchWorkspaceResult,
   CredentialView,
   DeliveryMode,
   MessagePageView,
@@ -89,6 +91,10 @@ export interface IpcInvokeMap {
     request: { workspacePath: string; sessionID: string | null }
     response: { ok: boolean }
   }
+
+  /* ---- 005：默认临时工作空间（specs/005-neutral-minimal-ui/contracts/ipc-contract.md §2） ---- */
+  /** main 创建 `<userData>/scratch/<YYYY-MM-DD>/<uuid>`、注册索引并设为活动；handler 注册见 T007。 */
+  'workspaces:createScratch': { request: undefined; response: CreateScratchWorkspaceResult }
 
   /* ---- 002：会话与消息 ---- */
   'chat:listSessions': {
@@ -240,6 +246,8 @@ export const IPC_INVOKE_CHANNELS = [
   'workspaces:remove',
   'workspaces:setActive',
   'workspaces:setActiveSession',
+  // 005：默认临时工作空间
+  'workspaces:createScratch',
   'chat:listSessions',
   'chat:createSession',
   'chat:updateSession',

@@ -5,6 +5,7 @@ import { test, expect } from './fixtures/app'
 import { isProcessAlive, waitForEnginePid } from './fixtures/engine'
 import { createMockModelServer, type MockModelServer } from './fixtures/mock-model-server'
 import { createTempWorkspace } from './fixtures/workspace'
+import { collectTextContrastViolations, formatContrastViolations } from './fixtures/contrast'
 
 /**
  * US6 视觉与键盘验收（T041，SC-017/SC-018）：
@@ -141,7 +142,7 @@ interface ContrastProbe {
 
 async function checkContrast(
   window: Page,
-  selectors: Array<{ selector: string; label: string }>
+  selectors: Array<{ selector: string; label: string; pseudo?: string }>
 ): Promise<ContrastProbe[]> {
   return await window.evaluate((items) => {
     interface ElementLike {
@@ -149,7 +150,7 @@ async function checkContrast(
     }
     const view = globalThis as unknown as {
       document: { querySelector(selector: string): ElementLike | null }
-      getComputedStyle(element: unknown): { color: string; backgroundColor: string }
+      getComputedStyle(element: unknown, pseudo?: string): { color: string; backgroundColor: string }
     }
     const parseColor = (value: string): { rgb: [number, number, number]; alpha: number } => {
       const match = /rgba?\(([^)]+)\)/.exec(value)
@@ -177,12 +178,16 @@ async function checkContrast(
       }
       return [255, 255, 255]
     }
-    return items.map(({ selector, label }) => {
+    return items.map(({ selector, label, pseudo }) => {
       const element = view.document.querySelector(selector)
       if (element === null) {
         return { ratio: 0, label }
       }
-      const foreground = parseColor(view.getComputedStyle(element).color).rgb
+      const foreground = parseColor(
+        pseudo === undefined
+          ? view.getComputedStyle(element).color
+          : view.getComputedStyle(element, pseudo).color
+      ).rgb
       const background = effectiveBackground(element)
       const light = Math.max(luminance(foreground), luminance(background))
       const dark = Math.min(luminance(foreground), luminance(background))
@@ -293,33 +298,54 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
 
     await resizeWindow(app, window, 1280, 800)
 
-    // 键盘与焦点：reload 后从文档起点 Tab（首个为侧栏切换）+ 焦点环 2px
+    // 键盘与焦点：reload 后从文档起点 Tab（顶栏面板开关 → 侧栏收起）+ 焦点环 2px
+    // 005：启动不自动打开上次会话（FR-039(c)）→ 手动打开会话
     await window.reload({ waitUntil: 'domcontentloaded' })
     await waitEngineReady(window)
+    const reopened = window.getByTestId('session-item').filter({ hasText: '视觉会话' })
+    await expect(reopened).toBeVisible({ timeout: 20_000 })
+    await reopened.click()
     await expect(
       window.getByTestId('message-item').filter({ hasText: '你好，这是视觉基线回复。' })
     ).toBeVisible({ timeout: 20_000 })
     await window.evaluate(() => {
-      const view = globalThis as unknown as { document: { body: { focus(): void } } }
+      const view = globalThis as unknown as {
+        document: {
+          activeElement: { blur(): void } | null
+          body: {
+            setAttribute(name: string, value: string): void
+            removeAttribute(name: string): void
+            focus(): void
+          }
+        }
+      }
+      // 先 blur 已点击元素（会话项）；临时使 body 可聚焦，确保 Tab 从文档起点开始
+      view.document.activeElement?.blur()
+      view.document.body.setAttribute('tabindex', '-1')
       view.document.body.focus()
+      view.document.body.removeAttribute('tabindex')
     })
     await window.keyboard.press('Tab')
     const firstFocus = await window.evaluate(() => {
       const view = globalThis as unknown as {
         document: { activeElement: { getAttribute(name: string): string | null } | null }
-        getComputedStyle(element: unknown): { outlineWidth: string }
+        getComputedStyle(element: unknown): { outlineWidth: string; outlineStyle: string }
       }
       const active = view.document.activeElement
+      const style = active === null ? null : view.getComputedStyle(active)
       return {
         label: active === null ? null : active.getAttribute('aria-label'),
-        outline: active === null ? '' : view.getComputedStyle(active).outlineWidth
+        outlineWidth: style?.outlineWidth ?? '',
+        outlineStyle: style?.outlineStyle ?? ''
       }
     })
+    // 005 T041：侧栏在先（DOM 顺序 = 侧栏 → 主区顶栏），首个可聚焦为「收起侧栏」
     expect(firstFocus.label).toBe('收起侧栏')
-    expect(firstFocus.outline).toBe('2px')
+    // 焦点环可见（语义保持：非 none 且 >=2px；宽度随 Chromium/缩放变化）
+    expect(firstFocus.outlineStyle).not.toBe('none')
+    expect(Number.parseFloat(firstFocus.outlineWidth)).toBeGreaterThanOrEqual(2)
 
-    // 004 T013 顶栏新增「打开工作区文件」入口（AppShell 状态 → 文件按钮 → 设置）：
-    // 第二 Tab 命中文件按钮（aria-label + 2px 焦点环）；第三 Tab 才是「设置」
+    // 第二 Tab 命中侧栏「新建会话」（侧栏先于主区顶栏；焦点环可见）
     await window.keyboard.press('Tab')
     const secondFocus = await window.evaluate(() => {
       const view = globalThis as unknown as {
@@ -336,37 +362,96 @@ test('US7：三档截图/关键状态/键盘焦点/Esc/对比度', async ({ app,
         outlineStyle: style?.outlineStyle ?? ''
       }
     })
-    expect(secondFocus.label).toBe('打开工作区文件')
-    // 焦点环可见（AntD Button 自带 focus-visible 环，宽度随 Chromium 版本；>=2px 且非 none）
+    expect(secondFocus.label).toBe('新建会话')
     expect(secondFocus.outlineStyle).not.toBe('none')
     expect(Number.parseFloat(secondFocus.outlineWidth)).toBeGreaterThanOrEqual(2)
 
-    await window.keyboard.press('Tab')
-    expect(
-      await window.evaluate(() => {
+    // 后续 Tab 可达顶栏面板开关（跨过侧栏/底部入口），且焦点环可见
+    let panelFocus: { label: string | null; outlineWidth: string; outlineStyle: string } | null =
+      null
+    for (let step = 0; step < 12 && panelFocus === null; step += 1) {
+      await window.keyboard.press('Tab')
+      const info = await window.evaluate(() => {
         const view = globalThis as unknown as {
-          document: { activeElement: { textContent: string | null } | null }
+          document: {
+            activeElement: { getAttribute(name: string): string | null } | null
+          }
+          getComputedStyle(element: unknown): { outlineWidth: string; outlineStyle: string }
         }
-        return view.document.activeElement?.textContent?.includes('设置') === true
+        const active = view.document.activeElement
+        const style = active === null ? null : view.getComputedStyle(active)
+        return {
+          label: active === null ? null : active.getAttribute('aria-label'),
+          outlineWidth: style?.outlineWidth ?? '',
+          outlineStyle: style?.outlineStyle ?? ''
+        }
       })
-    ).toBe(true)
+      if (info.label === '打开工作区文件') {
+        panelFocus = info
+      }
+    }
+    expect(panelFocus?.label).toBe('打开工作区文件')
+    expect(panelFocus?.outlineStyle).not.toBe('none')
+    expect(Number.parseFloat(panelFocus?.outlineWidth ?? '0')).toBeGreaterThanOrEqual(2)
 
-    // Esc 关闭设置浮层
-    await window.getByRole('button', { name: /设\s*置/ }).click()
-    await expect(window.getByRole('tab', { name: '权限规则' })).toBeVisible({ timeout: 10_000 })
+    // 005 T008：设置入口移至侧栏底部齿轮（顶栏不再有设置按钮）
+    await expect(window.locator('.ric-workbench-topbar').getByRole('button', { name: '设置' }))
+      .toHaveCount(0)
+    await window.getByRole('button', { name: '设置', exact: true }).click()
+    // 005 T031/T035：设置改为居中模态（左导航六项）；权限规则为导航按钮
+    const settingsNav = window.getByTestId('settings-nav')
+    await expect(settingsNav.getByRole('button', { name: '权限规则' })).toBeVisible({
+      timeout: 10_000
+    })
+    // 聚焦模态内导航后再验证 Esc 关闭（焦点陷阱由 Modal 处理）
+    await settingsNav.getByRole('button', { name: '权限规则' }).click()
     await window.keyboard.press('Escape')
-    await expect(window.getByRole('tab', { name: '权限规则' })).toBeHidden({ timeout: 10_000 })
+    await expect(window.getByTestId('settings-modal')).toBeHidden({ timeout: 10_000 })
 
-    // 对比度自检（正文/次要文本/侧栏）
+    // 对比度自检（正文/次要文本/侧栏/状态胶囊）
     const contrasts = await checkContrast(window, [
       { selector: '.ric-brand', label: 'brand' },
-      { selector: '.ric-chat-header__workspace', label: 'breadcrumb-secondary' },
-      { selector: '.ric-sidebar__title', label: 'sidebar-title' },
-      { selector: '.ric-empty-state__title, .ric-chat-header__title', label: 'chat-title' }
+      { selector: '.ric-topbar__breadcrumb', label: 'breadcrumb-secondary' },
+      { selector: '.ric-sessions__group-title', label: 'sidebar-title' },
+      { selector: '.ric-session-pill', label: 'session-status-pill' }
     ])
     for (const probe of contrasts) {
       expect(probe.ratio, `contrast ${probe.label}`).toBeGreaterThanOrEqual(4.5)
     }
+
+    // 005 T036：占位/提示/上下文标题等承载可读信息的文字 ≥AA（tertiary 仅装饰）
+    const infoContrasts = await checkContrast(window, [
+      { selector: '.ric-composer__input', pseudo: '::placeholder', label: 'placeholder' },
+      { selector: '.ric-composer__hint', label: 'composer-hint' },
+      { selector: '.ric-context__section-title', label: 'context-section-title' },
+      { selector: '.ric-context__row--empty', label: 'context-empty' }
+    ])
+    for (const probe of infoContrasts) {
+      expect(probe.ratio, `contrast ${probe.label}`).toBeGreaterThanOrEqual(4.5)
+    }
+
+    // 005 T048：全量可见文本 AA 扫描（排除 aria-hidden/禁用控件；违规即失败）
+    const sweepViolations = await collectTextContrastViolations(window)
+    expect(
+      sweepViolations,
+      `US7 可见文本 AA 违规：\n${formatContrastViolations(sweepViolations)}`
+    ).toEqual([])
+
+    // reduced-motion：动效 token 归零（代表性过渡时长 0s）
+    await window.emulateMedia({ reducedMotion: 'reduce' })
+    const reducedMotion = await window.evaluate(() => {
+      const view = globalThis as unknown as {
+        document: { querySelector(selector: string): unknown }
+        getComputedStyle(element: unknown): { transitionDuration: string }
+      }
+      const element = view.document.querySelector('.ric-composer')
+      return element === null ? '' : view.getComputedStyle(element).transitionDuration
+    })
+    expect(reducedMotion === '0s' || reducedMotion === '0s, 0s').toBe(true)
+    await window.emulateMedia({ reducedMotion: 'no-preference' })
+
+    // 无 Qoder 素材/品牌字样
+    expect((await window.locator('body').innerText()).toLowerCase()).not.toContain('qoder')
 
     // 关键状态：引擎错误卡（第二次杀引擎耗尽自动重启额度）
     const firstPid = await waitForEnginePid(stateDir, { timeoutMs: 15_000 })

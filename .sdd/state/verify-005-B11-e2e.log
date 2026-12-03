@@ -1,0 +1,28 @@
+
+Running 9 tests using 1 worker
+
+  ok 1 e2e\neutral-ui.spec.ts:181:1 › US2：会话视觉（权限卡/工具卡/流式 Composer）与 chat-1280 截图 (3.9s)
+  ok 2 e2e\neutral-ui.spec.ts:267:1 › US1：启动回主页/建议卡填标题/发送创建临时会话/重启仍主页 (4.9s)
+  ok 3 e2e\neutral-ui.spec.ts:406:1 › US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图 (8.5s)
+  ok 4 e2e\neutral-ui.spec.ts:646:1 › US4：临时空间聚合/切换器标题/移除重建/重启/真实目录分离 (12.7s)
+  ok 5 e2e\neutral-ui.spec.ts:871:1 › US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + settings-1280 (4.2s)
+  ok 6 e2e\neutral-ui.spec.ts:1079:1 › T048：全量可见文本 AA 扫描（主页/会话/上下文/设置/文件） (6.8s)
+  ok 7 e2e\neutral-ui.spec.ts:1231:1 › T037：1024/960 三栏与折叠态/省略/无横向溢出 (3.7s)
+  ok 8 e2e\neutral-ui.spec.ts:1441:1 › T038：性能证据（布局重算 ≤16ms / scratch 聚合 ≤2s） (1.5s)
+  ok 9 e2e\neutral-ui.spec.ts:1520:1 › T039：chat 上下文展开版截图（非用户目录） (3.3s)
+
+  9 passed (50.1s)
+
+Running 9 tests using 1 worker
+
+  ok 1 e2e\us8-models-usage.spec.ts:288:1 › US1：Provider 状态渲染与凭证 CRUD（真实引擎/隔离 XDG） (4.4s)
+  ok 2 e2e\us8-models-usage.spec.ts:344:1 › US2：默认模型设置→新建会话→重启保持 (6.2s)
+  ok 3 e2e\us8-models-usage.spec.ts:397:1 › US2：无会话临时选择仅用于本次创建，不写回默认 (3.1s)
+  ok 4 e2e\us8-models-usage.spec.ts:461:1 › US2：未设默认模型 → 会话显示引擎实际默认模型（T049） (3.8s)
+  ok 5 e2e\us8-models-usage.spec.ts:496:1 › US2：默认模型失效 → 回退引擎默认并提示一次 (3.7s)
+  ok 6 e2e\us8-models-usage.spec.ts:596:1 › US3：会话内切换模型/Agent 生效、系统提示与重启持久 (6.3s)
+  ok 7 e2e\us8-models-usage.spec.ts:666:1 › US3：生成中禁止切换（禁用 + 文案提示，不改变会话模型） (3.0s)
+  ok 8 e2e\us8-models-usage.spec.ts:704:1 › US4：会话用量卡随对话增长、消息级小字、重开后快照一致与新会话空态 (5.4s)
+  ok 9 e2e\us8-models-usage.spec.ts:812:1 › Polish：三档截图/状态取证/性能原始值/重启用量一致（T032） (9.3s)
+
+  9 passed (45.9s)

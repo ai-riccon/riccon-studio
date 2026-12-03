@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -298,4 +298,113 @@ describe.skipIf(!hasEngineBinary)('chat session commands (real opencode)', () =>
     },
     45_000
   )
+})
+
+/**
+ * 005 T030 scratch 边界（真实 WorkspaceService + registry；无引擎）：
+ * - 缺失 scratch-workspaces.json / 旧 ui-state 回退（active 未知 → null）
+ * - createScratch 建目录+索引+激活；getState 含 scratch
+ * - remove 仅删索引，不删除目录/文件；getState 丢弃越界条目
+ */
+describe('workspaces:createScratch boundary (real WorkspaceService, no engine)', () => {
+  let root: string
+  let userDataDir: string
+  let registry: IpcRegistry
+  let workspaceService: ReturnType<typeof createWorkspaceService>
+
+  beforeAll(async () => {
+    root = await mkdtemp(path.join(tmpdir(), 'riccon-scratch-ipc-'))
+    userDataDir = path.join(root, 'userdata')
+    registry = new IpcRegistry({ handle: () => undefined })
+    workspaceService = createWorkspaceService({ userDataDir })
+    registerWorkspaceIpc(registry, {
+      service: workspaceService,
+      dialog: { showOpenDialog: async () => ({ canceled: true, filePaths: [] }) }
+    })
+  })
+
+  afterAll(async () => {
+    await rm(root, { recursive: true, force: true })
+  })
+
+  it('falls back to an empty scratch list and null active on legacy/missing state files', async () => {
+    const initial = (await registry.dispatch('workspaces:getState', undefined)) as WorkspaceStateView
+    expect(initial.scratchWorkspaces).toEqual([])
+    expect(initial.activeWorkspacePath).toBeNull()
+
+    // 旧 ui-state（active 指向未知 scratch 路径）+ 缺 scratch 索引 → 回退 null，不抛错
+    await mkdir(userDataDir, { recursive: true })
+    await writeFile(
+      path.join(userDataDir, 'ui-state.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        activeWorkspacePath: path.join(userDataDir, 'scratch', '2026-12-02', 'gone'),
+        activeSessionByWorkspace: {}
+      })
+    )
+    const legacy = (await registry.dispatch('workspaces:getState', undefined)) as WorkspaceStateView
+    expect(legacy.scratchWorkspaces).toEqual([])
+    expect(legacy.activeWorkspacePath).toBeNull()
+  })
+
+  it('creates a scratch workspace via IPC (directory + index + active + getState)', async () => {
+    const created = (await registry.dispatch('workspaces:createScratch', undefined)) as {
+      state: WorkspaceStateView
+      workspace: { path: string; scratchId: string }
+    }
+    expect(created.workspace.scratchId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    )
+    expect(created.workspace.path.startsWith(path.join(userDataDir, 'scratch'))).toBe(true)
+    expect(existsSync(created.workspace.path)).toBe(true)
+    expect(created.state.activeWorkspacePath).toBe(created.workspace.path)
+
+    const index = JSON.parse(
+      await readFile(path.join(userDataDir, 'scratch-workspaces.json'), 'utf8')
+    ) as { schemaVersion: number; entries: Array<{ path: string }> }
+    expect(index.schemaVersion).toBe(1)
+    expect(index.entries.map((entry) => entry.path)).toContain(created.workspace.path)
+
+    const state = (await registry.dispatch('workspaces:getState', undefined)) as WorkspaceStateView
+    expect(state.scratchWorkspaces.map((entry) => entry.path)).toContain(created.workspace.path)
+  })
+
+  it('removes only the scratch index (directory and files are retained)', async () => {
+    const created = (await registry.dispatch('workspaces:createScratch', undefined)) as {
+      workspace: { path: string }
+    }
+    const marker = path.join(created.workspace.path, 'keep.txt')
+    await writeFile(marker, 'keep', 'utf8')
+
+    const removed = (await registry.dispatch('workspaces:remove', {
+      path: created.workspace.path
+    })) as WorkspaceStateView
+    expect(removed.scratchWorkspaces.map((entry) => entry.path)).not.toContain(
+      created.workspace.path
+    )
+    expect(removed.activeWorkspacePath).toBeNull()
+    // 不删除目录/文件
+    expect(existsSync(created.workspace.path)).toBe(true)
+    expect(await readFile(marker, 'utf8')).toBe('keep')
+  })
+
+  it('drops out-of-root/invalid scratch entries on getState', async () => {
+    await writeFile(
+      path.join(userDataDir, 'scratch-workspaces.json'),
+      JSON.stringify({
+        schemaVersion: 1,
+        entries: [
+          {
+            path: path.join(root, 'outside', '3f0c1e4a-0000-4000-8000-000000000009'),
+            scratchId: '3f0c1e4a-0000-4000-8000-000000000009',
+            createdAt: '2026-12-02T00:00:00.000Z',
+            lastOpenedAt: '2026-12-02T00:00:00.000Z'
+          },
+          'not-an-object'
+        ]
+      })
+    )
+    const state = (await registry.dispatch('workspaces:getState', undefined)) as WorkspaceStateView
+    expect(state.scratchWorkspaces).toEqual([])
+  })
 })

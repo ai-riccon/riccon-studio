@@ -5,6 +5,7 @@ import {
   EVENT_BATCH_MAX,
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS,
+  MAX_SCRATCH_WORKSPACES,
   MAX_WORKSPACES,
   MESSAGE_PAGE_SIZE,
   SESSION_PAGE_SIZE,
@@ -13,12 +14,14 @@ import {
   type ChatEvent,
   type ChatEventBatch,
   type ChatSnapshotView,
+  type CreateScratchWorkspaceResult,
   type MessagePageView,
   type MessagePart,
   type MessageView,
   type PermissionDecision,
   type PermissionRequestView,
   type SavedPermissionView,
+  type ScratchWorkspaceRef,
   type SessionPageView,
   type SessionView,
   type WorkspaceStateView
@@ -32,6 +35,8 @@ import {
 describe('chat constants (data-model §常量)', () => {
   it('exposes the contract limits', () => {
     expect(MAX_WORKSPACES).toBe(10)
+    // 005：临时工作空间独立配额（data-model §1；不占 MAX_WORKSPACES）
+    expect(MAX_SCRATCH_WORKSPACES).toBe(20)
     expect(MAX_ATTACHMENTS).toBe(10)
     // data-model §AttachmentRef：十进制 20,000,000 B（小于引擎 20MiB/项上限）
     expect(MAX_ATTACHMENT_BYTES).toBe(20_000_000)
@@ -45,15 +50,46 @@ describe('chat constants (data-model §常量)', () => {
 describe('chat domain types', () => {
   it('reuses WorkspaceRef inside WorkspaceStateView', () => {
     expectTypeOf<WorkspaceStateView['workspaces'][number]>().toEqualTypeOf<WorkspaceRef>()
+    expectTypeOf<WorkspaceStateView['scratchWorkspaces'][number]>().toEqualTypeOf<ScratchWorkspaceRef>()
 
+    const scratch: ScratchWorkspaceRef = {
+      path: 'D:/userData/scratch/2026-12-02/3f0c1e4a-0000-4000-8000-000000000001',
+      scratchId: '3f0c1e4a-0000-4000-8000-000000000001',
+      createdAt: '2026-12-02T00:00:00.000Z',
+      lastOpenedAt: '2026-12-02T00:00:01.000Z'
+    }
     const view: WorkspaceStateView = {
       workspaces: [
         { path: 'D:/ws/a', name: 'a', lastOpenedAt: '2026-12-02T00:00:00.000Z' }
       ],
+      scratchWorkspaces: [scratch],
       activeWorkspacePath: 'D:/ws/a',
       activeSessionByWorkspace: { 'D:/ws/a': 'ses_1' }
     }
     expect(JSON.parse(JSON.stringify(view))).toEqual(view)
+    expect(view.scratchWorkspaces[0]?.scratchId).toBe(scratch.scratchId)
+  })
+
+  it('models the workspaces:createScratch response (data-model §2.1/§3.1)', () => {
+    const workspace: ScratchWorkspaceRef = {
+      path: 'D:/userData/scratch/2026-12-02/3f0c1e4a-0000-4000-8000-000000000002',
+      scratchId: '3f0c1e4a-0000-4000-8000-000000000002',
+      createdAt: '2026-12-02T00:00:00.000Z',
+      lastOpenedAt: '2026-12-02T00:00:00.000Z'
+    }
+    const state: WorkspaceStateView = {
+      workspaces: [],
+      scratchWorkspaces: [workspace],
+      activeWorkspacePath: workspace.path,
+      activeSessionByWorkspace: {}
+    }
+    const result: CreateScratchWorkspaceResult = { state, workspace }
+
+    expectTypeOf<CreateScratchWorkspaceResult['state']>().toEqualTypeOf<WorkspaceStateView>()
+    expectTypeOf<CreateScratchWorkspaceResult['workspace']>().toEqualTypeOf<ScratchWorkspaceRef>()
+    // createScratch 激活新空间（data-model §5.1）
+    expect(result.state.activeWorkspacePath).toBe(result.workspace.path)
+    expect(JSON.parse(JSON.stringify(result))).toEqual(result)
   })
 
   it('covers SessionView status/retry fields', () => {

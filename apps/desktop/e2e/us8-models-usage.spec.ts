@@ -117,7 +117,19 @@ interface SessionPageLike {
 }
 
 function settingsButton(page: Page) {
-  return page.getByRole('button', { name: /设\s*置/ })
+  return page.getByRole('button', { name: '设置', exact: true })
+}
+
+/** 005 T033/T035：设置入口在侧栏底部齿轮；<1024 侧栏收起时先展开。 */
+async function openSettings(page: Page): Promise<void> {
+  const gear = settingsButton(page)
+  if (!(await gear.isVisible().catch(() => false))) {
+    const expand = page.getByRole('button', { name: '展开侧栏' })
+    if (await expand.isVisible().catch(() => false)) {
+      await expand.click()
+    }
+  }
+  await settingsButton(page).click()
 }
 
 function refreshButton(page: Page) {
@@ -130,8 +142,8 @@ function openaiRow(page: Page) {
 
 async function openModelsTab(page: Page): Promise<void> {
   await expect(page.getByText(/引擎就绪/)).toBeVisible({ timeout: 30_000 })
-  await settingsButton(page).click()
-  await page.getByRole('tab', { name: '模型' }).click()
+  await openSettings(page)
+  await page.getByTestId('settings-nav').getByRole('button', { name: '模型' }).click()
   await expect(page.getByTestId('models-section')).toBeVisible({ timeout: 15_000 })
 }
 
@@ -295,7 +307,6 @@ test('US1：Provider 状态渲染与凭证 CRUD（真实引擎/隔离 XDG）', a
   await expect(openaiRow(window)).toHaveAttribute('data-status', 'needs-auth')
   // 状态徽标含文案（不只靠颜色）
   await expect(openaiRow(window).getByTestId('provider-status')).toContainText('需认证')
-
   await waitForKeyMethod(window)
 
   // 新增 Key 凭证（无害值）：零回显 + 默认激活
@@ -348,9 +359,9 @@ test('US2：默认模型设置→新建会话→重启保持', async ({
   await expect(echoItem.getByTestId('model-default')).toBeVisible({ timeout: 15_000 })
   await expect.poll(async () => (await readSettings(window)).models?.defaultModel).toEqual(MODEL_A)
 
-  // 关闭设置抽屉后新建会话：新会话使用默认模型（引擎 SessionInfo.model 回读）
-  await window.locator('.ant-drawer-close').click()
-  await expect(window.locator('.ant-drawer-open')).toHaveCount(0, { timeout: 10_000 })
+  // 关闭设置模态后新建会话：新会话使用默认模型（引擎 SessionInfo.model 回读）
+  await window.locator('.ric-settings-shell .ant-modal-close').click()
+  await expect(window.getByTestId('settings-modal')).toBeHidden({ timeout: 10_000 })
   await createSessionViaUi(window, '默认模型会话')
   await expect
     .poll(async () => (await listSessions(window, workspace.path)).items[0]?.model, {
@@ -465,8 +476,8 @@ test('US2：未设默认模型 → 会话显示引擎实际默认模型（T049�
   await createSessionViaUi(window, '无默认会话')
 
   // US2 AC3：界面显示实际使用值（引擎默认 Echo），不再是「—」/占位「切换模型」
-  await expect(window.getByTestId('header-model')).toContainText('Echo', { timeout: 20_000 })
-  await expect(window.getByTestId('header-model')).not.toContainText('模型：—')
+  await expect(window.getByTestId('model-select')).toContainText('Echo', { timeout: 20_000 })
+  await expect(window.getByTestId('model-select')).not.toContainText('模型：—')
   await expect(window.getByTestId('model-select')).toContainText('Echo')
 
   // 首轮对话后快照刷新（chat:refresh → listSessions）仍回显引擎默认，不回落「—」
@@ -479,7 +490,7 @@ test('US2：未设默认模型 → 会话显示引擎实际默认模型（T049�
     window.locator('[data-testid="message-item"][data-role="assistant"]').last()
   ).toBeVisible({ timeout: 60_000 })
   await expect(window.getByLabel('中断生成')).toBeHidden({ timeout: 60_000 })
-  await expect(window.getByTestId('header-model')).toContainText('Echo', { timeout: 20_000 })
+  await expect(window.getByTestId('model-select')).toContainText('Echo', { timeout: 20_000 })
 })
 
 test('US2：默认模型失效 → 回退引擎默认并提示一次', async ({ window }) => {
@@ -512,7 +523,7 @@ test('US2：默认模型失效 → 回退引擎默认并提示一次', async ({ 
     timeout: 20_000
   })
   // T049/US2 AC3：回退到引擎默认时头部/Composer 显示实际使用值（不再是「—」）
-  await expect(window.getByTestId('header-model')).toContainText('Echo', { timeout: 20_000 })
+  await expect(window.getByTestId('model-select')).toContainText('Echo', { timeout: 20_000 })
   await expect(window.getByTestId('model-select')).toContainText('Echo')
   // 默认设置未被覆盖
   expect((await readSettings(window)).models?.defaultModel).toEqual(ghost)
@@ -579,7 +590,7 @@ async function switchAgentToPlan(page: Page): Promise<void> {
     .filter({ hasText: /^Plan$/ })
     .first()
     .click()
-  await expect(page.getByTestId('header-agent')).toContainText('Plan', { timeout: 20_000 })
+  await expect(page.getByTestId('agent-select')).toContainText('Plan', { timeout: 20_000 })
 }
 
 test('US3：会话内切换模型/Agent 生效、系统提示与重启持久', async ({
@@ -596,13 +607,13 @@ test('US3：会话内切换模型/Agent 生效、系统提示与重启持久', a
   await ensureWorkspace(window, workspace.path)
   await waitForModels(window)
   await createSessionViaUi(window, '切换会话')
-  await expect(window.getByTestId('header-model')).toContainText('Echo', { timeout: 20_000 })
+  await expect(window.getByTestId('model-select')).toContainText('Echo', { timeout: 20_000 })
   const chosenName = await switchToFirstOtherModel(window)
   const expected = await resolveModelByName(window, chosenName)
   expect(expected).not.toBeNull()
 
   // 头部徽标由 store 事件收敛；消息刷新后出现切换系统提示
-  await expect(window.getByTestId('header-model')).toContainText(chosenName, {
+  await expect(window.getByTestId('model-select')).toContainText(chosenName, {
     timeout: 20_000
   })
   await expect(
@@ -616,7 +627,7 @@ test('US3：会话内切换模型/Agent 生效、系统提示与重启持久', a
 
   // Agent 切换（排除 subagent/hidden 后可选 Plan）
   await switchAgentToPlan(window)
-  await expect(window.getByTestId('header-agent')).toContainText('Plan', { timeout: 20_000 })
+  await expect(window.getByTestId('agent-select')).toContainText('Plan', { timeout: 20_000 })
   await expect
     .poll(async () => (await listSessions(window, workspace.path)).items[0]?.agent, {
       timeout: 20_000
@@ -638,10 +649,10 @@ test('US3：会话内切换模型/Agent 生效、系统提示与重启持久', a
     const item = page.getByTestId('session-item').filter({ hasText: '切换会话' })
     await expect(item).toBeVisible({ timeout: 20_000 })
     await item.click()
-    await expect(page.getByTestId('header-model')).toContainText(chosenName, {
+    await expect(page.getByTestId('model-select')).toContainText(chosenName, {
       timeout: 20_000
     })
-    await expect(page.getByTestId('header-agent')).toContainText('Plan')
+    await expect(page.getByTestId('agent-select')).toContainText('Plan')
     await expect
       .poll(async () => (await listSessions(page, workspace.path)).items[0]?.model, {
         timeout: 20_000
@@ -679,7 +690,7 @@ test('US3：生成中禁止切换（禁用 + 文案提示，不改变会话模�
     window.getByTestId('agent-select').locator('.ant-select')
   ).toHaveClass(/ant-select-disabled/)
   await expect(window.getByTestId('agent-select')).toContainText('生成中，暂不可切换')
-  await expect(window.getByTestId('header-model')).toContainText('Echo')
+  await expect(window.getByTestId('model-select')).toContainText('Echo')
 
   await window.getByLabel('中断生成').click()
   await expect(window.getByLabel('中断生成')).toBeHidden({ timeout: 20_000 })
@@ -778,7 +789,7 @@ async function screenshot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, name) })
 }
 
-/** T050：设置抽屉模型页签无横向滚动（scrollWidth ≤ clientWidth）。 */
+/** T050：设置模态模型页签无横向滚动（scrollWidth ≤ clientWidth）。 */
 async function expectNoDrawerHorizontalOverflow(page: Page): Promise<void> {
   const overflow = await page.evaluate(() => {
     const scope = globalThis as unknown as {
@@ -786,7 +797,9 @@ async function expectNoDrawerHorizontalOverflow(page: Page): Promise<void> {
         querySelector(selector: string): { scrollWidth: number; clientWidth: number } | null
       }
     }
-    const body = scope.document.querySelector('.ant-drawer-open .ant-drawer-body')
+    const body = scope.document.querySelector(
+      '[data-testid="settings-modal"] .ric-settings__content'
+    )
     if (body === null) {
       return null
     }
@@ -819,8 +832,8 @@ test('Polish：三档截图/状态取证/性能原始值/重启用量一致（T0
 
   // 模型页签首载计时 + 截图（disabled 置灰）
   const loadStartedAt = Date.now()
-  await settingsButton(window).click()
-  await window.getByRole('tab', { name: '模型' }).click()
+  await openSettings(window)
+  await window.getByTestId('settings-nav').getByRole('button', { name: '模型' }).click()
   await waitForProviderRows(window)
   await expect(window.getByTestId('model-item').first()).toBeVisible({ timeout: 30_000 })
   const modelsLoadMs = Date.now() - loadStartedAt
@@ -909,8 +922,8 @@ test('Polish：三档截图/状态取证/性能原始值/重启用量一致（T0
   await modal.getByRole('button', { name: /取\s*消/ }).click()
 
   // 关闭设置，回到会话（切换至有消息的会话）
-  await window.locator('.ant-drawer-close').click()
-  await expect(window.locator('.ant-drawer-open')).toHaveCount(0, { timeout: 10_000 })
+  await window.locator('.ric-settings-shell .ant-modal-close').click()
+  await expect(window.getByTestId('settings-modal')).toBeHidden({ timeout: 10_000 })
   await window.locator('[data-testid="session-item"][data-session-title="空态会话"]').click()
   await ensureContextPanelOpen(window)
 
@@ -992,18 +1005,18 @@ test('Polish：三档截图/状态取证/性能原始值/重启用量一致（T0
 
   // 1024×768：Composer 选择器/头部徽标/切换提示 + 切换往返时延
   await resizeWindow(app, window, 1024, 768)
-  // T050：三档窗口——1024 档设置抽屉模型页签不撑破
-  await settingsButton(window).click()
-  await window.getByRole('tab', { name: '模型' }).click()
+  // T050：三档窗口——1024 档设置模态模型页签不撑破
+  await openSettings(window)
+  await window.getByTestId('settings-nav').getByRole('button', { name: '模型' }).click()
   await expect(window.getByTestId('model-item').first()).toBeVisible({ timeout: 30_000 })
   await expectNoDrawerHorizontalOverflow(window)
   await screenshot(window, 'models-1024.png')
-  await window.locator('.ant-drawer-close').click()
-  await expect(window.locator('.ant-drawer-open')).toHaveCount(0, { timeout: 10_000 })
+  await window.locator('.ric-settings-shell .ant-modal-close').click()
+  await expect(window.getByTestId('settings-modal')).toBeHidden({ timeout: 10_000 })
   await ensureContextPanelOpen(window)
   const switchStartedAt = Date.now()
   const chosenName = await switchToFirstOtherModel(window)
-  await expect(window.getByTestId('header-model')).toContainText(chosenName, { timeout: 20_000 })
+  await expect(window.getByTestId('model-select')).toContainText(chosenName, { timeout: 20_000 })
   const switchRoundTripMs = Date.now() - switchStartedAt
   await expect(
     window.getByTestId('switch-notice').filter({ hasText: '已切换模型至' }).first()
@@ -1015,14 +1028,14 @@ test('Polish：三档截图/状态取证/性能原始值/重启用量一致（T0
   await ensureContextPanelOpen(window)
   await expect(card).toBeVisible()
   await screenshot(window, 'chat-960.png')
-  // T050：三档窗口——960 档设置抽屉模型页签不撑破
-  await settingsButton(window).click()
-  await window.getByRole('tab', { name: '模型' }).click()
+  // T050：三档窗口——960 档设置模态模型页签不撑破
+  await openSettings(window)
+  await window.getByTestId('settings-nav').getByRole('button', { name: '模型' }).click()
   await expect(window.getByTestId('model-item').first()).toBeVisible({ timeout: 30_000 })
   await expectNoDrawerHorizontalOverflow(window)
   await screenshot(window, 'models-960.png')
-  await window.locator('.ant-drawer-close').click()
-  await expect(window.locator('.ant-drawer-open')).toHaveCount(0, { timeout: 10_000 })
+  await window.locator('.ric-settings-shell .ant-modal-close').click()
+  await expect(window.getByTestId('settings-modal')).toBeHidden({ timeout: 10_000 })
 
   // 重启后用量一致（B7 R1）
   const inputBeforeRestart = (
