@@ -129,3 +129,9 @@
 - Lead 独立复跑：L0 PASS；L1 **941/941**（desktop 854 + shared 87）；L2 **13/13**；E2E neutral-ui **9/9**（含 T048 AA 扫描）+ us7 **1/1**（日志 `.sdd/state/verify-005-B10*.log`）。
 - 修复：T048 全量可读文本 AA（0 违规）、T049 切换器标题（真实目录激活）、T050 1024 Composer 工具栏；50/50 任务。
 - 下一步：接续 auditor `6e4f9985` R3（第 3 轮；审计窗口 lead 零提交；若仍未收敛上升用户）。
+
+## 2026-12-03 03:58 converge-verify — R3 Tasks appended（T051）与用户裁决
+- 审计：会话 `6e4f9985`；HEAD `c1ce384`；报告 converge-report R3；探针 r3-*.json；提交 `9188d04`（docs-only）。
+- R3：T049/T050 PASS；T048 PARTIAL 仅剩设置-模型页 AntD gold「需认证」Tag 2.76:1（B10 扫描未覆盖模型页）；其余回归全 PASS。
+- **3 轮未收敛上升用户**：用户批准 B11（T051）+ R4；若 R4 发现新差距需再次上升，不自动放行。
+- 下一步：接续 B10 builder 会话派发 B11（T051；幂等号 005-B11）。
