@@ -1,12 +1,66 @@
 name: build
 
-# 三平台构建矩阵占位（不随本特性自动触发；由 CI/发布流程接入后启用）
+# 产品闸：push / PR 自动强制（v3 流程优化 P0-1）。
+# 此前本 workflow 仅 workflow_dispatch，push/PR 时任何检查都不跑，产品正确性只靠智能体自报。
+#
+# verify job 覆盖引擎无关档位：L0（typecheck + lint）、L1（test:unit）、L4 构建，
+# 外加闭包机械闸（scripts/sdd/check-test-closure.mjs，PR 场景，当前非阻断见下方说明）。
+# 四条命令均已在本地实测通过（typecheck/lint/build exit 0；unit 960 passed）；
+# 闭包闸已用真实 vitest JSON reporter 本地预演（app-shell 变更面 required 19 / 单测全覆盖 / 缺 6 个 E2E spec）。
+#
+# 机检与度量脚本已入库 scripts/sdd/（v3 P2-5）：干净 clone 即可运行，无需访问用户 home。
+#
+# 尚未纳入：test:integration 与 test:e2e。二者依赖真实 opencode 引擎，而引擎二进制不入库
+# （.gitignore 排除 resources/engine/**），scripts/fetch-engine.mjs 在所有下载路径都强制
+# 要求 --sha256，当前唯一入库的 NOTICE-opencode.md 只钉了 win32-x64 一个平台的校验值。
+# 补齐前置（属产品变更，需走特性流程）：
+#   1. 新增入库 scripts/engine-pins.json，记录 version + 各平台 url/sha256（从官方发布清单取，不得猜测）
+#   2. fetch-engine.mjs 增 --pins 读取路径
+#   3. 本文件增 integration job 与 e2e job（Linux 需 xvfb-run；E2E 初期 continue-on-error 观察 flake）
+# 同理，package job 在未注入引擎二进制时产出的安装包不含引擎；投产前须先完成上述前置。
 on:
+  push:
+    branches: [master]
+  pull_request:
   workflow_dispatch: {}
 
 jobs:
-  build:
-    name: build (${{ matrix.os }})
+  verify:
+    name: verify (ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      # 单元全量 + JSON reporter（供下方闭包核验消费；覆盖 desktop 873 + shared 87 = 960）
+      - name: Unit tests (JSON reporters)
+        run: |
+          npm run test:unit -w @riccon/desktop -- --reporter=default --reporter=json --outputFile=../../test-results/unit-desktop.json
+          npm run test:unit -w @riccon/shared -- --reporter=default --reporter=json --outputFile=../../test-results/unit-shared.json
+      - run: npm run build
+      # 闭包机械闸：必跑集（scripts/sdd/test-closure-map.json，源为 .sdd/testing-standards.md §3）
+      # 对比 reporter 中真实执行的文件集。
+      # **当前非阻断**：CI 尚未纳入 integration/e2e（引擎 pins 前置未补），故必跑集中的
+      # E2E spec 与集成测试必然缺失——这是已知环境限制，不是 PR 缺陷。缺失项会在日志列出，
+      # 供评审者确认 builder 已按 R-TST-02 在本地批次跑过这些 spec。
+      # **若缺失项包含单元测试文件，则是真实缺陷**（说明该跑的没跑）。
+      # 待 integration/e2e 进入 CI 后移除 continue-on-error，本步骤即成为完整强制闸。
+      - name: Test closure check (advisory until integration/e2e land in CI)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: >
+          node scripts/sdd/check-test-closure.mjs
+          --base origin/${{ github.base_ref }}
+          --reporter test-results/unit-desktop.json,test-results/unit-shared.json
+
+  package:
+    name: package (${{ matrix.os }})
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

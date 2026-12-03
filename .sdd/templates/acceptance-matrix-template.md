@@ -1,10 +1,10 @@
-# E2E 验收矩阵模板（spec-auditor）
+# E2E 验收矩阵模板（spec-auditor）v3.0.0
 
 > 路径：`.sdd/features/NNN/acceptance/acceptance-matrix.md`（入库提交）
 > 硬规则：spec 中**全部 FR 与 SC 必须各至少一行**；UI 类走浏览器真实操作 + 截图，非 UI 类走命令证据；**空行 = 未完成**；BLOCKED 必须写明原因与风险。
-> **PII（v2.1.9）**：截图与文本证据不得含 home 路径/用户名/真实邮箱；引用的工作空间用临时目录（如 `D:\<acceptance-tmp>`）；公开仓库 + PII = FAIL（repo-audit）。
-> **截图宽度（v2.1.11）**：默认 ≤1280；1920×1080 四栏证据仅当 spec SC 明确要求且用户书面批准（每特性最多 1 张），并写入 `current.json.evidence.screenshot_width_exceptions`；其余 ≤1280。
-> **PII 模式（v2.1.11）**：引用 home 检测模式用 `<home>`/转义写法，不写原始 `C:\Users\` 前缀；repo-audit 只把真实路径算 PII。
+> **PII**：截图与文本证据不得含 home 路径/用户名/真实邮箱；引用的工作空间用临时目录（如 `D:\<acceptance-tmp>`）。**v3：公开仓库 + PII = FAIL；私有/未知仓库 + PII 须 `current.json.remote.pii_residual` 显式记录接受（acknowledged_by/at + plan_before_public）才降 WARN，否则 FAIL**——不再靠自报 visibility 自动降级。该记录属用户裁决，agent 不得代填。
+> **截图宽度**：默认 ≤1280；1920×1080 四栏证据仅当 spec SC 明确要求且用户书面批准（每特性最多 1 张），并写入 `current.json.evidence.screenshot_width_exceptions`；其余 ≤1280。**v3：预算为 WARN 咨询性。**
+> **PII 模式**：引用 home 检测模式用 `<home>`/转义写法，不写原始 `C:\Users\` 前缀；repo-audit 只把真实路径算 PII。
 
 ```
 # 验收矩阵：<feature>
@@ -31,7 +31,9 @@
 
 ## 体积与预算（R-E2E-08）
 
-单图宽度 ≤1280px、PNG 优化；整页与关键局部各一张即可，避免冗余重复截图。**每特性预算：截图 ≤100 张且 ≤20MB**；超限必须在门③申请用户书面批准并记录。trace/playwright-report 等临时产物永不入库。
+单图宽度 ≤1280px、PNG 优化；整页与关键局部各一张即可，避免冗余重复截图。**每特性预算：截图 ≤100 张且 ≤20MB**；**v3：超限为 WARN（咨询性），在报告说明理由即可，不再 FAIL 阻断门③**。trace/playwright-report 等临时产物永不入库。
+
+> **v3 提醒**：全套 L5 会重写既有受跟踪证据文件。运行前记录受影响文件清单，运行后核对，只提交本特性证据，不得把历史特性证据的意外改写混入提交。
 
 ## 无 UI 项目
 
