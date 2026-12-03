@@ -92,3 +92,9 @@
 - 用户批准（2026-12-03 16:12，user）；requirements 变更记录 006 行「待批→门①通过（2026-12-03）」。
 - 状态：phase=plan-pipeline；下一步 `/speckit-specify` 新建 `specs/006-ux-debt-polish`。
 - 分支 `006-ux-debt-polish`（基于 master 387b650+state-only）；门①提交 7e1f5bf / cabcfcb。
+
+## 2026-12-03 16:42 plan-complete — 006 specify/G1/plan 完成
+- specify（16:22）：`specs/006-ux-debt-polish/spec.md` + checklists/requirements.md 16/16；feature.json 指向 006（已 ignore）。
+- G1 clarify（16:30）：5 问代答（回退=id、合并键=命名空间+文案、title=体积·修改时间、fixture=32×32、AA ≥4.5:1）写入 spec Clarifications。
+- plan（16:42）：research R1–R6、data-model 视图态、contracts/ui-contract C1–C6、quickstart；Constitution Check 10/10。
+- 提交：23b3138（specify）、5315f98（clarify）；下一步 G2 `/speckit-checklist`。

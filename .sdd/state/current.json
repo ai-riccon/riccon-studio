@@ -7,8 +7,8 @@
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
     "phase": "plan-pipeline",
-    "gate": "门①通过（2026-12-03）；G1 clarify 完成（5 问代答，2026-12-03 16:30）",
-    "next": "运行 /speckit-plan（输入 spec+clarifications+design-decisions+005 视觉基线；产出 plan/research/data-model(不适用)/contracts/quickstart 与 Constitution Check）"
+    "gate": "门①通过（2026-12-03）；G1 clarify 完成；plan 完成（Constitution 10/10，2026-12-03 16:42）",
+    "next": "运行 /speckit-checklist（G2 焦点：LOCAL-DEBT 覆盖/可断言性/证据预算/历史证据不改写/横切闭包）→ 处置 → 门②"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
