@@ -102,3 +102,9 @@
 - state-lint 报 2 WARN（head 滞后 830c047→dcffc13；pushed_at 滞后）；按 R-STA-02 以磁盘为准回写：`head=dcffc13`、`remote.pushed_at=2026-12-03T11:14:26+08:00`、`updated_at`；`active.next` 改为等待用户裁决（① 005 UX backlog 专项 M1+L1–L6 ② 新需求入口 A），选定后按 R-SES-02 新开会话。
 - 复验：state-lint 复跑；本状态提交未 push（默认不 push，待用户明确要求）。
 
+## 2026-12-03 11:24 entry-A-scoping — 启动 005 UX backlog 专项
+- 用户裁决：下一步处理 005 UX backlog（M1 + L1–L6 候选）；`active=005-neutral-minimal-ui`，phase=entry-A scoping，门①待提交。
+- 事实核查：原型真源 `riccon-design-preview/plan-a`（shared/app.js + base.css）：建议卡横向 flex（icon 30×30、gap 11、padding 14×15）、顶栏胶囊紧跟面包屑、设置导航 6 图标+版本 footer+标题「模型」、文件栏标题「工作区文件」、会话行含时间/状态。实现位置：HomeView/suggestions、WorkbenchTopbar、settings/、AppShell.tsx:489「文件树」、sessions/。
+- grilling 第 1 轮 7 问（交付载体/范围/L2/L3/L5/编号/003-004 backlog），等待用户答复。
+- 下一步：答复 → 更新事实源 → 门①。
+

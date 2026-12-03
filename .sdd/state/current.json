@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T11:18:00+08:00",
+  "updated_at": "2026-12-03T11:22:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "master",
-    "phase": "delivered",
-    "gate": "门③通过（2026-12-03 09:39:11）；交付合并 d7fca5b；origin/master 已推送（10:28 交付推送，用户授权；11:14 dcffc13 状态/repowiki 提交推送）",
-    "next": "等待用户裁决下一步：① 005 UX backlog 专项（M1 + L1–L6，见 acceptance/ux-review.md）② 新需求入口 A。选定后按 R-SES-02 新开 builder/auditor；无用户指示不自动启动"
+    "phase": "entry-A（005 UX backlog 专项 scoping）",
+    "gate": "门①待提交（范围澄清与事实源更新后）",
+    "next": "spec-lead：grilling 范围确认（M1/L1–L6 取舍、迭代 005 vs 新特性 006、L5 契约冲突）→ 更新事实源 → 提交门①"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
@@ -102,6 +102,12 @@
       "gate": "v2.1.10",
       "type": "standing",
       "text": "005 交付后审计：skill-audit 批次只匹配 implement/bug-fix + 显式 scope、结构化 waiver；skill-runs 表格转义/容错；state-lint 状态收敛/单元格；repo-audit 截图宽度例外；全局壳旧 spec 同批闭包；R5 计数更正"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "门①前",
+      "type": "routing",
+      "text": "用户裁决：005 交付后下一步启动 UX backlog 专项（M1 + L1–L6）；范围取舍与交付载体（迭代 005 vs 新特性 006）经 grilling 后提交门①"
     }
   ],
   "risk_watch": [
