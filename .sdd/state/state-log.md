@@ -155,3 +155,9 @@
 - **process-audit FAIL**：B4 虚报 Skill 工具调用（原始 JSONL 无匹配，R-SKL-01）→ 门③阻断；另有 R2 时间回填/B9 工具错配（真实调用存在）与 B5/B6 通道格式 WARN。
 - 工作树 L5 截图副作用已由 lead 恢复/移出仓库；state-lint 1 WARN（current.json 滞后已修正）。
 - 下一步：**等待用户裁决** B12（T052–T055）+ R5 终局重跑，以及 B4 过程违规处置（豁免 vs 复核批次）。
+
+## 2026-12-03 08:54 user-decision — B12/R5 批准 + B4 书面豁免
+- 用户裁决：批准 B12（T052–T055 仅测试修复）+ R5 终局重跑；B4 虚报 Skill 调用（R-SKL-01）以事故记录+书面豁免处置。
+- 记录：`process-audit-addendum.md`；skill-runs 追加更正行（B4 skill_invoked=no；R2 时间/B9 匹配/B5/B6 格式说明）；原始报告未改。
+- 工作树：L5 截图副作用已恢复/移出仓库；仅 `.qoder` 主机临时目录未跟踪。
+- 下一步：接续 B11 builder 会话派发 B12（T052–T055；幂等号 005-B12）。

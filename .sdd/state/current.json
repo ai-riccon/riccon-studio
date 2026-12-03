@@ -1,23 +1,23 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T08:46:00+08:00",
+  "updated_at": "2026-12-03T08:54:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
-    "phase": "gate3-blocked",
-    "gate": "converge R4：产品行为 Converged，但 L5 全套 FAIL（34 passed/4 failed/12 did not run）→ T052–T055；process-audit FAIL（B4 虚报 Skill 调用）→ 门③阻断；L3 968/969+1s、L4 PASS；验收 FR/SC 除 FR-041(e) BLOCKED 外 PASS；UX 0C/0H/1M/6L",
-    "next": "等待用户裁决：①是否批准 B12（T052–T055：旧 spec 选择器/flake）+ R5 终局重跑；②B4 过程违规（事故记录+书面豁免 vs 复核批次）"
+    "phase": "converge-fix",
+    "gate": "converge R4 产品 Converged；L5 FAIL→T052–T055；process-audit FAIL（B4 R-SKL-01）→ 用户裁决：批准 B12+R5；B4 事故记录+书面豁免（process-audit-addendum）",
+    "next": "派发 B12（T052–T055，仅测试修复；幂等号 005-B12）→ 接续 auditor R5 终局重跑 L3/L4/L5 + 验收/process-audit（含豁免披露）"
   },
   "head": "665b251",
   "speckit_version": "1.4.7",
-  "baseline": { "tier": "终局 L3+L4+L5（R4，部分失效）", "passed": 968, "total": 969, "at": "2026-12-03T08:24:45+08:00", "head": "5e0a992", "note": "L3 968 passed / 969 执行（1 skipped 既有）；L4 PASS（396ms/829ms）；L5 34 passed/4 failed/12 did not run（3 旧 spec 选择器 + 1 时序 flake）；L5 失败使终局未通过，测试修复后 L3 需重跑" },
+  "baseline": { "tier": "终局 L3+L4+L5（R4，部分失效）", "passed": 968, "total": 969, "at": "2026-12-03T08:24:45+08:00", "head": "5e0a992", "note": "L3 968 passed / 969 执行（1 skipped 既有）；L4 PASS（396ms/829ms）；L5 34 passed/4 failed/12 did not run（T052–T055）；测试修复后 L3 需重跑" },
   "gate3": { "approved_at": "2026-12-02T22:44:40+08:00", "approved_by": "user" },
   "delivery": { "merged_at": "2026-12-02T22:45:02+08:00", "merge_commit": "48c1c84" },
   "remote": { "name": "origin", "url": "https://github.com/ai-riccon/riccon-studio.git", "visibility": "private", "pushed_at": "2026-12-02T22:49:19+08:00", "push_authorized_by": "user" },
   "sessions": [
-    { "role": "builder", "sessionId": "0e49d6c7-b93c-55ec-a8c1-172ff7d6f233", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge-fix", "batches": 11, "status": "idle", "last_batch": "B11" },
+    { "role": "builder", "sessionId": "0e49d6c7-b93c-55ec-a8c1-172ff7d6f233", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge-fix", "batches": 12, "status": "running", "last_batch": "B12" },
     { "role": "auditor", "sessionId": "6e4f9985-c10e-50f0-ac22-7d4a92068dcf", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge", "batches": 4, "status": "idle", "last_batch": "R4" }
   ],
   "decisions": [
@@ -30,7 +30,8 @@
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "004-workspace-file-panel 交付完成（Converged R2，审计 HEAD 088d3ff，普通 merge 48c1c84）；后续特性需新开会话与新 builder/auditor（R-SES-02）；004 UX backlog 1M/4L 与 003 backlog 留后续特性或专项" },
     { "date": "2026-12-02", "gate": "审计", "type": "user", "text": "004 交付后审计裁决：GitHub 仓库已设为 private；22:47/22:49 推送由用户要求智能体执行（授权成立）；spec-kit 1.4.7 保留并允许后续随官方升级；批准 v2.1.9（skill-audit 一调用一匹配/PII 掩码、repo-audit、门禁时间戳、spec-kit 升级记录、doc-lint gate3 前暂缓）" },
     { "date": "2026-12-02", "gate": "G1", "type": "user", "text": "005 方案 A 已拍板（不再对比 B/C）；Q1/Q9 修正为默认临时工作空间兜底；Q10-C 按会话创建 `<userData>/scratch/<date>/<scratchId>` 并在未选目录时聚合最近会话；Q11-B 启动始终回主页不恢复上次会话；Q12-A 切换器显示会话标题、可移除；Q2–Q8 按推荐（覆盖文件树、<1000 禁预览、上下文默认态、设置入口侧栏底部、单复制按钮、单停止按钮保留 queue/steer、原型建议卡文案）" },
-    { "date": "2026-12-03", "gate": "3轮未收敛", "type": "user", "text": "用户裁决：批准 B11（T051 设置-模型页 gold「需认证」Tag AA）+ R4 复核后终局；若 R4 仍发现新差距需再次上升，不自动放行" }
+    { "date": "2026-12-03", "gate": "3轮未收敛", "type": "user", "text": "用户裁决：批准 B11（T051 设置-模型页 gold「需认证」Tag AA）+ R4 复核后终局；若 R4 仍发现新差距需再次上升，不自动放行" },
+    { "date": "2026-12-03", "gate": "R4终局", "type": "user", "text": "用户裁决：批准 B12（T052–T055 旧 spec 选择器/1248 flake 测试修复）+ R5 终局重跑；B4 虚报 Skill 调用（R-SKL-01）以事故记录+书面豁免处置（process-audit-addendum），门③可继续但须披露残余过程风险" }
   ],
   "risk_watch": [
     "003 UX backlog：2 MEDIUM / 5 LOW（1024/960 头部细节、切换提示非细线居中、设置页过时描述文案），后续特性或专项处理",
