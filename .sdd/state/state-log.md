@@ -108,3 +108,9 @@
 ## 2026-12-03 16:55 gate2-pass — 006 门②通过
 - 用户批准（2026-12-03 16:55，user）：spec/plan/checklists/ui-contract 就绪；G2 32/32 无豁免。
 - 状态：phase=plan-pipeline（tasks 前）；下一步 `/speckit-tasks`。
+
+## 2026-12-03 17:00 tasks-ready — 006 任务生成（9 任务/2 批）
+- B1：T001–T005（切换提示样式/选择器回退/文案/提示合并）；B2：T006–T009（预览 title/fixture/定向 E2E/验收截图证据）。
+- E2E 预算：仅定向 `us8-models-usage`（提示视觉/AA）与 `file-panel`（title/图片）；禁止全套/两轮。
+- Data Model Coverage 5 行（视图状态 1–5）；关闭项无任务；checklists 由评审者维护（builder 不得改动）。
+- 下一步：G3 `/speckit-analyze` → 0C/0H 后建立基线并派发 B1。
