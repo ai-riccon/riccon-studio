@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T13:26:00+08:00",
+  "updated_at": "2026-12-03T13:30:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
@@ -8,7 +8,7 @@
     "branch": "master",
     "phase": "implement（005 UX backlog 迭代）",
     "gate": "门②通过；G3 analyze 0 CRITICAL/0 HIGH（迭代 11 需求全覆盖）",
-    "next": "等待 builder B13（session cbee29af）回调 → R-VER-01 核验（重跑 L0+L1、范围/报告/勾选）→ 派发 B14"
+    "next": "接续 builder 会话 cbee29af 派发 B14（T061–T064；先修正 B13 报告 sessionId/skill 时间）→ 核验 → 委派 auditor converge"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
@@ -43,7 +43,7 @@
       "feature": "005-neutral-minimal-ui",
       "phase": "implement",
       "batches": 1,
-      "status": "running",
+      "status": "idle",
       "last_batch": "B13"
     }
   ],
@@ -157,7 +157,9 @@
     "005 R5 process-audit 计数：v2.1.10 已追加更正（v2.1.9 最终 raw FAIL1/WARN3/PASS31；v2.1.10 PASS/WARN0/WAIVED2/PASS33）",
     "005 迭代：L5 标题改「工作区文件」需同步 spec FR-037(f)/ui-contract/测试断言（converge 必查）",
     "005 迭代：L2 chip 文案「Riccon Agent · 默认」保持只读（FR-039(e)）",
-    "005 迭代：L4/L6 用户裁决不修（002 列表语义与断点外手动状态；不再重开）"
+    "005 迭代：L4/L6 用户裁决不修（002 列表语义与断点外手动状态；不再重开）",
+    "005 迭代残留：zhCN.models.sectionHint 仍为 003 时期「模型列表与默认模型在后续提供」旧文案（T060 范围仅标题），待后续清理",
+    "005 B13 报告两处记录待 B14 修正：执行会话 sessionId 误写为 lead 会话、skill 调用时间「约 12:18」（实际 12:25:55，见 cbee29af JSONL）"
   ],
   "evidence": {
     "screenshot_width_exceptions": [

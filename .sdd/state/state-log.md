@@ -63,3 +63,11 @@
 ## 2026-12-03 13:27 rotation — state-log 轮换（03:58–11:24 段归档）
 - 触发：state-lint FAIL（167 行 >150）。最旧段（`## 03:58 converge-verify` 至 `## 11:24 entry-A-scoping`）追加至 `state-log-archive.md`；active 保留 11:32 起。
 - 下一步：state-lint 复跑；B13 回调后核验。
+
+## 2026-12-03 13:30 batch-verify — B13 核验通过（R-VER-01）
+- 证据：B13 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B13.md`；commit `3efaa18`（实现+测试+tasks 勾选）、`ec3b2e7`（报告/skill-runs）；工作区干净。
+- 独立复跑：L0 typecheck+lint PASS；L1 **948/948**（desktop 861 + shared 87；+6），与报告一致；L2 定向为空（纯 renderer）合理；E2E 未跑（T062/B14）。
+- 机检：skill-audit B13 **PASS**（匹配 cbee29af JSONL 04:25:55Z）；state-lint PASS；skill-runs 时间戳已按 JSONL 精确更正（lead 行 + builder 行），并补录本轮 grilling 行。
+- 范围：13 文件均在写边界（renderer/product/tests/i18n/styles/tasks）；非削弱 6 条已在报告声明；T061–T064 未勾选。
+- 待办：B14 修正 B13 报告 sessionId（应为 cbee29af）与 skill 时间（12:25）；`models.sectionHint` 旧文案入风险观察。
+- 下一步：接续 cbee29af 派发 B14（T061–T064）。
