@@ -204,7 +204,7 @@ apps/desktop/e2e/
 | M1 | `home/HomeView.tsx`、`styles.css` | 建议卡由纵向 flex 改为 CSS grid：icon 30×30 跨两行居左，title/description 右列；padding 14×15、gap 11；DOM 顺序不变（可访问性/点击行为不变） | `home-view.test`；`neutral-ui` 截图 + computed style（误差 ≤1px） |
 | L1 | `app-shell/WorkbenchTopbar.tsx`、`styles.css` | 状态胶囊从 `ric-topbar__actions` 移入 `ric-topbar__left`（面包屑后）；右侧 actions 仅保留面板开关/侧栏展开 | `app-shell.test` DOM 顺序；`neutral-ui`/`us1-shell-engine` 定向 |
 | L2 | `sessions/Composer.tsx`、`styles.css`；`home/HomeView.tsx`；`i18n/zh-CN.ts` | 提示从工具栏移至输入卡下方（composer-wrap 内、卡外，居中）；主页 chip 固定只读文案「Riccon Agent · 默认」；无模型时文案不变、发送禁用与引导沿用 FR-039(f) | `composer.test`/`home-view.test`；`neutral-ui` 定向 |
-| L3 | `settings/SettingsModal.tsx`、`styles.css`、`i18n/zh-CN.ts`、`models/ModelsSection.tsx` | 六项导航加线性图标；nav 底部 `Riccon Studio v<appVersion>`（app:getInfo）；模型页标题「模型」，`ModelList` 列表标题改「可用模型」避免重复；不新增「查看模型」入口 | settings 组件测试；`us8-models-usage`/`neutral-ui` 定向 |
+| L3 | `settings/SettingsModal.tsx`、`styles.css`、`i18n/zh-CN.ts`、`models/ModelsSection.tsx` | 六项导航加线性图标（engine=ControlOutlined、update=SyncOutlined、models=ThunderboltOutlined、privacy=SafetyCertificateOutlined、permissions=KeyOutlined、about=InfoCircleOutlined；装饰性 `aria-hidden`）；nav 底部 `Riccon Studio v<appVersion>`（app:getInfo，失败隐藏）；模型页标题「模型」，`ModelList` 列表标题改「可用模型」避免重复；不新增「查看模型」入口 | settings 组件测试；`us8-models-usage`/`neutral-ui` 定向 |
 | L5 | `app-shell/AppShell.tsx`、`i18n/zh-CN.ts` | 覆盖层标题、常驻列标题与对应 aria-label 统一「工作区文件」；顶栏开关动作文案保留「切换文件树」；`FileTree` 内部 aria-label「工作区文件树」不变 | `app-shell.test`；`file-panel`/`neutral-ui` 定向 |
 | L4/L6 | —（不修） | 会话行不加时间/状态；1024 非预览聊天 440 不调整；仅保留防回归断言 | LOCAL-UI-006 |
 

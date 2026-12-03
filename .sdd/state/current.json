@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T12:40:00+08:00",
+  "updated_at": "2026-12-03T12:52:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "master",
-    "phase": "checklist(G2)（005 UX backlog 迭代）",
-    "gate": "门①通过；G1 完成；plan 迭代完成（Constitution Check 10/10 PASS）",
-    "next": "spec-lead：Skill /speckit-checklist（G2；焦点=M1/L1/L2/L3/L5 + L4/L6 防回归 + 契约同步）→ 门②材料"
+    "phase": "门②待审（005 UX backlog 迭代）",
+    "gate": "G2 完成：ux-backlog CHK001–020 全部处置（回源修正 2 项：版本失败态、图标 aria/映射）",
+    "next": "等待用户门②批准 → Skill /speckit-tasks（迭代任务：M1/L1/L2/L3/L5 + 测试更新）→ G3 /speckit-analyze"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",

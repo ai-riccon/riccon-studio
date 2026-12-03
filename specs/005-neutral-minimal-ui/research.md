@@ -113,7 +113,7 @@
 
 ### R14.4 设置导航与版本（L3）
 
-- **Decision**: `NAV_ITEMS` 增 icon 字段（AntD 线性图标）；nav 底部渲染 `Riccon Studio v<appVersion>`（`app:getInfo`，失败隐藏）；模型页标题「模型」，ModelList 标题「可用模型」。
+- **Decision**: `NAV_ITEMS` 增 icon 字段（AntD 线性图标：engine=ControlOutlined、update=SyncOutlined、models=ThunderboltOutlined、privacy=SafetyCertificateOutlined、permissions=KeyOutlined、about=InfoCircleOutlined；装饰性 `aria-hidden`）；nav 底部渲染 `Riccon Studio v<appVersion>`（`app:getInfo`，失败隐藏）；模型页标题「模型」，ModelList 标题「可用模型」。
 - **Rationale**: 原型 `app.js:419–452`；AboutSection 已有版本来源；避免同页重复标题。
 - **Alternatives**: 新增设置 IPC/版本注入 → 违反“无新 IPC”。
 

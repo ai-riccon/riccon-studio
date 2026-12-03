@@ -84,7 +84,7 @@
 - **顶栏顺序**: `ric-topbar__left` = [展开侧栏] + 面包屑 + 状态胶囊；`ric-topbar__actions` = 面板开关。DOM 顺序即视觉顺序。
 - **主页建议卡**: 4 卡保持 button/`data-testid="suggestion-card"`；布局为 icon（30×30）居左 + 文本列（title/description）；padding 14×15、gap 11；计算样式误差 ≤1px（LOCAL-UI-001）。
 - **Composer**: 提示文案位于输入卡下方、`composer-wrap` 内并居中；主页模型 chip `data-testid="home-model-chip"` 只读、文案固定「Riccon Agent · 默认」，无可用模型时不改文案（LOCAL-UI-003）。
-- **设置**: `settings-nav` 六项含线性图标；nav 底部 `Riccon Studio v<appVersion>`（失败隐藏）；模型页标题「模型」，模型列表标题「可用模型」；不新增「查看模型」入口（LOCAL-UI-004）。
+- **设置**: `settings-nav` 六项含线性装饰图标（`aria-hidden`；映射见 plan 迭代段），按钮文本为可访问名；nav 底部 `Riccon Studio v<appVersion>`（失败隐藏）；模型页标题「模型」，模型列表标题「可用模型」；不新增「查看模型」入口（LOCAL-UI-004）。
 - **文件面板标题**: 覆盖层 header 与常驻列 title/aria-label 为「工作区文件」；顶栏开关动作 aria-label 保持「切换文件树」；`FileTree` 内部 aria-label「工作区文件树」不变（LOCAL-UI-005）。
 - **不修**: 会话行不新增时间/状态文案；1024 非预览聊天 440 维持（LOCAL-UI-006）。
 - **截图**: 迭代证据落 `.sdd/features/005-neutral-minimal-ui/acceptance/iteration/`；1920 四栏沿用 `current.json.evidence.screenshot_width_exceptions`。

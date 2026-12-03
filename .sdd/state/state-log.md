@@ -135,3 +135,8 @@
 - Constitution Check 迭代复评 10/10 PASS；无新依赖/IPC/实体；E2E 定向集合与 converge 全套预算明确。
 - 下一步：Skill `/speckit-checklist`（G2）→ 门②。
 
+## 2026-12-03 12:52 gate2-materials — G2 完成，提交门②
+- Skill `/speckit-checklist`：生成 `checklists/ux-backlog.md` CHK001–020；G2 复核 20/20 通过；回源修正 2 项（FR-038(b) 版本读取失败态、图标装饰性 aria + 六项映射写入 plan/research/ui-contract）。
+- 门②材料：spec（Story 6/LOCAL-UI）+ plan 迭代段（10/10 PASS、测试预算）+ ux-backlog checklist（20/20）+ ui-contract §6 同步。
+- 下一步：等待用户门②批准 → `/speckit-tasks` → G3 `/speckit-analyze`。
+
