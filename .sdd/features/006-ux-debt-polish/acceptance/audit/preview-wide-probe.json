@@ -1,0 +1,22 @@
+{
+  "feature": "006-ux-debt-polish",
+  "checkpoint": "LOCAL-DEBT-005 宽档 meta 可见性探针",
+  "generatedAt": "2026-12-03T09:29:23.904Z",
+  "note": "真实 Electron 实测 1280/1920 容器宽度与 meta 可见性；forcedProbe 仅用于验证 @container 断点语义（非用户可达态）",
+  "wideProbe": [
+    {
+      "windowWidth": 1280,
+      "containerWidth": 560,
+      "metaVisible": false
+    },
+    {
+      "windowWidth": 1920,
+      "containerWidth": 560,
+      "metaVisible": false
+    }
+  ],
+  "forcedProbe": {
+    "forcedWidth": 700,
+    "metaVisible": true
+  }
+}

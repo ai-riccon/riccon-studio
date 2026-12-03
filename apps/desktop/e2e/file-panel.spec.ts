@@ -26,6 +26,12 @@ const acceptanceRoot = path.resolve(
 const acceptanceDir = path.join(acceptanceRoot, 'screenshots')
 /** T027 性能证据（SC-008 本地引擎基线）。 */
 const performancePath = path.join(acceptanceRoot, 'performance.json')
+/** 006 T009：本特性验收证据目录（截图/title 原始值；不写入 004 历史截图）。 */
+const evidenceRoot = path.resolve(
+  __dirname,
+  '../../../.sdd/features/006-ux-debt-polish/acceptance'
+)
+const evidenceShots = path.join(evidenceRoot, 'screenshots')
 
 interface BridgeWindow {
   riccon: {
@@ -81,6 +87,20 @@ async function screenshot(window: Page, name: string): Promise<void> {
   })
   await window.waitForTimeout(150)
   await window.screenshot({ path: path.join(acceptanceDir, name) })
+}
+
+/** 006 T009：同上口径，但落 006 验收目录（不触碰 004 历史截图）。 */
+async function evidenceScreenshot(window: Page, name: string): Promise<void> {
+  await window.mouse.move(8, 8)
+  await window.evaluate(() => {
+    const active = (
+      globalThis as unknown as { document?: { activeElement?: { blur?: () => void } | null } }
+    ).document?.activeElement
+    active?.blur?.()
+  })
+  await window.waitForTimeout(150)
+  // scale: 'css' → 按 CSS 像素落盘（≤1280 预算；不受 DPR 放大影响）
+  await window.screenshot({ path: path.join(evidenceShots, name), scale: 'css' })
 }
 
 /** 注入临时工作空间 → reload 经真实启动恢复 → 选中（注入路径为唯一非 UI 步骤）。 */
@@ -170,6 +190,7 @@ async function measureContrasts(
 
 test.beforeAll(async () => {
   await mkdir(acceptanceDir, { recursive: true })
+  await mkdir(evidenceShots, { recursive: true })
 })
 
 /** T027：等待条件成立并返回耗时（10ms 轮询，降低测量过冲）。 */
@@ -995,6 +1016,82 @@ test('US5：性能基线（浏览/展开/预览/搜索，SC-008）', async ({ ap
     expect(summary.textPreview.max).toBeLessThanOrEqual(thresholds.textPreviewMs)
     expect(summary.imagePreview.max).toBeLessThanOrEqual(thresholds.imagePreviewMs)
     expect(summary.search.max).toBeLessThanOrEqual(thresholds.searchMs)
+  } finally {
+    await workspace.cleanup()
+  }
+})
+
+/**
+ * 006 T008/T009（LOCAL-DEBT-005/006，契约 C5/C6 / SC-004）：
+ * - 1024×768 展开文件面板 → 文本预览 header title 含「体积 · 修改时间」（窄档 meta 隐藏仍可读）
+ * - 图片预览可辨识：fixture 32×32（T007），既有 naturalWidth>0 断言保持
+ * - 证据截图/title 原始值落 006 验收目录；不触碰 004 历史截图
+ */
+test('006：1024 预览头 title 与 32×32 图片可辨识（T008/T009）', async ({ app, window }) => {
+  await waitEngineReady(window)
+  await resizeWindow(app, window, 1024, 768)
+
+  const workspace = await createTempWorkspace({})
+  try {
+    await seedFilesWorkspace(workspace)
+    await openWorkspace(window, workspace.path)
+    await openFilesPanel(window)
+
+    const preview = window.locator('.ric-file-preview')
+    await window.locator('.ric-file-tree [data-path="README.md"]').click()
+    await expect(preview).toHaveAttribute('data-kind', 'text')
+    // 契约 C5：1024 预览列 <560px → meta 视觉隐藏，header title 承载完整信息
+    await expect(preview.locator('.ric-file-preview__meta')).toBeHidden()
+    const header = preview.locator('.ric-file-preview__header')
+    const textTitle = await header.getAttribute('title')
+    expect(textTitle).toMatch(/\d+(?:\.\d+)? (?:B|KB) · 修改于 \d{4}-\d{2}-\d{2} \d{2}:\d{2}/)
+    await evidenceScreenshot(window, 'preview-header-1024.png')
+
+    // 契约 C6：32×32 不透明 PNG 可辨识（naturalWidth>0 保持；尺寸为 fixture 契约，非像素颜色断言）
+    // 1024 预览态文件树以覆盖层提供（005 布局）：打开覆盖树 → 选中图片 → 覆盖层关闭且预览刷新
+    await window.getByRole('button', { name: '切换文件树' }).click()
+    const treeOverlay = window.getByTestId('file-tree-overlay')
+    await expect(treeOverlay).toBeVisible()
+    await treeOverlay.locator('[data-path="image.png"]').click()
+    await expect(treeOverlay).toHaveCount(0)
+    await expect(preview).toHaveAttribute('data-kind', 'image')
+    const image = preview.locator('img.ric-file-preview__image')
+    await expect(image).toBeVisible()
+    await expect
+      .poll(async () =>
+        await image.evaluate((node) => (node as unknown as { naturalWidth: number }).naturalWidth)
+      )
+      .toBeGreaterThan(0)
+    const natural = await image.evaluate((node) => {
+      const img = node as unknown as { naturalWidth: number; naturalHeight: number }
+      return { width: img.naturalWidth, height: img.naturalHeight }
+    })
+    expect(natural).toEqual({ width: 32, height: 32 })
+    const imageTitle = await header.getAttribute('title')
+    expect(imageTitle).toMatch(/· 修改于 \d{4}-\d{2}-\d{2} \d{2}:\d{2}/)
+    await evidenceScreenshot(window, 'image-preview-32x32-1024.png')
+
+    await writeFile(
+      path.join(evidenceRoot, 'preview-title.json'),
+      `${JSON.stringify(
+        {
+          feature: '006-ux-debt-polish',
+          task: 'T006/T008/T009',
+          generatedAt: new Date().toISOString(),
+          viewport: { width: 1024, height: 768 },
+          previewHeaderTitle: { text: textTitle, image: imageTitle },
+          image: {
+            naturalWidth: natural.width,
+            naturalHeight: natural.height,
+            fixture: 'PNG_32X32_BYTES'
+          },
+          note: '窄档（容器 <560px）meta 视觉隐藏，header title 为完整信息入口（LOCAL-DEBT-005）'
+        },
+        null,
+        2
+      )}\n`,
+      'utf8'
+    )
   } finally {
     await workspace.cleanup()
   }

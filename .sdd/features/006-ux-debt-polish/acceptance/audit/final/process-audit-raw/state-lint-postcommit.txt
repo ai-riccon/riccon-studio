@@ -1,0 +1,2 @@
+STATE-LINT PASS — 0 fail, 0 warn  (@D:\Development\riccon-studio)
+- 所有检查通过

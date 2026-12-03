@@ -1,0 +1,13 @@
+{
+  "feature": "006-ux-debt-polish",
+  "task": "L4 startup probe",
+  "generatedAt": "2026-12-03T09:36:01.831Z",
+  "head": "a93b8db466ab1d3cd7c7ebe817a5ab86e1e94787",
+  "title": "Riccon Studio",
+  "status": "引擎就绪（v2.4.3）",
+  "windowMs": 447,
+  "engineReadyMs": 898,
+  "pass": true,
+  "node": "v24.21.0",
+  "platform": "win32"
+}

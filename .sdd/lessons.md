@@ -252,3 +252,23 @@
 - **现象**：riccon-studio 已初始化 `.codegraph/`（27MB db）；`codegraph_explore` 一次返回 lifecycle/useEngine/fetch-engine 源码与调用半径，减少搜索/Read 往返。
 - **证据**：`.codegraph/codegraph.db`；`.codegraph/.gitignore`；本次 codegraph_explore 输出。
 - **建议**：agent 查询优先 codegraph（存在索引时），缺失再 Read/Grep；不自动重建/不提交 DB；只提交 `.codegraph/.gitignore` 或在根 `.gitignore` 忽略 `.codegraph/`；大改后更新索引并记录。
+
+### L050 · 容器查询边界必须写「≤ / >」并给出实测值
+- **现象**：006 LOCAL-DEBT-005 写「≥560px meta 照常显示」，但 `@container (max-width:560px)` 含等号；1280/1920 预览列恰为 560px → meta 隐藏（O1，LOW，规格措辞）。
+- **证据**：`acceptance/audit/preview-wide-probe.json`（containerWidth=560 → meta 隐藏；forced 700 → 可见）；005 files-1280/1920 同样隐藏。
+- **建议**：涉及 `min/max-width` 断点的验收条款一律写闭/开区间（≤/>），并在 plan/契约记录典型窗口实测容器宽度；出现「恰为断点」窗口先取证再定措辞。
+
+### L051 · E2E 截图统一 `scale:'css'`，避免 DPR 放大超预算
+- **现象**：006 B2 首采截图在 DPR=1.5 下为 1536/1920 宽，违反 ≤1280 预算；Playwright `scale:'css'` 重采后为 1280/1024。
+- **证据**：B2 报告 flake/复跑记录 2；`manifest.json`（scale=css，宽 ≤1280）。
+- **建议**：所有入库验收截图 helper 固定 `scale:'css'`；截图前 `mouse.move` + `blur`；manifest 记录宽高/字节/哈希。
+
+### L052 · 全套 L5 会重写历史验收证据：跑后必须逐文件恢复并记录 diff=0
+- **现象**：006 converge L5 重写 002/003/004/005 受跟踪截图/JSON 41 个文件并新增 24 个未跟踪截图；auditor 按 HEAD 逐文件恢复并删除新增文件，SC-005 diff=0。
+- **证据**：`l3-evidence.md` §3「测试副作用与恢复」；`acceptance/audit/SC-005-history-diff.txt`。
+- **建议**：终局 L5 后固定执行 `git status` 盘点；对 `.sdd/features/<旧特性>/` 受跟踪文件用 `git show HEAD:<path>` 恢复、删未跟踪；在 l3-evidence 记录恢复清单与 diff=0 证据。
+
+### L053 · 状态文件时间戳以系统时钟为准，避免未来时间
+- **现象**：006 期间 lead 估算时间写 `updated_at/state-log` 略超前真实时钟，auditor process-audit 观察到「未来时间」；skill-runs 需返工修正时间顺序。
+- **证据**：process-audit §2 人工观察；skill-runs 时序 WARN 修正（tasks 16:58、analyze 17:00）。
+- **建议**：写状态前先 `date` 取真实时间；state-log/skill-runs 只追加且非降序；发现超前时间只修正最近条目并记录，不插入历史段。

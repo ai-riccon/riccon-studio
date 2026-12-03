@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -71,6 +72,40 @@ describe('SwitchNotice rendering', () => {
     )
     expect(agent).toContain('data-kind="agent"')
     expect(agent).toContain('已切换 Agent 至 build')
+  })
+
+  it('renders two hairline marks around a single text label (structure contract)', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(SwitchNotice, { notice: { kind: 'model', target: 'echo-b' } })
+    )
+    expect(html.match(/ric-switch-notice__line/g)).toHaveLength(2)
+    expect(html).toContain('class="ric-switch-notice__text"')
+    expect(html).toMatch(/<span class="ric-switch-notice__text">已切换模型至 echo-b<\/span>/)
+  })
+
+  it('ships centered hairline notice styles without touching message spacing (source contract)', async () => {
+    const css = await readFile(new URL('../../styles.css', import.meta.url), 'utf8')
+    const rule = (selector: string): string => {
+      const start = css.indexOf(selector)
+      expect(start, `missing CSS rule ${selector}`).toBeGreaterThanOrEqual(0)
+      return css.slice(start, css.indexOf('}', start))
+    }
+
+    const notice = rule('.ric-switch-notice {')
+    expect(notice).toContain('display: flex')
+    expect(notice).toContain('align-items: center')
+    expect(notice).toContain('justify-content: center')
+    expect(notice).toContain('gap:')
+
+    const line = rule('.ric-switch-notice__line {')
+    expect(line).toContain('flex: 1')
+    expect(line).toContain('height: 1px')
+    expect(line).toContain('background: var(--ric-divider)')
+
+    const text = rule('.ric-switch-notice__text {')
+    expect(text).toContain('color: var(--ric-text-secondary)')
+    expect(text).toContain('font-size: var(--ric-font-size-meta)')
+    expect(text).toContain('white-space: nowrap')
   })
 
   it('MessageItem renders switch messages as notices (not generic system note)', () => {

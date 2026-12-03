@@ -1,0 +1,44 @@
+# SC-005 / 关闭项 / 边界核验命令证据（执行 HEAD a93b8db）
+
+## 1) 003/004/005 历史证据 0 改动（baseline 9c2d4d0..HEAD）
+(exit=0; 输出为空=0 改动)
+
+## 2) spec/plan/contracts/checklists 未被实现批改动
+(输出为空=未改动)
+
+## 3) 本分支实际改动清单（产品/测试/规格）
+A	.sdd/features/006-ux-debt-polish/acceptance/aa-contrast.json
+A	.sdd/features/006-ux-debt-polish/acceptance/manifest.json
+A	.sdd/features/006-ux-debt-polish/acceptance/preview-title.json
+A	.sdd/features/006-ux-debt-polish/acceptance/screenshots/image-preview-32x32-1024.png
+A	.sdd/features/006-ux-debt-polish/acceptance/screenshots/preview-header-1024.png
+A	.sdd/features/006-ux-debt-polish/acceptance/screenshots/settings-models-1280.png
+A	.sdd/features/006-ux-debt-polish/acceptance/screenshots/switch-notice-1024.png
+A	.sdd/features/006-ux-debt-polish/acceptance/screenshots/switch-notice-1280.png
+A	.sdd/features/006-ux-debt-polish/analyze-report.md
+A	.sdd/state/batches/006-ux-debt-polish/006-ux-debt-polish-builder-B1.md
+A	.sdd/state/batches/006-ux-debt-polish/006-ux-debt-polish-builder-B2.md
+M	.sdd/state/current.json
+M	.sdd/state/skill-runs/006-ux-debt-polish.md
+M	.sdd/state/state-log.md
+M	apps/desktop/e2e/file-panel.spec.ts
+M	apps/desktop/e2e/fixtures/files.ts
+M	apps/desktop/e2e/us8-models-usage.spec.ts
+M	apps/desktop/src/renderer/files/FilePreview.tsx
+M	apps/desktop/src/renderer/files/__tests__/file-preview.test.tsx
+M	apps/desktop/src/renderer/i18n/zh-CN.ts
+M	apps/desktop/src/renderer/models/ModelSelect.tsx
+M	apps/desktop/src/renderer/models/ModelsSection.tsx
+M	apps/desktop/src/renderer/models/__tests__/model-select.test.tsx
+A	apps/desktop/src/renderer/models/__tests__/models-section.test.tsx
+M	apps/desktop/src/renderer/sessions/__tests__/switch-notice.test.tsx
+M	apps/desktop/src/renderer/settings/__tests__/settings-modal.test.tsx
+M	apps/desktop/src/renderer/styles.css
+M	specs/006-ux-debt-polish/tasks.md
+
+## 4) main/preload/shared/.specify/.qoder 0 改动
+(输出为空=0 改动)
+
+## 5) 关闭项无对应任务（tasks 中仅 T001–T009）
+T001 T002 T003 T004 T005 T006 T007 T008 T009 
+任务总数：9

@@ -127,7 +127,7 @@ export const zhCN = {
     sectionTitle: '模型',
     refreshAria: '刷新',
     sectionHint:
-      '管理模型 Provider 的认证方式与凭证（脱敏展示，密钥不进入界面与日志）。模型列表与默认模型在后续提供。',
+      '管理模型 Provider 的认证方式与凭证（脱敏展示，密钥不进入界面与日志）。Provider 凭证、模型列表与默认模型均在此页管理。',
     setDefaultSuccess: (name: string): string => `已设为默认模型：${name}`,
     modality: {
       text: '文本',

@@ -1,0 +1,91 @@
+{
+  "feature": "006-ux-debt-polish",
+  "checkpoint": "LOCAL-DEBT-001 / SC-001",
+  "generatedAt": "2026-12-03T09:27:07.576Z",
+  "method": "真实 Electron + 真实引擎；切换模型/Agent 后读取 computed style 与 WCAG 相对亮度比；AA 全扫描 root=switch-notice",
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 800,
+      "notice": {
+        "display": "flex",
+        "justifyContent": "center",
+        "lineCount": 2,
+        "lineHeights": [
+          "1px",
+          "1px"
+        ],
+        "lineFlexGrow": [
+          "1",
+          "1"
+        ],
+        "lineBackgrounds": [
+          "rgb(239, 239, 241)",
+          "rgb(239, 239, 241)"
+        ],
+        "textFontSize": "12px",
+        "textColor": "rgb(95, 96, 102)",
+        "textWhiteSpace": "nowrap",
+        "background": "rgb(255, 255, 255)",
+        "textRatio": 6.265683794496323
+      }
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "notice": {
+        "display": "flex",
+        "justifyContent": "center",
+        "lineCount": 2,
+        "lineHeights": [
+          "1px",
+          "1px"
+        ],
+        "lineFlexGrow": [
+          "1",
+          "1"
+        ],
+        "lineBackgrounds": [
+          "rgb(239, 239, 241)",
+          "rgb(239, 239, 241)"
+        ],
+        "textFontSize": "12px",
+        "textColor": "rgb(95, 96, 102)",
+        "textWhiteSpace": "nowrap",
+        "background": "rgb(255, 255, 255)",
+        "textRatio": 6.265683794496323
+      },
+      "pageScrollWidth": 1024
+    },
+    {
+      "width": 960,
+      "height": 720,
+      "notice": {
+        "display": "flex",
+        "justifyContent": "center",
+        "lineCount": 2,
+        "lineHeights": [
+          "1px",
+          "1px"
+        ],
+        "lineFlexGrow": [
+          "1",
+          "1"
+        ],
+        "lineBackgrounds": [
+          "rgb(239, 239, 241)",
+          "rgb(239, 239, 241)"
+        ],
+        "textFontSize": "12px",
+        "textColor": "rgb(95, 96, 102)",
+        "textWhiteSpace": "nowrap",
+        "background": "rgb(255, 255, 255)",
+        "textRatio": 6.265683794496323
+      },
+      "pageScrollWidth": 960
+    }
+  ],
+  "agentNoticeLineCount": 2,
+  "textContrastViolations": 0,
+  "pass": true
+}
