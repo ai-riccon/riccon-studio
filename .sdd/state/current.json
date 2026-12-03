@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T13:40:00+08:00",
+  "updated_at": "2026-12-03T13:42:00+08:00",,
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
@@ -8,7 +8,7 @@
     "branch": "master",
     "phase": "converge（005 UX backlog 迭代）",
     "gate": "门②通过；G3 0C/0H；B13/B14 核验通过（L1 949/949；E2E 定向 40/40）",
-    "next": "派发 auditor 新会话：converge + 终局 L3/L4/L5 + E2E 全套 + process-audit（最终产品/测试 HEAD 78d52f0）"
+    "next": "lead：向 auditor 会话 861b1d5f 发送正式审计简报（converge → 终局 L3/L4/L5 → process-audit）；审计窗口内 lead 零提交"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
@@ -45,6 +45,16 @@
       "batches": 2,
       "status": "idle",
       "last_batch": "B14"
+    },
+    {
+      "role": "auditor",
+      "sessionId": "861b1d5f-8447-5a12-a52a-8f9347e3a680",
+      "ref": null,
+      "feature": "005-neutral-minimal-ui",
+      "phase": "converge",
+      "batches": 0,
+      "status": "starting",
+      "last_batch": "R1"
     }
   ],
   "decisions": [
