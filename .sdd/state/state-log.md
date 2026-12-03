@@ -140,3 +140,7 @@
 - 门②材料：spec（Story 6/LOCAL-UI）+ plan 迭代段（10/10 PASS、测试预算）+ ux-backlog checklist（20/20）+ ui-contract §6 同步。
 - 下一步：等待用户门②批准 → `/speckit-tasks` → G3 `/speckit-analyze`。
 
+## 2026-12-03 13:00 gate2-pass — 005 UX backlog 迭代门②通过
+- 用户批准迭代 spec/plan/checklist（ux-backlog 20/20；requirements 16/16）；范围 M1/L1/L2/L3/L5，L4/L6 不修。
+- 下一步：Skill `/speckit-tasks`（迭代任务 T056+）→ G3 `/speckit-analyze` → 派发 builder。
+
