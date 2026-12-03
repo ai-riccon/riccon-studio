@@ -129,3 +129,11 @@
 - 新开 builder 会话 `64f75ae7-5949-5fc1-a0a2-2413a1e7e4bb`（spec-builder，supervise）；幂等号 006-B1-20261203。
 - 简报：T001/T002/T004/T005；L1 全量 + L2 空集理由；禁 L3/E2E；Skill 真实调用与 skill-runs 入账；批次报告落盘 `.sdd/state/batches/006-ux-debt-polish/`。
 - 台账：sessions=1（builder/running/B1）；下一步等待回调并独立核验。
+
+## 2026-12-03 17:25 b1-verified — B1 独立核验通过
+- 会话 `64f75ae7` idle（activeTurnId null、0 后台、0 待交互）；批次报告与磁盘一致。
+- 提交：5e36f1a（产品+测试+tasks）、1b4eed6（报告+skill-runs）、62e9878（并发说明）；最终 HEAD 62e9878。
+- 范围核验：9 文件（含 tasks 勾选）与 T001/T002/T004/T005 一致；T003/T006–T009 未勾选；checklists/.sdd 事实源/003·004 历史证据/.specify 零改动。
+- 独立重跑：typecheck+lint PASS；**L1 958/958**（shared 87 + desktop 871/93 文件；基线 951 + 新增 7）；**L2 闭包 296/296**（32 文件）。
+- skill-runs：builder 行 dispatch_path=MCP / skill_invoked=yes / 通道 Skill工具；行时间修正（tasks 16:58、analyze 17:00）以保持非降序（builder 实际 17:02）。
+- 下一步：接续同一会话派发 B2（T003/T006–T009）。
