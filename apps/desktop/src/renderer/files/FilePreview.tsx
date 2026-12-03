@@ -240,7 +240,11 @@ export default function FilePreview(props: FilePreviewProps): React.JSX.Element 
       data-status={state.status}
       data-kind={state.preview?.kind ?? 'none'}
     >
-      <header className="ric-file-preview__header">
+      {/* 006 T006（LOCAL-DEBT-005）：窄档（@container <560px）隐藏 meta 后，原生 title 仍可读出「体积 · 修改时间」 */}
+      <header
+        className="ric-file-preview__header"
+        title={meta.join(' · ') || undefined}
+      >
         {displayPath !== null ? <Breadcrumb path={displayPath} /> : <span className="ric-file-preview__breadcrumb" />}
         {meta.length > 0 ? (
           <span className="ric-file-preview__meta" aria-label={zhCN.files.previewMetaAria}>

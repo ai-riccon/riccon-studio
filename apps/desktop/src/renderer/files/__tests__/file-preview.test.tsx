@@ -64,6 +64,12 @@ function count(html: string, marker: string): number {
   return html.split(marker).length - 1
 }
 
+function headerTag(html: string): string {
+  const match = /<header[^>]*>/.exec(html)
+  expect(match).not.toBeNull()
+  return match?.[0] ?? ''
+}
+
 describe('FilePreview — text preview', () => {
   it('renders breadcrumb, line numbers, encoding and file meta', () => {
     const html = render()
@@ -81,6 +87,18 @@ describe('FilePreview — text preview', () => {
     expect(html).toContain('console.log(hello)')
     // 未截断不显示提示
     expect(html).not.toContain('已截断')
+  })
+
+  it('exposes size · modified time as the header native title (006 LOCAL-DEBT-005)', () => {
+    const header = headerTag(render())
+    // 契约 C5：header title = 体积 · 修改时间（窄档隐藏 meta 后仍可获知）
+    expect(header).toContain('title="1 KB · 修改于 ')
+    expect(header).toMatch(/title="1 KB · 修改于 \d{4}-\d{2}-\d{2} \d{2}:\d{2}"/)
+  })
+
+  it('omits the header title when metadata is unavailable', () => {
+    const header = headerTag(render({ state: readyState({ ...TEXT, size: null, modifiedAt: null }) }))
+    expect(header).not.toContain('title=')
   })
 
   it('shows the local truncation notice with the total size', () => {

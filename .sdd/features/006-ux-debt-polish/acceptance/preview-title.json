@@ -1,0 +1,19 @@
+{
+  "feature": "006-ux-debt-polish",
+  "task": "T006/T008/T009",
+  "generatedAt": "2026-12-03T09:14:18.858Z",
+  "viewport": {
+    "width": 1024,
+    "height": 768
+  },
+  "previewHeaderTitle": {
+    "text": "60 B · 修改于 2026-12-03 17:14",
+    "image": "113 B · 修改于 2026-12-03 17:14"
+  },
+  "image": {
+    "naturalWidth": 32,
+    "naturalHeight": 32,
+    "fixture": "PNG_32X32_BYTES"
+  },
+  "note": "窄档（容器 <560px）meta 视觉隐藏，header title 为完整信息入口（LOCAL-DEBT-005）"
+}

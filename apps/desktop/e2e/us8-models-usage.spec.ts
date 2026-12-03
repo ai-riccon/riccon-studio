@@ -2,8 +2,9 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import type { ElectronApplication, Page } from '@playwright/test'
+import type { ElectronApplication, Locator, Page } from '@playwright/test'
 import { test, expect, launchElectronApp, stopElectronApp } from './fixtures/app'
+import { collectTextContrastViolations, formatContrastViolations } from './fixtures/contrast'
 import { createMockModelServer, type MockModelServer } from './fixtures/mock-model-server'
 import { createTempWorkspace, type TempWorkspace } from './fixtures/workspace'
 
@@ -22,6 +23,14 @@ test.setTimeout(180_000)
 
 const CONFIG_ROOT = mkdtempSync(path.join(tmpdir(), 'riccon-e2e-models-config-'))
 mkdirSync(path.join(CONFIG_ROOT, 'opencode'), { recursive: true })
+
+/** 006 T009：本特性验收证据目录（截图/AA 原始值；不写入 003/004 历史证据）。 */
+const EVIDENCE_ROOT = path.resolve(
+  __dirname,
+  '../../../.sdd/features/006-ux-debt-polish/acceptance'
+)
+const EVIDENCE_SHOTS = path.join(EVIDENCE_ROOT, 'screenshots')
+mkdirSync(EVIDENCE_SHOTS, { recursive: true })
 
 /** T050：超长模型名（否则隔离环境中的模型名均 < 280px，截断断言无检出能力）。 */
 const LONG_MODEL_NAME =
@@ -593,6 +602,109 @@ async function switchAgentToPlan(page: Page): Promise<void> {
   await expect(page.getByTestId('agent-select')).toContainText('Plan', { timeout: 20_000 })
 }
 
+/** 006 T009：移开鼠标并清除焦点后截图（避免 tooltip/悬停态入镜），落 006 验收目录。 */
+async function evidenceScreenshot(page: Page, name: string): Promise<void> {
+  await page.mouse.move(8, 8)
+  await page.evaluate(() => {
+    const active = (
+      globalThis as unknown as { document?: { activeElement?: { blur?: () => void } | null } }
+    ).document?.activeElement
+    active?.blur?.()
+  })
+  await page.waitForTimeout(150)
+  // scale: 'css' → 按 CSS 像素落盘（≤1280 预算；不受 DPR 放大影响）
+  await page.screenshot({ path: path.join(EVIDENCE_SHOTS, name), scale: 'css' })
+}
+
+interface NoticeVisual {
+  display: string
+  justifyContent: string
+  lineCount: number
+  lineHeights: string[]
+  lineFlexGrow: string[]
+  lineBackgrounds: string[]
+  textFontSize: string
+  textColor: string
+  textWhiteSpace: string
+  background: string
+  textRatio: number
+}
+
+/**
+ * 006 T003/T009：读取切换提示 computed style 与文本对比度（测试内计算，不新增产品逻辑）。
+ * 背景沿祖先链取首个不透明底色（同 fixtures/contrast.ts 口径）。
+ */
+async function readNoticeVisual(notice: Locator): Promise<NoticeVisual> {
+  return await notice.evaluate((node) => {
+    interface StyleLike {
+      display: string
+      justifyContent: string
+      height: string
+      flexGrow: string
+      backgroundColor: string
+      fontSize: string
+      color: string
+      whiteSpace: string
+    }
+    interface NodeLike {
+      parentElement: NodeLike | null
+      querySelector(selector: string): unknown
+      querySelectorAll(selector: string): ArrayLike<unknown>
+    }
+    const view = globalThis as unknown as {
+      getComputedStyle(element: unknown): StyleLike
+    }
+    const scope = node as unknown as NodeLike
+    const lines = Array.from(scope.querySelectorAll('.ric-switch-notice__line'))
+    const text = scope.querySelector('.ric-switch-notice__text')
+    if (text === null) {
+      throw new Error('switch notice text missing')
+    }
+    const parseColor = (value: string): { rgb: [number, number, number]; alpha: number } => {
+      const match = /rgba?\(([^)]+)\)/.exec(value)
+      const parts = (match?.[1] ?? '0,0,0').split(',').map((item) => Number.parseFloat(item))
+      return {
+        rgb: [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0],
+        alpha: parts.length > 3 ? parts[3] ?? 1 : 1
+      }
+    }
+    const luminance = (rgb: [number, number, number]): number => {
+      const channel = (value: number): number => {
+        const normalized = value / 255
+        return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4
+      }
+      return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2])
+    }
+    let background: [number, number, number] = [255, 255, 255]
+    let current: NodeLike | null = scope
+    while (current !== null) {
+      const parsed = parseColor(view.getComputedStyle(current).backgroundColor)
+      if (parsed.alpha > 0.5) {
+        background = parsed.rgb
+        break
+      }
+      current = current.parentElement
+    }
+    const textStyle = view.getComputedStyle(text)
+    const foreground = parseColor(textStyle.color).rgb
+    const light = Math.max(luminance(foreground), luminance(background))
+    const dark = Math.min(luminance(foreground), luminance(background))
+    return {
+      display: view.getComputedStyle(scope).display,
+      justifyContent: view.getComputedStyle(scope).justifyContent,
+      lineCount: lines.length,
+      lineHeights: lines.map((line) => view.getComputedStyle(line).height),
+      lineFlexGrow: lines.map((line) => view.getComputedStyle(line).flexGrow),
+      lineBackgrounds: lines.map((line) => view.getComputedStyle(line).backgroundColor),
+      textFontSize: textStyle.fontSize,
+      textColor: textStyle.color,
+      textWhiteSpace: textStyle.whiteSpace,
+      background: `rgb(${background[0]}, ${background[1]}, ${background[2]})`,
+      textRatio: (light + 0.05) / (dark + 0.05)
+    }
+  })
+}
+
 test('US3：会话内切换模型/Agent 生效、系统提示与重启持久', async ({
   app,
   window,
@@ -619,6 +731,26 @@ test('US3：会话内切换模型/Agent 生效、系统提示与重启持久', a
   await expect(
     window.getByTestId('switch-notice').filter({ hasText: '已切换模型至' }).first()
   ).toContainText(chosenName, { timeout: 20_000 })
+  // 006 T003（LOCAL-DEBT-001 / 契约 C1）：居中细线提示 computed style + WCAG AA ≥4.5:1
+  const switchNotice = window
+    .getByTestId('switch-notice')
+    .filter({ hasText: '已切换模型至' })
+    .first()
+  const noticeVisual = await readNoticeVisual(switchNotice)
+  expect(noticeVisual.display).toBe('flex')
+  expect(noticeVisual.justifyContent).toBe('center')
+  expect(noticeVisual.lineCount).toBe(2)
+  expect(noticeVisual.lineHeights).toEqual(['1px', '1px'])
+  expect(noticeVisual.lineFlexGrow).toEqual(['1', '1'])
+  expect(noticeVisual.lineBackgrounds).toEqual(['rgb(239, 239, 241)', 'rgb(239, 239, 241)'])
+  expect(noticeVisual.textFontSize).toBe('12px')
+  expect(noticeVisual.textColor).toBe('rgb(95, 96, 102)')
+  expect(noticeVisual.textWhiteSpace).toBe('nowrap')
+  expect(noticeVisual.textRatio).toBeGreaterThanOrEqual(4.5)
+  const noticeViolations = await collectTextContrastViolations(window, {
+    rootSelector: '[data-testid="switch-notice"]'
+  })
+  expect(noticeViolations, formatContrastViolations(noticeViolations)).toHaveLength(0)
   await expect
     .poll(async () => (await listSessions(window, workspace.path)).items[0]?.model, {
       timeout: 20_000
@@ -661,6 +793,92 @@ test('US3：会话内切换模型/Agent 生效、系统提示与重启持久', a
   } finally {
     await stopElectronApp(relaunched, stateDir)
   }
+})
+
+/**
+ * 006 T009（LOCAL-DEBT-SC-001/SC-003）：验收截图与 AA 证据。
+ * - 设置-模型页（Provider 凭证/模型列表/默认模型说明）@1280
+ * - 切换提示 @1280 / @1024：computed style + 文本对比度原始值 → acceptance/aa-contrast.json
+ * 截图前移开鼠标；仅写 006 验收目录，不触碰 003/004 历史证据。
+ */
+test('006 T009：验收截图与 AA 证据（切换提示 1280/1024、设置-模型页）', async ({
+  app,
+  window
+}) => {
+  const workspace = await createTempWorkspace({ permissions: [] })
+  workspaces.push(workspace)
+  await expect(window.getByText(/引擎就绪/)).toBeVisible({ timeout: 30_000 })
+  await updateDefaultModel(window, MODEL_A)
+  await ensureWorkspace(window, workspace.path)
+  await waitForModels(window)
+  await createSessionViaUi(window, '收债证据会话')
+  await expect(window.getByTestId('model-select')).toContainText('Echo', { timeout: 20_000 })
+
+  await resizeWindow(app, window, 1280, 800)
+
+  // 设置-模型页：说明文案取证（LOCAL-DEBT-003）
+  await openModelsTab(window)
+  await waitForProviderRows(window)
+  await evidenceScreenshot(window, 'settings-models-1280.png')
+  await window.locator('.ric-settings-shell .ant-modal-close').click()
+  await expect(window.getByTestId('settings-modal')).toBeHidden({ timeout: 10_000 })
+
+  // 切换模型 → 居中细线提示 @1280
+  const chosenName = await switchToFirstOtherModel(window)
+  const notice = window.getByTestId('switch-notice').filter({ hasText: '已切换模型至' }).first()
+  await expect(notice).toContainText(chosenName, { timeout: 20_000 })
+  const visual1280 = await readNoticeVisual(notice)
+  await evidenceScreenshot(window, 'switch-notice-1280.png')
+
+  // @1024：同一提示保持居中细线；页面无横向溢出
+  await resizeWindow(app, window, 1024, 768)
+  await expect(notice).toBeVisible()
+  const visual1024 = await readNoticeVisual(notice)
+  const overflow = await window.evaluate(() => {
+    const view = globalThis as unknown as {
+      innerWidth: number
+      document: { documentElement: { scrollWidth: number } }
+    }
+    return {
+      scrollWidth: view.document.documentElement.scrollWidth,
+      innerWidth: view.innerWidth
+    }
+  })
+  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1)
+  const box = await notice.boundingBox()
+  expect(box).not.toBeNull()
+  if (box !== null) {
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(overflow.innerWidth + 1)
+  }
+  await evidenceScreenshot(window, 'switch-notice-1024.png')
+
+  // AA：两个视口均 ≥4.5:1（原始值落盘供验收矩阵引用）
+  expect(visual1280.textRatio).toBeGreaterThanOrEqual(4.5)
+  expect(visual1024.textRatio).toBeGreaterThanOrEqual(4.5)
+  expect(visual1024.display).toBe('flex')
+  expect(visual1024.lineCount).toBe(2)
+  writeFileSync(
+    path.join(EVIDENCE_ROOT, 'aa-contrast.json'),
+    `${JSON.stringify(
+      {
+        feature: '006-ux-debt-polish',
+        task: 'T003/T009',
+        generatedAt: new Date().toISOString(),
+        method:
+          'Playwright 驱动真实 Electron + 真实引擎；computed style 读取 + WCAG 相对亮度比（前景 vs 祖先链首个不透明底色）',
+        threshold: 4.5,
+        viewports: [
+          { width: 1280, height: 800, switchNotice: visual1280 },
+          { width: 1024, height: 768, switchNotice: visual1024 }
+        ],
+        pass: visual1280.textRatio >= 4.5 && visual1024.textRatio >= 4.5
+      },
+      null,
+      2
+    )}\n`,
+    'utf8'
+  )
 })
 
 test('US3：生成中禁止切换（禁用 + 文案提示，不改变会话模型）', async ({ window }) => {

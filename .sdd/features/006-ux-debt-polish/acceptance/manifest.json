@@ -1,0 +1,60 @@
+{
+  "feature": "006-ux-debt-polish",
+  "generatedAt": "2026-12-03T09:14:33.708Z",
+  "generator": "builder B2 (T009)",
+  "viewports": "1280×800 / 1024×768（无 1920；宽度全部 ≤1280，scale=css）",
+  "budget": {
+    "screenshots": 5,
+    "maxScreenshots": 100,
+    "totalBytes": 325913,
+    "maxBytes": 20971520,
+    "withinBudget": true
+  },
+  "screenshots": [
+    {
+      "file": "screenshots/image-preview-32x32-1024.png",
+      "scenario": "32×32 不透明双色 PNG 图片预览（naturalWidth=32，可辨识）",
+      "width": 1024,
+      "height": 768,
+      "bytes": 60392,
+      "sha256": "052b926952f46336008759be79a17e731ab0c3373e5100b5619e53a5d8d8924a"
+    },
+    {
+      "file": "screenshots/preview-header-1024.png",
+      "scenario": "1024 文件预览 header（容器 <560px 隐藏 meta；title=「60 B · 修改于 …」，见 preview-title.json）",
+      "width": 1024,
+      "height": 768,
+      "bytes": 63271,
+      "sha256": "06ab8c3d1735dfe1afac393214fe450008a5b47ea0f0f95332b6b280e63a420e"
+    },
+    {
+      "file": "screenshots/settings-models-1280.png",
+      "scenario": "设置-模型页说明（Provider 凭证 / 模型列表 / 默认模型均在此页管理，无「后续提供」过时句）",
+      "width": 1280,
+      "height": 800,
+      "bytes": 101206,
+      "sha256": "1004bb52042105cf39926e0897f14d2190b6be0491d87fa9b42d028af8224339"
+    },
+    {
+      "file": "screenshots/switch-notice-1024.png",
+      "scenario": "切换提示（1024×768；AA 6.27:1，无横向溢出）",
+      "width": 1024,
+      "height": 768,
+      "bytes": 41812,
+      "sha256": "44f54577c530d50717431897bb765ccd00e9174267388d2a30dbbfd3643a81e7"
+    },
+    {
+      "file": "screenshots/switch-notice-1280.png",
+      "scenario": "切换提示（模型切换系统消息：居中行 + 两侧 1px 细线，1280×800；AA 6.27:1，见 aa-contrast.json）",
+      "width": 1280,
+      "height": 800,
+      "bytes": 59232,
+      "sha256": "372a531d9fd2a1273a445285e5c0862a09a1c066daa184f10c1d41fe577059c4"
+    }
+  ],
+  "evidenceFiles": [
+    "aa-contrast.json（T003/T009：computed style + WCAG AA 原始值；两视口均 6.27:1，pass=true）",
+    "preview-title.json（T006/T008：1024 header title 原文；图片 naturalWidth/Height=32）"
+  ],
+  "pii": "全部截图在隔离 XDG/userData 与临时工作空间（riccon-e2e-workspace-*）下采集；目视校验无用户名/home 路径/邮箱/明文密钥/真实账户凭证；截图前移开鼠标避免 tooltip 入镜。"
+}
