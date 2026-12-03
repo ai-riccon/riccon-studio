@@ -1,7 +1,7 @@
 # 批次报告：005-neutral-minimal-ui / builder / B13
 
 - 批次幂等号：005-ux-backlog-B13-20261203
-- 执行会话：sessionId e0c85f4c-35ad-41dc-9895-1557292480d4（新开：MCP 委派会话，接续 005 迭代 B13）
+- 执行会话：sessionId cbee29af-872b-5297-aace-e903b9c84e38（新开：MCP 委派会话，接续 005 迭代 B13）
 - 分支：iterate/005-ux-backlog ｜ 起始 HEAD：eb8a7bf（开工核对；开工后 lead 并行推进 0fb088b/a3b9430 两个纯 `.sdd` 提交）｜ 结束 HEAD：3efaa18（实现提交；本报告与 skill-runs 提交随后）
 - 本批任务子集：T056, T057, T058, T059, T060（与 tasks.md 勾选一一对应：是）
 - [X] 跳过语义确认：是（本批外任务未触碰：是；T061–T064 保持未勾选）
@@ -57,7 +57,8 @@
 ## skill 执行证据
 - 派发路径（简报给定）：MCP（`dispatch_path`）
 - 执行的 skill：speckit-implement
-- Skill 工具调用：**是**（`skill_invoked=yes`）｜调用时间：2026-12-03 约 12:18｜args 摘要：`feature=specs/005-neutral-minimal-ui; batch=005-B13; scope=T056-T060` + 受限说明（[X] 视为已完成/不执行批外任务/不跑 L3/E2E/纯 renderer）+ checklist 前置（20/20 等三份全勾选）
+- Skill 工具调用：**是**（`skill_invoked=yes`）｜调用时间：2026-12-03 12:25（证据：builder 会话 JSONL `cbee29af-...jsonl@2026-12-03T04:25:55.277Z`）｜args 摘要：`feature=specs/005-neutral-minimal-ui; batch=005-B13; scope=T056-T060` + 受限说明（[X] 视为已完成/不执行批外任务/不跑 L3/E2E/纯 renderer）+ checklist 前置（20/20 等三份全勾选）
+- 记录更正：lead 核验更正 2026-12-03（原 sessionId 误写为 lead 会话；调用时间由「约 12:18」更正为 12:25，依据 JSONL 时间戳）
 - 通道（由 dispatch_path+skill_invoked 推导）：`Skill工具`
 - 每批重新调用确认：是（真实调用 Skill 工具，未以“已加载/已读 SKILL.md”替代）
 - 降级（如有）：无（宿主正常，无故障）
