@@ -82,6 +82,11 @@ describe('SettingsModal skin (005 T031/T035)', () => {
     expect(css).toContain('var(--ric-radius-modal)')
     expect(css).toContain('.ric-empty-state')
     expect(css).toContain('.ric-connection-banner')
+    // 005 T059：导航图标与底部版本 footer（footer 用 secondary 文本满足 AA）
+    expect(css).toContain('.ric-settings__nav-icon')
+    expect(css).toMatch(/\.ric-settings__nav-item\s*\{[^}]*display:\s*flex/)
+    expect(css).toMatch(/\.ric-settings__nav-foot\s*\{[^}]*margin-top:\s*auto/)
+    expect(css).toMatch(/\.ric-settings__nav-foot\s*\{[^}]*color:\s*var\(--ric-text-secondary\)/)
   })
 
   it('keeps Provider status Tag text AA across presets (005 T051)', async () => {

@@ -1,3 +1,11 @@
+import {
+  ControlOutlined,
+  InfoCircleOutlined,
+  KeyOutlined,
+  SafetyCertificateOutlined,
+  SyncOutlined,
+  ThunderboltOutlined
+} from '@ant-design/icons'
 import { Modal } from 'antd'
 import { useCallback, useEffect, useRef, useState, type JSX, type ReactNode } from 'react'
 import {
@@ -18,7 +26,8 @@ import { planSettingsFocusOnClose, planSettingsFocusOnOpen } from './focus'
 /**
  * 005 T031 统一设置模态（FR-038；research R5；data-model §4.3）：
  * - 居中模态约 1024×640（max-width/max-height calc(… - 96px)）；左导航 216px 六项
- *   （引擎/更新/模型/隐私/权限规则/关于）+ 右侧单列内容（内部滚动）
+ *   （引擎/更新/模型/隐私/权限规则/关于，含线性装饰图标）+ 右侧单列内容（内部滚动）
+ * - 导航底部显示应用版本「Riccon Studio v<version>」（app:getInfo；读取失败隐藏）
  * - Esc/关闭由 AntD Modal 处理并释放焦点；`SettingsTab`/`app:navigateSettings` 契约不变
  * - 权限规则按当前工作空间查询/撤销（逻辑自 SettingsDrawer 迁移）；IPC 不变
  *
@@ -37,14 +46,22 @@ export interface SettingsModalProps {
   workspacePath?: string | null
 }
 
-const NAV_ITEMS: Array<{ key: PanelTab; label: string }> = [
-  { key: 'engine', label: zhCN.settings.tabs.engine },
-  { key: 'update', label: zhCN.settings.tabs.update },
-  { key: 'models', label: zhCN.settings.tabs.models },
-  { key: 'privacy', label: zhCN.settings.tabs.privacy },
-  { key: 'permissions', label: zhCN.settings.tabs.permissions },
-  { key: 'about', label: zhCN.settings.tabs.about }
+const NAV_ITEMS: Array<{ key: PanelTab; label: string; icon: ReactNode }> = [
+  { key: 'engine', label: zhCN.settings.tabs.engine, icon: <ControlOutlined /> },
+  { key: 'update', label: zhCN.settings.tabs.update, icon: <SyncOutlined /> },
+  { key: 'models', label: zhCN.settings.tabs.models, icon: <ThunderboltOutlined /> },
+  { key: 'privacy', label: zhCN.settings.tabs.privacy, icon: <SafetyCertificateOutlined /> },
+  { key: 'permissions', label: zhCN.settings.tabs.permissions, icon: <KeyOutlined /> },
+  { key: 'about', label: zhCN.settings.tabs.about, icon: <InfoCircleOutlined /> }
 ]
+
+/** 005 T059：导航底部版本文案（读取失败/空值 → null，隐藏 footer 且不影响导航）。 */
+export function settingsVersionLabel(appVersion: string | null): string | null {
+  if (appVersion === null || appVersion.trim().length === 0) {
+    return null
+  }
+  return `Riccon Studio v${appVersion}`
+}
 
 export default function SettingsModal({
   open,
@@ -57,6 +74,7 @@ export default function SettingsModal({
   const [savedRules, setSavedRules] = useState<SavedPermissionView[]>([])
   const [savedLoading, setSavedLoading] = useState(false)
   const [savedError, setSavedError] = useState<RError | null>(null)
+  const [appVersion, setAppVersion] = useState<string | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const restoreFocusRef = useRef<HTMLElement | null>(null)
 
@@ -79,6 +97,29 @@ export default function SettingsModal({
       restore?.focus?.({ preventScroll: true })
     }
   }, [open])
+
+  // 005 T059：导航底部版本号（复用 app:getInfo；失败/无值保持隐藏，不影响设置功能）
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return
+    }
+    let cancelled = false
+    void (async () => {
+      try {
+        const result = await window.riccon.app.getInfo()
+        if (!cancelled && !isRError(result)) {
+          setAppVersion(result.appVersion)
+        }
+      } catch {
+        // 版本读取失败：footer 保持隐藏
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const versionLabel = settingsVersionLabel(appVersion)
 
   const loadSaved = useCallback(async (): Promise<void> => {
     if (workspacePath === null) {
@@ -201,9 +242,18 @@ export default function SettingsModal({
               aria-current={panelTab === item.key ? 'page' : undefined}
               onClick={() => selectTab(item.key)}
             >
+              {/* 005 T059：线性图标为装饰（可访问名来自按钮文本） */}
+              <span className="ric-settings__nav-icon" aria-hidden="true">
+                {item.icon}
+              </span>
               {item.label}
             </button>
           ))}
+          {versionLabel !== null ? (
+            <div className="ric-settings__nav-foot" data-testid="settings-version">
+              {versionLabel}
+            </div>
+          ) : null}
         </nav>
         <div className="ric-settings__content">{sections[panelTab]}</div>
       </div>

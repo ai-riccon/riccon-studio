@@ -1,27 +1,27 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T12:14:00+08:00",
+  "updated_at": "2026-12-03T14:05:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
-    "branch": "master",
-    "phase": "specify（005 UX backlog 迭代）",
-    "gate": "门①通过（2026-12-03 12:14）：事实源 FR-036/037/038/039 修订 + design-decisions I1–I7（da37056）",
-    "next": "spec-lead：Skill /speckit-specify 迭代 specs/005-neutral-minimal-ui/spec.md（输入 .sdd FR 修订与 I1–I7）→ G1 /speckit-clarify"
+    "branch": "iterate/005-ux-backlog",
+    "phase": "delivery",
+    "gate": "门③通过（2026-12-03T14:03:53+08:00，user）；合并/推送进行中",
+    "next": "lead：合并 master（--no-ff）、删除分支、归档批次、更新 delivery/pushed_at、delivered 机检"
   },
-  "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
+  "head": "a14f671e275f05e7e93450b6be1b9c81a054147d",
   "speckit_version": "1.4.7",
   "baseline": {
-    "tier": "L3+L4+L5（终局 R5）",
-    "passed": 968,
-    "total": 969,
-    "at": "2026-12-03T09:14:43+08:00",
-    "head": "4cfbaf8",
-    "note": "L3 typecheck+lint+unit 855+87 + integration 26+1s = 968 passed/969 执行（1 既有 skip，72s）；L4 build PASS + 启动探针 455ms/894ms；L5 全套 50/50 passed（4.6m，12 spec）；产品代码 5e0a992，B12 仅测试修复"
+    "tier": "L3+L4+L5（迭代 R2 终局）",
+    "passed": 977,
+    "total": 978,
+    "at": "2026-12-03T13:28:27+08:00",
+    "head": "7ad720e",
+    "note": "L3 typecheck+lint + unit 864+87 + integration 26+1s = 977/978（1 既有 skip，72s）；L4 build PASS + 探针 393/816ms；L5 全套 51/51（13 spec，4.8m）；产品/测试 HEAD 1135a2d，执行 HEAD 7ad720e（仅 .sdd 差异）"
   },
   "gate3": {
-    "approved_at": "2026-12-03T09:39:11+08:00",
+    "approved_at": "2026-12-03T14:03:53+08:00",
     "approved_by": "user"
   },
   "delivery": {
@@ -35,7 +35,28 @@
     "pushed_at": "2026-12-03T11:14:26+08:00",
     "push_authorized_by": "user"
   },
-  "sessions": [],
+  "sessions": [
+    {
+      "role": "builder",
+      "sessionId": "cbee29af-872b-5297-aace-e903b9c84e38",
+      "ref": null,
+      "feature": "005-neutral-minimal-ui",
+      "phase": "implement",
+      "batches": 3,
+      "status": "idle",
+      "last_batch": "B15"
+    },
+    {
+      "role": "auditor",
+      "sessionId": "861b1d5f-8447-5a12-a52a-8f9347e3a680",
+      "ref": null,
+      "feature": "005-neutral-minimal-ui",
+      "phase": "converge",
+      "batches": 2,
+      "status": "idle",
+      "last_batch": "R2"
+    }
+  ],
   "decisions": [
     {
       "date": "2026-12-02",
@@ -120,27 +141,43 @@
       "gate": "门①",
       "type": "user",
       "text": "门①通过（2026-12-03）：批准 005 UX backlog 迭代事实源修订与范围（commit da37056）；进入 specify→G1→plan→G2→门②"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "门②",
+      "type": "user",
+      "text": "门②通过（2026-12-03）：批准迭代 spec（Story 6/LOCAL-UI）、plan（10/10 PASS、测试预算）与 ux-backlog checklist 20/20；进入 tasks→G3→实现"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "B14",
+      "type": "machine",
+      "text": "B14 两次「操作未获得授权」（12:54/12:55，R-MCP-03）：疑似清理未跟踪截图被拒；批次仍完成，无产品影响；清理待用户批准"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "门③前",
+      "type": "user",
+      "text": "用户授权删除 L5 E2E 产生的 24 张 003/004 未跟踪截图（2026-12-03）；已删除，工作树干净；tracked 副作用已由 lead 按 HEAD 恢复"
     }
   ],
   "risk_watch": [
     "003 UX backlog：2 MEDIUM / 5 LOW（1024/960 头部细节、切换提示非细线居中、设置页过时描述文案），后续特性或专项处理",
     "004 UX backlog：1 MEDIUM（预览头复制按钮易混淆；005 已决策改为单复制路径）+ 4 LOW（1024 隐藏 meta、长 MIME 省略、1×1 fixture 图、tooltip 入镜）",
-    "005 UX backlog：1 MEDIUM（主页建议卡内部布局）+ 6 LOW；见 .sdd/features/005-neutral-minimal-ui/acceptance/ux-review.md",
+    "005 UX backlog 残余：L4 会话行时间/状态与 L6 1024 非预览聊天 440 用户裁决不修（不再重开）；zhCN.models.sectionHint 003 旧文案待清理（LOW）",
     "真实本机 opencode 数据曾被早期 E2E 写入（已披露；如需清理由用户手动进行）",
     "disabled provider 真实引擎不可得（引擎会移除 disabled provider）；四态由 L1 覆盖",
-    "私有仓库残余 PII/邮箱：23 个受跟踪文本文件 + 177 个提交真实 author email（repo-audit 2 WARN）；公开前脱敏/改写历史",
+    "私有仓库残余 PII/邮箱：受跟踪文本与历史 author email（repo-audit 2 WARN）；公开前脱敏/改写历史",
     "B4 R-SKL-01 历史豁免：.sdd/state/waivers/005-neutral-minimal-ui.json；原始证据不改；后续不得再犯",
     "spec-kit 1.4.7：官方升级允许并记录（R-SKL-10）；不手工编辑 .specify/.qoder/skills",
     "005 验收截图 1920×1080 四栏为例外：current.evidence.screenshot_width_exceptions + testing-standards v1.7.0（用户批准）",
     "005 证据截图 final/screenshots 各 11 张重复（22 张 2.3MB，未超预算）；可后续去重",
     "005 spec Status 仍 Draft（spec-kit 产物；是否由 gate③ 更新待约定）",
-    ".qoder/repowiki 主机临时目录未入库；state-log-archive 982 行待季度摘要",
+    ".qoder/repowiki 主机临时目录未入库；state-log-archive 待季度摘要",
     "005 B5/B6 skill-runs 历史未转义 |：v2.1.10 容错 + 后续模板/state-lint 禁止",
     "005 B9 skill-audit 批次误配：v2.1.10 已修（只匹配 implement/bug-fix + 显式 scope）；历史披露",
     "005 R5 process-audit 计数：v2.1.10 已追加更正（v2.1.9 最终 raw FAIL1/WARN3/PASS31；v2.1.10 PASS/WARN0/WAIVED2/PASS33）",
-    "005 迭代：L5 标题改「工作区文件」需同步 spec FR-037(f)/ui-contract/测试断言（converge 必查）",
-    "005 迭代：L2 chip 文案「Riccon Agent · 默认」保持只读（FR-039(e)）",
-    "005 迭代：L4/L6 用户裁决不修（002 列表语义与断点外手动状态；不再重开）"
+    "MCP send_message 间歇参数校验失败：重试需附带完整 sessionRef；台账保留 ref（L044）"
   ],
   "evidence": {
     "screenshot_width_exceptions": [

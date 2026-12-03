@@ -83,3 +83,66 @@
 
 - 0 CRITICAL / 0 HIGH → 可进入 `/speckit-implement`。
 - 实现按 tasks.md Batch Plan B1–B8 派发；每批重新调用 Skill 工具，批次 L1+闭包 L2，E2E 仅定向；converge 终局全套一次。
+
+---
+
+## 迭代分析（2026-12-03，UX backlog T056–T064）
+
+> 输入：迭代 spec（Story 6/LOCAL-UI-001..006/Clarifications 2026-12-03）、plan 迭代段、research R14、data-model §7、contracts/ui-contract §6、quickstart §6、tasks Phase 13；事实源 `.sdd` FR-036/037/038/039 修订、testing-standards v1.7.0、constitution v1.0.0。
+> 前置自检（R-GAT-04）：data-model 无新增/修改字段（无字段引用义务）；LOCAL-UI-* 未占用全局 FR/SC 编号；契约/测试/文案术语已同步（工作区文件、Riccon Agent · 默认、模型/可用模型、版本失败隐藏）。
+
+### Findings（迭代）
+
+| ID | Category | Severity | Location(s) | Summary | Recommendation |
+|---|---|---|---|---|---|
+| — | — | — | — | 无 CRITICAL / HIGH / MEDIUM 未决项 | — |
+
+### Pre-check corrections（G3 前修正，非未决）
+
+| # | 问题 | 修正 |
+|---|---|---|
+| F7 | T058 未说明 chip 固定文案后 `describeHomeModel` 的去留 | T058 增补「如不再使用则移除，避免死代码」 |
+| F8 | L2 无默认模型态在 spec/Clarifications 已定，任务未显式引用 | T058 引 FR-039(e)(f)；T062 覆盖 chip 断言；无模型发送禁用沿用既有 E2E |
+
+### Coverage Summary（迭代）
+
+| Requirement | Has Task? | Task IDs |
+|---|---|---|
+| FR-036(c) | Yes | T057/T062 |
+| FR-037(h) | Yes | T061/T062 |
+| FR-038(b) | Yes | T059/T060/T062 |
+| FR-039(a) | Yes | T056/T062 |
+| FR-039(e)(f) | Yes | T058/T062 |
+| LOCAL-UI-001 | Yes | T056/T062/T064 |
+| LOCAL-UI-002 | Yes | T057/T062 |
+| LOCAL-UI-003 | Yes | T058/T062 |
+| LOCAL-UI-004 | Yes | T059/T060/T062 |
+| LOCAL-UI-005 | Yes | T061/T062 |
+| LOCAL-UI-006 | Yes | T063 |
+
+### Constrained-Field Coverage
+
+不适用：`data-model.md §7` 明确迭代无新增/修改字段；`HomeSuggestion`/`SettingsModalState`/`WorkbenchLayout` 结构不变。
+
+### Constitution Alignment
+
+10/10 PASS（plan 迭代复评）；无 CRITICAL 冲突。
+
+### Unmapped Tasks
+
+无。
+
+### Metrics（迭代）
+
+- Total Requirements: 11（FR 子项 5 + LOCAL 6）
+- Total Tasks: 9（T056–T064）
+- Coverage: 100%
+- Ambiguity Count: 0
+- Duplication Count: 0
+- Critical Issues: 0
+- High Issues: 0
+
+### Next Actions（迭代）
+
+- 0 CRITICAL / 0 HIGH → 可派发 B13（T056–T060），随后 B14（T061–T064）。
+- 每批重新调用 Skill 工具；批次 L1 全量 + L2 定向 + E2E 定向；converge 全套一次。

@@ -5,9 +5,11 @@ import { describe, expect, it } from 'vitest'
 import type { EngineRuntimeState, FileTextPreview } from '@riccon/shared'
 import FilePreview from '../../files/FilePreview'
 import { createInitialFilePreviewState } from '../../files/useFiles'
+import { zhCN } from '../../i18n/zh-CN'
 import AppShell, { type AppShellProps } from '../AppShell'
 
 const STYLES_CSS = new URL('../../styles.css', import.meta.url)
+const APP_SHELL_SOURCE = new URL('../AppShell.tsx', import.meta.url)
 
 /**
  * T015 三栏骨架（FR-034）：三栏区域/占位/断点/引擎状态与设置入口保留；无 Qoder 素材。
@@ -172,8 +174,26 @@ describe('AppShell — three-pane skeleton', () => {
     expect(html).toContain('SLOT-FILES')
     expect(html).toContain('SLOT-CHAT')
     expect(html).toContain('data-layout-sidebar="full"')
+    // 005 T061（L5/LOCAL-UI-005）：常驻第四栏标题与 aria-label 统一「工作区文件」
+    const columnHtml = html.slice(html.indexOf('ric-file-tree-column'))
+    expect(columnHtml).toContain(`aria-label="${zhCN.layout.fileTree}"`)
+    expect(columnHtml).toContain(
+      `<span class="ric-context__title">${zhCN.layout.fileTree}</span>`
+    )
     // 文件树列已常驻 → 顶栏不显示覆盖树开关
     expect(html).not.toContain('aria-label="切换文件树"')
+    expect(html).not.toContain('aria-label="文件树"')
+  })
+
+  it('uses the unified 「工作区文件」 title for the overlay/column (T061 source contract)', async () => {
+    const source = await readFile(APP_SHELL_SOURCE, 'utf8')
+    // 覆盖层与常驻列均引用同一 i18n 值（不再硬编码「文件树」标题）
+    expect(source).toContain('aria-label={zhCN.layout.fileTree}')
+    expect(source).toContain('{zhCN.layout.fileTree}</span>')
+    expect(source).toContain('zhCN.layout.toggleFileTree')
+    // 动作文案保留；FileTree 内部 aria-label 不在本文件
+    expect(source).toContain('aria-label="关闭文件树"')
+    expect(source).not.toContain('<span>文件树</span>')
   })
 
   it('integrates the FilePreview header and actions in the preview column (T021)', () => {
@@ -244,6 +264,19 @@ describe('AppShell — 005 skeleton (T008)', () => {
     expect(header).not.toContain('Riccon Studio')
     expect(header).not.toContain('企业 Agent 客户端')
     expect(header).not.toContain('aria-label="设置"')
+
+    // 005 T057（L1）：状态胶囊紧跟面包屑（左侧文本链），右侧操作区仅面板开关
+    const leftIndex = header.indexOf('ric-topbar__left')
+    const breadcrumbEnd = header.indexOf('</nav>', leftIndex)
+    const pillIndex = header.indexOf('data-testid="session-status-pill"')
+    const actionsIndex = header.indexOf('ric-topbar__actions')
+    expect(leftIndex).toBeGreaterThan(-1)
+    expect(breadcrumbEnd).toBeGreaterThan(-1)
+    expect(pillIndex).toBeGreaterThan(breadcrumbEnd)
+    expect(actionsIndex).toBeGreaterThan(pillIndex)
+    const actions = header.slice(actionsIndex)
+    expect(actions).not.toContain('session-status-pill')
+    expect(actions).toContain('aria-label="打开工作区文件"')
 
     // 品牌在侧栏头部；引擎状态与设置齿轮在侧栏底部
     expect(html).toContain('ric-sidebar__header')
@@ -352,6 +385,9 @@ describe('styles.css — layout contract', () => {
     expect(stylesCss).toContain('.ric-sidebar__engine')
     expect(stylesCss).toContain('.ric-session-pill')
     expect(stylesCss).toContain('.ric-topbar__breadcrumb')
+    // 005 T057：左侧自适应、胶囊不收缩（胶囊紧跟面包屑，不与右侧操作区争位）
+    expect(stylesCss).toMatch(/\.ric-topbar__left\s*\{[^}]*flex:\s*0 1 auto/)
+    expect(stylesCss).toContain('.ric-topbar__left .ric-session-pill')
     // 005 T015：52px 顶栏/发丝线、移除顶栏品牌与副标题残留、主页样式
     expect(stylesCss).toContain('height: var(--ric-topbar-height)')
     expect(stylesCss).toContain('border-bottom: 1px solid var(--ric-divider)')

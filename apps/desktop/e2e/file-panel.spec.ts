@@ -662,6 +662,11 @@ test('US5：键盘打开预览/Esc 返回/焦点可见/对比度与 1024×768 �
       '# Riccon files fixture'
     )
 
+    // 005 T061（L5/LOCAL-UI-005）：预览态常驻第四栏标题与 aria-label 统一「工作区文件」
+    const previewTreeColumn = window.getByTestId('file-tree-column')
+    await expect(previewTreeColumn).toHaveAttribute('aria-label', '工作区文件')
+    await expect(previewTreeColumn.locator('.ric-context__title')).toHaveText('工作区文件')
+
     // 对比度（WCAG AA）：预览正文 & 树行名称 vs 面板底色
     const contrast = await window.evaluate(() => {
       const view = globalThis as unknown as {

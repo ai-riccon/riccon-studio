@@ -207,3 +207,23 @@
 - **现象**：005 `files-1920.png` 1920×1080，与 R-E2E-08 通用 ≤1280 冲突；项目 testing-standards v1.6.0/spec SC-019 要求 1920，但未记录例外。
 - **证据**：005 审计 F6；testing-standards v1.7.0 例外行；current.evidence 记录。
 - **建议**：默认 ≤1280；1920 四栏需 spec SC + 用户批准 + current.evidence 记录（最多 1 张）；repo-audit 机检宽度。
+
+### L041 · E2E 全套副作用必须在收口时恢复/清理
+- **现象**：R2 终局 L5 重写 34 个受跟踪验收文件（002/003/004/005 截图、performance.json、iteration 7 图+manifest）并生成 24 张 003/004 未跟踪截图；若误提交会污染证据与仓库。
+- **证据**：005 迭代 R2 l5-raw/`git status`；用户 2026-12-03 授权删除 24 张；tracked 已按 HEAD 恢复。
+- **建议**：L5 前锁定 iteration 证据 hash；L5 后只恢复 HEAD 版本；未跟踪副作用删除需用户明确授权并记录。
+
+### L042 · 相对容器居中断言可能掩盖目标元素偏移
+- **现象**：B14 US6 只断言 hint 相对 wrap 居中（偏差 0），实际卡片 content-box 外扩 28.33px，hint 相对卡片偏 14.17px；auditor R1 探针发现，B15 以 border-box 修复。
+- **证据**：`acceptance/audit/iteration/iteration-r1-probe.json`；T065/B15；US6 改为 hint↔card + card≤wrap+1。
+- **建议**：UI 居中/宽度断言以视觉参照元素（card）为基准，并同时断言外宽/盒模型；不只看相对 wrapper。
+
+### L043 · 迭代收敛需独立几何探针复核
+- **现象**：B14 builder 单测与定向 E2E 40/40 全绿，仍存在真实几何回归；auditor 独立计算样式/几何探针一次发现。
+- **证据**：R1 probe vs B14 结果；R2 probe 10/10（F1 720/0px、chat 648/0px）。
+- **建议**：converge 必含真实 Electron 几何探针，对每个视觉项给出数值与容差；不把 builder 自测当独立证据。
+
+### L044 · MCP send_message 间歇参数校验失败时带 sessionRef 重试
+- **现象**：`send_message_to_chat_session` 间歇报 `unexpected parameter sessionId`；同一 payload 附带完整 sessionRef 后成功（本次 B15/R2 派发）。
+- **证据**：两次校验失败未送达；带 sessionRef 的成功返回；R-MCP-02 核查流程。
+- **建议**：台账保留 sessionRef；校验失败重试时附带 sessionRef；不因校验错误新建重复会话。

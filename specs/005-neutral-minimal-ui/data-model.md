@@ -160,3 +160,9 @@ previewActive ──togglePanel(<1784)──▶ overlay tree 开/关
 | HomeSuggestion | id/title/description/icon | renderer/home/suggestions.ts | home 单测 |
 | SettingsModalState | open/activeTab | renderer/settings/SettingsModal.tsx；App.tsx | settings 视觉/交互测试 |
 | PreviewStatusMeta | language/encoding/eol/readOnly | renderer/files/format.ts；FilePreview.tsx | format/组件测试 |
+
+## 7. 迭代（2026-12-03，UX backlog）
+
+- 无新增/修改实体、字段或持久化结构；`HomeSuggestion`、`SettingsModalState`、`WorkbenchLayout` 定义不变。
+- 新增均为派生 UI：设置导航图标映射（静态）、版本 footer 文本（来自既有 `AppInfo.appVersion`）、建议卡布局（CSS）。
+- L4/L6 不修：会话行数据与 1024 布局状态不变。

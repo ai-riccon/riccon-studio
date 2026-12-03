@@ -127,3 +127,58 @@
 - **R5 终局**：L3 PASS（968/969，1 既有 skipped）、L4 PASS（455/894ms）、L5 PASS（50/50）；process-audit R5 PASS（B4 历史 FAIL 已用户书面豁免＋更正行；state/doc/repo PASS，2 WARN 私有仓库残余 PII/邮箱）。
 - 残余风险：私有仓库 PII/真实邮箱（公开前处置）；E2E 重写的验收基线截图/performance（未提交，待用户授权恢复）；B4 历史过程违规（已豁免并记录）。
 - 修复批（B12）完成后：更新测试 → 重跑 L3/L4/L5（新 HEAD）→ 重跑四机检 → 用户裁决 B4 豁免/更正。
+
+---
+
+# 迭代验收段（2026-12-03 UX backlog；converge-iteration-R2）
+
+- 验收对象：产品/测试/构建 HEAD **`1135a2d`**（执行 HEAD `7ad720e`，仅 `.sdd` 状态差）；B15 已修复 T065。
+- 证据：①B15 迭代截图 7 张（`acceptance/iteration/`，committed；L5 前独立校验宽高/sha256 **7/7**、总 405,975B）；②auditor R2 独立真实 Electron + 真实引擎探针 `acceptance/audit/iteration-final/iteration-r2-probe.json`（**10/10 PASS**）；③L5 全套 **51/51**（`l3-evidence.md` 迭代段）；④B15 定向 neutral-ui **10/10**（lead 核验）与单测盒模型契约。
+
+## FR-036(c) 顶栏胶囊顺序（迭代修订）
+
+| # | 检查点 | 判定 | 证据 |
+|---|---|---|---|
+| FR-036(c) | 品牌在侧栏；顶栏仅面包屑+胶囊+面板开关；胶囊紧跟面包屑、actions 不含胶囊 | **PASS** | 探针 `FR036c_shell`（brandInSidebar=true/brandInTopbar=false/topbarHasSettingsButton=false）、`L1_pill`（pillInLeft=true、navBeforePill=true、pillInActions=false）；`chat-1280.png` |
+
+## FR-037(h) 右栏标题统一
+
+| # | 检查点 | 判定 | 证据 |
+|---|---|---|---|
+| FR-037(h) | 预览态常驻第四栏与覆盖层标题/aria 均「工作区文件」；开关文案仍「切换文件树」 | **PASS** | 探针 `L5_file_titles`（overlay aria/header=工作区文件；column aria/title=工作区文件；Esc 后焦点回「切换文件树」）；`files-1920.png`/`files-overlay-1280.png`；file-panel 11/11 |
+
+## FR-038(b) 设置导航/版本/模型标题
+
+| # | 检查点 | 判定 | 证据 |
+|---|---|---|---|
+| FR-038(b) | 六项导航含线性装饰图标（aria-hidden）；底部 `Riccon Studio v<version>`；模型页「模型」/列表「可用模型」；不新增「查看模型」 | **PASS** | 探针 `L3_settings`（6 项全含 aria-hidden svg；foot=Riccon Studio v0.1.0；h5=模型/可用模型；hasViewModels=false；Esc 关闭焦点回「设置」）；`settings-1280.png` |
+
+## FR-039(a)(e)(f) 主页建议卡 / Composer
+
+| # | 检查点 | 判定 | 证据 |
+|---|---|---|---|
+| FR-039(a) | 4 建议卡 icon 30×30 居左 + title/description 文本列；gap 11、padding 14×15（≤1px） | **PASS** | 探针 `M1_suggestion_grid`（display=grid、gap=11、padding=14/15、icon=30×30 span2、同列且描述在标题下）；`home-1280.png` |
+| FR-039(b) | 建议卡点击填入并聚焦、不发送 | **PASS** | 探针 `FR039ab_suggestion_click`（value=解释这个代码库、focus=消息输入、仍在主页） |
+| FR-039(e) | 提示位于卡外下方且居中；chip 固定「Riccon Agent · 默认」；卡不越 720 内容列 | **PASS（F1 已修复）** | 探针 `L2_home_chip_hint`：card=**720=wrap**、boxSizing=border-box、hint↔card=**0px**（R1 748.33/14.17 → 修复）；`L2_chat_composer`：card=**648=wrap**、右缘 936≤960、hint↔card=0、gap=7；`home-1280.png`/`chat-1280.png` |
+| FR-039(f) | 无启用模型时 chip 文案不变、发送禁用+引导（代码/单测） | **PASS** | `home-view.test`（固定 chip 三态+禁用引导）、Composer 实际状态（无 provider 探针中 chip 仍固定文案）；FR-039(f) 既有覆盖保持 |
+
+## LOCAL-UI-001..006（迭代验收项）
+
+| # | 检查点 | 判定 | 证据 |
+|---|---|---|---|
+| LOCAL-UI-001 | M1 建议卡布局 ≤1px、截图对照、点击不回归 | **PASS** | 探针 `M1_suggestion_grid`/`FR039ab_suggestion_click`；`home-1280.png` |
+| LOCAL-UI-002 | 胶囊紧跟面包屑、面板开关在右 | **PASS** | 探针 `L1_pill_and_L4_session_row`；`chat-1280.png` |
+| LOCAL-UI-003 | 提示卡下、chip 只读固定文案 | **PASS** | 探针 `L2_home_chip_hint`/`L2_chat_composer`（F1 修复后） |
+| LOCAL-UI-004 | 六图标+版本 footer+「模型」标题 | **PASS** | 探针 `L3_settings`；`settings-1280.png` |
+| LOCAL-UI-005 | 常驻/覆盖层标题「工作区文件」+断言同步 | **PASS** | 探针 `L5_file_titles`；B15 E2E US6/file-panel 断言 |
+| LOCAL-UI-006 | L4/L6 不修：会话行无新增时间/状态文案；1024 非预览聊天 440 保持且无叠压 | **PASS（防回归）** | 探针 `L1_pill_and_L4_session_row`（timeNodes=0、行文本=标题）、`L6_1024_chat440_t050`（440、overflow=0、无交叠、scrollWidth=1024） |
+
+## 预算与 PII
+
+- 迭代截图 7 张：1280×5 + 1920×1（四栏例外，`current.evidence.screenshot_width_exceptions`）+ 960×1；总 405,975B（≤20MB）；manifest sha256/尺寸 7/7；目视无 home/用户名/邮箱路径。
+- DOM PII 探针：body 文本不含 home 路径/本机用户目录前缀/邮箱正则。
+
+## 汇总
+
+- FR-036(c)/037(h)/038(b)/039(a)(e)(f) 全 **PASS**；LOCAL-UI-001..006 全 **PASS**；L4/L6 防回归 **PASS**；无 FAIL/BLOCKED。
+- 已知 LOW 残留（不阻断，backlog）：`zhCN.models.sectionHint` 旧文案。

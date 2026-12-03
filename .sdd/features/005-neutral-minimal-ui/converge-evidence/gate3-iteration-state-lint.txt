@@ -1,0 +1,4 @@
+STATE-LINT PASS — 0 fail, 3 warn  (@D:\Development\riccon-studio)
+- [WARN] skill-runs.cells: 005-neutral-minimal-ui.md 行 2026-12-03 00:47 有 9 列（应为 6/8；检查未转义 |） — D:\Development\riccon-studio\.sdd\state\skill-runs\005-neutral-minimal-ui.md
+- [WARN] skill-runs.cells: 005-neutral-minimal-ui.md 行 2026-12-03 01:00 有 10 列（应为 6/8；检查未转义 |） — D:\Development\riccon-studio\.sdd\state\skill-runs\005-neutral-minimal-ui.md
+- [WARN] skill-runs.cells: 005-neutral-minimal-ui.md 行 2026-12-03 01:28 有 10 列（应为 6/8；检查未转义 |） — D:\Development\riccon-studio\.sdd\state\skill-runs\005-neutral-minimal-ui.md

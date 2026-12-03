@@ -12,18 +12,19 @@ import Composer from '../sessions/Composer'
 import { HOME_SUGGESTIONS, type HomeSuggestionIcon } from './suggestions'
 
 /**
- * 005 T011/T013 主页（FR-039；contracts/ui-contract.md §3/§4）：
+ * 005 T011/T013 主页（FR-039；contracts/ui-contract.md §3/§4；T058 迭代）：
  * - 问候标题 + 副标题 + 2×2 建议卡 + 居中 Composer；建议卡点击填入标题并聚焦（不发送）
  * - 引擎未就绪：Composer 禁用 + 状态提示
  * - 无启用模型：发送禁用 + 「设置 → 模型」可操作引导
  * - 无真实工作目录：附件禁用（tooltip：发送首条后可用）；有真实目录可用
- * - 模型 chip 只读展示默认模型（未设默认时显示引擎默认）
+ * - 模型 chip 只读、文案固定「Riccon Agent · 默认」（无可用模型时文案不变）
  */
 
 export interface HomeViewProps {
   engineReady: boolean
   models: ModelView[]
   modelsLoading?: boolean
+  /** 兼容装配保留：chip 已固定文案，不再随默认模型变化（T058）。 */
   defaultModel: { providerID: string; id: string } | null
   /** 有真实活动目录时为 true（附件可用）。 */
   attachmentsEnabled: boolean
@@ -42,25 +43,6 @@ const SUGGESTION_ICONS: Record<HomeSuggestionIcon, React.ReactNode> = {
 /** 存在至少一个启用模型（FR-039(f)：无启用模型时禁用发送）。 */
 export function hasEnabledModel(models: readonly ModelView[]): boolean {
   return models.some((model) => model.enabled)
-}
-
-/** 只读模型 chip 文案（默认模型优先；未设默认时「引擎默认模型」）。 */
-export function describeHomeModel(
-  models: readonly ModelView[],
-  defaultModel: { providerID: string; id: string } | null
-): string {
-  if (!hasEnabledModel(models)) {
-    return zhCN.home.noModel
-  }
-  if (defaultModel === null) {
-    return zhCN.home.modelDefaultFallback
-  }
-  const matched = models.find(
-    (model) => model.providerID === defaultModel.providerID && model.id === defaultModel.id
-  )
-  return matched !== undefined
-    ? `${matched.name}（${matched.providerName}）`
-    : zhCN.home.modelDefaultFallback
 }
 
 export default function HomeView(props: HomeViewProps): React.JSX.Element {
@@ -130,7 +112,7 @@ export default function HomeView(props: HomeViewProps): React.JSX.Element {
             }
             toolbar={
               <span className="ric-home__model-chip" data-testid="home-model-chip">
-                {describeHomeModel(props.models, props.defaultModel)}
+                {zhCN.home.modelChip}
               </span>
             }
           />

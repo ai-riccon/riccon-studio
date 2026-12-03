@@ -4,9 +4,9 @@ import React, { useEffect, useState } from 'react'
 import type { SessionRunStatus } from '@riccon/shared'
 
 /**
- * 005 工作台顶栏（FR-036(c)、contracts/ui-contract.md §3；T042 运行计时）：
- * 仅面包屑（工作空间 / 会话）+ 会话状态胶囊（圆点 + 文案 + 计时）+ 面板开关；
- * 品牌/引擎/设置移至侧栏。侧栏收起时提供「展开侧栏」入口（键盘可达）。
+ * 005 工作台顶栏（FR-036(c)、contracts/ui-contract.md §3/§6；T042 运行计时、T057 顺序）：
+ * 左侧 = 展开侧栏入口 + 面包屑（工作空间 / 会话）+ 会话状态胶囊（紧跟面包屑）；
+ * 右侧操作区仅面板开关。品牌/引擎/设置移至侧栏。
  */
 
 export interface WorkbenchBreadcrumb {
@@ -112,8 +112,6 @@ export default function WorkbenchTopbar(props: WorkbenchTopbarProps): React.JSX.
             </>
           ) : null}
         </nav>
-      </div>
-      <div className="ric-topbar__actions">
         {status !== null ? (
           <span
             className="ric-session-pill"
@@ -125,6 +123,8 @@ export default function WorkbenchTopbar(props: WorkbenchTopbarProps): React.JSX.
             {elapsedLabel !== undefined ? ` · ${elapsedLabel}` : ''}
           </span>
         ) : null}
+      </div>
+      <div className="ric-topbar__actions">
         {props.onToggleFiles !== undefined ? (
           <Tooltip title={filesLabel}>
             <Button

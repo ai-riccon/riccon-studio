@@ -102,3 +102,45 @@
 
 - L3/L4/L5 达标；结合 `process-audit.md` R5（skill-audit FAIL 已由 B4 用户书面豁免 + 更正行处置；state/doc/repo PASS）→ **审计侧 gate③ 材料齐备**。
 - 由 lead 回写 FR-036~041/SC-019~022/NFR-013/014 状态后重跑 doc-lint/state-lint 并提交门③材料。
+
+---
+
+# 迭代终局证据（converge-iteration-R2，2026-12-03 UX backlog；HEAD `7ad720e`）
+
+- 执行 HEAD：**`7ad720e`**（L3/L4/L5 同一 HEAD）；**产品/测试/构建最终 HEAD = `1135a2d`**——`git diff --stat 1135a2d..7ad720e` 仅 `.sdd/state/current.json` 与 `state-log.md`（无产品/测试/构建变更）。
+- 顺序：L3 → L4 → L5（各一次；L5 无失败、无复跑）；原始日志：`acceptance/audit/iteration-final/{l3-raw.txt,l4-startup.json,l5-raw.txt}`（L4 探针源码 `l4-startup-probe.mjs`）。
+- **结论：L3 PASS、L4 PASS、L5 PASS（51/51）→ 终局达标。**
+
+## 1. L3 全量回归（唯一一次全量）
+
+- 命令：`npm run typecheck && npm run lint && npm run test:unit && npm run test:integration`（项目无根 `test:all`，沿用 004/005 口径）
+- 开始/结束：2026-12-03T05:21:50Z → 05:23:02Z（exit 0，72s）
+- 结果（原始输出摘录）：
+  - typecheck：desktop 3 tsconfig + shared → PASS（无错误）；lint（eslint .）→ PASS（无错误/告警）
+  - unit：desktop **92 files / 864 passed (864)**；shared **6 files / 87 passed (87)**
+  - integration：**7 files / 26 passed + 1 skipped (27)**（1 skipped 为 `engine-lifecycle` 既有条件跳过）
+  - 合计：**977 passed / 978 执行**（分母含 1 既有 skipped）
+- flake：无；单次通过，无复跑；资源清理：集成测试隔离 XDG/随机端口，结束无残留测试引擎。
+
+## 2. L4 构建与运行时加载
+
+| 步骤 | 命令 | 结果 |
+|---|---|---|
+| 构建 | `npm run build -w @riccon/desktop` | PASS（exit 0；electron-vite 三进程；built in 6.58s；renderer CSS 78.00 kB / JS 3,113.38 kB） |
+| 启动探针 | `node l4-probe.mjs`（隔离临时 userData/XDG + 随机空闲端口；models.dev seed） | title=**Riccon Studio**；status=**引擎就绪（v2.4.3）**；首窗 **393ms**；引擎就绪 **816ms**；cleanup done |
+
+- 时间：2026-12-03T05:23:31Z → 05:23:32Z（exit 0）；证据 `acceptance/audit/iteration-final/l4-startup.json`。
+
+## 3. L5 全套 E2E（唯一一次全套；成功）
+
+- 命令：`npm run test:e2e -w @riccon/desktop`（13 个 spec；workers=1 / retries=0）
+- 开始/结束：2026-12-03T05:23:39Z → 05:28:27Z（exit 0，4.8m）
+- 结果：**51 passed（0 failed / 0 skipped / 0 did not run）**
+  - per spec：file-panel 11、neutral-ui 10（含 US6 迭代断言与 T065 hint↔card/card≤wrap+1）、us1-shell-engine 4、us1-workspace-sessions 2、us2-chat-streaming 1、us2-update-external 5、us3-composer 1、us3-update-privacy 4、us4-permissions 1、us5-connection 1、us6-long-session 1、us7-ui-ux 1、us8-models-usage 9
+- flake：无一次性失败，未复跑；资源清理：套件内「本仓库引擎进程为 0」用例通过，无残留测试引擎。
+- **测试副作用披露（未提交）**：全套重写受跟踪的 002/003/004/005 acceptance 截图、003/004/005 `performance.json` 与 005 `acceptance/iteration/` 7 图+manifest（工作树 modified=34）；另 003/004 untracked 截图 24 张。均为 E2E 产物，本审计未提交；committed iteration 证据在 L5 前已独立校验（sha256/尺寸 7/7）。恢复由 lead 按用户授权处理。
+
+## 4. 门禁结论
+
+- L3/L4/L5 达标（同一 HEAD）；结合 `process-audit.md` 迭代段 → 审计侧门③材料齐备。
+- 此后未修改产品/测试/构建；仅 `.sdd` 证据/报告提交。

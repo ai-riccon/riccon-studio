@@ -836,6 +836,14 @@ test('Polish：三档截图/状态取证/性能原始值/重启用量一致（T0
   await window.getByTestId('settings-nav').getByRole('button', { name: '模型' }).click()
   await waitForProviderRows(window)
   await expect(window.getByTestId('model-item').first()).toBeVisible({ timeout: 30_000 })
+  // 005 T060（L3/FR-038(b)）：区块标题「模型」、列表标题「可用模型」；不新增「查看模型」入口
+  await expect(
+    window.getByTestId('models-section').locator('h5').filter({ hasText: /^模型$/ })
+  ).toBeVisible()
+  await expect(
+    window.getByTestId('model-list').locator('h5').filter({ hasText: '可用模型' })
+  ).toBeVisible()
+  await expect(window.getByText('查看模型', { exact: true })).toHaveCount(0)
   const modelsLoadMs = Date.now() - loadStartedAt
   // T047：隔离环境仅含 mock/openai 配置 provider，无真实凭证/邮箱（PII 断言）
   const bodyText = await window.locator('body').innerText()

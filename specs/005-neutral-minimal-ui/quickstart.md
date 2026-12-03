@@ -65,3 +65,26 @@ npm run test:e2e -w @riccon/desktop
 - 截图：`.sdd/features/005-neutral-minimal-ui/acceptance/screenshots/`（尺寸见 contracts/ui-contract.md §5）。
 - 矩阵：`.sdd/features/005-neutral-minimal-ui/acceptance/acceptance-matrix.md`（FR-036~041/SC-019~022 全覆盖）。
 - 检查 PII：截图/文本不得含用户名、home 路径、真实邮箱。
+
+## 6. 迭代验证（2026-12-03，UX backlog）
+
+### A. 视觉保真（M1/L1/L2/L3/L5）
+
+1. 主页 1280×800：建议卡为 icon 居左 + 标题/描述右列；点击仍填入并聚焦（M1）。
+2. 主页/会话：顶栏状态胶囊紧跟面包屑，面板开关在右侧（L1）。
+3. 主页：提示位于输入卡下方；模型 chip 显示「Riccon Agent · 默认」且只读；无模型时发送禁用并显示引导（L2）。
+4. 设置 1280×800：六项导航含图标，底部显示 `Riccon Studio v<版本>`；模型页标题「模型」；无「查看模型」按钮（L3）。
+5. 文件预览 1920 四栏与 1280 覆盖层：右栏标题均为「工作区文件」（L5）。
+
+### B. 不修防回归（L4/L6）
+
+1. 会话行不出现新增时间/状态文案（002 语义）。
+2. 1024 非预览：聊天 440、文件面板 320，无叠压（T050 行为保持）。
+
+### C. 定向 E2E（批次）
+
+```bash
+npx playwright test e2e/neutral-ui.spec.ts e2e/us7-ui-ux.spec.ts e2e/us8-models-usage.spec.ts e2e/file-panel.spec.ts e2e/us1-shell-engine.spec.ts e2e/us3-update-privacy.spec.ts e2e/us4-permissions.spec.ts
+```
+
+- 全套仅 converge 终局一次；一次性失败复跑 ≥2 判定 flake/缺陷。
