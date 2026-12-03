@@ -315,3 +315,48 @@
 - 因 F1 追加 T065，本轮**未执行** L3/L4/L5 与终局验收/process-audit；B13/B14 的 L1 949/949 与 E2E 定向 40/40 为 builder 证据（本轮未复跑，终局统一核验）。
 - 下一轮（迭代 R2）：T065 修复批完成后接续本会话重新调用 `/speckit-converge`，复核 F1 与全量行为；Converged 后再按同一最终 HEAD 执行 L3→L4→L5（各一次）与 C/D/E 阶段。
 - 自检：未修改产品/测试/构建/依赖/事实源/spec/plan；唯一写入为 tasks.md append（+8/−0）与 `.sdd` 审计证据；未执行修复；结论均实测（探针 JSON 原始数据），未夸大。
+
+---
+
+# 迭代 R2 审计段（converge-iteration-R2，2026-12-03 UX backlog 续轮；同一审计会话）
+
+- 分支：`iterate/005-ux-backlog`；产品/测试/构建最终 HEAD：**`1135a2d`**；审计 HEAD：**`7ad720e`**（`git diff --stat 1135a2d..7ad720e` 仅 current.json/state-log）
+- 范围：复核 R1 F1（Composer 卡宽/居中）与全量 M1/L1/L2/L3/L5、L4/L6 防回归；真实 Electron + 真实 opencode v2.4.3 独立探针
+- speckit_version：`1.4.7`；hooks：`hooks: {}` → before/after converge 均 no-op
+- skill 真实执行：**是**（Skill 工具 `/speckit-converge`，调用时刻 **2026-12-03 13:21:05 +08**，JSONL `861b1d5f@2026-12-03T05:21:05.560Z`；`check-prerequisites -Json -RequireSpec -RequireTasks -IncludeTasks` → FEATURE_DIR 正确）
+- **终态：✅ Converged（0 追加任务）**；`tasks.md` 逐字节未变：`git diff --quiet -- specs/005-neutral-minimal-ui/tasks.md` → 未变更（65/65）
+- 本轮进入终局：L3/L4/L5 于同一执行 HEAD 各一次（结果见 `l3-evidence.md` 迭代段）
+
+## 1. F1 复核（真实 Electron + 真实引擎；`acceptance/audit/iteration-final/iteration-r2-probe.json`，10/10 PASS）
+
+| 检查 | R1 实测 | R2 实测 | 结论 |
+|---|---|---|---|
+| 主页卡外宽 vs wrap | 748.33 > 720（溢出 28.33px，content-box） | **720 = 720（溢出 0；boxSizing=border-box）** | PASS |
+| 主页 hint↔card 中心 | 14.17px | **0px** | PASS |
+| 聊天态卡外宽 vs wrap | 676.33 > 648；右缘 964.33 > 会话列 960（越入 4.33px） | **648 = 648；右缘 936 ≤ 960（−24px）** | PASS |
+| 聊天态 hint↔card / gap | 14.17px | **0px / 7px** | PASS |
+
+## 2. 全量复核（10 项探针全 PASS）
+
+- M1 建议卡 grid（display=grid、gap 11、padding 14/15、icon 30×30 span2、同列上标题下描述）
+- 建议卡点击填入+聚焦、仍主页；壳层 FR-036(c)（品牌在侧栏、顶栏无品牌/设置）
+- L1 胶囊顺序（left 内、面包屑后、actions 不含）；L3 设置（六图标 aria-hidden、版本 footer、模型/可用模型、无「查看模型」、Esc 焦点回设置）
+- L5 文件标题（覆盖层与 1920 常驻列均「工作区文件」、Esc 焦点回「切换文件树」）
+- L4/L6 防回归（会话行仅标题、timeNodes=0；1024 非预览+文件面板聊天 440、selectors 溢出 0、无交叠、scrollWidth=1024）
+- PII（DOM 无 home/用户目录前缀/邮箱）
+
+## 3. 截图/契约/测试核验
+
+- 迭代截图 7 张（committed B15 版本，L5 前独立校验）：宽高/sha256 **7/7 MATCH**，总 405,975B；1920 单张沿用例外；目视 F1 已修复（卡与建议卡/内容列对齐、聊天态不越列）；`sectionHint` 旧文案为已知 LOW 残留（backlog，不追加任务）。
+- B15 变更范围（`git show ef3a52a --stat`）：`styles.css`（border-box）+ unit 盒模型契约 2 处 + `neutral-ui` US6 断言 + `iteration/` 7 图+manifest + tasks 勾选；**无 shared/package/main/preload 变更**、无新 IPC/依赖。
+- 非削弱：US6 L2 由 hint↔wrap 改为 hint↔**card** ≤2px 且 card≤wrap+1（home/chat 双态，更强）；unit 仅新增契约用例；固定 chip/既有断言保留。
+- B15 证据（L0 PASS、L1 951/951、neutral-ui 10/10 ×2、skill-audit B15 PASS）为 lead 核验；终局 L3/L4/L5 由本审计独立执行。
+
+## 4. 终局与过程（摘要）
+
+- L3 PASS：typecheck+lint；unit 864+87；integration 26+1s；合计 **977/978**（1 既有 skipped）；72s（`l3-evidence.md`）。
+- L4 PASS：build PASS；启动探针 title=Riccon Studio、引擎就绪 v2.4.3、首窗 393ms、就绪 816ms。
+- L5 PASS：全套一次 **51/51**（13 spec，4.8m；0 failed/skipped/did not run）。
+- process-audit 迭代段：**PASS**（skill-audit 0F/0W/47P/2WAIVED；state-lint 0 fail/3 历史 WARN；doc-lint 0/0；repo-audit 0F/2 历史 WARN）。
+- 测试副作用披露：L5 重写受跟踪 acceptance 截图/performance/iteration 证据（34 modified）+ 24 untracked 003/004 PNG；本审计未提交，committed iteration 证据已在 L5 前校验；恢复由 lead 按用户授权处理。
+- 自检：未修改产品/测试/构建/依赖/事实源/spec/plan；本轮仅 `.sdd` 证据写入；未执行修复；结论均实测；未夸大。

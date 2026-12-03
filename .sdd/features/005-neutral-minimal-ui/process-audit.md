@@ -150,3 +150,48 @@
 - **状态收敛**：`current.json` risk_watch 48→15、非 standing decisions 0、head=830c047；1920×1080 四栏截图作为显式例外记录（`current.evidence.screenshot_width_exceptions` + testing-standards v1.7.0）。
 - **原始输出**：`converge-evidence/{skill-audit,state-lint,doc-lint,repo-audit}-v2.1.10-post-audit.txt`。
 - 本更正不改写上方历史段，不改变 005 交付结论；B4 残余风险仍记录。
+
+---
+
+# 迭代过程审计段（converge-iteration-R2 终局；产品 HEAD `1135a2d` / 执行 HEAD `7ad720e`）
+
+- 审计角色：spec-auditor（独立会话 `861b1d5f-8447-5a12-a52a-8f9347e3a680`）
+- 原始输出：`converge-evidence/{skill-audit,state-lint,doc-lint,repo-audit}-iteration-final.txt`
+- **总判定：PASS（FAIL 0；WARN 已登记）**——无新增过程违规；既有历史 WARN 与私有仓库残余风险延续记录。
+
+## 1. skill-audit（PASS：FAIL 0 / WARN 0 / PASS 47 / WAIVED 2）
+
+- 一调用一匹配（one-to-one-nearest；重复匹配 0）；结论原样 **PASS**。
+- 迭代相关行：B13（`cbee29af@04:25:55Z`）、B14（`@04:40:04Z`）、B15（`@05:10:50Z`）、auditor R1（`861b1d5f@05:01:32Z`）、auditor R2（`861b1d5f@05:21:05Z`）均 **PASS**（真实 Skill 调用、scope 显式、通道 Skill工具）。
+- B4 历史行/批次报告：**WAIVED**（用户书面豁免，2026-12-03T08:54+08；残余风险记录，后续不得再犯）。
+
+## 2. state-lint（PASS：0 fail / 3 WARN，均为历史行）
+
+- 原样：`STATE-LINT PASS — 0 fail, 3 warn`。
+- WARN：`skill-runs` 历史行单元格数异常——B4 行（00:47，9 列）、B5 行（01:00，10 列）、B6 行（01:28，10 列），均为历史未转义 `|` 遗留（此前已在 process-audit 披露并追加更正行）；本轮新增行（R1/R2、B13–B15）均为 8 列、无未转义 `|`。
+- 处置建议：lead 可按需追加规范化说明/豁免；不阻断本轮（工具判定 PASS）。
+
+## 3. doc-lint（PASS：0 fail / 0 warn）
+
+- 原样：`DOC-LINT PASS — 4 个已交付特性 / 28 FR / 16 SC / 19 NFR 引用 | 0 fail, 0 warn`。
+- 005 当前为 `converge R2`（active）；已交付 001–004 引用全部满足（FR/SC 已交付、NFR 非规划）。门③后由 lead 复核（本轮迭代 F1 已闭环、未改全局 FR/SC 语义）。
+
+## 4. repo-audit（PASS：FAIL 0 / WARN 2）
+
+- 原样：`PASS（FAIL 0 / WARN 2）`；visibility=`private`；phase=`converge R2（005 UX backlog 迭代）`。
+- WARN 1：提交 author email 含真实邮箱（掩码 `3***@qq.com`）——private 残余风险，公开前改写/noreply。
+- WARN 2：受跟踪文本含 home 路径/用户名（24 文件，均为历史特性证据）——public 前脱敏/改写历史。
+- `git fsck --full` 无错误；门禁时间与 delivered 证据集检查无异常；本轮新增证据经 PII 扫描（无用户名/邮箱/home 路径）。
+
+## 5. 工作树/tasks/清理
+
+- tasks.md：**65/65**；本轮 **0 追加任务**（Converged，逐字节未变）。
+- 工作树副作用：L5 全套重写受跟踪 002/003/004/005 acceptance 截图、003/004/005 `performance.json`、005 `iteration/` 7 图+manifest（**34 modified**）；003/004 untracked 截图 **24 张**（禁止提交）。本审计未提交这些 E2E 产物；committed iteration 证据在 L5 前已校验（7/7）；恢复由 lead 按用户授权处理。
+- 会话轮换：builder B13–B15 同会话接续、报告上下文状态均为「否」；auditor R1/R2 同会话接续（R-SES-03）。
+- 清理：L3/L4/L5 与探针均隔离 XDG/userData/随机端口；L5 含「本仓库引擎进程为 0」断言通过；无残留测试引擎。
+
+## 6. 签署
+
+- **process-audit 迭代终局 = PASS**（FAIL 0；WARN：state-lint 3 历史行、repo-audit 私有仓库 2 项）。
+- 依据：B13/B14/B15 与 auditor R1/R2 均真实 Skill 调用且一调用一匹配；B4 用户书面豁免；tasks 65/65、0 追加；state/doc/repo 结论如上。
+- 残余风险（不阻断本轮，公开/交付前处置）：B4 历史虚报（已豁免）；私有仓库真实 author email 与 24 文件历史 PII；E2E 重写的验收基线/iteration 证据未提交待恢复。

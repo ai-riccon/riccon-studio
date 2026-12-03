@@ -1,0 +1,13 @@
+{
+  "startedAtIso": "2026-12-03T05:23:31.678Z",
+  "head": "7ad720e",
+  "pass": true,
+  "windowMs": 393,
+  "title": "Riccon Studio",
+  "engineReadyMs": 816,
+  "status": "引擎就绪（v2.4.3）",
+  "node": "v24.21.0",
+  "platform": "win32",
+  "finishedAtIso": "2026-12-03T05:23:32.657Z",
+  "cleanup": "done"
+}

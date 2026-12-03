@@ -1,0 +1,152 @@
+{
+  "startedAt": "2026-12-03T05:21:25.526Z",
+  "head": "Riccon Studio",
+  "checks": {
+    "M1_suggestion_grid": {
+      "ok": true,
+      "detail": {
+        "display": "grid",
+        "columnGap": 11,
+        "rowGap": 2,
+        "paddingTop": 14,
+        "paddingLeft": 15,
+        "iconW": 30,
+        "iconH": 30,
+        "gridRowStart": "1",
+        "gridRowEnd": "span 2",
+        "iconLeft": 407.66668701171875,
+        "titleLeft": 448.66668701171875,
+        "descLeft": 448.66668701171875,
+        "titleTop": 298.28125,
+        "descTop": 319.6145935058594,
+        "iconTop": 298.28125
+      }
+    },
+    "FR039ab_suggestion_click": {
+      "ok": true,
+      "detail": {
+        "greeting": "今天想让 Agent 做什么？",
+        "filledTitle": "解释这个代码库",
+        "focused": "消息输入",
+        "homeStillVisible": true
+      }
+    },
+    "L2_home_chip_hint": {
+      "ok": true,
+      "detail": {
+        "chip": "Riccon Agent · 默认",
+        "hintBelowCard": true,
+        "hintCardCenterDelta": 0,
+        "hintWrapCenterDelta": 0,
+        "cardWidth": 720,
+        "wrapWidth": 720,
+        "cardOverflowWrap": 0,
+        "cardComputedWidth": "720px",
+        "cardBoxSizing": "border-box",
+        "cardPadding": "11px 12px 8px 15px",
+        "cardBorderWidth": "0.666667px",
+        "hintInWrap": true,
+        "hintInCard": false,
+        "hintDisplay": "block",
+        "text": "Enter 发送 · Shift+Enter 换行"
+      }
+    },
+    "FR036c_shell": {
+      "ok": true,
+      "detail": {
+        "brandInSidebar": true,
+        "brandInTopbar": false,
+        "topbarText": "audit-iter-bKB08O",
+        "topbarHasSettingsButton": false
+      }
+    },
+    "L3_settings": {
+      "ok": true,
+      "detail": {
+        "count": 6,
+        "labels": [
+          "引擎",
+          "更新",
+          "模型",
+          "隐私",
+          "权限规则",
+          "关于"
+        ],
+        "allHaveIcon": true,
+        "foot": "Riccon Studio v0.1.0",
+        "modelTitles": [
+          "模型",
+          "可用模型"
+        ],
+        "hasViewModels": false,
+        "focusAfterClose": "设置"
+      }
+    },
+    "L1_pill_and_L4_session_row": {
+      "ok": true,
+      "detail": {
+        "pillInLeft": true,
+        "navBeforePill": true,
+        "pillInActions": false,
+        "pillText": "空闲",
+        "sessionText": "审计会话-迭代",
+        "timeNodes": 0
+      }
+    },
+    "L2_chat_composer": {
+      "ok": true,
+      "detail": {
+        "wrapWidth": 648,
+        "cardWidth": 648,
+        "cardRight": 936,
+        "chatRight": 960,
+        "cardOverflowWrap": 0,
+        "cardOverflowChat": -24,
+        "hintCardCenterDelta": 0,
+        "hintBelowCard": true,
+        "hintCardGap": 7,
+        "docScrollWidth": 1280,
+        "innerWidth": 1280
+      }
+    },
+    "L6_1024_chat440_t050": {
+      "ok": true,
+      "detail": {
+        "chatWidth": 440,
+        "selectorsOverflow": 0,
+        "hintDisplay": "block",
+        "hintOverlaps": false,
+        "actionsOverlap": false,
+        "docScrollWidth": 1024,
+        "innerWidth": 1024
+      }
+    },
+    "L5_file_titles": {
+      "ok": true,
+      "detail": {
+        "overlayInfo": {
+          "role": "dialog",
+          "ariaLabel": "工作区文件",
+          "headerText": "工作区文件"
+        },
+        "focusAfterOverlay": "切换文件树",
+        "columnInfo": {
+          "ariaLabel": "工作区文件",
+          "title": "工作区文件"
+        }
+      }
+    },
+    "PII_dom": {
+      "ok": true,
+      "detail": {
+        "length": 276,
+        "hasHome": false,
+        "hasEmail": false
+      }
+    }
+  },
+  "errors": [],
+  "addWorkspace": "ok",
+  "finishedAt": "2026-12-03T05:21:31.754Z",
+  "allChecksPassed": true
+}

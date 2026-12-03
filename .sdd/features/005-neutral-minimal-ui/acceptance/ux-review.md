@@ -53,3 +53,36 @@
 - AntD Modal 遮罩/圆角 16 与原型一致；Modal 关闭动画期间背景文字不可交互（非活动组件）。
 - AntD `Typography.Text type="secondary"` 统一为 `colorTextDescription=--ric-text-secondary`（5.9:1 级）。
 - 结论：无 CRITICAL/HIGH；MEDIUM 1 项（M1）与 LOW 6 项作为 backlog 记录，交付不阻断。
+
+---
+
+# 迭代 UX 评审段（2026-12-03 UX backlog；converge-iteration-R2 终局）
+
+- 评审对象：B15 修复后迭代截图 7 张（`acceptance/iteration/`，committed HEAD `1135a2d`；L5 前独立校验 sha256/尺寸 **7/7**）+ 独立 R2 探针 `acceptance/audit/iteration-final/iteration-r2-probe.json`；评审方式为逐张读取截图 + 计算样式/几何实测。
+- 对照真源：方案 A 原型（仓库外只读）+ `contracts/ui-contract.md` §6 + `.sdd` FR-036(c)/037(h)/038(b)/039(a)(e)(f)。
+- **结论：0 CRITICAL / 0 HIGH / 0 MEDIUM / 1 LOW**（`sectionHint` 旧文案，backlog）；L4/L6 按用户裁决不修（既有 LOW backlog 保留）。
+
+## 1. 迭代项逐项评审
+
+| 项 | 结论 | 说明 |
+|---|---|---|
+| M1 建议卡 | **PASS** | 图标 30×30 居左、标题/描述右列（gap 11、padding 14×15，≤1px）；卡片高度与原型一致；点击填入聚焦不发送 |
+| L1 顶栏胶囊 | **PASS** | 胶囊紧跟面包屑（左侧），右侧 actions 仅面板开关；长标题省略正常；视觉层级清晰 |
+| L2 Composer | **PASS（F1 修复）** | 提示位于卡外下方且相对卡片居中（hint↔card=0）；chip 固定「Riccon Agent · 默认」只读；主页卡外宽=wrap=720 与建议卡列对齐；聊天态卡=648=wrap，右缘 936≤会话列 960（不越入上下文列）；卡圆角/阴影与原型一致 |
+| L3 设置 | **PASS** | 六项线性图标（装饰、aria-hidden）+ 底部 `Riccon Studio v0.1.0`；模型页「模型」/「可用模型」；无重复「查看模型」；模态层级/导航高亮一致 |
+| L5 文件标题 | **PASS** | 1920 常驻第四栏与 1280 覆盖层均「工作区文件」；顶栏开关仍「切换文件树」；覆盖层 Esc 焦点返回正确 |
+
+## 2. 维度核对（ux-checklist）
+
+- 视觉层级/间距对齐：Composer 卡与 720 内容列/建议卡左右对齐（R1 的 28.33px 溢出已消除）；四栏 264/776/560/320 与断点截图无溢出。
+- 组件一致性：状态胶囊、权限/工具卡、Provider Tag、模态导航风格统一；无新增外部字体/Qoder 素材。
+- 状态覆盖与反馈：loading/empty/error/disabled 可见（设置禁用模型/空态、文件空态、新建禁用提示）；浮层 Esc/关闭与焦点返回正常。
+- 可访问性基础：本迭代未改色板；既有 AA 扫描（R5 全站 0 违规）与键盘断言保持；图标均 aria-hidden 且按钮文本为可访问名。
+- 性能感知：本迭代纯 CSS/结构微调；L5 与探针无迟滞；布局/聚合基线未变。
+- 文案：临时空间/文件标题/模型标题与需求一致；**残留**：模型页 `sectionHint` 仍为「模型列表与默认模型在后续提供」旧文案（与现状不符）。
+
+## 3. 残余与 backlog
+
+- LOW（新增记录）：`zhCN.models.sectionHint` 旧文案待清理（T060 范围仅标题；不阻断）。
+- 既有 backlog：L4 会话行时间/状态（保留 002 列表语义）、L6 1024 非预览聊天 440（断点外手动状态）——本迭代维持不修，防回归通过。
+- 备注：L5 全套运行会重写受跟踪验收截图/iteration 证据（工作树 side-effect），本评审采用 committed 版本；重写产物未提交、由 lead 按授权恢复。
