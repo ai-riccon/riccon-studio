@@ -260,3 +260,58 @@
 - R5 段 `skill-audit FAIL 2 / WARN 3 / PASS 30` 为陈旧计数；v2.1.9 最终 raw 为 **FAIL 1 / WARN 3 / PASS 31**，唯一实质失败 B4。
 - v2.1.10 复跑为 **PASS（FAIL 0 / WARN 0 / PASS 33 / WAIVED 2）**：B9 匹配真实 builder 调用；B5/B6 未转义 `|` 容错；B4 行/批次经 `.sdd/state/waivers/005-neutral-minimal-ui.json` 转 WAIVED。
 - 详细更正见 `process-audit.md` 的 Post-audit correction；005 交付结论不变。
+
+---
+
+# 迭代 R1 审计段（converge-iteration-R1，2026-12-03 UX backlog；同一审计会话）
+
+- 审计会话：spec-auditor 独立委托会话（`861b1d5f-8447-5a12-a52a-8f9347e3a680`；不实现、不修复）
+- 分支：`iterate/005-ux-backlog`；产品/测试/构建最终 HEAD：**`78d52f0`**；审计 HEAD：**`dd495be`**（其后仅 `.sdd` 状态提交；`git diff --stat 78d52f0..dd495be` 仅 current.json/state-log）
+- 范围：UX backlog 迭代 M1/L1/L2/L3/L5（T056–T064）与 L4/L6 不修；真实 Electron + 真实 opencode v2.4.3 独立探针
+- speckit_version：`1.4.7`；hooks：`.specify/extensions.yml` `hooks: {}` → before/after converge 均 no-op
+- skill 真实执行：**是**（Skill 工具 `/speckit-converge`，调用时刻 **2026-12-03 13:01:32 +08**，JSONL `861b1d5f@2026-12-03T05:01:32.305Z`；args 含 feature/轮次/HEAD/输入；`check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks` → `FEATURE_DIR=specs/005-neutral-minimal-ui`，AVAILABLE_DOCS 完整）
+- **终态：Tasks appended（1 项：T065，Phase 14）→ 按协议停止**；`tasks.md` append-only 核验：`git diff --numstat` = **+8/−0**（既有 275 行逐字节未变）
+- 本轮未执行：L3/L4/L5 终局块、acceptance-matrix/ux-review 更新、process-audit（均属 Converged 后终局，按协议不执行）
+
+## 1. 独立探针结果（真实 Electron + 真实引擎；隔离 userData/XDG；非用户目录工作空间 `D:\riccon-acceptance-tmp\audit-iter-*`）
+
+证据：`.sdd/features/005-neutral-minimal-ui/acceptance/audit/iteration/iteration-r1-probe.json`（开始/结束 2026-12-03T05:06:30Z→05:06:36Z；DOM 已脱敏 `<HOME>/<USERDATA>/<WORKSPACE>`）。
+
+| 检查项 | 结论 | 实测证据 |
+|---|---|---|
+| M1 建议卡 grid（LOCAL-UI-001/FR-039(a)） | **PASS** | display=grid、columnGap=11、paddingTop/Left=14/15、icon=30×30、icon `grid-row: 1 / span 2`、iconLeft(407.67) < titleLeft(448.67)、title/description 同列(448.67)且描述在标题下方；无 1px 超差 |
+| 建议卡点击填入+聚焦（FR-039(b)） | **PASS** | 点击首卡 → 输入框值=「解释这个代码库」、焦点=`消息输入`、仍为主页（不发送） |
+| L2 主页 chip/hint（LOCAL-UI-003/FR-039(e)） | **FAIL（T065）** | chip 文案=「Riccon Agent · 默认」✓；提示在卡外、wrap 内、卡下方 ✓；但**卡片外宽 748.33px > wrap 720px（溢出 28.33px，boxSizing=content-box、computedWidth=720px、padding=11/12/8/15）**，**提示中心相对卡片中心偏 14.17px**（相对 wrap 偏 0）→ 未满足 ui-contract §6「卡外居中」/FR-036(b) 内容列 720 |
+| 壳层 FR-036(c) | **PASS** | 品牌在侧栏、顶栏无品牌/设置按钮；顶栏文本仅面包屑 |
+| L1 胶囊顺序（FR-036(c)/LOCAL-UI-002） | **PASS** | pill 在 `ric-topbar__left` 内、位于面包屑之后（DOM compareDocumentPosition=FOLLOWING）、不在 `ric-topbar__actions`；pill 文本「空闲」 |
+| L3 设置（FR-038(b)/LOCAL-UI-004） | **PASS** | 六项导航全部含 `.ric-settings__nav-icon[aria-hidden=true]`+svg；footer=「Riccon Studio v0.1.0」；模型页 h5=「模型」/「可用模型」；无「查看模型」；Esc 关闭后焦点回「设置」 |
+| L5 文件标题（FR-037(h)/LOCAL-UI-005） | **PASS** | 覆盖层 role=dialog、aria-label/标题=「工作区文件」；Esc 关闭后焦点回「切换文件树」；1920 常驻列 aria-label/title=「工作区文件」 |
+| L4/L6 防回归（LOCAL-UI-006） | **PASS** | 会话行 text=「审计会话-迭代」，`.ric-session__time/.ric-session__status` 节点=0；1024 非预览+文件面板：聊天列 **440px**、selectors 溢出 0、hint 与 selectors/actions 无交叠、`scrollWidth=1024` |
+| PII（DOM） | **PASS** | body innerText 不含 home 路径、本机用户目录前缀、邮箱正则 |
+
+## 2. 迭代截图独立核对（7 张 + manifest）
+
+- manifest 逐张校验：宽高与 sha256 **7/7 MATCH**；总字节 405,975（≤20MB）；宽度 1280×5 / 1920×1（四栏例外，`current.evidence.screenshot_width_exceptions` 既有记录）/960×1 → 预算合规。
+- 逐张目视（home/chat/settings/files-1920/files-1280/files-overlay/preview-blocked）：M1 图标居左+文本列、L1 胶囊紧跟面包屑、L2 提示卡下/固定 chip、L3 六图标+版本 footer+「模型/可用模型」、L5 两态「工作区文件」均可见；**home-1280 可见 Composer 卡右缘越过建议卡右缘（与 F1 一致）**；settings-1280 可见 `sectionHint` 旧文案（已知残留）；无 home/邮箱/用户名 PII。
+
+## 3. 发现明细
+
+| # | severity | 发现 | 证据 | 追加任务 |
+|---|---|---|---|---|
+| 1 | MEDIUM | **Composer 卡片宽度溢出、提示相对卡片不居中**：T058 新增 `.ric-composer-wrap > .ric-composer { width:100% }` 在默认 content-box 下使卡外宽=wrap+27px padding+1.33px border。主页 748.33>720（右缘越 720 内容列 28.33px）；聊天态 676.33>648 且右缘 964.33>会话列 960（越入上下文列 4.33px）；hint↔card 中心偏 14.17px。B14 US6 只断言 hint↔wrap ≤2px，未覆盖卡片（test 覆盖缺口，非虚报） | `acceptance/audit/iteration/iteration-r1-probe.json`（L2 检查 error 原文）；`styles.css` T058 规则；`iteration/home-1280.png` 目视；`neutral-ui.spec.ts` US6 `homeHint.wrapCenter` | T065 |
+
+- 其余缺口：missing 0 / contradicts 0 / unrequested 0。
+- 已知残留（前置裁决，不追加任务，记 backlog）：`zhCN.models.sectionHint` 仍为 003 时期「模型列表与默认模型在后续提供」；本轮仅记录，待后续清理。
+
+## 4. 契约/范围/测试核验
+
+- 迭代 diff（`3ceb323^..78d52f0`）：仅 `apps/desktop/src/renderer/**`、`apps/desktop/e2e/**`、`specs/005-neutral-minimal-ui/**`、`.sdd/**`；**packages/shared、package.json/lock、main/preload 零变更**（无新 IPC/依赖/主进程改动）。
+- 契约同步：FR-037(h)/FR-038(b)/FR-039(a)(e) 与 ui-contract §6 一致；标题单一来源 `zhCN.layout.fileTree`（覆盖层/常驻列/aria 同源）；顶栏动作文案仍「切换文件树」；`FileTree` 内部 aria「工作区文件树」未改。
+- 测试非削弱：unit 删除行仅为 `describeHomeModel`（按 T058 删除的死代码）与旧标题断言（T060 需求变更），均有更强替代（固定 chip 三态/新标题+not.toContain）；neutral-ui.spec.ts 删除 6 行（2 import + 4 waitModelsLoaded 旧信号），替换为「发送按钮可用」真实就绪探针；其余 diff 均为新增断言（+523/−6）。
+- E2E 预算：B13/B14 均仅定向执行（B14 40/40，3.4m），未见全套预置；本轮为审计探针，非 L5 档位。
+
+## 5. 停止说明与后续
+
+- 因 F1 追加 T065，本轮**未执行** L3/L4/L5 与终局验收/process-audit；B13/B14 的 L1 949/949 与 E2E 定向 40/40 为 builder 证据（本轮未复跑，终局统一核验）。
+- 下一轮（迭代 R2）：T065 修复批完成后接续本会话重新调用 `/speckit-converge`，复核 F1 与全量行为；Converged 后再按同一最终 HEAD 执行 L3→L4→L5（各一次）与 C/D/E 阶段。
+- 自检：未修改产品/测试/构建/依赖/事实源/spec/plan；唯一写入为 tasks.md append（+8/−0）与 `.sdd` 审计证据；未执行修复；结论均实测（探针 JSON 原始数据），未夸大。
