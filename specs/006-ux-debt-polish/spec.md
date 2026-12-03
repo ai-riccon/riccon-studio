@@ -8,6 +8,8 @@
 
 **Input**: User description: "UX 收债专项（003/004 残余 backlog）：修复 003 的切换提示细线居中/目录加载期原值/模型页签过时文案/凭证 toast 去重 + 004 的窄档预览 meta title/1×1 fixture 可辨识图；关闭 6 项（005 已解决或设计允许）；不新增全局 FR/SC，验收 LOCAL-DEBT-*"
 
+**事实源引用**: `.sdd/requirements.md` FR-014、FR-015、FR-016、FR-017、FR-037（均为已交付，状态不变）；`003-model-and-usage` 与 `004-workspace-file-panel` 验收 ux-review（backlog 来源）；受影响设计决策见 `.sdd/features/006-ux-debt-polish/design-decisions.md`。本特性验收使用 `LOCAL-DEBT-*`（spec-local，不占全局编号）。
+
 ## Clarifications
 
 ### Session 2026-12-03
