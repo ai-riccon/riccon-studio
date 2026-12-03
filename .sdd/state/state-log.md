@@ -87,3 +87,8 @@
 - O1 裁决 a：澄清「>560px 显示；≤560px（含边界）隐藏」，不改代码不重跑；记录 `.sdd/features/006-ux-debt-polish/o1-resolution.md`；spec/plan/data-model/contracts/tasks 措辞已更新（产品/测试 0 改动：a93b8db..HEAD apps/packages/scripts/package*.json = 0）。
 - 状态：phase=gate3；baseline 更新为 L3+L4+L5（986/987，head a93b8db）；head=eed719b；lessons L050–L053。
 - 下一步：四机检（state-lint/doc-lint/repo-audit/skill-audit）→ 门③材料提交与用户评审。
+
+## 2026-12-03 17:56 gate3-materials — 门③材料就绪（四机检 PASS）
+- HEAD f6f4212（产品/测试 eed719b）：state-lint **0/0**、doc-lint **0/0**（6 特性/41 FR/20 SC/21 NFR）、repo-audit **0F/2W**（私有仓库 PII/邮箱已知）、skill-audit **0F/0W/11P**；输出 `converge-evidence/gate3-*.txt` + 索引 `gate3-machine-checks.md`。
+- 材料：converge-report（Converged）、l3-evidence（986/987、447/898ms、53/53）、acceptance-matrix/ux-review（6/6、5/5、9/9、关闭 5/5）、process-audit、analyze-report、O1 处置、lessons L050–L053、截图预算 13 张/770,241B/≤1280。
+- 下一步：用户门③评审；批准后 requirements 交付回写、risk_watch 收敛、merge/push（用户授权）与最终状态四机检。

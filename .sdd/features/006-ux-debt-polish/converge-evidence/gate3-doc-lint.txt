@@ -1,0 +1,8 @@
+DOC-LINT PASS — 6 个已交付特性 / 41 FR / 20 SC / 21 NFR 引用 ｜ 0 fail, 0 warn  (@D:\Development\riccon-studio)
+- 001-desktop-shell: FR 6（未交付 0，缺失 0，本地占用 0）｜ SC 4（未交付 0，缺失 0，本地占用 0）｜ NFR 5（规划 0，缺失 0，进行中 1）
+- 002-workspace-chat-core: FR 16（未交付 0，缺失 0，本地占用 0）｜ SC 10（未交付 0，缺失 0，本地占用 0）｜ NFR 6（规划 0，缺失 0，进行中 1）
+- 003-model-and-usage: FR 3（未交付 0，缺失 0，本地占用 0）｜ SC 1（未交付 0，缺失 0，本地占用 0）｜ NFR 4（规划 0，缺失 0，进行中 1）
+- 004-workspace-file-panel: FR 3（未交付 0，缺失 0，本地占用 0）｜ SC 1（未交付 0，缺失 0，本地占用 0）｜ NFR 4（规划 0，缺失 0，进行中 0）
+- 005-neutral-minimal-ui: FR 8（未交付 0，缺失 0，本地占用 0）｜ SC 4（未交付 0，缺失 0，本地占用 0）｜ NFR 2（规划 0，缺失 0，进行中 0）
+- 006-ux-debt-polish: FR 5（未交付 0，缺失 0，本地占用 0）｜ SC 0（未交付 0，缺失 0，本地占用 0）｜ NFR 0（规划 0，缺失 0，进行中 0）
+- 所有检查通过

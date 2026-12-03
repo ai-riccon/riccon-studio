@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T17:50:00+08:00",
+  "updated_at": "2026-12-03T17:56:00+08:00",
   "active": {
     "kind": "feature",
     "id": "006-ux-debt-polish",
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
     "phase": "gate3",
-    "gate": "converge R1 Converged（0 追加）；L3 986/987（1 既有 skip）、L4 PASS（447/898ms）、L5 53/53；process-audit PASS（0F/0W/11P；repo 2 已知 WARN）；O1 裁决 a（>560px）",
-    "next": "门③四机检（state-lint/doc-lint/repo-audit/skill-audit）与材料核对 → 提交门③评审；通过后合并/push/回写"
+    "gate": "门③材料就绪（HEAD f6f4212）：Converged；L3 986/987、L4 PASS、L5 53/53；四机检 state 0/0、doc 0/0、repo 0F/2W、skill 0F/0W/11P；O1 已处置",
+    "next": "提交门③评审（材料索引 converge-evidence/gate3-machine-checks.md）；等待用户批准后合并/push 与最终回写"
   },
   "head": "eed719b",
   "speckit_version": "1.4.7",
