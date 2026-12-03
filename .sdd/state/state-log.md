@@ -102,3 +102,9 @@
 - E2E：builder neutral-ui 10/10（US6 连续 2 次）；断言已改为 hint↔card ≤2px + cardWidth ≤ wrap+1（home/chat）。
 - 证据：iteration 7 图 + manifest 重写；`git status` 仅 B14 遗留未跟踪 003/004 截图（未提交）。
 - 下一步：auditor 861b1d5f re-converge R2（复核 F1；Converged 后终局 L3/L4/L5）。
+
+## 2026-12-03 13:55 converge-r2-complete — 迭代 R2 Converged 与门③收口
+- 审计提交 `a14f671`（纯 `.sdd`）：Converged 0 追加；L3 977/978（1 既有 skip）、L4 PASS（393/816ms）、L5 51/51（13 spec，4.8m）；process-audit PASS（skill-audit 0F/0W/47P/2WAIVED；state-lint 3 历史 WARN；doc-lint 0/0；repo-audit 2 WARN 私有 PII）。
+- 工作树：L5 重写的 34 个 tracked 验收文件已按 HEAD 恢复；24 张 003/004 untracked 截图按用户授权删除；当前 `git status` 干净。
+- 状态：baseline → L3+L4+L5 977/978（head 7ad720e）；risk_watch 20→16；head=a14f671；phase=gate3-prep；lessons L041–L044。
+- 下一步：门③四机检与材料整理 → 等待用户门③批准。
