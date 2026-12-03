@@ -185,3 +185,55 @@ apps/desktop/e2e/
 | 启动不恢复上次会话 | 用户 Q11-B 明确要求回主页；改动 002 既有断言 | 保留旧行为违背需求；自动建空会话制造垃圾会话 |
 | 设置模态替代 Drawer | FR-038 明确布局；Provider 行式只出现一次认证方式 | 保留 Drawer 仅换皮无法满足；自定义模态焦点管理成本更高 |
 | 主题变量保留旧名改值 | 降低 styles.css 全量重写回归风险 | 全量重命名 churn 大、易漏改；仅 AntD token 会双源分叉 |
+
+## 迭代计划（2026-12-03）— UX backlog（M1/L1/L2/L3/L5）
+
+**Branch**: `iterate/005-ux-backlog` ｜ **Spec**: Story 6 + LOCAL-UI-001..006 + Clarifications Session 2026-12-03 ｜ **事实源**: `.sdd/requirements.md` FR-036/037/038/039 修订与 `design-decisions.md` §五（I1–I7）
+
+### 迭代技术上下文
+
+- **无新增依赖 / 无 IPC、共享类型、持久化、主进程变更**；仅 renderer 组件结构、CSS、i18n 文案与测试断言。
+- 版本 footer 复用既有 `app:getInfo`（与 AboutSection 同源）；失败隐藏 footer，不新增通道。
+- 图标复用 `@ant-design/icons`（既有依赖）。
+- 测试档位：`.sdd/testing-standards.md` v1.7.0；批次 L0+L1 全量+L2 定向；converge L3 全量一次+L4（如命中）+L5 全套一次。
+
+### 变更落点
+
+| 项 | 落点 | 变更要点 | 测试/证据 |
+|---|---|---|---|
+| M1 | `home/HomeView.tsx`、`styles.css` | 建议卡由纵向 flex 改为 CSS grid：icon 30×30 跨两行居左，title/description 右列；padding 14×15、gap 11；DOM 顺序不变（可访问性/点击行为不变） | `home-view.test`；`neutral-ui` 截图 + computed style（误差 ≤1px） |
+| L1 | `app-shell/WorkbenchTopbar.tsx`、`styles.css` | 状态胶囊从 `ric-topbar__actions` 移入 `ric-topbar__left`（面包屑后）；右侧 actions 仅保留面板开关/侧栏展开 | `app-shell.test` DOM 顺序；`neutral-ui`/`us1-shell-engine` 定向 |
+| L2 | `sessions/Composer.tsx`、`styles.css`；`home/HomeView.tsx`；`i18n/zh-CN.ts` | 提示从工具栏移至输入卡下方（composer-wrap 内、卡外，居中）；主页 chip 固定只读文案「Riccon Agent · 默认」；无模型时文案不变、发送禁用与引导沿用 FR-039(f) | `composer.test`/`home-view.test`；`neutral-ui` 定向 |
+| L3 | `settings/SettingsModal.tsx`、`styles.css`、`i18n/zh-CN.ts`、`models/ModelsSection.tsx` | 六项导航加线性图标；nav 底部 `Riccon Studio v<appVersion>`（app:getInfo）；模型页标题「模型」，`ModelList` 列表标题改「可用模型」避免重复；不新增「查看模型」入口 | settings 组件测试；`us8-models-usage`/`neutral-ui` 定向 |
+| L5 | `app-shell/AppShell.tsx`、`i18n/zh-CN.ts` | 覆盖层标题、常驻列标题与对应 aria-label 统一「工作区文件」；顶栏开关动作文案保留「切换文件树」；`FileTree` 内部 aria-label「工作区文件树」不变 | `app-shell.test`；`file-panel`/`neutral-ui` 定向 |
+| L4/L6 | —（不修） | 会话行不加时间/状态；1024 非预览聊天 440 不调整；仅保留防回归断言 | LOCAL-UI-006 |
+
+### Constitution Check（迭代复评）
+
+| 原则 | 结论 | 说明 |
+|---|---|---|
+| I 证据驱动 | PASS | LOCAL-UI-001..006 由单测+E2E+截图+原始输出支撑 |
+| II 单一事实源 | PASS | spec 引用 .sdd FR 修订；`contracts/ui-contract.md` §6 同步 |
+| III 评审与隔离 | PASS | 门①已过；实现/审计角色隔离不变 |
+| IV 分层与闭包 | PASS | testing-standards v1.7.0 映射；批次不跑 L3/全套 |
+| V 真实环境验收 | PASS | 真实 Electron + 引擎；受影响 spec 定向 + converge 全套一次 |
+| VI 反脆弱 | PASS | 测试选择器更新均声明非削弱；不以固定计数替代行为断言 |
+| VII UX/性能 | PASS | 视觉对照原型；无性能目标变化 |
+| VIII 简单性 | PASS | 纯 UI/CSS/文案；无新依赖/实体/IPC |
+| IX 上游绑定 | PASS | 聊天/权限/文件协议不变 |
+
+**结论**: 10/10 PASS；无例外。
+
+### 测试与 E2E 预算
+
+- 批次：L0（typecheck/lint）+ L1 全量 + L2 定向（映射：`renderer/home/**`、`renderer/app-shell/**`、`renderer/settings/**`、`renderer/sessions/**`、`renderer/files/**`）。
+- 批次 E2E（按影响面选择）：`neutral-ui`、`us7-ui-ux`、`us8-models-usage`、`file-panel`、`us1-shell-engine`、`us3-update-privacy`、`us4-permissions`；命中全局壳/设置入口 → 同批跑受影响旧特性定向，不跑全套。
+- converge：L3 全量一次 + L4（无构建/依赖变更则按需）+ L5 全套一次；不预置“两轮全套”。
+- 截图：主页/会话/设置 1280×800、四栏 1920×1080（既有例外记录）、预览 1280/960；迭代截图入 `.sdd/features/005-neutral-minimal-ui/acceptance/iteration/`。
+
+### 风险
+
+1. L5 标题/aria-label 变更会影响 `app-shell`/`file-panel`/`neutral-ui` 断言 → 同批更新并在批次报告声明非削弱。
+2. L3 版本 footer 依赖 `app:getInfo` 失败态 → 隐藏 footer，不阻断设置；测试注入 mock。
+3. Composer 提示位置改变会影响主页/会话高度与截图 → 重拍对应截图，检查无溢出。
+4. 建议卡 grid 可能改变卡片高度 → 1280/1024 截图核对与原型一致。

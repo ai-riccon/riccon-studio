@@ -130,3 +130,8 @@
 - 依据：`SettingsModal.tsx:158`→`ModelsSection` 已同页展示 Provider+模型列表；原型 `app.js:75/310`、`base.css`。
 - 下一步：Skill `/speckit-plan`（迭代）→ G2 checklist。
 
+## 2026-12-03 12:40 plan-done — 迭代计划与设计产物完成
+- Skill `/speckit-plan`（setup-plan 保留既有 plan）：plan 迭代段（落点/宪法复评/测试预算/风险）+ research R14 + data-model §7 + ui-contract §6 + quickstart §6。
+- Constitution Check 迭代复评 10/10 PASS；无新依赖/IPC/实体；E2E 定向集合与 converge 全套预算明确。
+- 下一步：Skill `/speckit-checklist`（G2）→ 门②。
+

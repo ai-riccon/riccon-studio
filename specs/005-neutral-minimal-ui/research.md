@@ -86,3 +86,45 @@
 - **Decision**: UX 评审以 A-home/A-chat/A-files/A-settings 截图为基准；允许 AntD 组件差异（如 Select/Tag 内部样式）逐项记录「偏差 + 理由」，MEDIUM ≤5；WCAG AA 用现有对比度探针扩展中性 tokens；无 Qoder 素材/外部字体。
 - **Rationale**: 用户要求逐项偏差交书面确认；截图与探针是唯一证据。
 - **Alternatives**: 像素级复刻（AntD 限制不可控，成本高）。
+
+## R14 · UX backlog 迭代（2026-12-03）
+
+- **Decision**: M1/L1/L2/L3/L5 均以 renderer 层最小变更实现，不引入新依赖/状态。
+- **Rationale**: 原型真源（`plan-a/shared/base.css`、`shared/app.js`）已给出计算样式与 DOM 顺序；现有 DOM/testid 可复用。
+- **Alternatives**: 重写组件/新增配置项 → 拒绝（超出 YAGNI 与本次范围）。
+
+### R14.1 建议卡布局（M1）
+
+- **Decision**: `.ric-home__suggestion` 改 CSS grid 两列（icon 列 + 文本列），icon 30×30 且跨两行；padding 14×15、gap 11；不拆 DOM。
+- **Rationale**: 现有 icon/title/description 三个子元素可用 grid-area 定位；保留 button 语义与点击行为，改动仅在 CSS。
+- **Alternatives**: 包一层文本 div（DOM 变更、测试/可访问性扰动）→ 不采用。
+
+### R14.2 顶栏胶囊位置（L1）
+
+- **Decision**: pill 移入 `ric-topbar__left` 面包屑之后；`ric-topbar__actions` 只保留面板开关/展开按钮。
+- **Rationale**: 原型 `app.js:75` 顺序；DOM 顺序即视觉顺序，CSS 最小。
+- **Alternatives**: 绝对定位/`order` 调换 → 可访问性阅读顺序与视觉不一致。
+
+### R14.3 Composer 提示与 chip（L2）
+
+- **Decision**: 提示移到 `.ric-composer-wrap` 内、卡片之后并居中；主页 chip 固定文案「Riccon Agent · 默认」只读；无模型时文案不变。
+- **Rationale**: 原型 `.composer__hint`（margin 7px auto 0）；FR-039(e)(f) 只约束只读与禁用引导。
+- **Alternatives**: 仅在主页加 prop → 与原型/聊天态分叉，增加测试面。
+
+### R14.4 设置导航与版本（L3）
+
+- **Decision**: `NAV_ITEMS` 增 icon 字段（AntD 线性图标）；nav 底部渲染 `Riccon Studio v<appVersion>`（`app:getInfo`，失败隐藏）；模型页标题「模型」，ModelList 标题「可用模型」。
+- **Rationale**: 原型 `app.js:419–452`；AboutSection 已有版本来源；避免同页重复标题。
+- **Alternatives**: 新增设置 IPC/版本注入 → 违反“无新 IPC”。
+
+### R14.5 文件面板标题（L5）
+
+- **Decision**: 覆盖层与常驻列标题/aria-label 统一「工作区文件」；`zhCN.layout.fileTree` 值改为「工作区文件」并由 AppShell 引用；开关动作保留「切换文件树」；FileTree 内部 aria-label「工作区文件树」不变。
+- **Rationale**: 原型 `app.js:310`；FR-037(h)；减少硬编码重复。
+- **Alternatives**: 保留「文件树」→ 与原型/事实源冲突。
+
+### R14.6 测试闭包与 E2E（迭代）
+
+- **Decision**: 批次 L1 全量 + L2 定向；E2E 定向集合按影响面选 `neutral-ui`/`us7`/`us8`/`file-panel`/`us1-shell-engine`/`us3`/`us4`；converge 全套一次。
+- **Rationale**: testing-standards §2 全局壳/设置入口变更规则；R-TST-01 E2E 预算。
+- **Alternatives**: 提前全套 → 违反预算。
