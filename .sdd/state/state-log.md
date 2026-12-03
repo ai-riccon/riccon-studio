@@ -119,3 +119,8 @@
 - 用户批准（2026-12-03T14:03:53+08:00）；授权 push origin master（private）。
 - requirements 变更记录回写门③行；current.gate3 已写；phase=delivery（合并/推送进行中）。
 - 下一步：`git merge --no-ff` → 删除分支 → 归档批次 → push → 更新 delivery/pushed_at → delivered 机检。
+
+## 2026-12-03 14:06 delivered — 005 UX backlog 迭代交付
+- 门③ 14:03:53 ≤ merge `8d622af` 14:04:26（--no-ff）；分支待删除；批次 B13–B15 移入 `.sdd/state/archive/005-neutral-minimal-ui/`；sessions 清空。
+- 决策归档：`decision-archive: 005 迭代 6 条（Q1–Q7 范围/门①/门②/B14 未授权/截图清理）`；current 仅保留 standing（12 条）。
+- 下一步：push origin master（用户授权）→ 更新 pushed_at/head → delivered 四机检与收尾。

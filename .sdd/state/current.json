@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T14:05:00+08:00",
+  "updated_at": "2026-12-03T14:06:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "iterate/005-ux-backlog",
-    "phase": "delivery",
-    "gate": "门③通过（2026-12-03T14:03:53+08:00，user）；合并/推送进行中",
-    "next": "lead：合并 master（--no-ff）、删除分支、归档批次、更新 delivery/pushed_at、delivered 机检"
+    "phase": "delivered",
+    "gate": "门③通过（2026-12-03T14:03:53+08:00，user）；合并 8d622af（14:04:26）；推送进行中",
+    "next": "无活跃特性；005 UX backlog 迭代已交付；后续 backlog/新需求按入口 A 新会话处理（R-SES-02）"
   },
-  "head": "a14f671e275f05e7e93450b6be1b9c81a054147d",
+  "head": "8d622afdf1181f7f9379e302d2dc0f6768991edb",
   "speckit_version": "1.4.7",
   "baseline": {
     "tier": "L3+L4+L5（迭代 R2 终局）",
@@ -25,8 +25,8 @@
     "approved_by": "user"
   },
   "delivery": {
-    "merged_at": "2026-12-03T09:39:55+08:00",
-    "merge_commit": "d7fca5b"
+    "merged_at": "2026-12-03T14:04:26+08:00",
+    "merge_commit": "8d622af"
   },
   "remote": {
     "name": "origin",
@@ -35,28 +35,7 @@
     "pushed_at": "2026-12-03T11:14:26+08:00",
     "push_authorized_by": "user"
   },
-  "sessions": [
-    {
-      "role": "builder",
-      "sessionId": "cbee29af-872b-5297-aace-e903b9c84e38",
-      "ref": null,
-      "feature": "005-neutral-minimal-ui",
-      "phase": "implement",
-      "batches": 3,
-      "status": "idle",
-      "last_batch": "B15"
-    },
-    {
-      "role": "auditor",
-      "sessionId": "861b1d5f-8447-5a12-a52a-8f9347e3a680",
-      "ref": null,
-      "feature": "005-neutral-minimal-ui",
-      "phase": "converge",
-      "batches": 2,
-      "status": "idle",
-      "last_batch": "R2"
-    }
-  ],
+  "sessions": [],
   "decisions": [
     {
       "date": "2026-12-02",
@@ -126,39 +105,9 @@
     },
     {
       "date": "2026-12-03",
-      "gate": "门①前",
-      "type": "routing",
-      "text": "用户裁决：005 交付后下一步启动 UX backlog 专项（M1 + L1–L6）；范围取舍与交付载体（迭代 005 vs 新特性 006）经 grilling 后提交门①"
-    },
-    {
-      "date": "2026-12-03",
-      "gate": "门①前",
-      "type": "user",
-      "text": "005 UX backlog 迭代范围（grilling Q1–Q7 全部按推荐）：载体=迭代 005；范围=M1+L1+L2+L3+L5，L4/L6 不修；L2 提示移至卡下+chip「Riccon Agent · 默认」只读；L3 图标+版本 footer+标题「模型」（查看模型仅在不重复时）；L5 标题统一「工作区文件」并同步契约；不新增全局 FR/SC（LOCAL-*）；003/004 backlog 不纳入"
-    },
-    {
-      "date": "2026-12-03",
-      "gate": "门①",
-      "type": "user",
-      "text": "门①通过（2026-12-03）：批准 005 UX backlog 迭代事实源修订与范围（commit da37056）；进入 specify→G1→plan→G2→门②"
-    },
-    {
-      "date": "2026-12-03",
-      "gate": "门②",
-      "type": "user",
-      "text": "门②通过（2026-12-03）：批准迭代 spec（Story 6/LOCAL-UI）、plan（10/10 PASS、测试预算）与 ux-backlog checklist 20/20；进入 tasks→G3→实现"
-    },
-    {
-      "date": "2026-12-03",
-      "gate": "B14",
-      "type": "machine",
-      "text": "B14 两次「操作未获得授权」（12:54/12:55，R-MCP-03）：疑似清理未跟踪截图被拒；批次仍完成，无产品影响；清理待用户批准"
-    },
-    {
-      "date": "2026-12-03",
-      "gate": "门③前",
-      "type": "user",
-      "text": "用户授权删除 L5 E2E 产生的 24 张 003/004 未跟踪截图（2026-12-03）；已删除，工作树干净；tracked 副作用已由 lead 按 HEAD 恢复"
+      "gate": "门③",
+      "type": "standing",
+      "text": "005 UX backlog 迭代交付完成（Converged R2，产品/测试 HEAD 1135a2d、审计提交 a14f671、merge 8d622af）；tasks 65/65；后续特性/专项需新开会话与新 builder/auditor（R-SES-02）；残余：私有 PII/邮箱 2 WARN、B4 豁免、sectionHint LOW、L4/L6 不修"
     }
   ],
   "risk_watch": [
