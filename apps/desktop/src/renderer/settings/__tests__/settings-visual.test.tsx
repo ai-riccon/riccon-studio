@@ -13,6 +13,7 @@ import ConnectionBanner from '../../sessions/ConnectionBanner'
 
 const STYLES_CSS = new URL('../../styles.css', import.meta.url)
 const SETTINGS_SOURCE = new URL('../SettingsModal.tsx', import.meta.url)
+const PROVIDER_SOURCE = new URL('../../models/ProviderRow.tsx', import.meta.url)
 
 describe('EmptyState', () => {
   it('renders title/description/action with tone variants', () => {
@@ -81,5 +82,25 @@ describe('SettingsModal skin (005 T031/T035)', () => {
     expect(css).toContain('var(--ric-radius-modal)')
     expect(css).toContain('.ric-empty-state')
     expect(css).toContain('.ric-connection-banner')
+  })
+
+  it('keeps Provider status Tag text AA across presets (005 T051)', async () => {
+    const css = await readFile(STYLES_CSS, 'utf8')
+    // gold「需认证」：warning 深色变体（实测 5.40:1；AntD 预设 #D48806 仅 2.76:1）
+    expect(css).toMatch(
+      /\.ant-tag\.ant-tag-gold\s*\{\s*color:\s*var\(--ric-warning-text\)/
+    )
+    // connected / 凭据激活绿：accent-ink（实测 5.70:1；AntD 预设 #389e0d 仅 3.37:1）
+    expect(css).toMatch(/\.ant-tag\.ant-tag-green\s*\{\s*color:\s*var\(--ric-accent-ink\)/)
+
+    const source = await readFile(PROVIDER_SOURCE, 'utf8')
+    // 四态语义保持：green/gold/blue/default；状态 Tag 保留图标 + 文案
+    expect(source).toContain("tagColor: 'green'")
+    expect(source).toContain("tagColor: 'gold'")
+    expect(source).toContain('tagColor: undefined')
+    expect(source).toContain("tagColor: 'blue'")
+    expect(source).toContain('data-testid="provider-status"')
+    expect(source).toContain('data-testid="credential-active"')
+    expect(source).toContain('icon={meta.icon}')
   })
 })

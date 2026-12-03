@@ -3498,6 +3498,12 @@ body {
   color: var(--ric-accent-ink);
 }
 
+/* 005 T051：Provider「需认证」gold Tag 文字 #D48806 on #FFFBE6 仅 2.76:1；
+   warning 深色变体为 5.40:1。blue 5.50 / red 5.07 / 默认 18.07 已满足 AA，无需覆盖。 */
+.ant-tag.ant-tag-gold {
+  color: var(--ric-warning-text);
+}
+
 .ric-settings-modal
   .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
   color: var(--ric-accent-ink);

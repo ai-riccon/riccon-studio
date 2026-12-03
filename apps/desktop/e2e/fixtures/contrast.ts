@@ -24,10 +24,11 @@ export interface TextContrastSweepOptions {
   excludeSelectors?: string[]
   normalTextThreshold?: number
   largeTextThreshold?: number
+  /** 005 T051：Provider 行等只读信息即使 aria-disabled 也应纳入（默认排除禁用控件）。 */
+  includeDisabledControls?: boolean
 }
 
-const DEFAULT_EXCLUDED_SELECTORS = [
-  '[aria-hidden="true"]',
+const DISABLED_SELECTORS = [
   '[disabled]',
   '[aria-disabled="true"]',
   '.ant-btn-disabled',
@@ -36,13 +37,20 @@ const DEFAULT_EXCLUDED_SELECTORS = [
   '.ant-checkbox-disabled',
   '.ant-radio-disabled',
   '.ant-switch-disabled',
-  '.ant-typography-disabled',
-  '.ric-visually-hidden'
+  '.ant-typography-disabled'
 ]
 
+const DEFAULT_EXCLUDED_SELECTORS = ['[aria-hidden="true"]', '.ric-visually-hidden', ...DISABLED_SELECTORS]
+
 /** 序列化到 page.evaluate 的排除选择器（闭包变量不会随函数传递）。 */
-function resolveExcludedSelectors(extra: string[] | undefined): string[] {
-  return [...DEFAULT_EXCLUDED_SELECTORS, ...(extra ?? [])]
+function resolveExcludedSelectors(
+  extra: string[] | undefined,
+  includeDisabledControls: boolean
+): string[] {
+  const base = includeDisabledControls
+    ? DEFAULT_EXCLUDED_SELECTORS.filter((selector) => !DISABLED_SELECTORS.includes(selector))
+    : DEFAULT_EXCLUDED_SELECTORS
+  return [...base, ...(extra ?? [])]
 }
 
 export interface EvaluatedSweepOptions {
@@ -63,7 +71,10 @@ export async function collectTextContrastViolations(
 ): Promise<TextContrastViolation[]> {
   const evaluated: EvaluatedSweepOptions = {
     rootSelector: options.rootSelector,
-    excludedSelectors: resolveExcludedSelectors(options.excludeSelectors),
+    excludedSelectors: resolveExcludedSelectors(
+      options.excludeSelectors,
+      options.includeDisabledControls === true
+    ),
     normalTextThreshold: options.normalTextThreshold ?? 4.5,
     largeTextThreshold: options.largeTextThreshold ?? 3
   }

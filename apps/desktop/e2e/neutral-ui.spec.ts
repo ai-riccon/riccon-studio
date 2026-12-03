@@ -127,12 +127,21 @@ async function waitForUiSettle(window: Page): Promise<void> {
     .poll(
       async () => {
         const running = await window.evaluate(() => {
-          const view = globalThis as unknown as {
-            document: { getAnimations(): Array<{ playState: string }> }
+          interface AnimationLike {
+            playState: string
+            effect: { getComputedTiming(): { endTime: number } } | null
           }
+          const view = globalThis as unknown as {
+            document: { getAnimations(): AnimationLike[] }
+          }
+          // 仅等待有限时长的过渡/动画；无限循环的 spinner/脉冲不影响文字颜色
           return view.document
             .getAnimations()
-            .filter((animation) => animation.playState === 'running').length
+            .filter((animation) => animation.playState === 'running')
+            .filter((animation) => {
+              const timing = animation.effect?.getComputedTiming()
+              return timing !== undefined && Number.isFinite(timing.endTime)
+            }).length
         })
         quietSamples = running === 0 ? quietSamples + 1 : 0
         return quietSamples
@@ -1160,7 +1169,47 @@ test('T048：全量可见文本 AA 扫描（主页/会话/上下文/设置/文�
     await expect(
       window.getByTestId('settings-nav').getByRole('button', { name: '引擎' })
     ).toBeVisible()
-    await assertNoTextContrastViolations(window, 'settings')
+    await assertNoTextContrastViolations(window, 'settings-engine')
+
+    // 3b) 模型页：Provider 状态 Tag（gold 需认证/blue 免认证/默认）与行内文本
+    await window
+      .getByTestId('settings-nav')
+      .getByRole('button', { name: '模型' })
+      .click()
+    await expect(window.getByTestId('models-section')).toBeVisible({ timeout: 20_000 })
+    await expect(window.getByTestId('provider-row').first()).toBeVisible({ timeout: 30_000 })
+    // 状态 Tag 保留「图标 + 文案」语义（不仅颜色）
+    const needsAuthTag = window
+      .locator('[data-testid="provider-status"][data-status="needs-auth"]')
+      .first()
+    await expect(needsAuthTag).toBeVisible({ timeout: 20_000 })
+    await expect(needsAuthTag).toContainText('需认证')
+    await expect(needsAuthTag.locator('.anticon')).toHaveCount(1)
+    // 全部 Provider 行内可读文本（含所有 .ant-tag；只读行含 aria-disabled 也纳入）
+    const providerViolations = await collectTextContrastViolations(window, {
+      rootSelector: '[data-testid="provider-list"]',
+      includeDisabledControls: true
+    })
+    expect(
+      providerViolations,
+      `provider rows（含全部 .ant-tag）AA 违规：\n${formatContrastViolations(providerViolations)}`
+    ).toEqual([])
+    const providerTags = await window.evaluate(() => {
+      interface ElementLike {
+        className: string
+        textContent: string | null
+      }
+      const view = globalThis as unknown as {
+        document: { querySelectorAll(selector: string): ArrayLike<ElementLike> }
+      }
+      return Array.from(
+        view.document.querySelectorAll('[data-testid="provider-row"] .ant-tag')
+      ).map((tag) => ({ className: tag.className, text: tag.textContent ?? '' }))
+    })
+    expect(providerTags.length).toBeGreaterThan(0)
+    expect(providerTags.some((tag) => tag.className.includes('ant-tag-gold'))).toBe(true)
+    await assertNoTextContrastViolations(window, 'settings-models')
+
     await window.keyboard.press('Escape')
     await expect(modal).toBeHidden({ timeout: 10_000 })
 
