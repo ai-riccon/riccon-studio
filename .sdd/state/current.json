@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T11:22:00+08:00",
+  "updated_at": "2026-12-03T11:32:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "master",
-    "phase": "entry-A（005 UX backlog 专项 scoping）",
-    "gate": "门①待提交（范围澄清与事实源更新后）",
-    "next": "spec-lead：grilling 范围确认（M1/L1–L6 取舍、迭代 005 vs 新特性 006、L5 契约冲突）→ 更新事实源 → 提交门①"
+    "phase": "门①待审（005 UX backlog 迭代）",
+    "gate": "门①待审：事实源 FR-036/037/038/039 子项修订 + design-decisions 迭代段（grilling Q1–Q7 全部按推荐）",
+    "next": "等待用户门①批准 → Skill /speckit-specify 迭代 005 spec（输入 .sdd FR-036~041 修订与 LOCAL-* 验收）"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
@@ -108,6 +108,12 @@
       "gate": "门①前",
       "type": "routing",
       "text": "用户裁决：005 交付后下一步启动 UX backlog 专项（M1 + L1–L6）；范围取舍与交付载体（迭代 005 vs 新特性 006）经 grilling 后提交门①"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "门①前",
+      "type": "user",
+      "text": "005 UX backlog 迭代范围（grilling Q1–Q7 全部按推荐）：载体=迭代 005；范围=M1+L1+L2+L3+L5，L4/L6 不修；L2 提示移至卡下+chip「Riccon Agent · 默认」只读；L3 图标+版本 footer+标题「模型」（查看模型仅在不重复时）；L5 标题统一「工作区文件」并同步契约；不新增全局 FR/SC（LOCAL-*）；003/004 backlog 不纳入"
     }
   ],
   "risk_watch": [
@@ -125,7 +131,10 @@
     ".qoder/repowiki 主机临时目录未入库；state-log-archive 982 行待季度摘要",
     "005 B5/B6 skill-runs 历史未转义 |：v2.1.10 容错 + 后续模板/state-lint 禁止",
     "005 B9 skill-audit 批次误配：v2.1.10 已修（只匹配 implement/bug-fix + 显式 scope）；历史披露",
-    "005 R5 process-audit 计数：v2.1.10 已追加更正（v2.1.9 最终 raw FAIL1/WARN3/PASS31；v2.1.10 PASS/WARN0/WAIVED2/PASS33）"
+    "005 R5 process-audit 计数：v2.1.10 已追加更正（v2.1.9 最终 raw FAIL1/WARN3/PASS31；v2.1.10 PASS/WARN0/WAIVED2/PASS33）",
+    "005 迭代：L5 标题改「工作区文件」需同步 spec FR-037(f)/ui-contract/测试断言（converge 必查）",
+    "005 迭代：L2 chip 文案「Riccon Agent · 默认」保持只读（FR-039(e)）",
+    "005 迭代：L4/L6 用户裁决不修（002 列表语义与断点外手动状态；不再重开）"
   ],
   "evidence": {
     "screenshot_width_exceptions": [

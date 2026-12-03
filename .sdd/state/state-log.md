@@ -108,3 +108,9 @@
 - grilling 第 1 轮 7 问（交付载体/范围/L2/L3/L5/编号/003-004 backlog），等待用户答复。
 - 下一步：答复 → 更新事实源 → 门①。
 
+## 2026-12-03 11:32 gate1-draft — 005 UX backlog 迭代事实源更新，提交门①
+- 裁决：grilling Q1–Q7 用户全部按推荐（迭代 005；M1+L1+L2+L3+L5；L4/L6 不修；LOCAL-*；003/004 不纳入）。
+- 事实源：`.sdd/requirements.md` 修订 FR-036（胶囊紧跟面包屑）/FR-037（右栏标题「工作区文件」）/FR-038（导航图标+版本 footer+「模型」标题）/FR-039（建议卡横向布局、提示卡下、chip 文案）；变更记录新增 2026-12-03 行（门①待审）。
+- 证据：`.sdd/features/005-neutral-minimal-ui/design-decisions.md` 追加「五、迭代 2026-12-03」。
+- 下一步：等待用户门①批准 → `/speckit-specify` 迭代 spec。
+
