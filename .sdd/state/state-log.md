@@ -159,3 +159,9 @@
 - 产品代码未变（交付后仅文档/状态提交）；B13 纯 renderer，L2 选择集预期为空；E2E 断言同步属 T062（B14），B13 不跑 E2E 以免旧断言噪声。
 - 下一步：MCP 新建 spec-builder 会话并派发 B13（幂等号 005-ux-backlog-B13-20261203）。
 
+## 2026-12-03 13:26 batch-dispatch — B13 派发（spec-builder，MCP Cbee29af）
+- 会话：`cbee29af-872b-5297-aace-e903b9c84e38`（title `spec-builder: 005-neutral-minimal-ui/ux-backlog #B13`，callbackMode=supervise）；台账已登记，status=running。
+- 简报：T056–T060（M1/L1/L2/L3 视觉实现）；写边界、非削弱声明、Skill 重调（dispatch_path=MCP）、L0+L1 全量、L2 空、E2E 延至 B14（T062）。
+- 核验：会话自报分支 `iterate/005-ux-backlog`、HEAD `eb8a7bf`、工作区干净；正在读必读文件。
+- 下一步：等待回调 → R-VER-01 独立核验 → B14。
+
