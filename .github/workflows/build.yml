@@ -4,11 +4,11 @@ name: build
 # 此前本 workflow 仅 workflow_dispatch，push/PR 时任何检查都不跑，产品正确性只靠智能体自报。
 #
 # verify job 覆盖引擎无关档位：L0（typecheck + lint）、L1（test:unit）、L4 构建，
-# 外加闭包机械闸（scripts/sdd/check-test-closure.mjs，PR 场景，当前非阻断见下方说明）。
+# 外加闭包机械闸（.sdd/tools/check-test-closure.mjs，PR 场景，当前非阻断见下方说明）。
 # 四条命令均已在本地实测通过（typecheck/lint/build exit 0；unit 960 passed）；
 # 闭包闸已用真实 vitest JSON reporter 本地预演（app-shell 变更面 required 19 / 单测全覆盖 / 缺 6 个 E2E spec）。
 #
-# 机检与度量脚本已入库 scripts/sdd/（v3 P2-5）：干净 clone 即可运行，无需访问用户 home。
+# 机检与度量脚本已入库 .sdd/tools/（团队产出物统一归 .sdd）：干净 clone 即可运行，无需访问用户 home。
 #
 # 尚未纳入：test:integration 与 test:e2e。二者依赖真实 opencode 引擎，而引擎二进制不入库
 # （.gitignore 排除 resources/engine/**），scripts/fetch-engine.mjs 在所有下载路径都强制
@@ -43,7 +43,7 @@ jobs:
           npm run test:unit -w @riccon/desktop -- --reporter=default --reporter=json --outputFile=../../test-results/unit-desktop.json
           npm run test:unit -w @riccon/shared -- --reporter=default --reporter=json --outputFile=../../test-results/unit-shared.json
       - run: npm run build
-      # 闭包机械闸：必跑集（scripts/sdd/test-closure-map.json，源为 .sdd/testing-standards.md §3）
+      # 闭包机械闸：必跑集（.sdd/test-closure-map.json，源为 .sdd/testing-standards.md §3 + .sdd/project-profile.json）
       # 对比 reporter 中真实执行的文件集。
       # **当前非阻断**：CI 尚未纳入 integration/e2e（引擎 pins 前置未补），故必跑集中的
       # E2E spec 与集成测试必然缺失——这是已知环境限制，不是 PR 缺陷。缺失项会在日志列出，
@@ -54,7 +54,7 @@ jobs:
         if: github.event_name == 'pull_request'
         continue-on-error: true
         run: >
-          node scripts/sdd/check-test-closure.mjs
+          node .sdd/tools/check-test-closure.mjs
           --base origin/${{ github.base_ref }}
           --reporter test-results/unit-desktop.json,test-results/unit-shared.json
 

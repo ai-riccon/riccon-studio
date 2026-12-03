@@ -3,7 +3,7 @@
 > 用途：项目编排状态的双文件规范。**当前态唯一、日志只追加、视图按特性回收**；续跑只读 current.json。
 > 维护人：spec-lead（R-STA-04），不得委派。
 > **机检（v3）**：`state-lint.mjs` / `doc-lint.mjs` / `repo-audit.mjs` 由 **auditor 在门③材料阶段跑一次**。
-> **工具目录解析**：优先项目内 `scripts/sdd/`（入库、可移植、CI 可调用）；项目未内置时用 `~/.qoder-cn/sdd-rules/rules/tools/`。两处副本用 `sync-tools.mjs --check` 机械核对漂移，禁止手工双写。
+> **工具目录解析**：优先项目内 `.sdd/tools/`（入库、可移植、CI 可调用）；项目未内置时用 `~/.qoder-cn/sdd-rules/rules/tools/`。两处副本用 `sync-tools.mjs --check` 机械核对漂移，禁止手工双写。
 > **删除**：「每次派发前跑 state-lint」、「最终 state-only 提交后以最终 HEAD 复跑四机检」、「state-lint 必须 0 WARN」、`skill-audit`（已退役至 `tools/attic/`）。
 > 产品闸是 **CI**（push/PR 跑 typecheck/lint/unit/build），不是本目录脚本。
 
@@ -64,7 +64,7 @@
   "decisions": [
     { "date": "2026-12-01", "gate": "门②", "type": "waiver|routing|tradeoff|standing|user", "text": "checklist CX-003 豁免：原因…" }
   ],
-  "risk_watch": [ "converge 必查：本特性含 Flyway V9 迁移" ]
+  "risk_watch": [ "converge 必查：本特性含数据迁移/schema 变更" ]
 }
 ```
 
@@ -129,7 +129,7 @@
 
 ## state-lint 机检（v3）
 
-运行：`node scripts/sdd/state-lint.mjs [--root <project>]`。**纯文件系统检查，不再调用 git。**
+运行：`node .sdd/tools/state-lint.mjs [--root <project>]`。**纯文件系统检查，不再调用 git。**
 
 **FAIL（阻断，仅 2 类）**：
 1. `current.json` 或 `state-log.md` 缺失（续跑机制真的坏掉）
@@ -154,17 +154,17 @@
 
 ## repo-audit（v3，唯一保留阻断的机检）
 
-运行：`node scripts/sdd/repo-audit.mjs --root <project>`。`current.json` 可选（缺失时仍跑 fsck/PII/邮箱）。
+运行：`node .sdd/tools/repo-audit.mjs --root <project>`。`current.json` 可选（缺失时仍跑 fsck/PII/邮箱）。
 
 - **FAIL**：`git fsck --full` 错误；PII/真实邮箱**未记录残余接受**。
 - **PII 判级不再依赖自报 visibility**：public → FAIL；private/unknown → 须 `remote.pii_residual` 完整记录才降 WARN，否则 FAIL。
-- 保留 v2.1.11 假阳性修复：`C:\Users\` 模式字面量不算 PII，只匹配真实用户段。输出自动掩码 home/邮箱。
+- 保留假阳性修复：Windows home 检测模式字面量不算 PII，只匹配真实用户段。输出自动掩码 home/邮箱。<!-- genericity-ok: 指通用检测模式 -->
 - **已删除**：门禁时序、merge 时间容差、delivered 证据集（与 state-lint 重复）。**截图预算降为 WARN**。移除 `--strict`。
 - agent 默认不 push；用户明确要求时记录 `push_authorized_by` 与 `pushed_at`。
 
 ## PII
 
-- 报告/证据引用 home 模式用 `<home>`/转义，不写原始 `C:\Users\` 前缀；真实路径须脱敏。
+- 报告/证据引用 home 模式用 `<home>`/转义，不写原始本机 home 前缀；真实路径须脱敏。<!-- genericity-ok: 指通用检测模式 -->
 - 范围：截图、真实邮箱、用户名、home 路径、提交元数据、远端可见性。
 - **v3：计数不再要求「从最终 HEAD raw 生成 + 标注阶段」的多轮更正工序**——机检只跑一次，输出即最终结论。
 
