@@ -1,33 +1,27 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T15:47:00+08:00",
+  "updated_at": "2026-12-03T16:08:00+08:00",
   "active": {
     "kind": "feature",
-    "id": "005-neutral-minimal-ui",
-    "feature_dir": "specs/005-neutral-minimal-ui",
-    "branch": "iterate/005-ux-backlog",
-    "phase": "delivered",
-    "gate": "门③通过（2026-12-03T14:03:53+08:00，user）；合并 8d622af（14:04:26）；已推送 origin/master 70ff8b9（14:06:38）；state-only 收尾 387b650 已推送（15:42:52，reflog 证据）",
-    "next": "无活跃特性；005 UX backlog 迭代已交付并推送；后续 backlog/新需求按入口 A 新会话（R-SES-02）"
+    "id": "006-ux-debt-polish",
+    "feature_dir": "specs/006-ux-debt-polish",
+    "branch": "006-ux-debt-polish",
+    "phase": "gate1",
+    "gate": "grilling 收敛（Q1–Q4 用户全部按推荐 16:03）；门①材料已提交（待用户批准）",
+    "next": "等待用户门①批准；通过后回写 requirements 门①状态，创建 specs/006-ux-debt-polish 并运行 /speckit-specify（LOCAL-DEBT-*）→ G1 clarify"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
   "baseline": {
-    "tier": "L3+L4+L5（迭代 R2 终局）",
+    "tier": "L1（006 开工基线待建立；005 迭代终局 L3+L4+L5）",
     "passed": 977,
     "total": 978,
     "at": "2026-12-03T13:28:27+08:00",
     "head": "7ad720e",
-    "note": "L3 typecheck+lint + unit 864+87 + integration 26+1s = 977/978（1 既有 skip，72s）；L4 build PASS + 探针 393/816ms；L5 全套 51/51（13 spec，4.8m）；产品/测试 HEAD 1135a2d，执行 HEAD 7ad720e（仅 .sdd 差异）"
+    "note": "005 迭代终局基线：L3 typecheck+lint + unit 864+87 + integration 26+1s = 977/978（1 既有 skip，72s）；L4 build PASS + 探针 393/816ms；L5 全套 51/51（13 spec，4.8m）。006 开工后按 R-LEAD-06 重建基线。"
   },
-  "gate3": {
-    "approved_at": "2026-12-03T14:03:53+08:00",
-    "approved_by": "user"
-  },
-  "delivery": {
-    "merged_at": "2026-12-03T14:04:26+08:00",
-    "merge_commit": "8d622af"
-  },
+  "gate3": null,
+  "delivery": null,
   "remote": {
     "name": "origin",
     "url": "https://github.com/ai-riccon/riccon-studio.git",
@@ -126,6 +120,18 @@
       "gate": "v2.1.13",
       "type": "standing",
       "text": "v2.1.13 state-only 收尾：head 可保留最后非 state 提交；.sdd/.codegraph 后代 state-lint 放行；remote.pushed_at 对齐 upstream；repo-audit 不告警非产品本地领先"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "门①",
+      "type": "routing",
+      "text": "006-ux-debt-polish 载体=新特性单流水线（Q1-A）；LOCAL-DEBT-* 验收；受影响全局 FR-014/015/016/017/037 状态不变，不新增全局 FR/SC"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "门①",
+      "type": "tradeoff",
+      "text": "006 范围 6 修（003#2/#4/#5/#7、004#2/#4）/6 关（003#1/#3/#6、004#1/#3/#5）；004#2 用原生 title；历史 003/004 证据不改写（理由见 .sdd/features/006-ux-debt-polish/design-decisions.md）"
     }
   ],
   "risk_watch": [

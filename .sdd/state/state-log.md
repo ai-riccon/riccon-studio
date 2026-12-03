@@ -80,3 +80,10 @@
 - 发现并修正 state-lint WARN：`remote.pushed_at` 落后 upstream。证据：`origin/master` reflog `387b650 update by push @2026-12-03 15:42:52`；`pushed_at` 14:06:38 → 15:42:52，gate 文本同步补记。
 - 复验：state-lint 0 FAIL / 0 WARN；`head=ecf200d`（最后非 state 提交）按 v2.1.13 保留，本次 `.sdd` state-only 提交不递归更新。
 - 下一步：等待用户选择后续方向（003/004 UX backlog 专项迭代｜P1 M2 增强 FR-021~029 新特性｜P2/P3 企业侧/知识库｜新需求/bug）；不自动启动（R-SES-02 常设裁决）。
+
+## 2026-12-03 16:08 gate1-submit — 006 UX 收债：grilling 收敛与门①材料
+- 用户选择方向：003/004 UX backlog 收债（AskUserQuestion 回答，2026-12-03）。
+- grilling R1 Q1–Q4 用户全部按推荐：Q1 新特性 `006-ux-debt-polish` 单流水线（LOCAL-DEBT-*，受影响全局 FR 状态不变）；Q2 6 修（003#2/#4/#5/#7、004#2/#4）/6 关（003#1/#3/#6、004#1/#3/#5）；Q3 004#2 原生 title；Q4 不改写历史 003/004 证据。
+- 事实源：`.sdd/requirements.md` 变更记录新增 006 行（待批）；设计决策 `.sdd/features/006-ux-debt-polish/design-decisions.md`；skill-runs `006-ux-debt-polish.md` 建档（grilling 入账）。
+- 状态：active=006（phase=gate1，branch=006-ux-debt-polish）；gate3/delivery 清空（005 留痕于 state-log）；baseline 暂留 005 终局数字并标注开工后重建（R-LEAD-06）。
+- 下一步：用户门①评审；通过后回写 requirements 门①状态并运行 `/speckit-specify`。
