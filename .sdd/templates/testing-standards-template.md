@@ -1,11 +1,12 @@
-# [项目名称] 分层测试标准（通用模板 v2.1.11）
+# [项目名称] 分层测试标准（通用模板 v3.0.0）
 
 > 用途：项目 `.sdd/testing-standards.md` 的起点。由 spec-lead 在项目启动时依此建立并经用户确认。
 > 硬性不变式（不可豁免）：批次 = L1 全量 + L2 闭包定向；终局 = L3 全量一次 + E2E。任何档位豁免须用户书面批准并记录。
-> **E2E 预算（v2.1.11，沿用 v2.1.8 语义）**：实现期只跑受影响 spec/旅程；**跨特性闭包只跑受影响旧特性的定向 spec 文件/用例，不跑全套**；全套 E2E 只在 converge 终局执行一次；连续两轮全套仅用于 flake 判定或用户书面批准，且须记录；**tasks 不得写“全量 E2E/两轮”**。
-> **截图宽度（v2.1.11）**：默认 ≤1280px；1920×1080 四栏证据仅当 spec SC 明确要求且用户书面批准，每特性最多 1 张，并记录 `current.json.evidence.screenshot_width_exceptions`；其余截图 ≤1280。总预算仍为 ≤100 张 / ≤20MB。
-> **全局壳闭包（v2.1.11）**：`app-shell/**`、主页、设置入口、顶栏、菜单、主题等全局壳变更 → **同一批**执行受影响旧特性定向 spec（至少 us1-shell-engine、us3-update-privacy、us4-permissions、us7、file-panel，按影响面选择），不跑全套；批次报告记录已跑旧 spec 清单。
-> **PII 模式（v2.1.11）**：报告/证据引用 home 模式用 `<home>`/转义写法，不写原始 `C:\Users\` 前缀；repo-audit 只把真实路径算 PII。
+> **E2E 预算**：实现期只跑受影响 spec/旅程；**跨特性闭包只跑受影响旧特性的定向 spec 文件/用例，不跑全套**；全套 E2E 只在 converge 终局执行一次；连续两轮全套仅用于 flake 判定或用户书面批准，且须记录；**tasks 不得写“全量 E2E/两轮”**。
+> **截图宽度**：默认 ≤1280px；1920×1080 四栏证据仅当 spec SC 明确要求且用户书面批准，每特性最多 1 张，并记录 `current.json.evidence.screenshot_width_exceptions`；其余截图 ≤1280。总预算 ≤100 张 / ≤20MB（**v3：预算为 WARN 咨询性，不阻断**）。
+> **全局壳闭包（v3 机械化）**：`app-shell/**`、主页、设置入口、顶栏、菜单、主题等全局壳变更 → **同一批**执行受影响旧特性定向 spec（至少 us1-shell-engine、us3-update-privacy、us4-permissions、us7、file-panel，按影响面选择），不跑全套。**必跑集由 `check-test-closure.mjs` 从本文件 §3 映射表机械生成，并比对真实 reporter 输出中实际执行的文件集；缺失即本批未完成。不再以批次报告自报「已跑旧 spec 清单」作为证据。**（依据：L013/L032/L038 同根因三次复发，每次只加提示词规则均未止住。）
+> **基座自检必须接入 runner（v3 新增）**：§3 中「E2E 基座（fixtures/global-setup）→ 基座自检」类映射，**必须确认对应测试文件真的被某个 runner 的 include/testMatch 覆盖**。实战缺陷：`e2e/fixtures/__tests__/*.test.ts` 被 vitest 的 `exclude: ['e2e/**']` 排除、integration 只含 `tests/integration/**`、Playwright 只匹配 `*.spec.ts` → 文件存在但**从未被执行**，而测试标准要求跑。建立映射时须同时核对 runner 配置。
+> **PII 模式**：报告/证据引用 home 模式用 `<home>`/转义写法，不写原始 `C:\Users\` 前缀；repo-audit 只把真实路径算 PII。
 
 ## 0. 档位定义（可按项目重命名，语义不变）
 
@@ -24,8 +25,8 @@
 
 | 时刻 | 档位 | 执行者 | 备注 |
 |---|---|---|---|
-| 每个实现批次收尾 | L1 全量 + L2 闭包选择集（+命中 L4 时追加） | spec-builder | **禁止跑 L3 全量**；E2E 只跑受影响 spec/旅程 |
-| 每批核验 | 重跑该批 L2 选择集 + 抽查 L1 数字 | spec-lead | 独立执行同一集合即满足独立性；**不跑全套 E2E** |
+| 每个实现批次收尾 | L1 全量 + L2 闭包选择集（+命中 L4 时追加）+ **闭包脚本核验** + **UI 批次 a11y 自检** | spec-builder | **禁止跑 L3 全量**；E2E 只跑受影响 spec/旅程；`check-test-closure.mjs` 缺失项非空即未完成 |
+| 每批核验 | 读 batch-report + 读闭包脚本结论 + 核验 diff 范围 + **抽查 1–2 个关键断言是否断言真实行为** | spec-lead | **v3：不重跑 builder 已跑过的集合**——同机同 HEAD 同命令零额外保证。**独立 = 不同观测量**，不是再执行一遍；产品正确性由 CI + 闭包脚本 + auditor 终局三重覆盖；**不跑全套 E2E** |
 | converge 终局 | L3 全量 + L4（如命中）+ L5 全套 E2E | spec-auditor | **各一次**，在最终代码 HEAD；L3 是最后一次全量回归 |
 | 门③ | 复用 converge 结果 | spec-lead 核验 | 条件：数字与原始输出一致、其后无产品/测试/构建变更 |
 | L4 触发 | 构建配置/分包/依赖/打包变更时 | spec-builder | 纯源码批次可不跑 L4 build；运行时加载风险在 converge 必查 |
