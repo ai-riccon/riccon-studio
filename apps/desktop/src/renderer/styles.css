@@ -3321,6 +3321,9 @@ body {
 }
 
 .ric-composer-wrap > .ric-composer {
+  /* 005 T065：卡片宽度 100% 时默认 content-box 会外扩 padding+border（home 748.33>720、
+     chat 越入上下文列）→ border-box 保证卡片外宽 = wrap，hint 相对卡片居中 */
+  box-sizing: border-box;
   width: 100%;
   max-width: none;
   margin: 0;

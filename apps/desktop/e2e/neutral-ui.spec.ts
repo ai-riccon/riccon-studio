@@ -1758,12 +1758,18 @@ test('US6：迭代视觉断言与证据截图（T062/T063/T064）', async ({ app
     ).toBeLessThanOrEqual(1)
     expect(suggestion?.iconTop ?? 0).toBeLessThanOrEqual((suggestion?.titleTop ?? 0) + 1)
 
-    // ---- L2（LOCAL-UI-003）：chip 固定文案；提示在卡外下方且居中 ----
+    // ---- L2（LOCAL-UI-003）：chip 固定文案；提示在卡外下方且相对卡片居中（T065） ----
     await expect(window.getByTestId('home-model-chip')).toHaveText('Riccon Agent · 默认')
     const homeHint = await window.evaluate(() => {
       interface ElementLike {
         contains(node: unknown): boolean
-        getBoundingClientRect(): { top: number; bottom: number; left: number; right: number }
+        getBoundingClientRect(): {
+          top: number
+          bottom: number
+          left: number
+          right: number
+          width: number
+        }
       }
       const view = globalThis as unknown as {
         document: { querySelector(selector: string): ElementLike | null }
@@ -1781,13 +1787,20 @@ test('US6：迭代视觉断言与证据截图（T062/T063/T064）', async ({ app
         insideCard: card.contains(hint),
         gap: hintBox.top - cardBox.bottom,
         hintCenter: (hintBox.left + hintBox.right) / 2,
-        wrapCenter: (wrapBox.left + wrapBox.right) / 2
+        cardCenter: (cardBox.left + cardBox.right) / 2,
+        cardWidth: cardBox.width,
+        wrapWidth: wrapBox.width
       }
     })
     expect(homeHint).not.toBeNull()
     expect(homeHint?.insideCard).toBe(false)
     expect(homeHint?.gap ?? 0).toBeGreaterThanOrEqual(6)
-    expect(Math.abs((homeHint?.hintCenter ?? 0) - (homeHint?.wrapCenter ?? 0))).toBeLessThanOrEqual(2)
+    // T065：提示相对「卡片」居中（不是相对 wrap）；卡片外宽不得超过 wrap（否则越出 720 内容列）
+    expect(
+      Math.abs((homeHint?.hintCenter ?? 0) - (homeHint?.cardCenter ?? 0)),
+      'hint↔card center delta'
+    ).toBeLessThanOrEqual(2)
+    expect(homeHint?.cardWidth ?? 0).toBeLessThanOrEqual((homeHint?.wrapWidth ?? 0) + 1)
 
     // 建议卡点击行为不回归（填入标题不发送）
     await window.getByTestId('suggestion-card').filter({ hasText: '解释这个代码库' }).click()
@@ -1859,23 +1872,42 @@ test('US6：迭代视觉断言与证据截图（T062/T063/T064）', async ({ app
     const chatHint = await window.evaluate(() => {
       interface ElementLike {
         contains(node: unknown): boolean
-        getBoundingClientRect(): { top: number; bottom: number }
+        getBoundingClientRect(): {
+          top: number
+          bottom: number
+          left: number
+          right: number
+          width: number
+        }
       }
       const view = globalThis as unknown as {
         document: { querySelector(selector: string): ElementLike | null }
       }
       const card = view.document.querySelector('.ric-composer')
       const hint = view.document.querySelector('.ric-composer__hint')
-      if (card === null || hint === null) {
+      const wrap = view.document.querySelector('.ric-composer-wrap')
+      if (card === null || hint === null || wrap === null) {
         return null
       }
+      const cardBox = card.getBoundingClientRect()
+      const hintBox = hint.getBoundingClientRect()
       return {
         insideCard: card.contains(hint),
-        gap: hint.getBoundingClientRect().top - card.getBoundingClientRect().bottom
+        gap: hintBox.top - cardBox.bottom,
+        hintCenter: (hintBox.left + hintBox.right) / 2,
+        cardCenter: (cardBox.left + cardBox.right) / 2,
+        cardWidth: cardBox.width,
+        wrapWidth: wrap.getBoundingClientRect().width
       }
     })
     expect(chatHint?.insideCard).toBe(false)
     expect(chatHint?.gap ?? 0).toBeGreaterThanOrEqual(6)
+    // T065：聊天态同样卡外宽 = wrap、hint 相对卡片居中（防止越入上下文列）
+    expect(
+      Math.abs((chatHint?.hintCenter ?? 0) - (chatHint?.cardCenter ?? 0)),
+      'chat hint↔card center delta'
+    ).toBeLessThanOrEqual(2)
+    expect(chatHint?.cardWidth ?? 0).toBeLessThanOrEqual((chatHint?.wrapWidth ?? 0) + 1)
 
     await shot('chat-1280.png', '会话（L1 胶囊顺序 / L2 卡外提示，1280×800）')
 

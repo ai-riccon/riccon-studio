@@ -136,6 +136,20 @@ describe('HomeView — suggestion grid stylesheet contract (T056)', () => {
   })
 })
 
+describe('HomeView — composer box model (T065)', () => {
+  it('boxes the home composer card to the wrap width (no content-box overflow)', async () => {
+    const css = await readFile(STYLES_CSS, 'utf8')
+    const cardRule =
+      css.match(/\.ric-composer-wrap > \.ric-composer \{[^}]*\}/)?.[0] ?? ''
+    expect(cardRule).toContain('box-sizing: border-box')
+    expect(cardRule).toContain('width: 100%')
+    const homeWrap =
+      css.match(/\.ric-home__composer \.ric-composer-wrap \{[^}]*\}/)?.[0] ?? ''
+    expect(homeWrap).toContain('width: 100%')
+    expect(homeWrap).toContain('max-width: none')
+  })
+})
+
 describe('HomeView — composer states (FR-039(e)(f)、T013)', () => {
   it('disables the composer and shows a notice while the engine is not ready', () => {
     const html = render({ engineReady: false })

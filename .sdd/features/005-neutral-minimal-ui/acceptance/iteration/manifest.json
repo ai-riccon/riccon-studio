@@ -1,7 +1,7 @@
 {
   "feature": "005-neutral-minimal-ui",
   "generator": "builder B14 (T064)",
-  "generatedAt": "2026-12-03T04:51:45.299Z",
+  "generatedAt": "2026-12-03T05:14:32.872Z",
   "scale": "css",
   "screenshots": [
     {
@@ -9,49 +9,49 @@
       "scenario": "主页（M1 建议卡 / L2 提示与 chip，1280×800）",
       "width": 1280,
       "height": 800,
-      "sha256": "cc4caa61110be8a01f00a95c56bf8bacb18a2ef6442414999a2b31c6806bba3a"
+      "sha256": "7550686bba41a4d006ea9ffc08a1f756ba3c3cd335bd0e69487ec806651fe4d8"
     },
     {
       "file": "chat-1280.png",
       "scenario": "会话（L1 胶囊顺序 / L2 卡外提示，1280×800）",
       "width": 1280,
       "height": 800,
-      "sha256": "588ce4af67ac8da843b059ffb7450d9fe20b1d9360cc6b8182b1b899ee9888e9"
+      "sha256": "4ae5751dc579d436973f1afb8de9f8a291b8fc65164e81633d6f2cd9d0619a77"
     },
     {
       "file": "settings-1280.png",
       "scenario": "设置（L3 导航图标/版本 footer/模型页标题，1280×800）",
       "width": 1280,
       "height": 800,
-      "sha256": "90f190b6641b9a2324309d9e62cde0894204a4987e2f951dd492956b15df3bcd"
+      "sha256": "68bf61ce3a8c32dd34f813ef090635468e18dcaa88b8dc93449d3789ea188167"
     },
     {
       "file": "files-1920.png",
       "scenario": "四栏文件预览（L5 常驻列标题，1920×1080 例外）",
       "width": 1920,
       "height": 1080,
-      "sha256": "9ccbcfef206bab9c58786e3c362a5fdb7f1b25e220baa2627363084901c68c47"
+      "sha256": "a1227d6f624d83f8e3d195d524c35d235f06fc7c987553828ac75aeb3a1e1f1e"
     },
     {
       "file": "files-1280.png",
       "scenario": "预览降级态（文件树收起，1280×800）",
       "width": 1280,
       "height": 800,
-      "sha256": "992529a56443c92a7c109d7a0547b323a94d4bb4fa722ce49cb0177b63bde1e6"
+      "sha256": "f6a9ba3859c1fcd2714f7a9a8cbddbc3a6e60a65efb61e8d7f86f902e07ce5a2"
     },
     {
       "file": "files-overlay-1280.png",
       "scenario": "覆盖式文件树（L5 覆盖层标题，1280×800）",
       "width": 1280,
       "height": 800,
-      "sha256": "8a34fcfe4f3dc1d117fb3d3a81042ad76a16fec93fae34afb86731282bf579f6"
+      "sha256": "df71ccd56ee4380e2ffed62b737085ea3c627baf5b7b3465438a6c086d9aafd7"
     },
     {
       "file": "preview-blocked-960.png",
       "scenario": "960 预览拦截提示（<1000，960×640）",
       "width": 960,
       "height": 640,
-      "sha256": "6fde4b91af6b535ae1f74ccb99f5f676abe9e91208348bf0c96dc4f3761987b3"
+      "sha256": "5b0cee39a19d0821514021693237f8f512db439362a55cd1cba237480e443542"
     }
   ]
 }

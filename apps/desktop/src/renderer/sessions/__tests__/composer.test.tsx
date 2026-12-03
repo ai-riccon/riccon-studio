@@ -94,6 +94,16 @@ describe('Composer structure', () => {
     expect(positioned).toContain('text-align: center')
   })
 
+  it('boxes the card inside the wrap so its outer width equals the wrap (T065)', async () => {
+    const css = await readFile(STYLES_CSS, 'utf8')
+    // 默认 content-box 下 width:100% 会外扩 padding+border（home 748.33>720、chat 越列）
+    const rule =
+      css.match(/\.ric-composer-wrap > \.ric-composer \{[^}]*\}/)?.[0] ?? ''
+    expect(rule).toContain('box-sizing: border-box')
+    expect(rule).toContain('width: 100%')
+    expect(rule).toContain('margin: 0')
+  })
+
   it('shows queue/steer segments, stop button and queued list while busy', () => {
     const html = render({
       busy: true,
