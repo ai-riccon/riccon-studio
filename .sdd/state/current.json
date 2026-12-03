@@ -33,7 +33,12 @@
     "url": "https://github.com/ai-riccon/riccon-studio.git",
     "visibility": "private",
     "pushed_at": "2026-12-03T17:53:18+08:00",
-    "push_authorized_by": "user"
+    "push_authorized_by": "user",
+    "pii_residual": {
+      "acknowledged_by": "user",
+      "acknowledged_at": "2026-12-03T20:39:20+08:00",
+      "plan_before_public": "公开前脱敏 23 个受跟踪文本中的 home 路径/用户名，并改写历史提交 author email（历史重写/force-push 须用户另行明确批准）"
+    }
   },
   "sessions": [],
   "decisions": [
@@ -126,6 +131,12 @@
       "gate": "v2.1.13",
       "type": "standing",
       "text": "v2.1.13 state-only 收尾：head 可保留最后非 state 提交；.sdd/.codegraph 后代 state-lint 放行；remote.pushed_at 对齐 upstream；repo-audit 不告警非产品本地领先"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "交付后（v3.0.0）",
+      "type": "user",
+      "text": "用户接受私有仓库 PII 残余（历史提交 author email + 23 个受跟踪文本含 home 路径/用户名）；已记 remote.pii_residual（acknowledged_at 2026-12-03T20:39:20+08:00），repo-audit 由 FAIL 降 WARN；公开前须脱敏并改写历史，历史重写须另行批准"
     }
   ],
   "risk_watch": [
