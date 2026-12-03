@@ -108,3 +108,9 @@
 - 工作树：L5 重写的 34 个 tracked 验收文件已按 HEAD 恢复；24 张 003/004 untracked 截图按用户授权删除；当前 `git status` 干净。
 - 状态：baseline → L3+L4+L5 977/978（head 7ad720e）；risk_watch 20→16；head=a14f671；phase=gate3-prep；lessons L041–L044。
 - 下一步：门③四机检与材料整理 → 等待用户门③批准。
+
+## 2026-12-03 14:00 gate3-materials — 门③材料完成（待用户批准）
+- 机检（phase=gate3）：state-lint PASS（0F/3 历史 WARN）、doc-lint PASS（5 特性/36 FR/20 SC/21 NFR，0/0）、repo-audit PASS（0F/2W 私有 PII/邮箱）、skill-audit PASS（0F/0W/47P/2WAIVED）。输出：`converge-evidence/gate3-iteration-*.txt`。
+- 证据：converge-report R2 Converged；l3-evidence（977/978、393/816ms、51/51）；acceptance-matrix/ux-review 迭代段；process-audit 迭代段 PASS；analyze-report；waivers；lessons L041–L044。
+- 截图预算：005 acceptance 40 PNG / 2.22MB（≤100/≤20MB；1920×1 例外已记录）；工作树干净。
+- 下一步：用户门③评审；批准后 gate3/delivery 回写、合并 master、归档批次与 delivered 状态。
