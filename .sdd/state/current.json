@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T13:42:00+08:00",,
+  "updated_at": "2026-12-03T13:42:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
-    "branch": "master",
+    "branch": "iterate/005-ux-backlog",
     "phase": "converge（005 UX backlog 迭代）",
     "gate": "门②通过；G3 0C/0H；B13/B14 核验通过（L1 949/949；E2E 定向 40/40）",
     "next": "lead：向 auditor 会话 861b1d5f 发送正式审计简报（converge → 终局 L3/L4/L5 → process-audit）；审计窗口内 lead 零提交"
