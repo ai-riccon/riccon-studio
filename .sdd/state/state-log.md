@@ -124,3 +124,8 @@
 - L0 typecheck PASS；L1 951/951（shared 87 + desktop 864）；L4 build PASS（7.13s）。
 - head 9c2d4d0（产品/测试树与 master 387b650 一致；006 仅 .sdd/spec 变更）；baseline 写入 current.json。
 - 下一步：新开 builder 会话派发 B1（T001/T002/T004/T005，幂等号 006-B1-20261203）。
+
+## 2026-12-03 17:15 dispatch-b1 — 006 B1 已派发（MCP）
+- 新开 builder 会话 `64f75ae7-5949-5fc1-a0a2-2413a1e7e4bb`（spec-builder，supervise）；幂等号 006-B1-20261203。
+- 简报：T001/T002/T004/T005；L1 全量 + L2 空集理由；禁 L3/E2E；Skill 真实调用与 skill-runs 入账；批次报告落盘 `.sdd/state/batches/006-ux-debt-polish/`。
+- 台账：sessions=1（builder/running/B1）；下一步等待回调并独立核验。
