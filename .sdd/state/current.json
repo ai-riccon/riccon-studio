@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T11:32:00+08:00",
+  "updated_at": "2026-12-03T12:14:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "master",
-    "phase": "门①待审（005 UX backlog 迭代）",
-    "gate": "门①待审：事实源 FR-036/037/038/039 子项修订 + design-decisions 迭代段（grilling Q1–Q7 全部按推荐）",
-    "next": "等待用户门①批准 → Skill /speckit-specify 迭代 005 spec（输入 .sdd FR-036~041 修订与 LOCAL-* 验收）"
+    "phase": "specify（005 UX backlog 迭代）",
+    "gate": "门①通过（2026-12-03 12:14）：事实源 FR-036/037/038/039 修订 + design-decisions I1–I7（da37056）",
+    "next": "spec-lead：Skill /speckit-specify 迭代 specs/005-neutral-minimal-ui/spec.md（输入 .sdd FR 修订与 I1–I7）→ G1 /speckit-clarify"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
@@ -114,6 +114,12 @@
       "gate": "门①前",
       "type": "user",
       "text": "005 UX backlog 迭代范围（grilling Q1–Q7 全部按推荐）：载体=迭代 005；范围=M1+L1+L2+L3+L5，L4/L6 不修；L2 提示移至卡下+chip「Riccon Agent · 默认」只读；L3 图标+版本 footer+标题「模型」（查看模型仅在不重复时）；L5 标题统一「工作区文件」并同步契约；不新增全局 FR/SC（LOCAL-*）；003/004 backlog 不纳入"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "门①",
+      "type": "user",
+      "text": "门①通过（2026-12-03）：批准 005 UX backlog 迭代事实源修订与范围（commit da37056）；进入 specify→G1→plan→G2→门②"
     }
   ],
   "risk_watch": [

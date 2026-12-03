@@ -114,3 +114,8 @@
 - 证据：`.sdd/features/005-neutral-minimal-ui/design-decisions.md` 追加「五、迭代 2026-12-03」。
 - 下一步：等待用户门①批准 → `/speckit-specify` 迭代 spec。
 
+## 2026-12-03 12:14 gate1-pass — 005 UX backlog 迭代门①通过
+- 用户批准事实源修订与范围（FR-036/037/038/039 子项 + design-decisions I1–I7，commit da37056）；requirements 变更记录回写「门①通过（2026-12-03）」。
+- 分支：创建 `iterate/005-ux-backlog`（R-GIT-01），后续 spec/plan/tasks/实现均在该分支。
+- 下一步：Skill `/speckit-specify` 迭代 005 spec（引用 .sdd FR 修订；保留既有验收，新增 LOCAL-*）→ G1 clarify。
+
