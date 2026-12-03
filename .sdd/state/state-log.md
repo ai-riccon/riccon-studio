@@ -1,51 +1,6 @@
 # State Log（只追加）
 
-> 归档摘要（2026-12-03 03:52 轮换）：005 首批基线与 B1/B2 事件（00:01–00:15）已移入 `state-log-archive.md`；active 保留 00:30 B2 核验起。关键事实：B1–B10 完成、converge R1/R2 修复完成、50/50 任务；R3 待派发。
-
-## 2026-12-03 00:30 verify — B2 核验通过
-- 证据：B2 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B2.md`；commit `4d49b55`（代码/测试/tasks）+ `d645add`（报告/skill-runs）；工作树干净。
-- Lead 独立复跑：L0 typecheck/lint PASS；L1 **884/884**（desktop 797 + shared 87；日志 `.sdd/state/verify-005-B2.log`）；L2 ipc-contract+workspace-session **9/9**；E2E us7 **1/1（16.9s）** + us1 重启 **1/1（6.2s）**（日志 `.sdd/state/verify-005-B2-e2e.log`；002 截图副作用已 restore，0 diff）。
-- D2 已恢复：3 处全通道断言移除排除并覆盖 createScratch；`.sdd` 事实源/spec/plan/data-model/contracts 零修改。
-- 新风险：D1 scratch 目录缺失清理归 T028；D3 ChatHeader 组件暂留待 T020；D4 顶栏计时接线归 T015/T017；D5 运行期工作空间选中仍沿用 002。
-- 下一步：派发 B3（T011–T015，幂等号 005-B3）。
-
-## 2026-12-03 00:32 implement-dispatch — B3 派发（接续 builder 会话）
-- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B3`；开工 HEAD `694717e`。
-- 范围：T011–T015（HomeView/主页发送/Composer 状态/neutral-ui US1 E2E/壳层样式）。
-- 验证：L0 + L1 全量（基线 884）+ E2E neutral-ui US1 + us7 定向；构建先行；不跑全套。
-- 下一步：等待回调 → lead 核验（L1/E2E/勾选/范围/PII 截图）→ B4。
-
-## 2026-12-03 00:44 verify — B3 核验通过（含视觉发现 F1）
-- 证据：B3 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B3.md`；commit `43fb54e`（代码/测试/截图/tasks）+ `4e79ef1`（报告/skill-runs）；工作树干净。
-- Lead 独立复跑：L0 PASS；L1 **900/900**（desktop 813 + shared 87；日志 `.sdd/state/verify-005-B3.log`）；E2E neutral-ui US1 1/1（5.0s）+ us7 1/1（17.0s）（日志 `.sdd/state/verify-005-B3-e2e.log`；002 截图已 restore）。
-- 截图：`home-1280.png` IHDR 1280×800，无 PII；目视发现 F1：**顶栏横跨整个应用（品牌不在侧栏最顶）**，与 architecture/方案 A 侧栏全高不符；主页副标题/建议卡描述与原型文案有偏差。已追加 T041（B4）修正。
-- 下一步：派发 B4（T016–T020 + T041；幂等号 005-B4）。
-
-## 2026-12-03 00:46 implement-dispatch — B4 派发（接续 builder 会话）
-- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B4`；开工 HEAD `c21ea45`。
-- 范围：T016–T020 + T041（组件视觉/Composer 单停止/上下文 PII/chat 截图/ChatHeader 去留/壳层结构+主页文案修正）。
-- 验证：L0 + L1 全量（基线 900）+ E2E neutral-ui US1/US2 + us7 定向；构建先行；不跑全套。
-- 下一步：等待回调 → lead 核验（视觉/截图/PII/L1/E2E/勾选）→ B5（四栏/预览）。
-
-## 2026-12-03 01:02 verify — B4 核验通过（视觉发现 F2/F3）
-- 证据：B4 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B4.md`；commit `3b15126`（代码/测试/截图/tasks）+ `3fd5a9a`（报告/skill-runs）；工作树干净。
-- Lead 独立复跑：L0 PASS；L1 **895/895**（desktop 808 + shared 87；日志 `.sdd/state/verify-005-B4.log`）；E2E neutral-ui US1|US2 2/2 + us7 1/1（日志 `.sdd/state/verify-005-B4-e2e.log`；002 截图 restore）。
-- 截图：home-1280/chat-1280 均 1280×800、无 PII；目视确认 T041 修复（侧栏全高/品牌 R mark/文案对齐）。
-- 新发现：F2 顶栏运行计时缺失；F3 聊天内容列未限 720（卡片/Composer 过宽）→ 追加 T042（B5）。
-- 下一步：派发 B5（T021–T025 + T042；幂等号 005-B5）。
-
-## 2026-12-03 01:04 implement-dispatch — B5 派发（接续 builder 会话）
-- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B5`；开工 HEAD `1b318c4`。
-- 范围：T021–T025 + T042（预览中栏/状态栏、四栏/覆盖树/<1000 守门、文件面板 320/useFiles、四栏 E2E、file-panel/us7 更新、顶栏计时/720 列）。
-- 验证：L0 + L1 全量（基线 895）+ E2E neutral-ui US1–US3 + us7 + file-panel 定向；构建先行；不跑全套。
-- 下一步：等待回调 → lead 核验（四栏宽度/截图/PII/L1/E2E/勾选）→ B6。
-
-## 2026-12-03 01:32 verify — B5 核验通过
-- 证据：B5 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B5.md`；commit `499bc98`（代码/测试/截图/tasks）+ `b95651d`（报告/skill-runs）。
-- Lead 独立复跑：L0 PASS；L1 **904/904**（desktop 817 + shared 87；日志 `.sdd/state/verify-005-B5.log`）；E2E neutral-ui US1–US3 **3/3**、file-panel **11/11**、us7 **1/1**（日志 `.sdd/state/verify-005-B5-e2e.log`）。
-- 截图：files-1920 **1920×1080**、files-1280/overlay 1280×800、preview-blocked-960 960×640、home/chat 1280×800；目视四栏/覆盖树/拦截正确，无 PII；T042 计时与 720 列已生效。
-- 旁路：E2E 产生的 002/004 截图与 performance.json 已 restore/clean（0 diff）；`.qoder/repowiki/knowledge/.zh.tmp-*` 为主机临时目录未入库。
-- 下一步：派发 B6（T026–T030；幂等号 005-B6）。
+> 归档摘要（2026-12-03 09:12 轮换）：005 B2–B5 核验/派发事件（00:30–01:04）已移入 `state-log-archive.md`；active 保留 01:34 B6 派发起。关键事实：B1–B12 完成、R1–R4 修复、R5 待派发；55/55 任务；B4 过程豁免已记录。
 
 ## 2026-12-03 01:34 implement-dispatch — B6 派发（接续 builder 会话）
 - 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B6`；开工 HEAD `895c184`。
