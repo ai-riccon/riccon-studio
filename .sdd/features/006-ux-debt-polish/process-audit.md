@@ -87,3 +87,17 @@
 
 - **process-audit = PASS**（0 FAIL；2 WARN 为已知私有仓库残余风险）；不阻断门③。
 - 最终 HEAD（state-only 提交后）复核见下节。
+
+---
+
+# final HEAD 复核（state-only 证据提交后）
+
+- 执行 HEAD：**f2c315f**（提交仅 `.sdd/features/006-ux-debt-polish/` 与 `.sdd/state/skill-runs/`；产品/测试/构建 diff 为空）
+- 原始输出：`acceptance/audit/final/process-audit-raw/{skill-audit,state-lint,doc-lint,repo-audit}-finalhead.txt`
+- 结果：
+  - skill-audit **PASS**（FAIL 0 / WARN 0 / PASS 11 / WAIVED 0 / UNVERIFIED 0；一调用一匹配）
+  - state-lint **PASS 0F / 0W**
+  - doc-lint **PASS 0F / 0W**（5 已交付 / 36 FR / 20 SC / 21 NFR）
+  - repo-audit **PASS 0F / 2W**（WARN1 author email、WARN2 私有仓库 PII 文本，均 known）
+- 计数来源：finalhead raw（阶段=`converge`；HEAD=`f2c315f`）。**process-audit 最终判定：PASS**（不阻断门③；2 WARN 为已知私有仓库残余风险；O1 规格措辞不属 process 判定）。
+- 本 finalHEAD 记录提交本身仅 `.sdd` 文本；提交后 state-lint 复跑仍 0 WARN（见返回摘要）。
