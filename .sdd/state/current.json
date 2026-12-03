@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T13:42:00+08:00",
+  "updated_at": "2026-12-03T13:45:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "iterate/005-ux-backlog",
-    "phase": "converge（005 UX backlog 迭代）",
-    "gate": "门②通过；G3 0C/0H；B13/B14 核验通过（L1 949/949；E2E 定向 40/40）",
-    "next": "lead：向 auditor 会话 861b1d5f 发送正式审计简报（converge → 终局 L3/L4/L5 → process-audit）；审计窗口内 lead 零提交"
+    "phase": "converge-fix（005 UX backlog 迭代）",
+    "gate": "审计 R1：Tasks appended（T065；MEDIUM Composer 卡宽溢出/提示相对卡偏 14.17px）",
+    "next": "接续 builder cbee29af 派发 B15（仅 T065）→ 核验 → 接续 auditor 861b1d5f re-converge"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
@@ -42,9 +42,9 @@
       "ref": null,
       "feature": "005-neutral-minimal-ui",
       "phase": "implement",
-      "batches": 2,
-      "status": "idle",
-      "last_batch": "B14"
+      "batches": 3,
+      "status": "running",
+      "last_batch": "B15"
     },
     {
       "role": "auditor",
@@ -52,8 +52,8 @@
       "ref": null,
       "feature": "005-neutral-minimal-ui",
       "phase": "converge",
-      "batches": 0,
-      "status": "starting",
+      "batches": 1,
+      "status": "idle",
       "last_batch": "R1"
     }
   ],

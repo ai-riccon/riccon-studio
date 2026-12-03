@@ -89,3 +89,9 @@
 - 会话：`861b1d5f-8447-5a12-a52a-8f9347e3a680`（title `spec-auditor: 005-neutral-minimal-ui/converge #R1（UX backlog 迭代）`，callbackMode=supervise）；先发待命指令，状态 starting。
 - 最终产品/测试 HEAD：`78d52f0`（其后 lead 仅 `.sdd` 状态提交；审计窗口内 lead 零提交）。
 - 下一步：发送正式审计简报（converge → Converged 后终局 L3/L4/L5 同 HEAD 各一次 → 验收/process-audit 证据落盘）。
+
+## 2026-12-03 13:45 converge-r1 — 审计 R1：Tasks appended（T065）
+- 审计提交 `2e34a82`（仅 `.sdd`：converge-report 迭代段 + iteration-r1-probe.json + skill-runs + tasks Phase 14）；tasks.md +8/−0（append-only）。
+- 探针（真实 Electron+真实引擎，HEAD 78d52f0）：M1/L1/L3/L5/FR-036(c)/FR-039(b)/L4-L6/PII PASS；**L2 FAIL（MEDIUM）**：`.ric-composer-wrap > .ric-composer { width:100% }` 在 content-box 下使主页卡 748.33>720、聊天态 676.33>648（越入上下文 4.33px），hint 相对卡偏 14.17px；B14 US6 只断言 hint↔wrap。
+- 处置：追加 T065（Phase 14）；未跑 L3/L4/L5/process-audit（协议停止）。
+- 下一步：接续 builder cbee29af 派发 B15（仅 T065）→ 核验 → auditor 861b1d5f re-converge R2。
