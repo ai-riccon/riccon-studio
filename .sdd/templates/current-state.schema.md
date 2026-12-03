@@ -1,4 +1,4 @@
-# 状态双文件与轮换规范（current-state.schema v1.4 / 规则 v2.1.10）
+# 状态双文件与轮换规范（current-state.schema v1.6 / 规则 v2.1.13）
 
 > 用途：项目编排状态的双文件规范。**当前态唯一、日志只追加、视图按特性轮换**；续跑只读 current.json。
 > 维护人：spec-lead（R-STA-04），不得委派。
@@ -62,7 +62,7 @@
 | 字段 | 含义 | 更新时机 |
 |---|---|---|
 | active | 当前特性/bug、阶段、门状态、下一步（**`next` 必须是可执行动作：角色+动作+依据**） | 每步完成、门通过、派发/核验/审计回收后立即更新 |
-| head | 最近核验的 HEAD | 核验后 |
+| head | 最近核验/最后**非 state** HEAD；其后仅 `.sdd/`（及 `.codegraph/` 工具忽略文件）提交时可保留，v2.1.13 state-lint 放行；L3/L5 执行 HEAD 放 `baseline.head` | 核验后、非 state 收尾后 |
 | speckit_version | 当前 spec-kit 版本（`.specify/integration.json`）；官方升级后更新 | 开工/官方升级后 |
 | baseline | 最近基线档位与分子/分母 | 首批前、全量后 |
 | gate3 | `approved_at`（用户门③批准 ISO 时间）、`approved_by` | 门③批准时 |
@@ -122,6 +122,8 @@ v2.1.4 起推荐 8 列：
 9. **v2.1.9 skill-runs 顺序**：当前活动且未交付特性的 skill-runs 行时间非降序；历史交付件不回溯告警。
 10. **v2.1.10 skill-runs 列数**：当前活动且未交付特性的数据行必须 6/8 列；>8 列通常是 args/结果内未转义 `|` → WARN。
 11. **v2.1.10 delivered 收敛**：risk_watch ≤20（>40 FAIL）；非 standing decisions=0（否则 WARN）；`head` 必须等于当前 HEAD（落后 WARN，非祖先 FAIL）；`remote.pushed_at` 不应早于 HEAD 提交 >5 分钟。
+12. **v2.1.11 最终状态**：merge→push→最终状态提交后，`gate`/`remote.pushed_at` 同步；最终 state-lint 必须 0 WARN。
+13. **v2.1.13 state-only**：`head` 可保留最后非 state 提交；`head..HEAD` 仅 `.sdd/`/`.codegraph/` 变更时 state-lint 不告警；`remote.pushed_at` 对齐 upstream 提交，而非本地 HEAD；`.sdd` 收尾提交后无需递归更新 head。最终四机检输出用 `final-state-*.txt`（或备注 HEAD/阶段）。
 
 FAIL 阻断派发/门③；输出随门③材料入库。
 
@@ -145,6 +147,11 @@ FAIL 阻断派发/门③；输出随门③材料入库。
 
 - `skill-audit` 自动读取；命中的 FAIL/WARN 转 `WAIVED`，不计入 FAIL；撤回豁免 = 删除/修改该文件。
 - 只允许用户明确书面批准；不得由 agent 自行写入“豁免”。
+
+## PII 与计数（v2.1.11）
+
+- 报告/证据引用 home 模式时用 `<home>`/转义写法，不写原始 `C:\Users\` 前缀；`repo-audit` 只把真实 `C:\Users\<name>\` 路径算 PII，模式字面量不算。
+- `process-audit`/`converge-report` 的 FAIL/WARN/PASS/WAIVED 计数必须标注阶段/HEAD；converge 快照不得充当最终门禁结论，最终以最终 HEAD 的 raw 为准。
 
 ## repo-audit（v2.1.9，门③仓库审计）
 

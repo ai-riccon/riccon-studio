@@ -1,94 +1,6 @@
 # State Log（只追加）
 
-> 归档摘要（2026-12-03 13:27 轮换）：005 交付段（03:58–11:24）已移入 `state-log-archive.md`；active 保留 11:32 门①起草起。关键事实：005 已交付 d7fca5b；005 UX backlog 迭代进行中（B13 已派发）。
-
-## 2026-12-03 11:32 gate1-draft — 005 UX backlog 迭代事实源更新，提交门①
-- 裁决：grilling Q1–Q7 用户全部按推荐（迭代 005；M1+L1+L2+L3+L5；L4/L6 不修；LOCAL-*；003/004 不纳入）。
-- 事实源：`.sdd/requirements.md` 修订 FR-036（胶囊紧跟面包屑）/FR-037（右栏标题「工作区文件」）/FR-038（导航图标+版本 footer+「模型」标题）/FR-039（建议卡横向布局、提示卡下、chip 文案）；变更记录新增 2026-12-03 行（门①待审）。
-- 证据：`.sdd/features/005-neutral-minimal-ui/design-decisions.md` 追加「五、迭代 2026-12-03」。
-- 下一步：等待用户门①批准 → `/speckit-specify` 迭代 spec。
-
-## 2026-12-03 12:14 gate1-pass — 005 UX backlog 迭代门①通过
-- 用户批准事实源修订与范围（FR-036/037/038/039 子项 + design-decisions I1–I7，commit da37056）；requirements 变更记录回写「门①通过（2026-12-03）」。
-- 分支：创建 `iterate/005-ux-backlog`（R-GIT-01），后续 spec/plan/tasks/实现均在该分支。
-- 下一步：Skill `/speckit-specify` 迭代 005 spec（引用 .sdd FR 修订；保留既有验收，新增 LOCAL-*）→ G1 clarify。
-
-## 2026-12-03 12:20 specify-done — 005 spec 迭代更新完成
-- Skill `/speckit-specify`（迭代模式，未覆盖既有 spec）：新增 User Story 6（原型保真补齐）+ LOCAL-UI-001..006；修订 FR-036(c)/FR-037(h)/FR-038(b)/FR-039(a)(e)；Status=Draft（迭代中）+ Last Updated；Assumptions/Out of Scope 增补 L4/L6 不修与 003/004 不纳入。
-- 质量清单 `checklists/requirements.md` 复核 16/16 通过；hooks no-op；skill-runs 已入账。
-- 下一步：Skill `/speckit-clarify`（G1）→ `/speckit-plan`。
-
-## 2026-12-03 12:26 clarify-done — G1 完成（5 问代答）
-- Skill `/speckit-clarify`：check-prerequisites -Json -PathsOnly ok；hooks no-op；5 问全部由事实源/实现事实代答并入 Clarifications Session 2026-12-03。
-- 回写：FR-036(c)（面板开关右侧）、FR-038(b)（不新增「查看模型」）、FR-039(f)（无模型 chip 文案不变）、LOCAL-UI-001（容差 ≤1px）；design-decisions I4 更新为「不新增」。
-- 依据：`SettingsModal.tsx:158`→`ModelsSection` 已同页展示 Provider+模型列表；原型 `app.js:75/310`、`base.css`。
-- 下一步：Skill `/speckit-plan`（迭代）→ G2 checklist。
-
-## 2026-12-03 12:40 plan-done — 迭代计划与设计产物完成
-- Skill `/speckit-plan`（setup-plan 保留既有 plan）：plan 迭代段（落点/宪法复评/测试预算/风险）+ research R14 + data-model §7 + ui-contract §6 + quickstart §6。
-- Constitution Check 迭代复评 10/10 PASS；无新依赖/IPC/实体；E2E 定向集合与 converge 全套预算明确。
-- 下一步：Skill `/speckit-checklist`（G2）→ 门②。
-
-## 2026-12-03 12:52 gate2-materials — G2 完成，提交门②
-- Skill `/speckit-checklist`：生成 `checklists/ux-backlog.md` CHK001–020；G2 复核 20/20 通过；回源修正 2 项（FR-038(b) 版本读取失败态、图标装饰性 aria + 六项映射写入 plan/research/ui-contract）。
-- 门②材料：spec（Story 6/LOCAL-UI）+ plan 迭代段（10/10 PASS、测试预算）+ ux-backlog checklist（20/20）+ ui-contract §6 同步。
-- 下一步：等待用户门②批准 → `/speckit-tasks` → G3 `/speckit-analyze`。
-
-## 2026-12-03 13:00 gate2-pass — 005 UX backlog 迭代门②通过
-- 用户批准迭代 spec/plan/checklist（ux-backlog 20/20；requirements 16/16）；范围 M1/L1/L2/L3/L5，L4/L6 不修。
-- 下一步：Skill `/speckit-tasks`（迭代任务 T056+）→ G3 `/speckit-analyze` → 派发 builder。
-
-## 2026-12-03 13:10 tasks-done — 迭代任务生成（T056–T064，B13/B14）
-- Skill `/speckit-tasks`：保留 T001–T055；新增 Phase 13（US6）T056–T064；追溯表增 FR-036(c)/037(h)/038(b)/039(a)(e)(f) 与 LOCAL-UI-001..006；B13=T056–T060、B14=T061–T064。
-- E2E 预算：仅定向集合，不预置全量/两轮；T062 依赖 T056–T061。
-- 下一步：Skill `/speckit-analyze`（G3）→ 派发 B13。
-
-## 2026-12-03 13:20 analyze-clean — G3 通过（0C/0H/0M）
-- Skill `/speckit-analyze`：迭代 11 需求（FR 子项 5 + LOCAL 6）全覆盖；0 CRITICAL/0 HIGH/0 MEDIUM；G3 前修正 F7（T058 死代码说明）与 F8（无模型态引用）。
-- 报告：`.sdd/features/005-neutral-minimal-ui/analyze-report.md` 追加迭代段。
-- 下一步：派发 builder B13（T056–T060）；首批前跑 L1 基线。
-
-## 2026-12-03 13:25 baseline — B13 前基线（L0+L1）
-- L0：`npm run typecheck` + `npm run lint` PASS；L1：942/942（desktop 855 + shared 87），head `48f4b46`。
-- 产品代码未变（交付后仅文档/状态提交）；B13 纯 renderer，L2 选择集预期为空；E2E 断言同步属 T062（B14），B13 不跑 E2E 以免旧断言噪声。
-- 下一步：MCP 新建 spec-builder 会话并派发 B13（幂等号 005-ux-backlog-B13-20261203）。
-
-## 2026-12-03 13:26 batch-dispatch — B13 派发（spec-builder，MCP Cbee29af）
-- 会话：`cbee29af-872b-5297-aace-e903b9c84e38`（title `spec-builder: 005-neutral-minimal-ui/ux-backlog #B13`，callbackMode=supervise）；台账已登记，status=running。
-- 简报：T056–T060（M1/L1/L2/L3 视觉实现）；写边界、非削弱声明、Skill 重调（dispatch_path=MCP）、L0+L1 全量、L2 空、E2E 延至 B14（T062）。
-- 核验：会话自报分支 `iterate/005-ux-backlog`、HEAD `eb8a7bf`、工作区干净；正在读必读文件。
-- 下一步：等待回调 → R-VER-01 独立核验 → B14。
-
-
-## 2026-12-03 13:27 rotation — state-log 轮换（03:58–11:24 段归档）
-- 触发：state-lint FAIL（167 行 >150）。最旧段（`## 03:58 converge-verify` 至 `## 11:24 entry-A-scoping`）追加至 `state-log-archive.md`；active 保留 11:32 起。
-- 下一步：state-lint 复跑；B13 回调后核验。
-
-## 2026-12-03 13:30 batch-verify — B13 核验通过（R-VER-01）
-- 证据：B13 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B13.md`；commit `3efaa18`（实现+测试+tasks 勾选）、`ec3b2e7`（报告/skill-runs）；工作区干净。
-- 独立复跑：L0 typecheck+lint PASS；L1 **948/948**（desktop 861 + shared 87；+6），与报告一致；L2 定向为空（纯 renderer）合理；E2E 未跑（T062/B14）。
-- 机检：skill-audit B13 **PASS**（匹配 cbee29af JSONL 04:25:55Z）；state-lint PASS；skill-runs 时间戳已按 JSONL 精确更正（lead 行 + builder 行），并补录本轮 grilling 行。
-- 范围：13 文件均在写边界（renderer/product/tests/i18n/styles/tasks）；非削弱 6 条已在报告声明；T061–T064 未勾选。
-- 待办：B14 修正 B13 报告 sessionId（应为 cbee29af）与 skill 时间（12:25）；`models.sectionHint` 旧文案入风险观察。
-- 下一步：接续 cbee29af 派发 B14（T061–T064）。
-
-## 2026-12-03 13:32 batch-dispatch — B14 派发（接续 cbee29af）
-- 简报：T061（L5 标题）、T062（E2E 断言同步 + 定向执行）、T063（L4/L6 防回归）、T064（迭代截图）；先修正 B13 报告 sessionId/skill 时间。
-- 预算：L0+L1 全量；E2E 定向 7 spec；截图入 acceptance/iteration；不跑全套/L3。
-- 下一步：等待回调 → 核验 → 委派 auditor converge。
-
-## 2026-12-03 13:40 batch-verify — B14 核验通过（R-VER-01）
-- 证据：B14 报告；提交 `43dc2ce`（B13 报告更正）、`8489474`（T061–T064 实现+测试+截图+tasks 勾选）、`78d52f0`（报告/skill-runs）；tasks 64/64。
-- 独立复跑：L0 PASS；L1 **949/949**（desktop 862 + shared 87），与报告一致；B13 报告 sessionId/时间已更正。
-- 机检：skill-audit B14 PASS（cbee29af JSONL 04:40:04Z）；state-lint PASS。
-- E2E：builder 定向 40/40（3.4m，7 spec）；仓库无原始日志 → 终局 L5 由 auditor 复跑落盘；迭代截图 7 张 + manifest（1920 例外、预算内）。
-- 遗留：24 张 003/004 E2E 副作用截图未跟踪（删除需用户批准；auditor 不得提交）；B14 2 次操作未授权（R-MCP-03）已记录。
-- 下一步：新开 auditor 会话（converge → 终局 L3/L4/L5 → process-audit）。
-
-## 2026-12-03 13:42 auditor-created — 审计会话创建（待发送正式简报）
-- 会话：`861b1d5f-8447-5a12-a52a-8f9347e3a680`（title `spec-auditor: 005-neutral-minimal-ui/converge #R1（UX backlog 迭代）`，callbackMode=supervise）；先发待命指令，状态 starting。
-- 最终产品/测试 HEAD：`78d52f0`（其后 lead 仅 `.sdd` 状态提交；审计窗口内 lead 零提交）。
-- 下一步：发送正式审计简报（converge → Converged 后终局 L3/L4/L5 同 HEAD 各一次 → 验收/process-audit 证据落盘）。
+> 归档摘要（2026-12-03 15:05 轮换）：005 UX backlog 迭代 11:32–13:42 段已移入 `state-log-archive.md`；active 保留 13:45 起至 v2.1.12 工具分工。关键事实：005 迭代已交付 8d622af/70ff8b9；审计 F1–F4 修正；v2.1.12 工具分工。
 
 ## 2026-12-03 13:45 converge-r1 — 审计 R1：Tasks appended（T065）
 - 审计提交 `2e34a82`（仅 `.sdd`：converge-report 迭代段 + iteration-r1-probe.json + skill-runs + tasks Phase 14）；tasks.md +8/−0（append-only）。
@@ -135,3 +47,30 @@
 - delivered 四机检（HEAD 67dfd3e 时执行）：state-lint 0/0、doc-lint 5 特性 0/0、repo-audit 0F/2W、skill-audit 0F/0W/47P/2WAIVED；输出 `converge-evidence/gate3-delivered-*.txt`。
 - 残余：私有仓库 PII/邮箱 2 WARN（公开前处理）；head 记录 834498b（其后仅本次状态回写提交，state-only）。
 - 005 UX backlog 迭代交付完成；无活跃特性。
+
+## 2026-12-03 14:16 final-audit-fix — 迭代审计 F1–F4 修正与 v2.1.11
+- head/gate/pushed：`current.head=70ff8b9`（最终 HEAD，含 state-only）；gate 与 `remote.pushed_at=2026-12-03T14:06:38+08:00`；`updated_at=14:15`。
+- 最终状态四机检（HEAD 70ff8b9）：state-lint **0/0**；doc-lint **5 特性/36 FR/20 SC/21 NFR**；skill-audit **FAIL0/WARN0/PASS47/WAIVED2**；repo-audit **PASS WARN2**（PII 23 实际历史文件；v2.1.11 排除 B14 `C:\Users\` 模式字面量）。输出 `converge-evidence/final-state-*.txt`。
+- process-audit 迭代段追加 Post-audit correction：doc-lint 4/28、state-lint 3 WARN、repo 24 是 converge 快照/假阳性；最终以 gate3-delivered/final-state 为准。
+- v2.1.11：head 最终化规则、repo-audit PII 真实路径精度、process-audit 计数最终 raw/快照标注、报告避免原始 home 路径前缀；agents/templates/tools 同步。
+- 未改产品/测试/spec-kit；未 commit/未 push。
+
+## 2026-12-03 15:05 tool-assignment — v2.1.12 本机工具分工
+- lead：`security-scan`（仅用户请求/安全敏感变更/push 或 PR 交接；遵守 L2/L3 与云上传确认；结果进门③/事故）；context7/codegraph 保留。
+- builder：`design-review:responsive-design`；context7/codegraph；Playwright/Chrome 仅调试，Electron E2E 仍 Playwright CLI + 真实引擎。
+- auditor：`design-review:design-qa / ui-alignment-review / visual-regression-review / accessibility-review / component-library-alignment / design-debt-review`；context7/codegraph；security-scan 归 lead（无用户通道）。
+- 不默认分配：office/Presentations、qmind/repowiki/sites/canvas、computer-use（仅无 Playwright 接口且用户批准的兜底）；codegraph 当前项目无 `.codegraph/`，缺失用 Read/Grep，`codegraph init` 需用户确认。
+- 已安装 `~/.qoder-cn/agents` v2.1.12；分发包 `dist/sdd-agents-v2.1.12.zip`；未改 spec-kit/产品/测试，未 commit/未 push。
+
+## 2026-12-03 15:10 codegraph-enabled — codegraph 索引已初始化并验证
+- 用户已执行 `codegraph init`：`.codegraph/codegraph.db` 27MB；`.codegraph/.gitignore` 由初始化生成（`*` + `!.gitignore`，DB/daemon/socket 不入库）。
+- 验证：`codegraph_explore`（projectPath=D:/Development/riccon-studio，query=engine lifecycle ensure readiness restart recovery）返回 lifecycle.ts/useEngine.ts/fetch-engine.mjs 的真实源码与调用半径，索引可用。
+- 更正：15:05 tool-assignment 条目中的“当前项目无 .codegraph/”已被本条目取代；v2.1.12 的 codegraph 规则自动生效，无需改 agent。
+- 处置：索引为本地数据，禁止提交 `codegraph.db`；只可提交 `.codegraph/.gitignore` 或在根 `.gitignore` 忽略 `.codegraph/`。大改后重建/更新索引。
+- 未改 spec-kit/产品/测试；未 commit/未 push。
+
+## 2026-12-03 15:35 state-closeout — head 收尾与 .sdd 提交
+- `head=ecf200d`（最后非 state 提交，codegraph `.gitignore`）；本次 `.sdd` 收尾提交为 state-only 后代，v2.1.13 state-lint 放行，不再递归更新 head。
+- `remote.pushed_at=14:06:38` 对齐 upstream `70ff8b9`；本地 `ecf200d` 与本次 `.sdd` 提交未 push；repo-audit v2.1.13 对仅 `.sdd/`/`.codegraph/` 的本地领先不报 upstream WARN。
+- 本次 `.sdd` 提交含：current/state-log/state-log-archive、lessons L045–L049、005 process-audit 更正、final-state 四机检证据、templates v2.1.11（current-state v1.6）；无产品/测试/spec-kit 变更。
+- 验证（提交前同内容）：state-lint v2.1.13 0/0；doc-lint 5/36；skill-audit 47P/2WAIVED；repo-audit WARN2（author/PII 23）；本地未 push。

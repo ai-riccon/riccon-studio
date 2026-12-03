@@ -227,3 +227,28 @@
 - **现象**：`send_message_to_chat_session` 间歇报 `unexpected parameter sessionId`；同一 payload 附带完整 sessionRef 后成功（本次 B15/R2 派发）。
 - **证据**：两次校验失败未送达；带 sessionRef 的成功返回；R-MCP-02 核查流程。
 - **建议**：台账保留 sessionRef；校验失败重试时附带 sessionRef；不因校验错误新建重复会话。
+
+### L045 · head 必须指向最终 HEAD，state-only 收尾提交也要回写
+- **现象**：005 迭代交付后 `current.head=834498b`，最终 state-only 提交 `70ff8b9` 未回写；state-lint 留 1 WARN head，gate/pushed 也停在 834498b。
+- **证据**：v2.1.10 state-lint WARN；14:12/14:16 state-log；最终 head 70ff8b9 修正后 0/0。
+- **建议**：merge→push→最终状态提交后，先把 head 更新到最终 HEAD，再跑 state-lint；baseline.head 保存 L3 执行 HEAD；最终交付状态必须 0 WARN。
+
+### L046 · 证据/报告不要写原始 home 路径前缀，repo-audit 要区分“模式字面量”
+- **现象**：B14 报告写 PII 检测模式 `C:\Users\`，repo-audit v2.1.10 把它计入 24 文件 PII；实际 23 文件，process-audit 误称“24 全历史”。
+- **证据**：B14 第 35 行；v2.1.11 repo-audit 23 实际；audit F2。
+- **建议**：报告引用 home 模式用 `<home>` 或转义文本，不写原始前缀；repo-audit 只匹配真实 `C:\Users\<name>\` 路径；process-audit PII 计数区分实际路径与模式字面量。
+
+### L047 · process-audit 计数必须标注阶段/HEAD，最终以最终 raw 为准
+- **现象**：005 迭代 process-audit 同时出现 doc-lint 4/28（converge）与最终 5/36、state-lint 3 历史 WARN 与最终 0/0、repo 24 与最终 23；未标注快照。
+- **证据**：iteration process-audit §2–§4；gate3-delivered/final-state 输出；audit F3。
+- **建议**：每个计数行标注阶段/HEAD；最终门禁只引用最终 HEAD 的四机检；阶段性快照保留但不作为结论；计数从最终 raw 生成。
+
+### L048 · 本机工具按角色分工，不把“可用”当“该用”
+- **现象**：本机有 context7/codegraph/security-scan/design-review/Playwright/Chrome/office/computer-use 等工具；若不分工，容易出现重复搜索、用 MCP 浏览器替代 Electron E2E、把安全扫描交给无用户通道的 auditor、或引入非事实源工具。
+- **证据**：005/005 迭代交付中的工具使用；本机插件清单；v2.1.12 分工。
+- **建议**：context7/codegraph 全角色（codegraph 仅 `.codegraph/` 存在）；security-scan 归 lead（用户请求/敏感变更/push 交接）；design-review 归 builder（responsive）与 auditor（design-qa/a11y/visual/component/debt）；Playwright/Chrome 仅 web/Chromium 辅助，Electron E2E 仍 CLI；office/qmind/computer-use/canvas 不默认分配。
+
+### L049 · codegraph 索引本地化：先查图，再 Read/Grep，DB 不入库
+- **现象**：riccon-studio 已初始化 `.codegraph/`（27MB db）；`codegraph_explore` 一次返回 lifecycle/useEngine/fetch-engine 源码与调用半径，减少搜索/Read 往返。
+- **证据**：`.codegraph/codegraph.db`；`.codegraph/.gitignore`；本次 codegraph_explore 输出。
+- **建议**：agent 查询优先 codegraph（存在索引时），缺失再 Read/Grep；不自动重建/不提交 DB；只提交 `.codegraph/.gitignore` 或在根 `.gitignore` 忽略 `.codegraph/`；大改后更新索引并记录。

@@ -3,7 +3,8 @@
 > 路径：`.sdd/features/NNN/acceptance/acceptance-matrix.md`（入库提交）
 > 硬规则：spec 中**全部 FR 与 SC 必须各至少一行**；UI 类走浏览器真实操作 + 截图，非 UI 类走命令证据；**空行 = 未完成**；BLOCKED 必须写明原因与风险。
 > **PII（v2.1.9）**：截图与文本证据不得含 home 路径/用户名/真实邮箱；引用的工作空间用临时目录（如 `D:\<acceptance-tmp>`）；公开仓库 + PII = FAIL（repo-audit）。
-> **截图宽度（v2.1.10）**：默认 ≤1280；1920×1080 四栏证据仅当 spec SC 明确要求且用户书面批准（每特性最多 1 张），并写入 `current.json.evidence.screenshot_width_exceptions`；其余 ≤1280。
+> **截图宽度（v2.1.11）**：默认 ≤1280；1920×1080 四栏证据仅当 spec SC 明确要求且用户书面批准（每特性最多 1 张），并写入 `current.json.evidence.screenshot_width_exceptions`；其余 ≤1280。
+> **PII 模式（v2.1.11）**：引用 home 检测模式用 `<home>`/转义写法，不写原始 `C:\Users\` 前缀；repo-audit 只把真实路径算 PII。
 
 ```
 # 验收矩阵：<feature>

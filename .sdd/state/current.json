@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T14:12:00+08:00",
+  "updated_at": "2026-12-03T15:35:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "iterate/005-ux-backlog",
     "phase": "delivered",
-    "gate": "门③通过（2026-12-03T14:03:53+08:00，user）；合并 8d622af（14:04:26）；已推送 origin/master 834498b（14:06:13，用户授权）",
+    "gate": "门③通过（2026-12-03T14:03:53+08:00，user）；合并 8d622af（14:04:26）；已推送 origin/master 70ff8b9（14:06:38，用户授权；最终 state-only）",
     "next": "无活跃特性；005 UX backlog 迭代已交付并推送；后续 backlog/新需求按入口 A 新会话（R-SES-02）"
   },
-  "head": "834498b65dab5958a3de6fe1902c043e2d991054",
+  "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
   "baseline": {
     "tier": "L3+L4+L5（迭代 R2 终局）",
@@ -32,7 +32,7 @@
     "name": "origin",
     "url": "https://github.com/ai-riccon/riccon-studio.git",
     "visibility": "private",
-    "pushed_at": "2026-12-03T14:06:13+08:00",
+    "pushed_at": "2026-12-03T14:06:38+08:00",
     "push_authorized_by": "user"
   },
   "sessions": [],
@@ -108,6 +108,24 @@
       "gate": "门③",
       "type": "standing",
       "text": "005 UX backlog 迭代交付完成（Converged R2，产品/测试 HEAD 1135a2d、审计提交 a14f671、merge 8d622af）；tasks 65/65；后续特性/专项需新开会话与新 builder/auditor（R-SES-02）；残余：私有 PII/邮箱 2 WARN、B4 豁免、sectionHint LOW、L4/L6 不修"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "v2.1.11",
+      "type": "standing",
+      "text": "005 UX backlog 迭代审计修正（v2.1.11）：head 更新到最终 HEAD（含 state-only 提交）；最终状态四机检在最终 HEAD 复跑；repo-audit PII 只匹配真实 home 路径；process-audit 计数从最终 raw 并标注快照；报告/证据不写原始 home 路径前缀"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "v2.1.12",
+      "type": "standing",
+      "text": "v2.1.12 工具分工：lead 增 security-scan（用户请求/敏感变更/push 交接，L2/L3/云上传门）；builder 增 design-review:responsive-design；auditor 增 design-qa/ui-alignment/visual-regression/accessibility/component-library/design-debt；context7/codegraph 全角色（codegraph 仅 .codegraph/ 存在时）；Playwright/Chrome 仅 web/Chromium 辅助，Electron E2E 仍 CLI；office/qmind/computer-use/canvas 不默认分配"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "v2.1.13",
+      "type": "standing",
+      "text": "v2.1.13 state-only 收尾：head 可保留最后非 state 提交；.sdd/.codegraph 后代 state-lint 放行；remote.pushed_at 对齐 upstream；repo-audit 不告警非产品本地领先"
     }
   ],
   "risk_watch": [
@@ -126,7 +144,8 @@
     "005 B5/B6 skill-runs 历史未转义 |：v2.1.10 容错 + 后续模板/state-lint 禁止",
     "005 B9 skill-audit 批次误配：v2.1.10 已修（只匹配 implement/bug-fix + 显式 scope）；历史披露",
     "005 R5 process-audit 计数：v2.1.10 已追加更正（v2.1.9 最终 raw FAIL1/WARN3/PASS31；v2.1.10 PASS/WARN0/WAIVED2/PASS33）",
-    "MCP send_message 间歇参数校验失败：重试需附带完整 sessionRef；台账保留 ref（L044）"
+    "MCP send_message 间歇参数校验失败：重试需附带完整 sessionRef；台账保留 ref（L044）",
+    "codegraph 索引：.codegraph/codegraph.db 27MB 本地（内层 .gitignore 保护，不入库）；大改后需重建"
   ],
   "evidence": {
     "screenshot_width_exceptions": [

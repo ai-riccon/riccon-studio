@@ -195,3 +195,16 @@
 - **process-audit 迭代终局 = PASS**（FAIL 0；WARN：state-lint 3 历史行、repo-audit 私有仓库 2 项）。
 - 依据：B13/B14/B15 与 auditor R1/R2 均真实 Skill 调用且一调用一匹配；B4 用户书面豁免；tasks 65/65、0 追加；state/doc/repo 结论如上。
 - 残余风险（不阻断本轮，公开/交付前处置）：B4 历史虚报（已豁免）；私有仓库真实 author email 与 24 文件历史 PII；E2E 重写的验收基线/iteration 证据未提交待恢复。
+
+---
+
+## Post-audit correction（2026-12-03 14:16，v2.1.11）
+
+- **最终 HEAD 与计数**：交付收尾后 HEAD=`70ff8b9`（state-only 推送回写）；`current.head` 已更新为 `70ff8b9`，最终状态四机检在最终 HEAD 复跑：`final-state-{state-lint,doc-lint,skill-audit,repo-audit}.txt`。
+  - state-lint **PASS 0/0**（此前 1 WARN head 已消除）；
+  - doc-lint **PASS 5 特性/36 FR/20 SC/21 NFR**；
+  - skill-audit **PASS FAIL0/WARN0/PASS47/WAIVED2**；
+  - repo-audit **PASS WARN2**，PII **23 实际历史文件**（v2.1.11 已排除 B14 报告中的 `C:\Users\` 检测模式字面量；旧 §4 的 24 文件是假阳性）。
+- **快照说明**：本文件“迭代过程审计段”的 doc-lint 4/28、state-lint 3 WARN、repo 24 文件是 converge 阶段快照（HEAD 7ad720e），不是最终 gate3/delivered 计数；最终以 `gate3-delivered-*` 与 `final-state-*` 为准。
+- **PII 澄清**：B14 批次报告第 35 行的 `C:\Users\` 是 PII 检测模式示例，不是实际 home 路径；本轮无新增实际 PII。实际 23 个历史 PII 文件仍在私有仓库，公开前须脱敏/改写。
+- 本更正不改写上方历史段；005 UX backlog 迭代交付结论不变。
