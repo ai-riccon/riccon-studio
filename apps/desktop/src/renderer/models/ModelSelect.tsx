@@ -86,6 +86,13 @@ export default function ModelSelect(props: ModelSelectProps): React.JSX.Element 
         title={props.busy === true ? zhCN.sessionControls.busyModelTitle : undefined}
         value={props.value !== undefined ? modelOptionValue(props.value) : undefined}
         options={groupedModelOptions(props.models)}
+        // 006 T002（LOCAL-DEBT-002）：目录未含当前引用时显示 id（无 provider 前缀、无占位）；
+        // value 协议不变（providerID::id）；目录加载完成后自动显示展示名。
+        labelRender={(option) => {
+          const parsed =
+            typeof option.value === 'string' ? parseModelOptionValue(option.value) : null
+          return modelDisplayName(props.models, parsed ?? props.value) ?? ''
+        }}
         onChange={(next?: string) => {
           if (next === undefined) {
             return

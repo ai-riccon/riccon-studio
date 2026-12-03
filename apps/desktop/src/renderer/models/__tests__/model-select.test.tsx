@@ -96,6 +96,32 @@ describe('ModelSelect rendering', () => {
     expect(html).not.toContain('data-testid="model-select-busy"')
   })
 
+  it('falls back to the raw model id while the catalog lacks the current model', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(ModelSelect, {
+        models: [],
+        value: { providerID: 'riccon-mock', id: 'echo' },
+        onChange: vi.fn()
+      })
+    )
+    // 006 T002（LOCAL-DEBT-002）：加载/未命中态显示 id，无 provider 前缀、无占位
+    expect(html).toMatch(/>echo</)
+    expect(html).not.toContain('riccon-mock::')
+    expect(html).not.toContain('ant-select-selection-placeholder')
+  })
+
+  it('shows the display name once the catalog resolves the current model', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(ModelSelect, {
+        models: MODELS,
+        value: { providerID: 'riccon-mock', id: 'echo' },
+        onChange: vi.fn()
+      })
+    )
+    expect(html).toMatch(/>Echo</)
+    expect(html).not.toContain('riccon-mock::')
+  })
+
   it('disables switching during generation with a textual hint', () => {
     const html = renderToStaticMarkup(
       React.createElement(ModelSelect, {

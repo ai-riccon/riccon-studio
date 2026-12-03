@@ -42,8 +42,8 @@ description: "Task list for 006-ux-debt-polish"
 
 **Independent Test**: 真实 Electron 会话切换模型/Agent → 居中细线提示；L1 空目录态选择器显示 id 且不含 `::`。
 
-- [ ] T001 [P] [US1] LOCAL-DEBT-001 切换提示样式：`apps/desktop/src/renderer/styles.css` 新增 `.ric-switch-notice`（flex 行、居中、gap）及 `__line`（`flex:1; height:1px; background:var(--ric-divider)`）、`__text`（`var(--ric-text-secondary)`、`var(--ric-font-size-meta)`、不换行）规则；不改既有消息间距；`apps/desktop/src/renderer/sessions/__tests__/switch-notice.test.tsx` 增结构/类名断言（非削弱）。契约 C1；data-model.md 视图状态 2（SwitchNotice.kind/target/视觉）
-- [ ] T002 [P] [US1] LOCAL-DEBT-002 选择器回退：`apps/desktop/src/renderer/models/ModelSelect.tsx` 使用 AntD `labelRender`，目录未含当前引用时显示 `ref.id`（无 provider 前缀、无占位）；`value` 仍为 `providerID::id`；`apps/desktop/src/renderer/models/__tests__/model-select.test.tsx` 增「空目录回退 id / 已加载显示名」两态断言（非削弱）。契约 C2；data-model.md 视图状态 1（ModelSelectDisplay.loading/loaded）
+- [X] T001 [P] [US1] LOCAL-DEBT-001 切换提示样式：`apps/desktop/src/renderer/styles.css` 新增 `.ric-switch-notice`（flex 行、居中、gap）及 `__line`（`flex:1; height:1px; background:var(--ric-divider)`）、`__text`（`var(--ric-text-secondary)`、`var(--ric-font-size-meta)`、不换行）规则；不改既有消息间距；`apps/desktop/src/renderer/sessions/__tests__/switch-notice.test.tsx` 增结构/类名断言（非削弱）。契约 C1；data-model.md 视图状态 2（SwitchNotice.kind/target/视觉）
+- [X] T002 [P] [US1] LOCAL-DEBT-002 选择器回退：`apps/desktop/src/renderer/models/ModelSelect.tsx` 使用 AntD `labelRender`，目录未含当前引用时显示 `ref.id`（无 provider 前缀、无占位）；`value` 仍为 `providerID::id`；`apps/desktop/src/renderer/models/__tests__/model-select.test.tsx` 增「空目录回退 id / 已加载显示名」两态断言（非削弱）。契约 C2；data-model.md 视图状态 1（ModelSelectDisplay.loading/loaded）
 - [ ] T003 [P] [US1] LOCAL-DEBT-001 E2E 断言：`apps/desktop/e2e/us8-models-usage.spec.ts` 在既有切换流程上增加提示 computed style 断言（`display:flex`、两侧线 1px/`--ric-divider`、文本 12px/次要色）与 WCAG 对比度 ≥4.5:1 断言（复用/新增测试内对比度计算，不新增产品逻辑）；保留既有切换断言（非削弱）。仅定向执行 `us8-models-usage`。契约 C1、LOCAL-DEBT-SC-001
 
 **Checkpoint**: US1 可独立验收（L1 + us8 定向）。
@@ -56,8 +56,8 @@ description: "Task list for 006-ux-debt-polish"
 
 **Independent Test**: 设置-模型页说明无「后续提供」；L1 断言 `message.success` 参数含合并 key。
 
-- [ ] T004 [P] [US2] LOCAL-DEBT-003 文案：`apps/desktop/src/renderer/i18n/zh-CN.ts` 模型页签说明删除「模型列表与默认模型在后续提供」，改为准确描述（Provider 凭证 + 模型列表 + 默认模型均在此页管理）；在 `apps/desktop/src/renderer/settings/__tests__/settings-modal.test.tsx` 的 ModelsSection describe 内断言文案不含「后续提供」且包含「模型列表」「默认模型」（非削弱）。契约 C3
-- [ ] T005 [P] [US2] LOCAL-DEBT-004 提示合并：`apps/desktop/src/renderer/models/ModelsSection.tsx` 凭证保存提示改 `message.success({ content, key: 'ric-credentials-saved' })`（导出纯函数 `credentialSavedMessage()` 返回 `{content,key}` 以便测试）；确保 `setDefaultSuccess`/`savedExternal` 等不同文案不受影响；新增 `apps/desktop/src/renderer/models/__tests__/models-section.test.tsx` 断言 helper 返回固定 key 与既有文案（非削弱，不 mock AntD）。契约 C4；data-model.md 视图状态 4（CredentialToast.content/key）
+- [X] T004 [P] [US2] LOCAL-DEBT-003 文案：`apps/desktop/src/renderer/i18n/zh-CN.ts` 模型页签说明删除「模型列表与默认模型在后续提供」，改为准确描述（Provider 凭证 + 模型列表 + 默认模型均在此页管理）；在 `apps/desktop/src/renderer/settings/__tests__/settings-modal.test.tsx` 的 ModelsSection describe 内断言文案不含「后续提供」且包含「模型列表」「默认模型」（非削弱）。契约 C3
+- [X] T005 [P] [US2] LOCAL-DEBT-004 提示合并：`apps/desktop/src/renderer/models/ModelsSection.tsx` 凭证保存提示改 `message.success({ content, key: 'ric-credentials-saved' })`（导出纯函数 `credentialSavedMessage()` 返回 `{content,key}` 以便测试）；确保 `setDefaultSuccess`/`savedExternal` 等不同文案不受影响；新增 `apps/desktop/src/renderer/models/__tests__/models-section.test.tsx` 断言 helper 返回固定 key 与既有文案（非削弱，不 mock AntD）。契约 C4；data-model.md 视图状态 4（CredentialToast.content/key）
 
 **Checkpoint**: US2 可独立验收（L1 + 设置页截图由 T009 统一产出）。
 

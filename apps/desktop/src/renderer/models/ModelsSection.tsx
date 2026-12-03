@@ -58,6 +58,14 @@ export function createBridgeModelsStore(): ModelsStore {
   })
 }
 
+/** 006 T005（LOCAL-DEBT-004）：凭证保存提示固定 key——同文案合并，不同文案互不影响。 */
+export const CREDENTIAL_SAVED_MESSAGE_KEY = 'ric-credentials-saved'
+
+/** 凭证保存成功提示参数（既有文案 + 固定合并 key；导出以便 L1 断言）。 */
+export function credentialSavedMessage(): { content: string; key: string } {
+  return { content: zhCN.credentials.savedKey, key: CREDENTIAL_SAVED_MESSAGE_KEY }
+}
+
 function toRError(error: unknown): RError {
   if (isRError(error)) {
     return error
@@ -218,7 +226,7 @@ export default function ModelsSection(props: ModelsSectionProps): React.JSX.Elem
       }
       setDialog(null)
       await store.load()
-      void message.success(zhCN.credentials.savedKey)
+      void message.success(credentialSavedMessage())
     } catch (error) {
       setDialogError(toRError(error))
     } finally {

@@ -237,6 +237,22 @@ describe('ModelsSection 区块（回归）', () => {
     expect(html).toContain('aria-label="为 Provider One 添加 Key"')
   })
 
+  it('describes the current model page scope without stale "coming later" copy', () => {
+    // 006 T004（LOCAL-DEBT-003）：模型页签说明须准确覆盖 Provider 凭证/模型列表/默认模型
+    expect(zhCN.models.sectionHint).not.toContain('后续提供')
+    expect(zhCN.models.sectionHint).toContain('模型列表')
+    expect(zhCN.models.sectionHint).toContain('默认模型')
+    const html = renderToStaticMarkup(
+      React.createElement(ModelsSection, {
+        store: fakeStore(readyState([provider()])),
+        api,
+        settings: settingsApi
+      })
+    )
+    expect(html).not.toContain('后续提供')
+    expect(html).toContain(zhCN.models.sectionHint)
+  })
+
   it('renders empty and error states from the store', () => {
     const empty = renderToStaticMarkup(
       React.createElement(ModelsSection, {

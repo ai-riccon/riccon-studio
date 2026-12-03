@@ -1161,6 +1161,28 @@ body {
   color: var(--ric-danger);
 }
 
+/* 006 T001（LOCAL-DEBT-001）：模型/Agent 切换提示——居中行 + 两侧 1px 细线（不改消息间距） */
+.ric-switch-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.ric-switch-notice__line {
+  flex: 1;
+  height: 1px;
+  background: var(--ric-divider);
+}
+
+.ric-switch-notice__text {
+  flex: none;
+  color: var(--ric-text-secondary);
+  font-size: var(--ric-font-size-meta);
+  white-space: nowrap;
+}
+
 @keyframes ric-pulse {
   from {
     opacity: 0.3;
