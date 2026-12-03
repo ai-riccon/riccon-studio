@@ -13,7 +13,8 @@
  *   2. 删除与 state-lint 重复的检查：gate3/merge/push 时序、merge 时间容差、交付证据集。
  *   3. 截图预算由 FAIL 降为 WARN（证据体积不构成交付风险）。
  *   4. current.json 变为可选：缺失时仍执行 fsck/PII/邮箱检查，便于在 CI 或裸仓库中运行。
- *   保留 v2.1.11 的假阳性修复：`C:\Users\` 检测模式字面量不算 PII，只匹配真实用户段。
+ *   保留假阳性修复：Windows home 检测模式字面量不算 PII，只匹配真实用户段。
+ *   genericity-ok: 本文件提及的 home 前缀是通用 Windows 检测模式，非项目绑定。
  *
  * 判定：git fsck 错误 = FAIL；PII/真实邮箱未记录接受 = FAIL；其余 WARN。
  * 退出码：0 = PASS/WARN；1 = FAIL；2 = UNVERIFIED（非 git 仓库）。
@@ -177,7 +178,7 @@ for (const pattern of piiPatterns) {
   const r = git(['grep', '-I', '-l', '-F', pattern], true);
   if (!r.ok) continue;
   for (const f of String(r.out || '').split(/\r?\n/).filter(Boolean)) {
-    // v2.1.11: `C:\Users\` 仅在后续有真实用户段+反斜杠时算 PII；排除检测模式字面量
+    // genericity-ok: 以下为通用 Windows home 检测模式，非项目绑定；仅当后续有真实用户段+反斜杠时算 PII，排除模式字面量
     if (pattern === 'C:\\Users\\' && !fileHasRealHomePath(f)) continue;
     piiFiles.add(f);
   }

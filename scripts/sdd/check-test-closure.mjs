@@ -1,47 +1,83 @@
 #!/usr/bin/env node
 /**
- * check-test-closure.mjs — 跨特性测试闭包机检（v1.0.0，无第三方依赖，项目只读）
+ * check-test-closure.mjs — 跨特性测试闭包机检（v2.0.0，无第三方依赖，profile 驱动，技术栈无关）
  *
- * 目的：把 `.sdd/testing-standards.md` §3「闭包映射表」变成**真实门禁**——
- *       “受影响旧特性的 E2E spec 到底跑没跑”由机器判定，而不是自述。
- *       对应教训 L013 / L032 / L038（全局壳/主题/主页/设置变更打断旧特性选择器，3 次复发）。
+ * 目的：把项目 `.sdd/testing-standards.md` §3「闭包映射表」变成**真实门禁**——
+ *       “受影响旧特性的测试到底跑没跑”由机器判定，而不是自述。
  *
- * 用法：
+ * ── 设计：通用层 / 项目层严格分离 ─────────────────────────────────────────────
+ * 本文件是**通用层**：只包含与任何具体项目无关的机制（glob、markdown 表格解析、
+ * prose→选择集解析、闭包展开、sibling 匹配、reporter 归一化、漂移检测、输出/退出码）。
+ * 一切**项目专属事实**（源码根、测试发现 glob、共享包名与路径、E2E 目录与 spec 模式、
+ * prose 提示、prose→文件规则、命名集合、档位命令、跨特性 spec 清单、UI 框架）
+ * 一律从 **project-profile** 读取，契约见 `schema/project-profile.schema.md`。
+ *
+ * 本工具**不含任何内置项目默认值**：缺 profile 时显式输出 `UNVERIFIED` 并 exit 2，
+ * 绝不猜测、绝不回退（契约 G3）。因此同一份工具可用于桌面 / Web / CLI /
+ * Python / Go / Java 等任意栈——差异全部落在 profile 里。
+ *
+ * 从 profile 派生（而非硬编码）的事实：
+ *   - 测试全集 universe   ← `tests.discover`（支持 `{a,b}` 花括号）− `tests.exclude`
+ *   - 源码扫描根          ← `roots.source` 各 glob 的字面前缀目录
+ *   - 源码文件扩展名      ← `tests.discover` 各 glob 的末端扩展名（任何语言均适用）
+ *   - sibling 测试目录名  ← `tests.discover` 中的字面目录段（任何命名约定均适用）
+ *   - `@all-e2e` 展开     ← `tests.e2e.dir` + `tests.e2e.glob`（`hasUI=false` → 空集）
+ *   - `@shared-importers` ← `roots.shared[].name` / `.path` 的直接 + 传递引用闭包
+ *   - prose 解析          ← `closure.proseHints` / `closure.rules` / `closure.namedSets`
+ *   - 仓库根级目录判定    ← 实际 readdir(root)，不写死任何布局名
+ *
+ * ── 用法 ────────────────────────────────────────────────────────────────────
  *   node check-test-closure.mjs --root <project> (--base <gitRev> | --files <a,b,c>)
- *                               [--reporter <vitest|playwright JSON>] [--map <path>]
+ *                               [--profile <path>] [--reporter <JSON>] [--map <path>]
  *                               [--check-map] [--gen-map] [--out <path>] [--json]
  *
+ *   --root       项目根（默认 cwd）；工具对项目**只读**，唯一例外是 --gen-map 写项目自有快照
+ *   --profile    project-profile.json 路径（默认 `<root>/.sdd/project-profile.json`）。
+ *                可指向项目外，便于在不写入目标项目的前提下核验它。
+ *                缺失/不可解析/缺必填字段 → `UNVERIFIED`，exit 2（不猜测）
  *   --base       git diff --name-only <base>...HEAD 计算变更文件
  *   --files      显式变更文件清单（逗号分隔；历史 golden 测试用）
- *   --reporter   实际执行报告（vitest JSON: testResults[].name；Playwright JSON: suites[].specs[].file）
- *                可重复传或逗号分隔多个（L3 vitest + L5 Playwright 合并判定）
+ *   --reporter   实际执行报告 JSON。形状按**通用 reporter 格式**识别，与项目无关：
+ *                  · `testResults[].name`（Vitest/Jest 系 JSON 格式）
+ *                  · `suites[].specs[].file`（Playwright 系 JSON 格式，递归 suites）
+ *                可重复传或逗号分隔多个（多档位 reporter 合并判定）
  *                给了 reporter → missing = required − executed，非空即 FAIL(exit 1)
  *                不给 reporter → 只输出 required 集合，exit 0，并明确标注“执行未验证”
- *   --map        映射 JSON（默认：脚本同目录 test-closure-map.json）
- *   --gen-map    由 markdown §3 重新生成映射 JSON 并写到脚本同目录（唯一写入点之一）
- *   --check-map  漂移检测：重解析 markdown 与 JSON 对比， drift = WARN（不阻断，exit 0）
- *   --out        输出文件（不得位于 --root 内）
+ *   --map        闭包映射快照 JSON（默认 `<root>/.sdd/test-closure-map.json`）。
+ *                快照是**项目自有产物**，不随通用包发布；本工具绝不默认加载任何示例快照。
+ *   --gen-map    由 markdown §3 + profile 重新生成快照并写到 --map（或默认位置）
+ *   --check-map  漂移检测：重解析 markdown/profile 与快照对比，drift = WARN（不阻断，exit 0）
+ *   --out        报告输出文件（**不得**位于 --root 内）
+ *   --json       机器可读输出
  *
  * 语义保真：
  *   - markdown 仍是人写的事实源，本工具**不修改** testing-standards.md；
- *   - 表格 prose 通过显式规则解析为真实文件（e2e 文件名由扫描 apps/desktop/e2e/*.spec.ts 得到，不臆造）；
+ *   - 表格 prose 通过 profile 的显式规则解析为真实文件（E2E 文件名由扫描测试树得到，不臆造）；
  *   - 无法机械解析的 prose 片段记入 unresolved / directives（非文件义务），不静默丢弃；
- *   - `renderer/theme/**` / `app-shell/**` 行的旧特性定向 spec（us1-shell-engine、us3-update-privacy、
- *     us4-permissions、us7、file-panel）按 L038 固定清单纳入必跑集合。
+ *   - `closure.rules` 为空时只解析 backtick 显式路径，prose 单元格记 unresolved WARN；
+ *   - 全局壳/主题/路由类变更的旧特性定向 spec 由 profile 的 rules + `crossFeatureSpecs` 表达，
+ *     工具本身不认识任何特性编号或 spec 文件名。
  *
  * 退出码：0 = PASS / 未验证执行 / drift 检查完成；1 = FAIL（missing 非空、缺变更输入）；
- *         2 = 无法检查（reporter 不可解析、markdown 缺失）
+ *         2 = 无法检查（UNVERIFIED：profile 缺失/非法；UNABLE：reporter 不可解析、markdown 缺失）
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const TOOL = 'check-test-closure';
-const VERSION = '1.0.0';
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+const VERSION = '2.0.0';
+
+// 方法论自有目录（所有接入项目共有，非项目专属事实）
+const SDD_DIR = '.sdd';
+const PROFILE_REL = `${SDD_DIR}/project-profile.json`;
+const MAP_REL = `${SDD_DIR}/test-closure-map.json`;
+const STANDARDS_REL = `${SDD_DIR}/testing-standards.md`;
+// 文档/状态/证据类前缀：不产生测试义务（方法论与常见 VCS/CI 布局，非项目专属）
+const NON_PRODUCT_RE = /^(\.sdd\/|specs\/|\.github\/|\.specify\/|\.qoder\/|\.codegraph\/)/;
+const DOC_EXT_RE = /\.(md|txt|png|json|ya?ml)$/i;
 
 // ---------- args ----------
 const argv = process.argv.slice(2);
@@ -52,20 +88,23 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--check-map') args.checkMap = true;
   else if (a === '--gen-map') args.genMap = true;
   else if (a === '--root') args.root = argv[++i];
+  else if (a === '--profile') args.profile = argv[++i];
   else if (a === '--base') args.base = argv[++i];
   else if (a === '--files') args.files = argv[++i];
   else if (a === '--reporter') args.reporter = [...(args.reporter || []), ...String(argv[++i]).split(',').map((s) => s.trim()).filter(Boolean)];
   else if (a === '--map') args.map = argv[++i];
   else if (a === '--out') args.out = argv[++i];
   else if (a === '--help' || a === '-h') {
-    console.log('用法: node check-test-closure.mjs --root <project> (--base <gitRev> | --files <a,b,c>) [--reporter <json>] [--map <path>] [--check-map] [--gen-map] [--out <path>] [--json]');
+    console.log('用法: node check-test-closure.mjs --root <project> (--base <gitRev> | --files <a,b,c>) [--profile <path>] [--reporter <json>] [--map <path>] [--check-map] [--gen-map] [--out <path>] [--json]');
+    console.log('项目事实一律来自 project-profile（默认 <root>/.sdd/project-profile.json）；缺失则 UNVERIFIED / exit 2，不猜测。');
     process.exit(0);
   }
 }
 
 const root = path.resolve(args.root || process.cwd());
-const mapPath = path.resolve(args.map || path.join(HERE, 'test-closure-map.json'));
-const standardsPath = path.join(root, '.sdd', 'testing-standards.md');
+const profilePath = path.resolve(args.profile || path.join(root, PROFILE_REL));
+const mapPath = path.resolve(args.map || path.join(root, MAP_REL));
+const standardsPath = path.join(root, STANDARDS_REL);
 const results = [];
 const add = (level, id, msg, evidence) => results.push({ level, id, msg, evidence: evidence || null });
 
@@ -93,7 +132,7 @@ function emit(text) {
   } else process.stdout.write(text);
 }
 
-// ---------- glob（自实现，支持 ** 与 *） ----------
+// ---------- glob（自实现，支持 ** 与 * 与 ? 与 {a,b}） ----------
 function globToRegExp(glob) {
   const g = toSlash(glob);
   let re = '';
@@ -111,81 +150,246 @@ function globToRegExp(glob) {
   }
   return new RegExp('^' + re + '$');
 }
+// 花括号展开：`**/*.test.{ts,tsx}` → 两条 glob（profile 契约允许花括号）
+function expandBraces(glob) {
+  const g = toSlash(glob);
+  const m = g.match(/\{([^{}]*)\}/);
+  if (!m) return [g];
+  return m[1].split(',').flatMap((alt) => expandBraces(g.slice(0, m.index) + alt + g.slice(m.index + m[0].length)));
+}
 const globCache = new Map();
+function globRegexes(glob) {
+  let arr = globCache.get(glob);
+  if (!arr) { arr = expandBraces(glob).map(globToRegExp); globCache.set(glob, arr); }
+  return arr;
+}
 function matchGlob(glob, file) {
-  let re = globCache.get(glob);
-  if (!re) { re = globToRegExp(glob); globCache.set(glob, re); }
-  return re.test(toSlash(file));
+  const f = toSlash(file);
+  return globRegexes(glob).some((re) => re.test(f));
+}
+const matchAny = (globs, file) => (globs || []).some((g) => matchGlob(g, file));
+
+// ---------- 目录遍历（只读；排除项来自 profile） ----------
+function walkRel(baseRel, cfg, out = []) {
+  const abs = baseRel === '.' ? root : path.join(root, baseRel);
+  let ents; try { ents = fs.readdirSync(abs, { withFileTypes: true }); } catch { return out; }
+  for (const e of ents) {
+    if (e.name === '.git') continue; // VCS 元数据，非产品文件
+    const rel = baseRel === '.' ? e.name : `${baseRel}/${e.name}`;
+    if (e.isDirectory()) {
+      if (cfg.excluded(rel) || cfg.excluded(`${rel}/`)) continue;
+      walkRel(rel, cfg, out);
+    } else if (!cfg.excluded(rel)) out.push(rel);
+  }
+  return out;
 }
 
-// ---------- 测试文件全集（只读） ----------
+// ---------- profile 加载与校验（契约 G3：缺失即 UNVERIFIED，绝不回退） ----------
+const RUNTIMES = ['electron', 'web', 'server', 'cli', 'library', 'mixed'];
+const E2E_RUNNERS = ['playwright', 'cypress', 'other'];
+
+function validateProfile(p) {
+  const bad = [];
+  const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
+  const isArr = (v) => Array.isArray(v);
+  const strArr = (v) => isArr(v) && v.every(isStr);
+  if (p.schema !== 1) bad.push('schema(=1)');
+  if (!isStr(p.name)) bad.push('name');
+  if (!RUNTIMES.includes(p.runtime)) bad.push(`runtime(${RUNTIMES.join('|')})`);
+  if (typeof p.hasUI !== 'boolean') bad.push('hasUI(boolean)');
+  if (p.hasUI === true && !(p.ui && isStr(p.ui.framework))) bad.push('ui.framework(hasUI=true 时必填)');
+  if (!(p.roots && strArr(p.roots.source) && p.roots.source.length)) bad.push('roots.source(非空字符串数组)');
+  if (p.roots && p.roots.shared !== undefined) {
+    if (!isArr(p.roots.shared)) bad.push('roots.shared(数组)');
+    else p.roots.shared.forEach((s, i) => { if (!(s && isStr(s.name) && isStr(s.path))) bad.push(`roots.shared[${i}].{name,path}`); });
+  }
+  if (!(p.tests && strArr(p.tests.discover) && p.tests.discover.length)) bad.push('tests.discover(非空字符串数组)');
+  if (!(p.tests && isArr(p.tests.exclude))) bad.push('tests.exclude(数组)');
+  if (p.tests && p.tests.e2e !== undefined) {
+    const e = p.tests.e2e;
+    if (!(e && isStr(e.dir) && isStr(e.glob))) bad.push('tests.e2e.{dir,glob}');
+    if (e && e.runner !== undefined && !E2E_RUNNERS.includes(e.runner)) bad.push(`tests.e2e.runner(${E2E_RUNNERS.join('|')})`);
+  }
+  if (p.hasUI === true && !(p.tests && p.tests.e2e)) bad.push('tests.e2e(hasUI=true 时必填)');
+  if (!(p.closure && isArr(p.closure.rules))) bad.push('closure.rules(数组，可为空)');
+  if (p.closure && p.closure.rules) {
+    p.closure.rules.forEach((r, i) => {
+      if (!(r && isStr(r.id) && isStr(r.match) && strArr(r.out))) bad.push(`closure.rules[${i}].{id,match,out}`);
+    });
+    if (p.closure.proseHints !== undefined) {
+      if (!isArr(p.closure.proseHints)) bad.push('closure.proseHints(数组)');
+      else p.closure.proseHints.forEach((h, i) => { if (!(h && isStr(h.match) && strArr(h.patterns))) bad.push(`closure.proseHints[${i}].{match,patterns}`); });
+    }
+    if (p.closure.namedSets !== undefined) {
+      if (typeof p.closure.namedSets !== 'object' || p.closure.namedSets === null || Array.isArray(p.closure.namedSets)) bad.push('closure.namedSets(对象)');
+      else for (const [k, v] of Object.entries(p.closure.namedSets)) if (!strArr(v)) bad.push(`closure.namedSets.${k}(字符串数组)`);
+    }
+  }
+  if (!(p.tiers && typeof p.tiers === 'object' && !Array.isArray(p.tiers) && Object.keys(p.tiers).length)) bad.push('tiers(非空对象)');
+  else for (const [k, v] of Object.entries(p.tiers)) if (!(v && isStr(v.command))) bad.push(`tiers.${k}.command`);
+  if (p.crossFeatureSpecs !== undefined && !strArr(p.crossFeatureSpecs)) bad.push('crossFeatureSpecs(字符串数组)');
+  return bad;
+}
+
+const profileText = read(profilePath);
+if (profileText === null) {
+  add('FAIL', 'profile.missing',
+    `UNVERIFIED — 缺 ${args.profile ? '--profile 指定的 profile' : PROFILE_REL}：${toSlash(profilePath)}。` +
+    `通用工具不内置任何项目事实，禁止猜测或回退到默认值；请由项目提供 profile（契约见 schema/project-profile.schema.md）`,
+    profilePath);
+  finish(2, 'UNVERIFIED');
+}
+let profile;
+try { profile = JSON.parse(profileText); } catch (e) {
+  add('FAIL', 'profile.parse', `UNVERIFIED — project-profile.json 解析失败：${e.message}`, profilePath);
+  finish(2, 'UNVERIFIED');
+}
+const profileBad = validateProfile(profile);
+if (profileBad.length) {
+  add('FAIL', 'profile.invalid', `UNVERIFIED — profile 缺必填/非法字段（${profileBad.length}）：${profileBad.join(', ')}`, profilePath);
+  finish(2, 'UNVERIFIED');
+}
+
+// ---------- 从 profile 派生通用机制所需的事实 ----------
+function deriveConfig(p) {
+  const discover = p.tests.discover.flatMap(expandBraces);
+  const exclude = (p.tests.exclude || []).flatMap(expandBraces);
+  const excluded = (rel) => matchAny(exclude, rel);
+
+  // 源码扩展名：取测试发现 glob 的末端扩展名（.test.ts → ts；test_*.py → py；*_test.go → go）
+  const sourceExts = [...new Set(discover.map((g) => (g.match(/\.([A-Za-z0-9]+)$/) || [])[1]).filter(Boolean))];
+
+  // 源码扫描根：roots.source 各 glob 的字面前缀目录（`<dir>/*/src` → `<dir>`；`**/*.<ext>` → 仓库根）
+  const walkRoots = [...new Set(p.roots.source.map((g) => {
+    const segs = [];
+    for (const s of toSlash(g).split('/')) { if (/[*?{}]/.test(s)) break; segs.push(s); }
+    if (segs.length && /\.[A-Za-z0-9]+$/.test(segs[segs.length - 1])) segs.pop(); // 末段是文件名 → 取父目录
+    return segs.join('/') || '.';
+  }))];
+
+  // sibling 测试目录名：discover glob 中的字面目录段（`**/<testdir>/**/*.<ext>` → `<testdir>`）
+  const siblingDirs = [...new Set(discover.flatMap((g) => g.split('/').slice(0, -1).filter((s) => s && !/[*?{}]/.test(s))))];
+
+  // @all-e2e 展开源：默认 tests.e2e.dir + tests.e2e.glob；hasUI=false → 空集（E2E 记 N/A）
+  const e2eDecl = (p.closure && p.closure.directives && p.closure.directives['all-e2e']) || 'tests.e2e.dir + tests.e2e.glob';
+  let e2eGlobs = [];
+  let e2eNote = null;
+  if (p.hasUI === false) e2eNote = 'hasUI=false → E2E 必跑集为空（N/A）；FR/SC 命令级证据不豁免';
+  else if (Array.isArray(e2eDecl)) e2eGlobs = e2eDecl.flatMap(expandBraces);
+  else if (p.tests.e2e) e2eGlobs = expandBraces(`${toSlash(p.tests.e2e.dir).replace(/\/+$/, '')}/${p.tests.e2e.glob}`);
+  if (typeof e2eDecl === 'string' && e2eDecl !== 'tests.e2e.dir + tests.e2e.glob' && p.hasUI !== false) {
+    e2eNote = `closure.directives["all-e2e"] 取值无法识别（${e2eDecl}）；回退到 tests.e2e.dir + tests.e2e.glob`;
+  }
+
+  const compile = (src, flags) => { try { return new RegExp(src, flags); } catch { return null; } };
+  const rules = [];
+  const badRegex = [];
+  for (const r of p.closure.rules) {
+    const re = compile(r.match, 'g');
+    if (!re) { badRegex.push(`rules:${r.id}`); continue; }
+    rules.push({ id: r.id, re, out: r.out });
+  }
+  const proseHints = [];
+  for (const h of (p.closure && p.closure.proseHints) || []) {
+    const re = compile(h.match, '');
+    if (!re) { badRegex.push(`proseHints:${h.match}`); continue; }
+    proseHints.push({ re, patterns: h.patterns, note: h.note || `prose 命中「${h.match}」→ profile 声明的变更路径` });
+  }
+
+  // 仓库根级条目：判定 backtick 模式是仓库根相对还是局部相对（不写死任何布局名）
+  let rootEntries = new Set();
+  try { rootEntries = new Set(fs.readdirSync(root)); } catch { /* 不可读 → 全部按字面保留 */ }
+
+  return {
+    discover, exclude, excluded, sourceExts, walkRoots, siblingDirs, e2eGlobs, e2eNote,
+    rules, proseHints, badRegex, rootEntries,
+    namedSets: (p.closure && p.closure.namedSets) || {},
+    shared: p.roots.shared || [],
+    crossFeatureSpecs: p.crossFeatureSpecs || [],
+    directives: (p.closure && p.closure.directives) || {},
+  };
+}
+const cfg = deriveConfig(profile);
+for (const b of cfg.badRegex) add('WARN', 'profile.regex', `profile 中的 match 不是合法正则，已跳过：${b}`, profilePath);
+if (!cfg.sourceExts.length) add('WARN', 'profile.exts', '无法从 tests.discover 推断源码扩展名 → 共享包引用闭包扫描将为空', profilePath);
+if (cfg.e2eNote) add('INFO', 'profile.e2e', cfg.e2eNote, profilePath);
+if (!cfg.rules.length) add('WARN', 'profile.rules-empty', 'closure.rules 为空：只解析 backtick 显式路径，prose 单元格将记 unresolved（不静默丢弃）', profilePath);
+
+// 共享包命中：包名本身、其子路径（`name/sub`）或点分模块命名空间（`name.sub`，Python/Java 等）
+const isSharedSpec = (s) => cfg.shared.some((sh) => s === sh.name || s.startsWith(`${sh.name}/`) || s.startsWith(`${sh.name}.`) || (sh.path && s.includes(sh.path)));
+const isSharedPath = (f) => cfg.shared.some((sh) => sh.path && toSlash(f).startsWith(toSlash(sh.path)));
+
+// ---------- 测试文件全集（只读；发现/排除均来自 profile） ----------
 function testUniverse() {
   let files = [];
-  const ls = git(['ls-files', '*.test.ts', '*.test.tsx', '*.spec.ts']);
-  if (ls !== null) files = ls.split(/\r?\n/).filter(Boolean);
-  else {
-    const walk = (dir, out = []) => {
-      let ents; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }
-      for (const e of ents) {
-        if (e.name === 'node_modules' || e.name === '.git' || e.name === 'out' || e.name === 'dist') continue;
-        const p = path.join(dir, e.name);
-        if (e.isDirectory()) walk(p, out);
-        else if (/\.(test|spec)\.tsx?$/.test(e.name)) out.push(toSlash(path.relative(root, p)));
-      }
-      return out;
-    };
-    files = walk(root);
-  }
-  // .sdd/ 下是审计证据工装（probe spec），不属产品测试树
-  return files.map(toSlash).filter((f) => !f.startsWith('.sdd/')).sort();
+  const ls = git(['ls-files']);
+  // git 可用且列出文件 → 用 tracked 清单；否则（非 git 仓库 / 空清单）回退到文件系统遍历
+  if (ls !== null && ls.trim()) files = ls.split(/\r?\n/).filter(Boolean);
+  else files = walkRel('.', cfg);
+  // .sdd/ 下是审计证据工装（probe spec），不属产品测试树（方法论约定）
+  return files.map(toSlash)
+    .filter((f) => matchAny(cfg.discover, f))
+    .filter((f) => !cfg.excluded(f) && !f.startsWith(`${SDD_DIR}/`))
+    .sort();
 }
 
-// ---------- shared 引用闭包（直接 + 传递） ----------
+// ---------- 共享包引用闭包（直接 + 传递；包名/路径来自 profile） ----------
 function sharedImporters(universe) {
   const sourceFiles = [];
-  const walk = (dir, out = []) => {
-    let ents; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return out; }
-    for (const e of ents) {
-      if (e.name === 'node_modules' || e.name === 'out' || e.name === 'dist') continue;
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) walk(p, out);
-      else if (/\.tsx?$/.test(e.name)) out.push(toSlash(path.relative(root, p)));
+  for (const r of cfg.walkRoots) {
+    for (const f of walkRel(r, cfg)) {
+      const ext = (f.match(/\.([A-Za-z0-9]+)$/) || [])[1];
+      if (ext && cfg.sourceExts.includes(ext)) sourceFiles.push(f);
     }
-    return out;
-  };
-  for (const d of ['apps', 'packages']) {
-    const abs = path.join(root, d);
-    if (exists(abs)) walk(abs, sourceFiles);
   }
+  sourceFiles.sort();
   const fileSet = new Set(sourceFiles);
   const importersOf = new Map(); // target → Set(source)
   const direct = new Set();
   const resolveRel = (spec, fromFile) => {
     const base = path.posix.dirname(fromFile);
     const p = path.posix.normalize(path.posix.join(base, spec));
-    for (const cand of [p, `${p}.ts`, `${p}.tsx`, `${p}/index.ts`, `${p}/index.tsx`]) {
-      if (fileSet.has(cand)) return cand;
-    }
+    const cands = [p,
+      ...cfg.sourceExts.map((e) => `${p}.${e}`),
+      ...cfg.sourceExts.map((e) => `${p}/index.${e}`),
+      ...cfg.sourceExts.map((e) => `${p}/__init__.${e}`)];
+    for (const cand of cands) if (fileSet.has(cand)) return cand;
     return null;
   };
+  // 点分相对模块（Python `from ..pkg.mod import x`）→ 相对路径规格；JS 的 './x'/'../x' 不受影响
+  const dottedRel = (s) => {
+    const m = s.match(/^(\.+)([A-Za-z_][\w.]*)$/);
+    if (!m) return null;
+    const ups = m[1].length - 1;
+    return (ups ? '../'.repeat(ups) : './') + m[2].replace(/\./g, '/');
+  };
+  // 导入语法识别（通用机制，不含任何项目事实）：
+  //   1) JS/TS `import … from 'x'` / `require('x')`  2) JS/TS 副作用 import 与 Go `import "x"`
+  //   3) Python `from x import …` / `from .x import …`
+  const IMPORT_RES = [
+    /(?:from|require)\s*\(?\s*['"]([^'"]+)['"]/g,
+    /import\s*['"]([^'"]+)['"]/g,
+    /^\s*from\s+(\.+[A-Za-z_][\w.]*|[A-Za-z_][\w.]*)\s+import\s/gm,
+  ];
   for (const f of sourceFiles) {
     const text = read(path.join(root, f));
     if (!text) continue;
     const specs = new Set();
-    for (const re of [/(?:from|require)\s*\(?\s*['"]([^'"]+)['"]/g, /import\s*['"]([^'"]+)['"]/g]) {
+    for (const re of IMPORT_RES) {
       for (const m of text.matchAll(re)) specs.add(m[1]);
     }
     for (const s of specs) {
-      if (s === '@riccon/shared' || s.startsWith('@riccon/shared/') || s.includes('packages/shared/src')) { direct.add(f); continue; }
-      if (!s.startsWith('.')) continue;
-      const target = resolveRel(s, f);
+      if (isSharedSpec(s)) { direct.add(f); continue; }
+      const rel = dottedRel(s) || (s.startsWith('.') ? s : null);
+      if (!rel) continue;
+      const target = resolveRel(rel, f);
       if (!target) continue;
-      if (target.startsWith('packages/shared/src')) direct.add(f);
+      if (isSharedPath(target)) direct.add(f);
       if (!importersOf.has(target)) importersOf.set(target, new Set());
       importersOf.get(target).add(f);
     }
   }
-  // 反向传播：引用了 shared 依赖者的文件也算引用者
+  // 反向传播：引用了共享包依赖者的文件也算引用者
   const reach = new Set(direct);
   const queue = [...direct];
   while (queue.length) {
@@ -230,13 +434,7 @@ function parseSection3(text) {
   return { section_start_line: start + 1, table_header_line: headerLine, rows, standards_version: version };
 }
 
-// ---------- 模式提取（backtick + prose 提示） ----------
-const PROSE_HINTS = [
-  { re: /引擎管理/, patterns: ['apps/desktop/src/main/engine/**', 'apps/desktop/src/main/updater/**'], note: 'prose「engine/updater/service 探测」→ main/engine/** + main/updater/**（service 探测/locate/smoke 位于 engine 下）' },
-  { re: /打包脚本|原生依赖|electron-builder/, patterns: ['scripts/**', 'package.json', 'package-lock.json', '**/package.json', '**/package-lock.json', '**/electron-builder.*'], note: 'prose「打包脚本/原生依赖」+ `electron-builder.*` → scripts/** + 依赖清单（含 workspace 级）+ 任意层 electron-builder 配置（实际位于 apps/desktop/electron-builder.yml）' },
-  { re: /E2E 基座/, patterns: ['apps/desktop/e2e/fixtures/**', '**/global-setup.*', '**/global-teardown.*', '**/playwright*.config.ts', '**/vitest*.config.ts'], note: 'prose「fixtures/global-setup」→ e2e/fixtures/** + global-setup/teardown + 测试基座配置' },
-];
-
+// ---------- 模式提取（backtick + profile 的 prose 提示） ----------
 function extractPatterns(cell) {
   const notes = [];
   const out = [];
@@ -244,11 +442,13 @@ function extractPatterns(cell) {
   let lastAbsBase = null;
   for (const t of ticks) {
     if (!/[*?]/.test(t) && !/\.[a-z*]+$/i.test(t)) continue;
-    if (/^(apps|packages|scripts|specs|\.sdd)\//.test(t) || t.startsWith('**/') || /^[^/]+$/.test(t)) {
+    const firstSeg = t.split('/')[0];
+    // 仓库根相对：首段是真实存在的根级条目，或 `**/` 前缀，或无目录分隔符
+    if (t.startsWith('**/') || !t.includes('/') || cfg.rootEntries.has(firstSeg)) {
       out.push(t);
       if (t.includes('/')) lastAbsBase = t.endsWith('/**') ? t.slice(0, -3) : path.posix.dirname(t);
     } else if (lastAbsBase) {
-      // 相对模式（如 `app-shell/**` 跟在 `renderer/theme/**` 之后）→ 用前一条的父目录补全
+      // 相对模式（如 `sub/**` 跟在 `parent/theme/**` 之后）→ 用前一条的父目录补全
       const parent = path.posix.dirname(lastAbsBase);
       const resolved = `${parent}/${t}`;
       out.push(resolved);
@@ -258,98 +458,33 @@ function extractPatterns(cell) {
       notes.push(`相对模式 \`${t}\` 无上下文，按字面保留`);
     }
   }
-  for (const hint of PROSE_HINTS) {
+  for (const hint of cfg.proseHints) {
     if (hint.re.test(cell)) { out.push(...hint.patterns); notes.push(hint.note); }
   }
   const source = ticks.length ? (notes.some((n) => n.startsWith('prose')) ? 'backtick+prose-hint' : 'backtick') : 'prose-hint';
   return { patterns: [...new Set(out)], pattern_source: source, pattern_notes: notes };
 }
 
-// ---------- prose → 真实测试选择集（显式规则，全部可审计） ----------
-const IPC_FULL = [
-  'apps/desktop/tests/integration/ipc-contract.test.ts',
-  'apps/desktop/src/main/ipc/__tests__/*.test.ts',
-  'packages/shared/src/__tests__/ipc-contract.test.ts',
-];
-const RULES = [
-  { id: 'ipc-full', re: /IPC 契约(测试)?全集/g, out: IPC_FULL },
-  { id: 'ipc-workspaces', re: /IPC 契约（`workspaces:\*`）/g, out: ['apps/desktop/src/main/ipc/__tests__/workspace.test.ts', 'apps/desktop/tests/integration/ipc-contract.test.ts', 'apps/desktop/tests/integration/workspace-session.test.ts'] },
-  { id: 'ipc-files', re: /IPC 契约全集（`files:\*`）/g, out: ['apps/desktop/src/main/ipc/__tests__/files.test.ts', 'apps/desktop/tests/integration/ipc-contract.test.ts'] },
-  { id: 'ipc-settings', re: /设置 IPC 契约/g, out: ['apps/desktop/src/main/ipc/__tests__/contract.test.ts', 'apps/desktop/src/main/ipc/__tests__/registry.test.ts', 'apps/desktop/tests/integration/ipc-contract.test.ts'] },
-  { id: 'ipc-events', re: /IPC 事件契约/g, out: ['apps/desktop/src/main/ipc/__tests__/contract.test.ts', 'apps/desktop/src/main/ipc/__tests__/registry.test.ts'] },
-  { id: 'shared-unit', re: /shared 单测/g, out: ['packages/shared/src/__tests__/*.test.ts'] },
-  { id: 'shared-importers', re: /全部引用该包的测试/g, out: ['@shared-importers'] },
-  { id: 'renderer-events', re: /renderer\/events/g, out: ['apps/desktop/src/renderer/events/__tests__/*.test.ts'] },
-  { id: 'renderer-models', re: /renderer\/models/g, out: ['apps/desktop/src/renderer/models/__tests__/*.test.ts*'] },
-  { id: 'renderer-files', re: /renderer\/files/g, out: ['apps/desktop/src/renderer/files/__tests__/*.test.ts*'] },
-  { id: 'app-shell-tests', re: /app-shell/g, out: ['apps/desktop/src/renderer/app-shell/__tests__/*.test.ts*'] },
-  { id: 'sessions-tests', re: /sessions 测试/g, out: ['apps/desktop/src/renderer/sessions/__tests__/*.test.ts*'] },
-  { id: 'settings-store', re: /settings store 测试/g, out: ['apps/desktop/src/main/settings/__tests__/store.test.ts'] },
-  { id: 'settings-ui', re: /002 设置抽屉组件测试|settings 视觉测试|设置模态\/导航\/Provider 行组件测试/g, out: ['apps/desktop/src/renderer/settings/__tests__/*.test.tsx'] },
-  { id: 'e2e-file-panel', re: /file-panel/g, out: ['apps/desktop/e2e/file-panel.spec.ts'] },
-  { id: 'e2e-neutral-ui', re: /neutral-ui/g, out: ['apps/desktop/e2e/neutral-ui.spec.ts'] },
-  { id: 'e2e-us8', re: /us8/g, out: ['apps/desktop/e2e/us8-models-usage.spec.ts'] },
-  { id: 'e2e-us7', re: /us7/g, out: ['apps/desktop/e2e/us7-ui-ux.spec.ts'] },
-  { id: 'e2e-us1-shell-engine', re: /us1-shell-engine/g, out: ['apps/desktop/e2e/us1-shell-engine.spec.ts'] },
-  { id: 'e2e-us3-update-privacy', re: /us3-update-privacy/g, out: ['apps/desktop/e2e/us3-update-privacy.spec.ts'] },
-  { id: 'e2e-us4-permissions', re: /us4-permissions/g, out: ['apps/desktop/e2e/us4-permissions.spec.ts'] },
-  { id: 'e2e-permissions', re: /权限 E2E/g, out: ['apps/desktop/e2e/us4-permissions.spec.ts'] },
-  { id: 'e2e-chat', re: /chat E2E/g, out: ['apps/desktop/e2e/us2-chat-streaming.spec.ts', 'apps/desktop/e2e/us3-composer.spec.ts'] },
-  { id: 'e2e-model-switch', re: /切换\/默认模型/g, out: ['apps/desktop/e2e/us8-models-usage.spec.ts'] },
-  { id: 'event-store', re: /事件 store 测试|事件流全局 store/g, out: ['apps/desktop/src/renderer/events/__tests__/*.test.ts'] },
-  { id: 'event-consumers', re: /所有消费该事件族的组件\/store 测试/g, out: ['apps/desktop/src/renderer/**/__tests__/*.test.ts*'] },
-  { id: 'chat-integration', re: /chat-gateway\/event-bridge 集成测试/g, out: ['apps/desktop/src/main/chat/__tests__/*.test.ts', 'apps/desktop/tests/integration/messages-prompt.test.ts'] },
-  { id: 'models-integration', re: /models-gateway\/oauth 集成测试/g, out: ['apps/desktop/src/main/models/__tests__/*.test.ts'] },
-  { id: 'workspace-unit', re: /workspace service 单测/g, out: ['apps/desktop/src/main/workspace/__tests__/*.test.ts'] },
-  { id: 'files-unit', re: /file-service\/path-guard\/mime\/local-backend\/engine-backend 单测/g, out: ['apps/desktop/src/main/files/__tests__/*.test.ts'] },
-  { id: 'menu-unit', re: /菜单模板单测/g, out: ['apps/desktop/src/main/menu/__tests__/*.test.ts'] },
-  { id: 'preload-unit', re: /preload 契约测试/g, out: ['apps/desktop/src/preload/__tests__/*.test.ts'] },
-  { id: 'theme-layout', re: /theme\/布局组件测试/g, out: ['apps/desktop/src/renderer/theme/__tests__/*.test.ts', 'apps/desktop/src/renderer/app-shell/__tests__/*.test.ts*'] },
-  { id: 'breakpoint-pure', re: /005 断点纯函数六档边界/g, out: ['apps/desktop/src/renderer/app-shell/__tests__/layout.test.ts', 'apps/desktop/src/renderer/app-shell/__tests__/responsive.test.tsx'] },
-  { id: 'home-topbar-overlay', re: /主页\/顶栏\/覆盖树/g, out: ['apps/desktop/src/renderer/home/__tests__/*.test.ts*', 'apps/desktop/src/renderer/app-shell/__tests__/*.test.ts*'] },
-  { id: 'home-unit', re: /主页\/建议卡\/Composer 状态单测/g, out: ['apps/desktop/src/renderer/home/__tests__/*.test.ts*', 'apps/desktop/src/renderer/sessions/__tests__/composer*.test.ts*'] },
-  { id: 'files-renderer-unit', re: /树\/预览\/搜索\/错误态组件与 store 单测/g, out: ['apps/desktop/src/renderer/files/__tests__/*.test.ts*'] },
-  { id: 'permissions-unit', re: /权限卡片\/角标组件测试/g, out: ['apps/desktop/src/renderer/permissions/__tests__/*.test.ts*'] },
-  { id: 'events-reducer', re: /事件映射\/归并 reducer 单测全部/g, out: ['apps/desktop/src/renderer/events/__tests__/*.test.ts'] },
-  { id: 'models-renderer-unit', re: /组件\/store 单测/g, out: ['apps/desktop/src/renderer/models/__tests__/*.test.ts*'] },
-  { id: 'main-sibling', re: /对应 `\*\.test\.ts`（main）/g, out: ['@dynamic:sibling-tests'] },
-  { id: 'settings-store-unit', re: /settings store 单测/g, out: ['apps/desktop/src/main/settings/__tests__/*.test.ts'] },
-  { id: 'files-statusbar-guard', re: /005 状态栏\/预览守门/g, out: ['apps/desktop/src/renderer/files/__tests__/*.test.ts*'] },
-  { id: 'renderer-store-affected', re: /受该通道影响的 renderer store 测试/g, out: ['apps/desktop/src/renderer/events/__tests__/*.test.ts'] },
-  { id: 'engine-integration', re: /引擎集成测试/g, out: ['apps/desktop/tests/integration/engine-lifecycle.test.ts', 'apps/desktop/tests/integration/engine-update.test.ts', 'apps/desktop/tests/integration/external-server.test.ts', 'apps/desktop/tests/integration/update-restart.test.ts'] },
-  { id: 'spawn-integration', re: /含 spawn\/探活的全部集成测试/g, out: ['apps/desktop/tests/integration/*.test.ts'] },
-  { id: 'pack-smoke', re: /打包 smoke/g, out: ['scripts/pack-smoke.mjs'] },
-  { id: 'fixture-selfcheck', re: /基座自检/g, out: ['apps/desktop/e2e/fixtures/__tests__/*.test.ts'] },
-  { id: 'all-e2e', re: /全部使用该基座的 E2E 套件/g, out: ['@all-e2e'] },
-  { id: 'visual-3tier', re: /1280\/1024\/960 三档视觉 E2E/g, out: ['apps/desktop/e2e/neutral-ui.spec.ts'] },
-  // 非文件义务（命令/证据/条件触发）→ directives，不计入 missing 文件集
-  { id: 'd-vitest-related', re: /`vitest related <files>`/g, out: ['@directive:vitest related <变更文件>（L1 相关集）'] },
-  { id: 'd-typecheck', re: /typecheck/g, out: ['@directive:npm run typecheck'] },
-  { id: 'd-l4-probe', re: /L4 启动探针/g, out: ['@directive:L4 build + Electron 启动探针'] },
-  { id: 'd-screenshots', re: /截图/g, out: ['@directive:截图证据（宽度/预算按 testing-standards §0）'] },
-  { id: 'd-1920', re: /1920 四栏/g, out: ['@directive:1920 四栏证据需用户书面批准并记录例外'] },
-  { id: 'd-platform-matrix', re: /目标平台矩阵 smoke/g, out: ['@directive:目标平台矩阵 smoke'] },
-  { id: 'd-conditional-smoke', re: /冒烟 E2E/g, out: ['@directive:事件流全局 store/Provider 变更时 → 冒烟 E2E（条件触发）'] },
-  { id: 'd-p2-module', re: /模块内 `\*Test`\/`\*IT`/g, out: ['@directive:P2 模块内 *Test/*IT（apps/server 尚未建立）'] },
-  { id: 'd-archunit', re: /ArchUnit 全部/g, out: ['@directive:P2 ArchUnit 全部'] },
-  { id: 'd-migration', re: /迁移测试/g, out: ['@directive:P2 迁移测试'] },
-  { id: 'd-db-it', re: /全部依赖 DB 基座的 IT/g, out: ['@directive:P2 全部依赖 DB 基座的 IT'] },
-  { id: 'd-module-it', re: /依赖模块 IT/g, out: ['@directive:P2 依赖模块 IT'] },
-];
-
+// ---------- prose → 真实测试选择集（规则全部来自 profile，可审计） ----------
+const unknownSets = new Set();
 function resolveCell(cell) {
   const selectors = new Set();
   const directives = new Set();
   const matched = [];
   let residual = cell;
-  for (const rule of RULES) {
+  for (const rule of cfg.rules) {
     rule.re.lastIndex = 0;
     const ms = [...cell.matchAll(rule.re)];
     if (!ms.length) continue;
     matched.push(rule.id);
     for (const o of rule.out) {
       if (o.startsWith('@directive:')) directives.add(o.slice('@directive:'.length));
-      else selectors.add(o);
+      else if (o.startsWith('@set:')) {
+        const name = o.slice('@set:'.length);
+        const members = cfg.namedSets[name];
+        if (Array.isArray(members)) members.forEach((m) => selectors.add(m));
+        else unknownSets.add(name);
+      } else selectors.add(o);
     }
     residual = residual.replace(rule.re, ' ');
   }
@@ -361,6 +496,9 @@ function resolveCell(cell) {
   return { selectors: [...selectors].sort(), directives: [...directives].sort(), matched_rules: matched, unresolved: [...new Set(unresolved)] };
 }
 
+// ---------- E2E 集合（展开源来自 profile） ----------
+const e2eOf = (universe) => (cfg.e2eGlobs.length ? universe.filter((f) => matchAny(cfg.e2eGlobs, f)) : []);
+
 // ---------- 生成映射 ----------
 function buildMap() {
   const text = read(standardsPath);
@@ -368,7 +506,7 @@ function buildMap() {
   if (!parsed) return null;
   const universe = testUniverse();
   const shared = sharedImporters(universe);
-  const e2e = universe.filter((f) => /^apps\/desktop\/e2e\/[^/]+\.spec\.ts$/.test(f));
+  const e2e = e2eOf(universe);
   const rows = parsed.rows.map((r) => {
     const pat = extractPatterns(r.pattern_cell);
     const req = resolveCell(r.required_text);
@@ -391,8 +529,16 @@ function buildMap() {
   return {
     tool: TOOL,
     version: VERSION,
+    profile: {
+      file: toSlash(profilePath),
+      name: profile.name,
+      runtime: profile.runtime,
+      hasUI: profile.hasUI,
+      schema: profile.schema,
+      source_md5: md5(profileText.replace(/\r\n/g, '\n')),
+    },
     source: {
-      file: '.sdd/testing-standards.md',
+      file: STANDARDS_REL,
       section: 3,
       section_start_line: parsed.section_start_line,
       table_header_line: parsed.table_header_line,
@@ -410,7 +556,7 @@ function buildMap() {
     special_sets: {
       '@all-e2e': e2e,
       '@shared-importers': shared.importers,
-      ipc_full: IPC_FULL,
+      ...cfg.namedSets,
     },
     rows,
   };
@@ -420,11 +566,13 @@ function buildMap() {
 function siblingTests(changedFile, universe) {
   const out = new Set();
   const f = toSlash(changedFile);
-  if (/\.(test|spec)\.tsx?$/.test(f) && universe.includes(f)) out.add(f);
+  if (universe.includes(f)) out.add(f);
   let dir = path.posix.dirname(f);
   for (let i = 0; i < 6 && dir && dir !== '.'; i++) {
-    const prefix = `${dir}/__tests__/`;
-    for (const t of universe) if (t.startsWith(prefix)) out.add(t);
+    for (const sd of cfg.siblingDirs) {
+      const prefix = `${dir}/${sd}/`;
+      for (const t of universe) if (t.startsWith(prefix)) out.add(t);
+    }
     if (out.size) break;
     dir = path.posix.dirname(dir);
   }
@@ -443,16 +591,16 @@ function expandEntry(entry, ctx) {
   if (entry === '@shared-importers') return { files: shared.importers, directives: [] };
   if (entry === '@all-e2e') return { files: e2e, directives: [] };
   if (entry.startsWith('@directive:')) return { files: [], directives: [entry.slice('@directive:'.length)] };
-  if (entry.includes('*') || entry.includes('?')) {
+  if (entry.includes('*') || entry.includes('?') || entry.includes('{')) {
     return { files: universe.filter((t) => matchGlob(entry, t)), directives: [] };
   }
   if (universeSet.has(entry)) return { files: [entry], directives: [] };
-  // 非测试文件义务（如 scripts/pack-smoke.mjs）：存在则保留为文件义务
+  // 非测试文件义务（如打包/冒烟脚本）：存在则保留为文件义务
   if (exists(path.join(root, entry))) return { files: [entry], directives: [] };
   return { files: [], directives: [], stale: entry };
 }
 
-// ---------- reporter 解析 ----------
+// ---------- reporter 解析（形状是通用格式名，不是项目命令） ----------
 function normalizeReported(raw, universe, universeSet) {
   if (!raw) return null;
   let p = toSlash(String(raw).trim());
@@ -515,7 +663,7 @@ function parseReporter(json, universe, universeSet) {
 // ---------- 主流程 ----------
 const standardsText = read(standardsPath);
 if (!standardsText) {
-  add('FAIL', 'standards.missing', `.sdd/testing-standards.md 缺失（闭包映射事实源）`, standardsPath);
+  add('FAIL', 'standards.missing', `${STANDARDS_REL} 缺失（闭包映射事实源）`, standardsPath);
   finish(2);
 }
 
@@ -525,21 +673,17 @@ if (mapText) {
   try { map = JSON.parse(mapText); } catch (e) { add('FAIL', 'map.parse', `映射 JSON 解析失败：${e.message}`, mapPath); }
 }
 
-// --gen-map：重新生成并写到脚本同目录（不写项目）
+// --gen-map：重新生成并写到项目自有快照位置（默认 <root>/.sdd/test-closure-map.json，或 --map）
 if (args.genMap) {
   const fresh = buildMap();
   if (!fresh) {
-    add('FAIL', 'map.section', 'testing-standards.md 中找不到 §3 闭包映射表', standardsPath);
+    add('FAIL', 'map.section', `${STANDARDS_REL} 中找不到 §3 闭包映射表`, standardsPath);
     finish(2);
   }
-  const target = args.map ? path.resolve(args.map) : path.join(HERE, 'test-closure-map.json');
-  if (target === root || target.startsWith(root + path.sep)) {
-    add('FAIL', 'map.inside_repo', `--map 目标不得位于项目内（项目只读）：${target}`, target);
-    finish(1);
-  }
+  const target = mapPath;
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, JSON.stringify(fresh, null, 2) + '\n', 'utf8');
-  console.log(`TEST-CLOSURE map 已生成 ${target}（${fresh.source.row_count} 行 / e2e ${fresh.repo.e2e_specs.length} / shared 引用 ${fresh.repo.shared_importers.length}）`);
+  console.log(`TEST-CLOSURE map 已生成 ${target}（${fresh.source.row_count} 行 / e2e ${fresh.repo.e2e_specs.length} / 共享包引用 ${fresh.repo.shared_importers.length}）`);
   if (!args.checkMap && !args.base && !args.files) process.exit(0);
   map = fresh;
 }
@@ -547,16 +691,21 @@ if (args.genMap) {
 if (!map) {
   map = buildMap();
   if (!map) {
-    add('FAIL', 'map.section', 'testing-standards.md 中找不到 §3 闭包映射表', standardsPath);
+    add('FAIL', 'map.section', `${STANDARDS_REL} 中找不到 §3 闭包映射表`, standardsPath);
     finish(2);
   }
-  add('WARN', 'map.missing', `映射 JSON 不存在（${mapPath}）：本次由 markdown 即时解析；建议运行 --gen-map 固化`, mapPath);
+  add('WARN', 'map.missing', `映射快照不存在（${toSlash(mapPath)}）：本次由 markdown + profile 即时解析；建议运行 --gen-map 固化到项目`, mapPath);
 }
 
 const universe = testUniverse();
 const universeSet = new Set(universe);
 const shared = sharedImporters(universe);
-const e2e = universe.filter((f) => /^apps\/desktop\/e2e\/[^/]+\.spec\.ts$/.test(f));
+const e2e = e2eOf(universe);
+
+for (const n of unknownSets) add('WARN', 'profile.namedSet', `closure.rules 引用了未定义的 namedSets.${n}（该部分义务无法解析）`, profilePath);
+// crossFeatureSpecs：项目声明的跨特性定向 spec，机械校验其是否仍存在于测试树
+const staleCross = cfg.crossFeatureSpecs.filter((f) => !universeSet.has(toSlash(f)));
+for (const f of staleCross) add('WARN', 'profile.crossFeatureSpecs', `crossFeatureSpecs 声明的 spec 不在测试树中：${f}`, profilePath);
 
 // ---------- --check-map：漂移检测（WARN，不阻断） ----------
 if (args.checkMap) {
@@ -564,9 +713,12 @@ if (args.checkMap) {
   const drift = [];
   if (!fresh) drift.push({ kind: 'source', msg: 'markdown §3 不可解析' });
   else {
-    if (!mapText) drift.push({ kind: 'map-missing', msg: `映射 JSON 不存在：${mapPath}` });
+    if (!mapText) drift.push({ kind: 'map-missing', msg: `映射快照不存在：${toSlash(mapPath)}` });
     else {
-      if (fresh.source.source_md5 !== map.source?.source_md5) drift.push({ kind: 'source-changed', msg: `testing-standards.md 内容变化（md5 ${map.source?.source_md5} → ${fresh.source.source_md5}）` });
+      if (fresh.source.source_md5 !== map.source?.source_md5) drift.push({ kind: 'source-changed', msg: `${STANDARDS_REL} 内容变化（md5 ${map.source?.source_md5} → ${fresh.source.source_md5}）` });
+      if (map.profile?.source_md5 !== undefined && map.profile.source_md5 !== fresh.profile.source_md5) {
+        drift.push({ kind: 'profile-changed', msg: `project-profile 内容变化（md5 ${map.profile.source_md5} → ${fresh.profile.source_md5}）` });
+      }
       if (fresh.source.row_count !== map.source?.row_count) drift.push({ kind: 'row-count', msg: `行数 ${map.source?.row_count} → ${fresh.source.row_count}` });
       const oldRows = map.rows || [];
       const newRows = fresh.rows;
@@ -578,21 +730,22 @@ if (args.checkMap) {
         }
         for (const k of ['patterns', 'required', 'closure', 'directives']) {
           const a = JSON.stringify(or[k] || []); const b = JSON.stringify(nr[k] || []);
-          if (a !== b) drift.push({ kind: 'resolution', msg: `行 ${nr.line} ${k} 解析结果变化（markdown 或测试树漂移）` });
+          if (a !== b) drift.push({ kind: 'resolution', msg: `行 ${nr.line} ${k} 解析结果变化（markdown / profile / 测试树漂移）` });
         }
       }
       for (const or of oldRows) if (!newRows.find((x) => x.line === or.line)) drift.push({ kind: 'row-removed', msg: `删除行 ${or.line}: ${or.pattern_cell}` });
       const oldShared = JSON.stringify(map.repo?.shared_importers || []);
       const newShared = JSON.stringify(fresh.repo.shared_importers);
-      if (oldShared !== newShared) drift.push({ kind: 'shared-closure', msg: `shared 引用闭包变化（${(map.repo?.shared_importers || []).length} → ${fresh.repo.shared_importers.length} 文件）` });
+      if (oldShared !== newShared) drift.push({ kind: 'shared-closure', msg: `共享包引用闭包变化（${(map.repo?.shared_importers || []).length} → ${fresh.repo.shared_importers.length} 文件）` });
       const oldE2e = JSON.stringify(map.repo?.e2e_specs || []);
-      if (oldE2e !== JSON.stringify(fresh.repo.e2e_specs)) drift.push({ kind: 'e2e-set', msg: 'e2e spec 文件集合变化' });
+      if (oldE2e !== JSON.stringify(fresh.repo.e2e_specs)) drift.push({ kind: 'e2e-set', msg: 'E2E spec 文件集合变化' });
     }
   }
   for (const d of drift) add('WARN', `map.drift.${d.kind}`, d.msg, standardsPath);
-  if (!drift.length) add('INFO', 'map.drift', '映射与 markdown §3 一致：0 drift', mapPath);
+  if (!drift.length) add('INFO', 'map.drift', '映射与 markdown §3 + profile 一致：0 drift', mapPath);
   const payload = {
     tool: TOOL, version: VERSION, root: toSlash(root), mode: 'check-map',
+    profile: { path: toSlash(profilePath), name: profile.name, runtime: profile.runtime, hasUI: profile.hasUI },
     map_path: toSlash(mapPath), standards: toSlash(standardsPath),
     drift_count: drift.length, drift, status: drift.length ? 'DRIFT' : 'IN-SYNC', results,
   };
@@ -601,7 +754,7 @@ if (args.checkMap) {
     const L = [`TEST-CLOSURE ${drift.length ? 'DRIFT' : 'IN-SYNC'} — ${drift.length} drift  (@${toSlash(root)})`];
     for (const r of results) L.push(`- [${r.level}] ${r.id}: ${r.msg}`);
     L.push('');
-    L.push('说明：markdown 是人写事实源，本工具不修改它；drift 为 WARN（不阻断），请由 spec-lead 决定重生成映射或更正表格。');
+    L.push('说明：markdown 是人写事实源，profile 是机读事实源，本工具不修改它们；drift 为 WARN（不阻断），请由 spec-lead 决定重生成映射或更正表格/profile。');
     emit(L.join('\n') + '\n');
   }
   process.exit(0);
@@ -655,23 +808,31 @@ for (const row of map.rows || []) {
 for (const s of stale) add('WARN', 'map.stale', `映射条目在测试树中不存在：${s.entry}（行 ${s.line}）`, mapPath);
 
 // 兜底（testing-standards §3 末句“映射缺失时按模块级保守选择”）：
-// 变更文件本身就是测试文件 → 它必须跑。表格无 `apps/desktop/e2e/**` 行，此为显式兜底而非新增表行。
+// 变更文件本身就是测试文件 → 它必须跑。表格通常不含测试树自身的行，此为显式兜底而非新增表行。
 const selfTests = changedFiles.filter((f) => universeSet.has(f));
 for (const t of selfTests) requiredSet.add(t);
 if (selfTests.length) add('INFO', 'closure.self-tests', `兜底：${selfTests.length} 个变更文件本身是测试 → 纳入必跑（${selfTests.join(', ')}）`, standardsPath);
 
 const required = [...requiredSet].sort();
-const NON_PRODUCT_RE = /^(\.sdd\/|specs\/|\.github\/|\.specify\/|\.qoder\/|\.codegraph\/)/;
 const unmatchedAll = changedFiles.filter((f) => !perFile[f] && !universeSet.has(f));
-const unmatched = unmatchedAll.filter((f) => !NON_PRODUCT_RE.test(f) && !/\.(md|txt|png|json|ya?ml)$/i.test(f));
+const unmatched = unmatchedAll.filter((f) => !NON_PRODUCT_RE.test(f) && !DOC_EXT_RE.test(f));
 const unmatchedDocs = unmatchedAll.filter((f) => !unmatched.includes(f));
-if (unmatchedDocs.length) add('INFO', 'closure.docs-only', `${unmatchedDocs.length} 个变更文件为文档/状态/证据类（.sdd/specs/.github/*.md 等），映射表无对应行 → 不产生测试义务`, standardsPath);
+if (unmatchedDocs.length) add('INFO', 'closure.docs-only', `${unmatchedDocs.length} 个变更文件为文档/状态/证据类（${SDD_DIR}/specs/.github/*.md 等），映射表无对应行 → 不产生测试义务`, standardsPath);
 if (unmatched.length) add('WARN', 'closure.unmatched', `${unmatched.length} 个产品变更文件未命中任何映射行 → 按 §3 兜底“模块级保守选择”人工补全：${unmatched.slice(0, 12).join(', ')}`, standardsPath);
+// rules 为空时，prose 单元格无法机械解析 → 显式 WARN（契约 §5）
+// 用当前 profile 即时重解析：磁盘快照可能由「含 rules 的旧 profile」生成，会掩盖 unresolved
+if (!cfg.rules.length) {
+  const fresh = parseSection3(standardsText);
+  for (const r of (fresh && fresh.rows) || []) {
+    const u = [...resolveCell(r.required_text).unresolved, ...resolveCell(r.closure_text).unresolved];
+    if (u.length) add('WARN', 'closure.unresolved', `行 ${r.line} prose 无法解析（closure.rules 为空）：${u.slice(0, 6).join(' | ')}`, standardsPath);
+  }
+}
 
 // ---------- reporter ----------
 let execution = { verified: false };
 if (args.reporter && args.reporter.length) {
-  // 支持多个 reporter（可重复 --reporter 或逗号分隔）：L3 vitest + L5 Playwright 合并判定
+  // 支持多个 reporter（可重复 --reporter 或逗号分隔）：多档位合并判定
   const executedSet = new Set();
   const shapes = [];
   const reporters = [];
@@ -691,7 +852,7 @@ if (args.reporter && args.reporter.length) {
     }
     const parsed = parseReporter(json, universe, universeSet);
     if (!parsed.shape) {
-      add('FAIL', 'reporter.shape', 'reporter 既非 vitest（testResults[]）也非 Playwright（suites[]）形状；无法验证执行', rp);
+      add('FAIL', 'reporter.shape', 'reporter 既非 testResults[] 形状也非 suites[] 形状；无法验证执行', rp);
       finish(2);
     }
     parsed.executed.forEach((f) => executedSet.add(f));
@@ -729,9 +890,11 @@ const warns = results.filter((r) => r.level === 'WARN').length;
 const status = fails ? 'FAIL' : (execution.verified ? 'PASS' : 'UNVERIFIED');
 const payload = {
   tool: TOOL, version: VERSION, root: toSlash(root), status,
+  profile: { path: toSlash(profilePath), name: profile.name, runtime: profile.runtime, hasUI: profile.hasUI },
   change_source: changeSource, changed_files: changedFiles,
   map_path: toSlash(mapPath),
   map_source: map.source,
+  cross_feature_specs: cfg.crossFeatureSpecs,
   matched_rows: matchedRows,
   per_file: perFile,
   required, required_count: required.length,
@@ -747,6 +910,7 @@ function markdown(p) {
   const L = [];
   L.push(`TEST-CLOSURE ${p.status} — required ${p.required_count}, ${p.execution.verified ? `executed ${p.execution.executed_count}, missing ${p.execution.missing_count}` : '执行未验证'}  (@${p.root})`);
   L.push('');
+  L.push(`- profile：${p.profile.path}（${p.profile.name} / ${p.profile.runtime} / hasUI=${p.profile.hasUI}）`);
   L.push(`- 变更来源：${p.change_source}`);
   L.push(`- 变更文件（${p.changed_files.length}）：${p.changed_files.join(', ') || '（空）'}`);
   L.push(`- 映射：${p.map_path}（源 ${p.map_source.file} §${p.map_source.section}，${p.map_source.row_count} 行，${p.map_source.standards_version || '?'}）`);
@@ -794,13 +958,14 @@ function markdown(p) {
   return L.join('\n');
 }
 
-function finish(code) {
+function finish(code, statusOverride) {
   const f = results.filter((x) => x.level === 'FAIL').length;
   const w = results.filter((x) => x.level === 'WARN').length;
   if (code === 2 || code === 1) {
-    if (args.json) emit(JSON.stringify({ tool: TOOL, version: VERSION, root: toSlash(root), status: code === 2 ? 'UNABLE' : 'FAIL', fails: f, warns: w, results }, null, 2) + '\n');
+    const label = statusOverride || (code === 2 ? 'UNABLE' : 'FAIL');
+    if (args.json) emit(JSON.stringify({ tool: TOOL, version: VERSION, root: toSlash(root), status: label, fails: f, warns: w, results }, null, 2) + '\n');
     else {
-      const L = [`TEST-CLOSURE ${code === 2 ? 'UNABLE' : 'FAIL'} — ${f} fail, ${w} warn  (@${toSlash(root)})`];
+      const L = [`TEST-CLOSURE ${label} — ${f} fail, ${w} warn  (@${toSlash(root)})`];
       for (const r of results) L.push(`- [${r.level}] ${r.id}: ${r.msg}${r.evidence ? ` — ${r.evidence}` : ''}`);
       emit(L.join('\n') + '\n');
     }

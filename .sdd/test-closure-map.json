@@ -1,6 +1,14 @@
 {
   "tool": "check-test-closure",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "profile": {
+    "file": "D:/Development/riccon-studio/.sdd/project-profile.json",
+    "name": "riccon-studio",
+    "runtime": "electron",
+    "hasUI": true,
+    "schema": 1,
+    "source_md5": "acfd0522a6449249caa540a70f1b57e7"
+  },
   "source": {
     "file": ".sdd/testing-standards.md",
     "section": 3,
@@ -254,7 +262,7 @@
       "packages/shared/src/__tests__/ipc-contract.test.ts",
       "packages/shared/src/__tests__/model-types.test.ts"
     ],
-    "ipc_full": [
+    "ipcFull": [
       "apps/desktop/tests/integration/ipc-contract.test.ts",
       "apps/desktop/src/main/ipc/__tests__/*.test.ts",
       "packages/shared/src/__tests__/ipc-contract.test.ts"
