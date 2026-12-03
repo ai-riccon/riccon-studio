@@ -16,7 +16,7 @@
 **Testing**: Vitest 5（L1 单元 / L2 集成）、Playwright 1.65（Electron E2E，真实引擎）
 **Target Platform**: Windows 桌面（Electron）；窗口档位 1280/1024/960
 **Project Type**: desktop-app（npm workspaces 单仓）
-**Performance Goals**: 无回归；提示/选择器为既有渲染路径的样式与标签调整，不引入额外请求或巡检
+**Performance Goals**: 无回归；提示/选择器为既有渲染路径的样式与标签调整，不引入额外请求、定时器或轮询
 **Constraints**: 不改 IPC/main/shared 契约；不改写 003/004 历史验收证据；实现期 E2E 仅受影响定向；截图 ≤1280（预计无需 1920 例外）
 **Scale/Scope**: 6 项修复；预计源码 6 文件 + 测试 5 文件 + fixture 1 文件；任务预计 2 批内完成
 
@@ -87,7 +87,7 @@ apps/desktop/e2e/{us8-models-usage,file-panel}.spec.ts          # 定向 E2E 断
 - **L2 闭包（批次）**：变更文件 → `renderer/models/**` 映射：模型组件/store 单测 + `renderer/events` 相关 + chat E2E 冒烟（切换/默认模型，定向 `us8-models-usage`）；`renderer/files/**` 映射：files 组件测试 + `app-shell` 测试 + `file-panel` E2E 定向 + 1280/1024 截图；`styles.css`（仅新增 `.ric-switch-notice` 选择器）→ `sessions` 测试 + `us8` 切换提示视觉；`e2e/fixtures/files.ts` 消费者扫描仅 `file-panel.spec.ts` → 该 spec 定向。**本特性无 IPC/main/shared 变更 → L2 集成选择集为空（记录理由，不跑集成）。**
 - **横切判定（R-TST-03 机械对照）**：未命中迁移/安全矩阵/错误包/依赖构建/ArchUnit/共享测试基座（fixtures 仅新增局部导出，不改变基座接口）→ 不触发中途 L3；`styles.css` 属全局样式单，但新增选择器互斥，按影响面将 `us8-models-usage` 与 `file-panel` 纳入同批定向，`neutral-ui` 仅在需要壳层视觉证据时定向运行。
 - **E2E 预算**：实现期仅受影响 spec/用例；**全套 E2E 仅 converge 终局一次**；不写「全量 E2E/两轮」。
-- **证据**：`.sdd/features/006-ux-debt-polish/acceptance/`（LOCAL-DEBT 矩阵 + 截图 1280/1024 + AA 结果）；003/004 历史证据零改动（差异比对）。
+- **证据**：`.sdd/features/006-ux-debt-polish/acceptance/`（LOCAL-DEBT 矩阵 + 截图 1280/1024 + AA 结果）；截图预算 ≤100 张且 ≤20MB（R-E2E-08），宽度 ≤1280，无 1920 例外；003/004 历史证据零改动（差异比对）。
 - **计划测试文件**：`models/__tests__/model-select.test.tsx`（两态标签）、`models/__tests__/models-section.test.tsx`（如无则新增 toast key 用例）、`files/__tests__/file-preview.test.tsx`（title）、`sessions/__tests__/switch-notice.test.tsx`（渲染保持）、`e2e/us8-models-usage.spec.ts`（提示视觉/选择器）、`e2e/file-panel.spec.ts`（title/图片）。
 
 ## Risks & Mitigations

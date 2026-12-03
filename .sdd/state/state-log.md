@@ -98,3 +98,9 @@
 - G1 clarify（16:30）：5 问代答（回退=id、合并键=命名空间+文案、title=体积·修改时间、fixture=32×32、AA ≥4.5:1）写入 spec Clarifications。
 - plan（16:42）：research R1–R6、data-model 视图态、contracts/ui-contract C1–C6、quickstart；Constitution Check 10/10。
 - 提交：23b3138（specify）、5315f98（clarify）；下一步 G2 `/speckit-checklist`。
+
+## 2026-12-03 16:50 gate2-prep — G2 checklist 完成（32/32，0 豁免）
+- 生成 `checklists/ux-debt.md` CHK001–032（需求质量核对：覆盖/可断言/预算/历史冻结/横切/契约/非削弱）。
+- G2 处置：32/32 勾选；回源补强 2 处——plan §Testing 增截图预算 ≤100/≤20MB；性能约束明确无新增请求/定时器/轮询。
+- 材料：spec/plan/research/data-model/contracts/ui-contract/quickstart + requirements checklist 16/16 + ux-debt 32/32。
+- 下一步：用户门②评审；通过后 `/speckit-tasks` → G3 `/speckit-analyze`。
