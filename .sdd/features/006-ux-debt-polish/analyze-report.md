@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|
 | F1 | Inconsistency（已修复） | MEDIUM | tasks.md 批次计划 | B1 原含 T003（E2E 断言），与「B1 展示层+单测 / B2 E2E+证据」批次语义冲突 | 调整为 B1=T001/T002/T004/T005；B2=T003/T006–T009（已回写） |
 | F2 | Clarity（已修复） | LOW | tasks.md T004 | 「更新引用该文案的测试（如有）」定位含糊 | 固定为 `settings/__tests__/settings-modal.test.tsx` ModelsSection describe，并给出断言内容（已回写） |
-| F3 | Testability（已修复） | LOW | tasks.md T005 | 「或新增测试」二选一 + 需 mock AntD，测试路径不唯一 | 固定用纯函数 helper `credentialSavedMessage()` + 既有测试文件断言（不 mock AntD；已回写） |
+| F3 | Testability（已修复） | LOW | tasks.md T005 | 「或新增测试」二选一 + 需 mock AntD，测试路径不唯一；且与 T004 同文件并行冲突 | 固定导出纯函数 `credentialSavedMessage()` + 新增独立 `models/__tests__/models-section.test.tsx`（不 mock AntD；已回写） |
 | F4 | Coverage（已修复） | LOW | tasks.md T007 | 未显式引用 `data-model.md 视图状态 5` 的 fixture 约束 | 补 `视图状态 5（尺寸/不透明/内容/既有断言）` 引用（已回写） |
 | F5 | Clarity（遗留说明） | LOW | spec SC-003 | 「同文案提示 = 1 条」最终由 AntD key 语义保障；自动化以 L1 key 断言 + 审计真实环境探针兜底，未设专门 E2E 双保存用例（引擎多 provider 依赖隔离种子，易 flake） | 接受；终局审计以真实 Electron 探针复核，E2E 双保存不纳入（避免 flake 与预算） |
 

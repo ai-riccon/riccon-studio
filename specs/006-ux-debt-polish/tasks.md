@@ -57,7 +57,7 @@ description: "Task list for 006-ux-debt-polish"
 **Independent Test**: 设置-模型页说明无「后续提供」；L1 断言 `message.success` 参数含合并 key。
 
 - [ ] T004 [P] [US2] LOCAL-DEBT-003 文案：`apps/desktop/src/renderer/i18n/zh-CN.ts` 模型页签说明删除「模型列表与默认模型在后续提供」，改为准确描述（Provider 凭证 + 模型列表 + 默认模型均在此页管理）；在 `apps/desktop/src/renderer/settings/__tests__/settings-modal.test.tsx` 的 ModelsSection describe 内断言文案不含「后续提供」且包含「模型列表」「默认模型」（非削弱）。契约 C3
-- [ ] T005 [P] [US2] LOCAL-DEBT-004 提示合并：`apps/desktop/src/renderer/models/ModelsSection.tsx` 凭证保存提示改 `message.success({ content, key: 'ric-credentials-saved' })`（可导出纯函数如 `credentialSavedMessage()` 返回 `{content,key}` 以便测试）；确保 `setDefaultSuccess`/`savedExternal` 等不同文案不受影响；在 `apps/desktop/src/renderer/settings/__tests__/settings-modal.test.tsx` 的 ModelsSection describe 内断言 helper 返回固定 key 与既有文案（非削弱，不 mock AntD）。契约 C4；data-model.md 视图状态 4（CredentialToast.content/key）
+- [ ] T005 [P] [US2] LOCAL-DEBT-004 提示合并：`apps/desktop/src/renderer/models/ModelsSection.tsx` 凭证保存提示改 `message.success({ content, key: 'ric-credentials-saved' })`（导出纯函数 `credentialSavedMessage()` 返回 `{content,key}` 以便测试）；确保 `setDefaultSuccess`/`savedExternal` 等不同文案不受影响；新增 `apps/desktop/src/renderer/models/__tests__/models-section.test.tsx` 断言 helper 返回固定 key 与既有文案（非削弱，不 mock AntD）。契约 C4；data-model.md 视图状态 4（CredentialToast.content/key）
 
 **Checkpoint**: US2 可独立验收（L1 + 设置页截图由 T009 统一产出）。
 
