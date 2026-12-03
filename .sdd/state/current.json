@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T17:45:00+08:00",
+  "updated_at": "2026-12-03T17:55:00+08:00",
   "active": {
     "kind": "feature",
     "id": "006-ux-debt-polish",
@@ -9,7 +9,7 @@
     "phase": "implement",
     "phase": "converge",
     "gate": "门②通过；G3 0C/0H；B1 核验通过（L1 958/958、L2 296/296）；B2 核验通过（独立重跑 L1 960/960、L2 298/298、定向 E2E 3/3；skill-audit B2 PASS；tasks 9/9；HEAD eed719b）",
-    "next": "新开 spec-auditor 会话派发 converge（行为审计→E2E 验收→终局 L3/L4/L5→process-audit）；审计窗口 lead 不提交"
+    "next": "发送 auditor 正式审计简报（session 6317ad8e；converge→E2E 验收→终局 L3/L4/L5→process-audit）；审计窗口 lead 零提交，等待回调"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
@@ -40,6 +40,16 @@
       "batches": 2,
       "status": "idle",
       "last_batch": "B2"
+    },
+    {
+      "role": "auditor",
+      "sessionId": "6317ad8e-bcc6-5729-a4e7-5f0c724cee81",
+      "ref": null,
+      "feature": "006-ux-debt-polish",
+      "phase": "converge",
+      "batches": 0,
+      "status": "idle",
+      "last_batch": null
     }
   ],
   "decisions": [
