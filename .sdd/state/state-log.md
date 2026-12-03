@@ -74,3 +74,9 @@
 - `remote.pushed_at=14:06:38` 对齐 upstream `70ff8b9`；本地 `ecf200d` 与本次 `.sdd` 提交未 push；repo-audit v2.1.13 对仅 `.sdd/`/`.codegraph/` 的本地领先不报 upstream WARN。
 - 本次 `.sdd` 提交含：current/state-log/state-log-archive、lessons L045–L049、005 process-audit 更正、final-state 四机检证据、templates v2.1.11（current-state v1.6）；无产品/测试/spec-kit 变更。
 - 验证（提交前同内容）：state-lint v2.1.13 0/0；doc-lint 5/36；skill-audit 47P/2WAIVED；repo-audit WARN2（author/PII 23）；本地未 push。
+
+## 2026-12-03 15:47 resume-check — 续跑核对：pushed_at 对齐 upstream
+- 续跑核对：无活跃特性；本地 `master` = `origin/master` = `387b650`（0 ahead/0 behind）；工作树干净；无 `.specify/bugs/` 待处理；无「⚠️ 待确认冲突」。
+- 发现并修正 state-lint WARN：`remote.pushed_at` 落后 upstream。证据：`origin/master` reflog `387b650 update by push @2026-12-03 15:42:52`；`pushed_at` 14:06:38 → 15:42:52，gate 文本同步补记。
+- 复验：state-lint 0 FAIL / 0 WARN；`head=ecf200d`（最后非 state 提交）按 v2.1.13 保留，本次 `.sdd` state-only 提交不递归更新。
+- 下一步：等待用户选择后续方向（003/004 UX backlog 专项迭代｜P1 M2 增强 FR-021~029 新特性｜P2/P3 企业侧/知识库｜新需求/bug）；不自动启动（R-SES-02 常设裁决）。

@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T15:35:00+08:00",
+  "updated_at": "2026-12-03T15:47:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "iterate/005-ux-backlog",
     "phase": "delivered",
-    "gate": "门③通过（2026-12-03T14:03:53+08:00，user）；合并 8d622af（14:04:26）；已推送 origin/master 70ff8b9（14:06:38，用户授权；最终 state-only）",
+    "gate": "门③通过（2026-12-03T14:03:53+08:00，user）；合并 8d622af（14:04:26）；已推送 origin/master 70ff8b9（14:06:38）；state-only 收尾 387b650 已推送（15:42:52，reflog 证据）",
     "next": "无活跃特性；005 UX backlog 迭代已交付并推送；后续 backlog/新需求按入口 A 新会话（R-SES-02）"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
@@ -32,7 +32,7 @@
     "name": "origin",
     "url": "https://github.com/ai-riccon/riccon-studio.git",
     "visibility": "private",
-    "pushed_at": "2026-12-03T14:06:38+08:00",
+    "pushed_at": "2026-12-03T15:42:52+08:00",
     "push_authorized_by": "user"
   },
   "sessions": [],
