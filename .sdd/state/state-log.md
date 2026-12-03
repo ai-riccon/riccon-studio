@@ -142,3 +142,12 @@
 - 同一 builder 会话 `64f75ae7`（R-SES-03：同特性同阶段、会话 idle、无压缩信号）；幂等号 006-B2-20261203；起始 HEAD 802b304。
 - 简报：T003/T006/T007/T008/T009；L0+L1 全量+L2 闭包+**定向 E2E {us8-models-usage, file-panel}**；验收截图/证据落 `.sdd/features/006-ux-debt-polish/acceptance/`；禁 L3/全套 E2E。
 - 台账：sessions builder/running/B2；下一步等待回调并独立核验。
+
+## 2026-12-03 17:45 b2-verified — B2 独立核验通过，准备 converge
+- 会话 `64f75ae7` idle（0 后台/0 待交互）；提交 aa905e2（产品+测试+fixture+证据+tasks）、6044f4f（报告+skill-runs）、eed719b（并发说明）；HEAD eed719b。
+- 范围：14 文件（含 5 张截图）与 T003/T006–T009 一致；tasks 9/9；checklists/.sdd 事实源/003·004 历史证据（802b304..HEAD diff=0）零改动。
+- 独立重跑：L0 PASS；**L1 960/960**（shared 87 + desktop 873）；**L2 闭包 298/298**；**定向 E2E 3/3**（us8 2/2 13.8s、file-panel 1/1 3.7s）；重跑后证据目录已恢复至提交快照（工作树干净）。
+- 证据：acceptance 5 张截图（1280/1024，318.3KB ≤ 20MB；目视无 PII/tooltip；提示居中细线、文案已更新、32×32 双色图可辨识）；aa-contrast 6.27:1（两视口）；preview-title 记录完整 title。
+- 机检：skill-audit `--batch B2` PASS（0F/0W）；state-lint 0/0。
+- 批准：T008 `naturalWidth/Height===32` 属 fixture 尺寸契约 + 保留 `naturalWidth>0` 双防线（R-TST-06 登记，lead 批准）。
+- 下一步：commit 编排状态 → 新开 auditor 会话 converge（行为审计→E2E 验收→终局 L3/L4/L5→process-audit）。

@@ -1,14 +1,15 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T17:30:00+08:00",
+  "updated_at": "2026-12-03T17:45:00+08:00",
   "active": {
     "kind": "feature",
     "id": "006-ux-debt-polish",
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
     "phase": "implement",
-    "gate": "门②通过；G3 0C/0H；基线 951/951；B1 核验通过（独立重跑 L1 958/958、L2 296/296、L0 PASS；HEAD 62e9878）",
-    "next": "等待 builder B2 回调（同会话 64f75ae7；幂等号 006-B2-20261203）；返回后独立核验（E2E 定向数字/截图/证据）→ converge 派发 auditor"
+    "phase": "converge",
+    "gate": "门②通过；G3 0C/0H；B1 核验通过（L1 958/958、L2 296/296）；B2 核验通过（独立重跑 L1 960/960、L2 298/298、定向 E2E 3/3；skill-audit B2 PASS；tasks 9/9；HEAD eed719b）",
+    "next": "新开 spec-auditor 会话派发 converge（行为审计→E2E 验收→终局 L3/L4/L5→process-audit）；审计窗口 lead 不提交"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
@@ -37,7 +38,7 @@
       "feature": "006-ux-debt-polish",
       "phase": "implement",
       "batches": 2,
-      "status": "running",
+      "status": "idle",
       "last_batch": "B2"
     }
   ],
@@ -131,6 +132,12 @@
       "gate": "v2.1.13",
       "type": "standing",
       "text": "v2.1.13 state-only 收尾：head 可保留最后非 state 提交；.sdd/.codegraph 后代 state-lint 放行；remote.pushed_at 对齐 upstream；repo-audit 不告警非产品本地领先"
+    },
+    {
+      "date": "2026-12-03",
+      "gate": "G3",
+      "type": "tradeoff",
+      "text": "T008 新增 naturalWidth/Height===32（fixture 尺寸契约）并保留 naturalWidth>0（双防线）；R-TST-06 登记+lead 批准成立，非像素颜色断言"
     },
     {
       "date": "2026-12-03",
