@@ -96,3 +96,9 @@
 - 复验（安装版）：state-lint PASS 0/0；doc-lint PASS（5 特性/36 FR/20 SC/21 NFR）；skill-audit PASS（FAIL0/WARN0/PASS33/WAIVED2；B9→7c928204，B4 行/批次 WAIVED）；repo-audit PASS（WARN2：author email/23 文件历史 PII；1920 例外已记录，无 width WARN）。
 - 005 证据：`converge-evidence/*-v2.1.10-post-audit.txt` 已落盘；`process-audit.md`/`converge-report.md` Post-audit correction；`waivers/005-neutral-minimal-ui.json`；testing-standards v1.7.0；lessons L035–L040。
 - 未 commit/未 push；宿主重启后新会话加载 v2.1.10。
+
+## 2026-12-03 11:18 resume-state-fix — 续跑对齐 HEAD dcffc13（更正上条“未 commit/未 push”）
+- 「继续」续跑：无活跃特性（005 已交付）；磁盘/远端核对发现上条“未 commit/未 push”已被后续动作覆盖——v2.1.10 状态/证据/模板与 repowiki 知识卡已在 `dcffc13`（11:14:11）提交并由 push 更新 origin/master（reflog：11:14:26，`update by push`）；工作区干净、本地与远端同步。
+- state-lint 报 2 WARN（head 滞后 830c047→dcffc13；pushed_at 滞后）；按 R-STA-02 以磁盘为准回写：`head=dcffc13`、`remote.pushed_at=2026-12-03T11:14:26+08:00`、`updated_at`；`active.next` 改为等待用户裁决（① 005 UX backlog 专项 M1+L1–L6 ② 新需求入口 A），选定后按 R-SES-02 新开会话。
+- 复验：state-lint 复跑；本状态提交未 push（默认不 push，待用户明确要求）。
+

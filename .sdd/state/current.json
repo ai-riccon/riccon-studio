@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T11:10:00+08:00",
+  "updated_at": "2026-12-03T11:18:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "master",
     "phase": "delivered",
-    "gate": "门③通过（2026-12-03 09:39:11）；交付合并 d7fca5b；已推送 origin/master（2026-12-03 10:28，用户授权）",
-    "next": "无活跃特性（005 已交付并推送）。用户将新开会话处理 005 UX backlog（1M/6L，见 acceptance/ux-review.md）；入口 A/专项新会话，按 R-SES-02 新开 builder/auditor"
+    "gate": "门③通过（2026-12-03 09:39:11）；交付合并 d7fca5b；origin/master 已推送（10:28 交付推送，用户授权；11:14 dcffc13 状态/repowiki 提交推送）",
+    "next": "等待用户裁决下一步：① 005 UX backlog 专项（M1 + L1–L6，见 acceptance/ux-review.md）② 新需求入口 A。选定后按 R-SES-02 新开 builder/auditor；无用户指示不自动启动"
   },
-  "head": "830c047395e88831496352713a30d6d8e43ea27b",
+  "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
   "baseline": {
     "tier": "L3+L4+L5（终局 R5）",
@@ -32,7 +32,7 @@
     "name": "origin",
     "url": "https://github.com/ai-riccon/riccon-studio.git",
     "visibility": "private",
-    "pushed_at": "2026-12-03T10:28:05+08:00",
+    "pushed_at": "2026-12-03T11:14:26+08:00",
     "push_authorized_by": "user"
   },
   "sessions": [],
