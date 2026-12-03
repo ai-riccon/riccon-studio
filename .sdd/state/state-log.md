@@ -92,3 +92,10 @@
 - HEAD f6f4212（产品/测试 eed719b）：state-lint **0/0**、doc-lint **0/0**（6 特性/41 FR/20 SC/21 NFR）、repo-audit **0F/2W**（私有仓库 PII/邮箱已知）、skill-audit **0F/0W/11P**；输出 `converge-evidence/gate3-*.txt` + 索引 `gate3-machine-checks.md`。
 - 材料：converge-report（Converged）、l3-evidence（986/987、447/898ms、53/53）、acceptance-matrix/ux-review（6/6、5/5、9/9、关闭 5/5）、process-audit、analyze-report、O1 处置、lessons L050–L053、截图预算 13 张/770,241B/≤1280。
 - 下一步：用户门③评审；批准后 requirements 交付回写、risk_watch 收敛、merge/push（用户授权）与最终状态四机检。
+
+## 2026-12-03 17:58 delivered-merged — 006 门③通过并合并 master（未 push）
+- 用户门③批准（2026-12-03 17:47，user）；`git merge --no-ff` → **b4b91cb**（17:50:34）；分支 `006-ux-debt-polish` 已删除。
+- 归档：批次 B1/B2 移入 `.sdd/state/archive/006-ux-debt-polish/`；sessions 清空（builder/auditor 会话留存不再派发）；`decision-archive: 006 4 条（载体/范围/G3 fixture/O1）`。
+- 回写：requirements 交付行（门③通过；FR-014/015/016/017/037 状态不变）；risk_watch 收敛 003/004 backlog 条目并增 006 残余；head=b4b91cb；gate3/delivery 时间已记。
+- **未 push**（R-GIT-02：等待用户明确授权）；remote.pushed_at 仍为 005 推送 15:42:52。
+- 下一步：等待 push 授权 → `git push origin master` → delivered 回写与最终 HEAD 四机检（state-lint 必须 0 WARN）。

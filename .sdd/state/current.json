@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T17:56:00+08:00",
+  "updated_at": "2026-12-03T17:58:00+08:00",
   "active": {
     "kind": "feature",
     "id": "006-ux-debt-polish",
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
-    "phase": "gate3",
-    "gate": "门③材料就绪（HEAD f6f4212）：Converged；L3 986/987、L4 PASS、L5 53/53；四机检 state 0/0、doc 0/0、repo 0F/2W、skill 0F/0W/11P；O1 已处置",
-    "next": "提交门③评审（材料索引 converge-evidence/gate3-machine-checks.md）；等待用户批准后合并/push 与最终回写"
+    "phase": "delivery",
+    "gate": "门③通过（2026-12-03，user）；合并 b4b91cb（--no-ff，2026-12-03T17:50:34+08:00）；**未 push**（等待用户明确授权）",
+    "next": "等待用户 push 授权（R-GIT-02）；授权后 push origin master → delivered 回写（pushed_at/head）→ 最终四机检与收尾"
   },
-  "head": "eed719b",
+  "head": "b4b91cb",
   "speckit_version": "1.4.7",
   "baseline": {
     "tier": "L3+L4+L5（终局）",
@@ -20,8 +20,14 @@
     "head": "a93b8db",
     "note": "L3 typecheck+lint + unit 960（shared 87 + desktop 873）+ integration 26+1s = 986/987（1 既有 skip）；L4 build PASS（7.13s）+ 首窗 447ms/引擎就绪 898ms；L5 全套 53/53（13 spec，5.0m）；产品/测试 HEAD eed719b，执行 HEAD a93b8db（其后仅 .sdd/规格文档）。"
   },
-  "gate3": null,
-  "delivery": null,
+  "gate3": {
+    "approved_at": "2026-12-03T17:47:00+08:00",
+    "approved_by": "user"
+  },
+  "delivery": {
+    "merged_at": "2026-12-03T17:50:34+08:00",
+    "merge_commit": "b4b91cb"
+  },
   "remote": {
     "name": "origin",
     "url": "https://github.com/ai-riccon/riccon-studio.git",
@@ -29,28 +35,7 @@
     "pushed_at": "2026-12-03T15:42:52+08:00",
     "push_authorized_by": "user"
   },
-  "sessions": [
-    {
-      "role": "builder",
-      "sessionId": "64f75ae7-5949-5fc1-a0a2-2413a1e7e4bb",
-      "ref": null,
-      "feature": "006-ux-debt-polish",
-      "phase": "implement",
-      "batches": 2,
-      "status": "idle",
-      "last_batch": "B2"
-    },
-    {
-      "role": "auditor",
-      "sessionId": "6317ad8e-bcc6-5729-a4e7-5f0c724cee81",
-      "ref": null,
-      "feature": "006-ux-debt-polish",
-      "phase": "converge",
-      "batches": 1,
-      "status": "idle",
-      "last_batch": null
-    }
-  ],
+  "sessions": [],
   "decisions": [
     {
       "date": "2026-12-02",
@@ -141,35 +126,12 @@
       "gate": "v2.1.13",
       "type": "standing",
       "text": "v2.1.13 state-only 收尾：head 可保留最后非 state 提交；.sdd/.codegraph 后代 state-lint 放行；remote.pushed_at 对齐 upstream；repo-audit 不告警非产品本地领先"
-    },
-    {
-      "date": "2026-12-03",
-      "gate": "converge",
-      "type": "tradeoff",
-      "text": "O1（LOW，规格措辞）：560px 边界裁决 a——澄清为「>560px 显示；≤560px（含边界）隐藏」，不改产品代码、不重跑终局；记录 .sdd/features/006-ux-debt-polish/o1-resolution.md"
-    },
-    {
-      "date": "2026-12-03",
-      "gate": "G3",
-      "type": "tradeoff",
-      "text": "T008 新增 naturalWidth/Height===32（fixture 尺寸契约）并保留 naturalWidth>0（双防线）；R-TST-06 登记+lead 批准成立，非像素颜色断言"
-    },
-    {
-      "date": "2026-12-03",
-      "gate": "门①",
-      "type": "routing",
-      "text": "006-ux-debt-polish 载体=新特性单流水线（Q1-A）；LOCAL-DEBT-* 验收；受影响全局 FR-014/015/016/017/037 状态不变，不新增全局 FR/SC"
-    },
-    {
-      "date": "2026-12-03",
-      "gate": "门①",
-      "type": "tradeoff",
-      "text": "006 范围 6 修（003#2/#4/#5/#7、004#2/#4）/6 关（003#1/#3/#6、004#1/#3/#5）；004#2 用原生 title；历史 003/004 证据不改写（理由见 .sdd/features/006-ux-debt-polish/design-decisions.md）"
     }
   ],
   "risk_watch": [
-    "003 UX backlog：2 MEDIUM / 5 LOW（1024/960 头部细节、切换提示非细线居中、设置页过时描述文案），后续特性或专项处理",
-    "004 UX backlog：1 MEDIUM（预览头复制按钮易混淆；005 已决策改为单复制路径）+ 4 LOW（1024 隐藏 meta、长 MIME 省略、1×1 fixture 图、tooltip 入镜）",
+    "003 UX backlog 已由 006 收债：修复细线居中/加载期回退/过时文案/toast 合并；关闭 3 项（005 移除徽标、允许 id 回退）；见 .sdd/features/006-ux-debt-polish/acceptance/",
+    "004 UX backlog 已由 006 收债：修复窄档 title/32×32 fixture；关闭 3 项（005 单复制路径、MIME 正文、历史截图流程）；见 006 acceptance",
+    "006 交付后残余：O1（LOW）以澄清关闭；O2/O3 为观察项；私有仓库 PII/邮箱 2 WARN 仍待公开前处理",
     "005 UX backlog 残余：L4 会话行时间/状态与 L6 1024 非预览聊天 440 用户裁决不修（不再重开）；zhCN.models.sectionHint 003 旧文案待清理（LOW）",
     "真实本机 opencode 数据曾被早期 E2E 写入（已披露；如需清理由用户手动进行）",
     "disabled provider 真实引擎不可得（引擎会移除 disabled provider）；四态由 L1 覆盖",
