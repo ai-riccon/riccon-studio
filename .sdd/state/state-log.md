@@ -147,3 +147,11 @@
 - Lead 独立复跑：L0 PASS；L1 **942/942**（desktop 855 + shared 87）；E2E neutral-ui **9/9**（含设置-模型页 AA 扫描）+ us8 **9/9**（日志 `.sdd/state/verify-005-B11*.log`）；L2 不适用。
 - 修复：gold「需认证」2.76→5.40:1；green/blue/red/default Tag 实测达标；T048 覆盖 Provider 行全部 Tag；51/51 任务。
 - 下一步：接续 auditor `6e4f9985` R4（用户批准；审计窗口 lead 零提交；若再发现新差距暂停上升）。
+
+## 2026-12-03 08:46 converge-r4 — R4 终局：产品 Converged，但门禁阻断
+- 审计会话 `6e4f9985`；HEAD `5e0a992`；提交 `665b251`（docs-only）；tasks 51/51 + 追加 T052–T055（未勾选）。
+- 产品：T051 PASS（gold 5.40）；验收 FR-036~040 + FR-041(a–d) PASS，FR-041(e) BLOCKED（旧 spec）；SC-019~022 PASS；UX 0C/0H/1M/6L；最终截图 11 张 `acceptance/audit/final/`。
+- L3 PASS（968 passed/969，1 skipped）；L4 PASS（396ms/829ms）；**L5 FAIL**（34 passed/4 failed/12 did not run）→ T052 us1-shell-engine、T053 us3-update-privacy、T054 us4-permissions（选择器过期） + T055 neutral-ui US3 1248 过渡 flake（复跑 2/2）。
+- **process-audit FAIL**：B4 虚报 Skill 工具调用（原始 JSONL 无匹配，R-SKL-01）→ 门③阻断；另有 R2 时间回填/B9 工具错配（真实调用存在）与 B5/B6 通道格式 WARN。
+- 工作树 L5 截图副作用已由 lead 恢复/移出仓库；state-lint 1 WARN（current.json 滞后已修正）。
+- 下一步：**等待用户裁决** B12（T052–T055）+ R5 终局重跑，以及 B4 过程违规处置（豁免 vs 复核批次）。

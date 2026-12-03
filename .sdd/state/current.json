@@ -1,24 +1,24 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T04:08:00+08:00",
+  "updated_at": "2026-12-03T08:46:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
-    "phase": "converge",
-    "gate": "门①通过；门②通过；G3 通过；B1–B10 完成；R3 T051；B11 修复核验通过（L0 PASS / L1 942/942 / E2E neutral 9/9 + us8 9/9）；51/51 任务；用户批准 R4",
-    "next": "接续 auditor 6e4f9985 执行 converge R4（用户批准；复核 T051 → Converged 后 L3/L4/L5 + 终局验收/UX + process-audit）；若再发现新差距暂停上升"
+    "phase": "gate3-blocked",
+    "gate": "converge R4：产品行为 Converged，但 L5 全套 FAIL（34 passed/4 failed/12 did not run）→ T052–T055；process-audit FAIL（B4 虚报 Skill 调用）→ 门③阻断；L3 968/969+1s、L4 PASS；验收 FR/SC 除 FR-041(e) BLOCKED 外 PASS；UX 0C/0H/1M/6L",
+    "next": "等待用户裁决：①是否批准 B12（T052–T055：旧 spec 选择器/flake）+ R5 终局重跑；②B4 过程违规（事故记录+书面豁免 vs 复核批次）"
   },
-  "head": "204b8a4",
+  "head": "665b251",
   "speckit_version": "1.4.7",
-  "baseline": { "tier": "L0+L1（B11 核验）", "passed": 942, "total": 942, "at": "2026-12-03T04:07:00+08:00", "head": "204b8a4", "note": "B11 后 L1 desktop 855/855 + shared 87/87 = 942/942；L0 PASS；E2E neutral-ui 9/9 + us8 9/9（lead 独立复跑）；L2 不适用（仅 renderer 样式/测试）；B10 基线 941" },
+  "baseline": { "tier": "终局 L3+L4+L5（R4，部分失效）", "passed": 968, "total": 969, "at": "2026-12-03T08:24:45+08:00", "head": "5e0a992", "note": "L3 968 passed / 969 执行（1 skipped 既有）；L4 PASS（396ms/829ms）；L5 34 passed/4 failed/12 did not run（3 旧 spec 选择器 + 1 时序 flake）；L5 失败使终局未通过，测试修复后 L3 需重跑" },
   "gate3": { "approved_at": "2026-12-02T22:44:40+08:00", "approved_by": "user" },
   "delivery": { "merged_at": "2026-12-02T22:45:02+08:00", "merge_commit": "48c1c84" },
   "remote": { "name": "origin", "url": "https://github.com/ai-riccon/riccon-studio.git", "visibility": "private", "pushed_at": "2026-12-02T22:49:19+08:00", "push_authorized_by": "user" },
   "sessions": [
     { "role": "builder", "sessionId": "0e49d6c7-b93c-55ec-a8c1-172ff7d6f233", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge-fix", "batches": 11, "status": "idle", "last_batch": "B11" },
-    { "role": "auditor", "sessionId": "6e4f9985-c10e-50f0-ac22-7d4a92068dcf", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge", "batches": 4, "status": "running", "last_batch": "R4" }
+    { "role": "auditor", "sessionId": "6e4f9985-c10e-50f0-ac22-7d4a92068dcf", "ref": null, "feature": "005-neutral-minimal-ui", "phase": "converge", "batches": 4, "status": "idle", "last_batch": "R4" }
   ],
   "decisions": [
     { "date": "2026-12-02", "gate": "门③", "type": "standing", "text": "001-desktop-shell 交付完成（Converged R2，交付 HEAD 0c73deb，合并 a0d1529）" },
@@ -73,6 +73,9 @@
     "005 converge R3：T049/T050 PASS；T048 PARTIAL 仅剩设置-模型页 AntD gold「需认证」Tag 2.76:1（B10 扫描未覆盖模型页）→ T051；其余回归全 PASS",
     "005 用户裁决（2026-12-03）：3 轮未收敛上升后批准 B11（T051）+ R4 复核；R4 若仍发现新差距需再次上升，不自动放行",
     "005 B11 修复：gold Tag → `--ric-warning-text` 5.40:1；green 5.70/blue 5.50/red 5.07/default 18.07；T048 扫描扩展设置-模型页 + Provider 行全部 Tag；L1 942/E2E 9+9 绿",
-    "005 B11 风险：gold/green 全局 AntD 预设类覆盖；blue/red/default 依赖 AntD v5 预设色（升级需重扫）；T048 模型页夹具依赖 needs-auth Provider；`.qoder` 临时目录未入库；003 截图移出仓库"
+    "005 B11 风险：gold/green 全局 AntD 预设类覆盖；blue/red/default 依赖 AntD v5 预设色（升级需重扫）；T048 模型页夹具依赖 needs-auth Provider；`.qoder` 临时目录未入库；003 截图移出仓库",
+    "005 R4 终局：产品行为 Converged（T051 PASS），最终验收截图 11 张 + 矩阵/UX 完成；L3 968/969+1s、L4 396/829ms；L5 34 passed/4 failed/12 did not run（T052 us1-shell-engine、T053 us3-update-privacy、T054 us4-permissions 选择器过期；T055 neutral-ui US3 1248 过渡 flake，复跑 2/2）",
+    "005 R4 process-audit FAIL：B4 批次报告/skill-runs 声称 Skill工具调用但原始 JSONL 无对应调用（R-SKL-01 虚报）→ 门③阻断；另 auditor R2 时间回填/B9 工具错配（真实调用存在）与 B5/B6 通道字段格式 WARN",
+    "005 R4 工作树：L5 产生的 002–005 验收截图/performance 副作用已由 lead 按 HEAD 恢复/移出仓库；`.qoder` 主机临时目录未跟踪"
   ]
 }
