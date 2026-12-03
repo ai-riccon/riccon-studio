@@ -114,3 +114,8 @@
 - 证据：converge-report R2 Converged；l3-evidence（977/978、393/816ms、51/51）；acceptance-matrix/ux-review 迭代段；process-audit 迭代段 PASS；analyze-report；waivers；lessons L041–L044。
 - 截图预算：005 acceptance 40 PNG / 2.22MB（≤100/≤20MB；1920×1 例外已记录）；工作树干净。
 - 下一步：用户门③评审；批准后 gate3/delivery 回写、合并 master、归档批次与 delivered 状态。
+
+## 2026-12-03 14:05 gate3-approved — 005 UX backlog 迭代门③通过
+- 用户批准（2026-12-03T14:03:53+08:00）；授权 push origin master（private）。
+- requirements 变更记录回写门③行；current.gate3 已写；phase=delivery（合并/推送进行中）。
+- 下一步：`git merge --no-ff` → 删除分支 → 归档批次 → push → 更新 delivery/pushed_at → delivered 机检。

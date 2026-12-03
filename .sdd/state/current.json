@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T14:00:00+08:00",
+  "updated_at": "2026-12-03T14:05:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "iterate/005-ux-backlog",
-    "phase": "gate3",
-    "gate": "门③待审：R2 Converged；L3 977/978（1 skip）、L4 PASS（393/816ms）、L5 51/51；process-audit PASS",
-    "next": "等待用户门③批准 → gate3/delivery 回写、合并 master、批次归档与 delivered 状态"
+    "phase": "delivery",
+    "gate": "门③通过（2026-12-03T14:03:53+08:00，user）；合并/推送进行中",
+    "next": "lead：合并 master（--no-ff）、删除分支、归档批次、更新 delivery/pushed_at、delivered 机检"
   },
   "head": "a14f671e275f05e7e93450b6be1b9c81a054147d",
   "speckit_version": "1.4.7",
@@ -21,7 +21,7 @@
     "note": "L3 typecheck+lint + unit 864+87 + integration 26+1s = 977/978（1 既有 skip，72s）；L4 build PASS + 探针 393/816ms；L5 全套 51/51（13 spec，4.8m）；产品/测试 HEAD 1135a2d，执行 HEAD 7ad720e（仅 .sdd 差异）"
   },
   "gate3": {
-    "approved_at": "2026-12-03T09:39:11+08:00",
+    "approved_at": "2026-12-03T14:03:53+08:00",
     "approved_by": "user"
   },
   "delivery": {
