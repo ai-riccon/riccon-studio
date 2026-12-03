@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T09:32:00+08:00",
+  "updated_at": "2026-12-03T09:34:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "005-neutral-minimal-ui",
     "phase": "gate3",
-    "gate": "converge R5 Converged（0 追加任务）；L3 968/969（1 skipped）、L4 455/894ms、L5 50/50；process-audit R5 PASS（含 B4 用户书面豁免）；FR-036~041/SC-019~022/NFR-013/014 已回写为已交付；门③材料就绪待用户审批",
-    "next": "用户审阅门③材料并回复「通过」或修改意见；批准后本地 merge master/删除分支/state delivered（不 push，除非用户要求）"
+    "gate": "converge R5 Converged；L3 968/969（1 skipped）、L4 455/894ms、L5 50/50；process-audit R5 PASS（含 B4 用户书面豁免）；事实源已回写；lead 机检 state 0/0、doc 0/0、repo PASS(2W)、skill FAIL1(B4 waived)+WARN3；门③材料就绪",
+    "next": "auditor 门③回写复核（L026 两段式）→ 用户门③审批；批准后本地 merge master/删分支/state delivered（不 push，除非用户要求）"
   },
-  "head": "ec99068",
+  "head": "42894f5",
   "speckit_version": "1.4.7",
   "baseline": { "tier": "L3+L4+L5（终局 R5）", "passed": 968, "total": 969, "at": "2026-12-03T09:14:43+08:00", "head": "4cfbaf8", "note": "L3 typecheck+lint+unit 855+87 + integration 26+1s = 968 passed/969 执行（1 既有 skip，72s）；L4 build PASS + 启动探针 455ms/894ms；L5 全套 50/50 passed（4.6m，12 spec）；产品代码 5e0a992，B12 仅测试修复" },
   "gate3": null,
