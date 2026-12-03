@@ -1,4 +1,4 @@
-# riccon-studio 分层测试标准（v1.6.0）
+# riccon-studio 分层测试标准（v1.6.1）
 
 > 由 spec-lead 依模板建立，经用户确认后生效。硬性不变式（不可豁免）：**批次 = L1 全量 + L2 闭包定向；终局 = L3 全量一次 + E2E**。任何档位豁免须用户书面批准并记录。
 > **E2E 预算（v1.5.0）**：实现期只跑受影响 spec/旅程；**跨特性闭包只跑受影响旧特性的定向 spec 文件/用例，不跑全套**；全套 E2E 只在 converge 终局执行一次；连续两轮全套仅用于 flake 判定或用户书面批准；**tasks 不得写“全量 E2E/全套两轮”**，全量复跑须用户批准并记录 state-log。
@@ -93,6 +93,7 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 |---|---|---|---|---|
 | US1 临时工作空间 `rmdir` EBUSY | 002 B10 lead 独立 E2E | 环境 flake（Windows 文件句柄滞后） | 清理前关闭应用/引擎；`retryCleanup` 重试至 18s | builder |
 | US5 杀引擎后 5s 内未见 ConnectionBanner | 002 B10 lead 独立首轮 | 环境/时序 flake（单跑 16.8s + 后续两轮全套均通过） | converge 观察；无产品改动 | builder |
+| neutral-ui US3 1248 断点溢出断言（scrollWidth 1257） | 005 R4 终局 L5 | 时序 flake（侧栏 264→48 的 160ms 过渡未结束；稳态 1248） | 断言前等待 `.ric-sidebar` 宽度连续 2 次为 48；R5 L5 50/50 | builder B12 |
 
 - 测试结束清理进程、临时目录；报告确认无残留（无遗留 opencode 进程/端口）。
 
@@ -116,3 +117,4 @@ P2 服务端（Java）档位映射：L0 = `mvn -q compile` + ArchUnit；L1 = 模
 | 2026-12-02 | v1.4.0 | 003 交付后复盘：E2E 预算细化——跨特性闭包只跑受影响旧特性定向 spec，全套仅终局一次；tasks 不得写“全量 E2E/两轮”；全量复跑须用户批准并记录；文件标题版本对齐 v1.3.0→v1.4.0 | 用户 2026-12-02 批准（按 003 审计建议） |
 | 2026-12-02 | v1.5.0 | 004 增补：`main/files/**`、`renderer/files/**`、`main/menu/**`（打开工作区文件）的 L2 闭包映射；IPC `files:*` 契约与 AppShell 视图变更命中横切清单（converge 必查 002 壳/会话定向 E2E） | 门②通过（2026-12-02） |
 | 2026-12-02 | v1.6.0 | 005 增补：workspace scratch（`main/workspace/**`）、`renderer/app-shell/**` 六档断点/主页/顶栏、`renderer/settings/**` 模态、`renderer/home/**`、`renderer/files/**` 预览中栏/状态栏的映射；新增 `neutral-ui` E2E 定向；us1 重启断言按 Q11-B 更新（非削弱声明）；1920 四栏截图 | 门②通过（2026-12-02） |
+| 2026-12-03 | v1.6.1 | T055 flake 登记：neutral-ui US3 1248 过渡断言等待侧栏宽度稳定；005 R5 L5 50/50 验证（无产品变更） | 门③（2026-12-03 材料提交） |

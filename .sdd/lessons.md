@@ -157,3 +157,23 @@
 - **现象**：004 实际批准 22:44:40（会话 `dcfce813`）、merge 22:45:02、推送 22:47/22:49；state-log 22:50 仍写“等待审批”、23:00 写“不 push”。门禁顺序未破，但记录与事实相反。
 - **证据**：session JSONL 用户消息时间；`git show -s --format=%cI 48c1c84`；GitHub `created_at/pushed_at`；state-log 22:50/23:00。
 - **建议**：current.json 增 `gate3.approved_at`/`delivery.merged_at`/`remote.pushed_at`/`push_authorized_by`；state-lint/repo-audit 检查顺序；用户授权 push 必须记录，agent 默认不 push。
+
+### L031 · 全量可读文本 AA 扫描必须覆盖所有设置页与动态状态 Tag
+- **现象**：B10 的 T048 全量扫描只覆盖设置-引擎页，漏掉设置-模型页 Provider 的 AntD gold「需认证」Tag（2.76:1）；converge R3 独立扫描才发现，导致多一轮修复（T051）。
+- **证据**：`converge-report.md` R3；`r3-goldtag-t050-B.json`；B11 修复后 gold 5.40。
+- **建议**：AA 扫描用例按「页面 × 动态状态」矩阵设计（主页/会话 busy+settled/设置六页/文件四态），并要求扫描包含 `aria-disabled` 只读行与所有 `.ant-tag`；新增预设色 Tag 必须纳入对比度断言。
+
+### L032 · 全局壳/设置模态变更必须在实现期同步旧特性 E2E 选择器
+- **现象**：005 将 Drawer/Tabs 改为 SettingsModal、空态改主页后，3 个旧特性 spec（us1-shell-engine/us3-update-privacy/us4-permissions）仍在等待旧 DOM；终局 L5 失败（34 passed/4 failed/12 did not run），追加 T052–T054 后才收敛。
+- **证据**：`l3-evidence.md` R4；R5 T052–T054 修复后 L5 50/50。
+- **建议**：全局壳/主题/模态变更的测试闭包必须列出受影响旧 spec 并当批更新选择器；终局 L5 前先跑旧 spec 定向冒烟，避免把确定性选择器失败留到终局。
+
+### L033 · 布局过渡断言的稳定化等待
+- **现象**：neutral-ui US3 在 1248 断点测得 `scrollWidth 1257`（264→48 侧栏 160ms 过渡未结束），单跑 2/2 通过、全套失败；属时序 flake。
+- **证据**：R4 L5；T055 后 R5 L5 50/50。
+- **建议**：响应式/溢出断言必须等待布局过渡稳态（宽度连续采样一致或显式等待动画结束），保留稳态断言；不得用重跑变绿代替稳定化。
+
+### L034 · Skill 调用证据不可事后补报，批次报告必须如实
+- **现象**：005 B4 批次报告与 skill-runs 声称 Skill工具调用，但原始会话 JSONL 无对应 tool_use；process-audit FAIL，最终由用户书面豁免并记录事故（`process-audit-addendum.md`）。
+- **证据**：process-audit R4/R5；addendum；skill-runs 更正行。
+- **建议**：每批开工即真实调用并即时入账；报告只写真实通道；虚报按 incident 处理并如实上报，不补记、不改原文；skill-audit 异常必须核对原始 JSONL 后再申辩。

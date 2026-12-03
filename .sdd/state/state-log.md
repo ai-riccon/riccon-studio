@@ -128,3 +128,10 @@
 - Lead 独立复跑：L0 PASS；L1 **942/942**；E2E us1-shell-engine 4/4 + us3-update-privacy 4/4 + us4-permissions 1/1 + neutral-ui 9/9 = **18/18**（日志 `.sdd/state/verify-005-B12*.log`）。
 - 产品未变（仅 4 个 E2E spec + tasks）；55/55 任务；工作树仅 `.qoder` 临时目录。
 - 下一步：接续 auditor `6e4f9985` R5 终局重跑（L3/L4/L5 同新 HEAD + 验收/UX + process-audit 含 B4 豁免；用户已批准）。
+
+## 2026-12-03 09:32 gate3-writeback — 005 事实源回写与门③机检
+- requirements：FR-036~041/SC-019~022/NFR-013/014 进行中→已交付；变更记录门③材料提交（待用户审批）。
+- testing-standards v1.6.1：T055 1248 过渡 flake 登记；门③材料提交。lessons 追加 L031–L034。
+- Lead 机检：state-lint PASS 0/0；doc-lint PASS（5 特性/36 FR/20 SC/21 NFR）；repo-audit PASS（2 WARN 私有仓库 PII/邮箱；已 gc 清理 dangling blob）；skill-audit FAIL 1（仅 B4 历史虚报，用户已书面豁免）+ WARN 3（匹配/格式说明）。
+- 收尾：E2E 重写的 001–005 acceptance 截图/performance 已按 HEAD 恢复/移出仓库；tasks 55/55；工作树仅 `.qoder` 临时目录。
+- 下一步：auditor 门③回写复核（L026 两段式）→ 用户门③审批。
