@@ -141,3 +141,8 @@
 - 终局：R5 Converged；L3 968/969（1 skipped）、L4 455/894ms、L5 50/50；验收 FR-036~041/SC-019~022 全 PASS、UX 0C/0H/1M/6L；最终截图 11 张 acceptance/audit/final（复用 R4，产品未变并披露）。
 - 事实源：FR/SC/NFR 已交付；testing-standards v1.6.1；lessons L031–L034；E2E 基线副作用已恢复/移出仓库；tasks 55/55；工作树仅 `.qoder` 主机临时目录。
 - 下一步：**用户门③审批**（含原型偏差 1M/6L 书面确认与 B4 豁免残余风险）；批准后 merge/删分支/state delivered。
+
+## 2026-12-03 09:39 gate3-approved — 005 门③通过（用户批准）
+- 用户回复「通过」：批准交付，并确认 M1/L1–L6 原型偏差与 AA 有意色阶偏差；B4 书面豁免继续有效；默认不 push。
+- 回写：requirements/testing-standards 门③通过（2026-12-03）；gate3.approved_at=2026-12-03T09:39:11+08:00；delivery 待 merge。
+- 下一步：本地普通 merge master → 删除特性分支 → state delivered/归档；不 push。
