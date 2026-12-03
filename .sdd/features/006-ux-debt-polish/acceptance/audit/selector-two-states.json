@@ -1,0 +1,24 @@
+{
+  "feature": "006-ux-debt-polish",
+  "checkpoint": "LOCAL-DEBT-002 / SC-002",
+  "generatedAt": "2026-12-03T09:33:19.927Z",
+  "method": "真实 Electron：ChatPane 重新挂载首帧（目录未返回）→ 目录返回后展示名；MutationObserver 采样",
+  "samples": [
+    {
+      "t": 1796290399611,
+      "text": "echo"
+    },
+    {
+      "t": 1796290399630,
+      "text": "Echo"
+    }
+  ],
+  "fallbackFrameMs": 19,
+  "screenshotNote": "回退帧仅持续约 18ms，截图（含等待去 tooltip 的 150ms）无法捕获；截图展示加载完成态。两态断言由 MutationObserver 原始采样 + L1（model-select.test.tsx 空目录/已加载）覆盖，未夸大截图证据。",
+  "loadedScreenshot": "screenshots/LOCAL-DEBT-002-loaded-1024.png",
+  "assertions": {
+    "fallbackIsRawId": true,
+    "noCombinedIdentifier": true,
+    "loadedShowsDisplayName": true
+  }
+}

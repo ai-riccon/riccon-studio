@@ -1,0 +1,37 @@
+{
+  "feature": "006-ux-debt-polish",
+  "checkpoint": "LOCAL-DEBT-005 / LOCAL-DEBT-006 / SC-004",
+  "generatedAt": "2026-12-03T09:29:23.905Z",
+  "viewport": {
+    "narrow": "1024x768",
+    "wideProbe": "1280x800 / 1920x1080"
+  },
+  "previewHeaderTitle": {
+    "text": "60 B · 修改于 2026-12-03 17:29",
+    "image": "113 B · 修改于 2026-12-03 17:29"
+  },
+  "narrowMetaHidden": true,
+  "wideMetaVisible": false,
+  "wideProbe": [
+    {
+      "windowWidth": 1280,
+      "containerWidth": 560,
+      "metaVisible": false
+    },
+    {
+      "windowWidth": 1920,
+      "containerWidth": 560,
+      "metaVisible": false
+    }
+  ],
+  "forcedProbe": {
+    "forcedWidth": 700,
+    "metaVisible": true
+  },
+  "image": {
+    "naturalWidth": 32,
+    "naturalHeight": 32,
+    "fixture": "PNG_32X32_BYTES"
+  },
+  "pass": true
+}
