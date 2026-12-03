@@ -99,3 +99,9 @@
 - 回写：requirements 交付行（门③通过；FR-014/015/016/017/037 状态不变）；risk_watch 收敛 003/004 backlog 条目并增 006 残余；head=b4b91cb；gate3/delivery 时间已记。
 - **未 push**（R-GIT-02：等待用户明确授权）；remote.pushed_at 仍为 005 推送 15:42:52。
 - 下一步：等待 push 授权 → `git push origin master` → delivered 回写与最终 HEAD 四机检（state-lint 必须 0 WARN）。
+
+## 2026-12-03 18:00 push-complete — 006 交付推送 origin/master
+- 用户授权 push（2026-12-03）；`git push origin master` → **387b650..9cd66b4**（17:52:21）；origin/master=9cd66b4，本地/远端一致。
+- 门禁时间链：gate3 17:47:00 ≤ merge b4b91cb 17:50:34 ≤ push 17:52:21（remote private，push_authorized_by=user）。
+- 状态：phase=delivered；head=b4b91cb（最后非 state；其后仅 `.sdd`）；sessions 空；risk_watch 收敛（003/004 backlog → 006 收债结果）。
+- 下一步：最终 HEAD 四机检（state-lint 必须 0 WARN）→ 输出 `final-state-*.txt` → 交付完成。
