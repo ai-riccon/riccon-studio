@@ -1,24 +1,24 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T17:02:00+08:00",
+  "updated_at": "2026-12-03T17:12:00+08:00",
   "active": {
     "kind": "feature",
     "id": "006-ux-debt-polish",
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
-    "phase": "plan-pipeline",
-    "gate": "门②通过（2026-12-03，user）；G1 clarify 完成；plan 10/10；G2 32/32（0 豁免）；tasks 生成（9 任务/2 批，2026-12-03 17:00）",
-    "next": "运行 G3 /speckit-analyze（spec/plan/tasks/contracts/checklists 一致性；FR/LOCAL 编号语义；0 CRITICAL/0 HIGH 后进 implement）"
+    "phase": "implement",
+    "gate": "门②通过（2026-12-03）；G1 完成；plan 10/10；G2 32/32；G3 analyze 0C/0H（F1–F4 回源修正，2026-12-03 17:10）",
+    "next": "建立开工基线（L1 全量 + build）→ 更新 baseline → 新开 builder 会话派发 B1（T001/T002/T004/T005，幂等号 006-B1-20261203）"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
   "baseline": {
-    "tier": "L1（006 开工基线待建立；005 迭代终局 L3+L4+L5）",
-    "passed": 977,
-    "total": 978,
-    "at": "2026-12-03T13:28:27+08:00",
-    "head": "7ad720e",
-    "note": "005 迭代终局基线：L3 typecheck+lint + unit 864+87 + integration 26+1s = 977/978（1 既有 skip，72s）；L4 build PASS + 探针 393/816ms；L5 全套 51/51（13 spec，4.8m）。006 开工后按 R-LEAD-06 重建基线。"
+    "tier": "L1+L4(build)（006 开工基线）",
+    "passed": 951,
+    "total": 951,
+    "at": "2026-12-03T17:12:00+08:00",
+    "head": "9c2d4d0",
+    "note": "L0 typecheck PASS；L1 951/951（shared 87 + desktop 864，22.4s+20.3s）；L4 build PASS（7.13s）；产品/测试树与 master 387b650 一致（006 仅 .sdd/spec 变更）。"
   },
   "gate3": null,
   "delivery": null,

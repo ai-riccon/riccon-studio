@@ -114,3 +114,13 @@
 - E2E 预算：仅定向 `us8-models-usage`（提示视觉/AA）与 `file-panel`（title/图片）；禁止全套/两轮。
 - Data Model Coverage 5 行（视图状态 1–5）；关闭项无任务；checklists 由评审者维护（builder 不得改动）。
 - 下一步：G3 `/speckit-analyze` → 0C/0H 后建立基线并派发 B1。
+
+## 2026-12-03 17:10 analyze-pass — G3 通过（0C/0H/0M）
+- analyze：11/11 需求覆盖（LOCAL-DEBT-001..006 + SC-001..005）；关闭项无任务；无未映射任务；Constitution 无冲突。
+- 自检修正 F1–F4：批次映射（B1=T001/T002/T004/T005；B2=T003/T006–T009）、T004 测试定位、T005 helper 方案、T007 视图状态 5 引用；F5 LOW 说明（toast 双保存以 L1 key 断言 + 审计探针兜底，避免 E2E flake）。
+- 报告：`.sdd/features/006-ux-debt-polish/analyze-report.md`；下一步基线 + B1 派发。
+
+## 2026-12-03 17:12 baseline — 006 开工基线
+- L0 typecheck PASS；L1 951/951（shared 87 + desktop 864）；L4 build PASS（7.13s）。
+- head 9c2d4d0（产品/测试树与 master 387b650 一致；006 仅 .sdd/spec 变更）；baseline 写入 current.json。
+- 下一步：新开 builder 会话派发 B1（T001/T002/T004/T005，幂等号 006-B1-20261203）。

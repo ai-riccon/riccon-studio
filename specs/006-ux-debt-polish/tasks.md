@@ -56,8 +56,8 @@ description: "Task list for 006-ux-debt-polish"
 
 **Independent Test**: 设置-模型页说明无「后续提供」；L1 断言 `message.success` 参数含合并 key。
 
-- [ ] T004 [P] [US2] LOCAL-DEBT-003 文案：`apps/desktop/src/renderer/i18n/zh-CN.ts` 模型页签说明删除「模型列表与默认模型在后续提供」，改为准确描述（Provider 凭证 + 模型列表 + 默认模型均在此页管理）；更新引用该文案的组件测试断言（如有，非削弱）。契约 C3
-- [ ] T005 [P] [US2] LOCAL-DEBT-004 提示合并：`apps/desktop/src/renderer/models/ModelsSection.tsx` 凭证保存提示改 `message.success({ content, key: 'ric-credentials-saved' })`；确保 `setDefaultSuccess`/`savedExternal` 等不同文案不受影响；在 `apps/desktop/src/renderer/settings/__tests__/settings-modal.test.tsx` 或新增 `models/__tests__/models-section.test.tsx` 断言调用参数含 key（非削弱）。契约 C4；data-model.md 视图状态 4（CredentialToast.content/key）
+- [ ] T004 [P] [US2] LOCAL-DEBT-003 文案：`apps/desktop/src/renderer/i18n/zh-CN.ts` 模型页签说明删除「模型列表与默认模型在后续提供」，改为准确描述（Provider 凭证 + 模型列表 + 默认模型均在此页管理）；在 `apps/desktop/src/renderer/settings/__tests__/settings-modal.test.tsx` 的 ModelsSection describe 内断言文案不含「后续提供」且包含「模型列表」「默认模型」（非削弱）。契约 C3
+- [ ] T005 [P] [US2] LOCAL-DEBT-004 提示合并：`apps/desktop/src/renderer/models/ModelsSection.tsx` 凭证保存提示改 `message.success({ content, key: 'ric-credentials-saved' })`（可导出纯函数如 `credentialSavedMessage()` 返回 `{content,key}` 以便测试）；确保 `setDefaultSuccess`/`savedExternal` 等不同文案不受影响；在 `apps/desktop/src/renderer/settings/__tests__/settings-modal.test.tsx` 的 ModelsSection describe 内断言 helper 返回固定 key 与既有文案（非削弱，不 mock AntD）。契约 C4；data-model.md 视图状态 4（CredentialToast.content/key）
 
 **Checkpoint**: US2 可独立验收（L1 + 设置页截图由 T009 统一产出）。
 
@@ -70,7 +70,7 @@ description: "Task list for 006-ux-debt-polish"
 **Independent Test**: L1 断言 header title；1024 展开文件面板 E2E 可取 title；图片预览可辨识。
 
 - [ ] T006 [P] [US3] LOCAL-DEBT-005 预览头提示：`apps/desktop/src/renderer/files/FilePreview.tsx` 给预览 header 增加 `title={meta.join(' · ') || undefined}`（体积 · 修改时间），保留 `@container (max-width:560px)` 隐藏策略与 ≥560px 显示；`apps/desktop/src/renderer/files/__tests__/file-preview.test.tsx` 增 title 有/无断言（非削弱）。契约 C5；data-model.md 视图状态 3（FilePreviewHeader.meta/title）
-- [ ] T007 [P] [US3] LOCAL-DEBT-006 fixture：`apps/desktop/e2e/fixtures/files.ts` 将 1×1 PNG 替换为 32×32 不透明确定性彩色 PNG 常量（注释同步）；`apps/desktop/e2e/file-panel.spec.ts` 既有 `naturalWidth>0` 断言保持（不削弱，不新增易腐精确像素断言）。契约 C6
+- [ ] T007 [P] [US3] LOCAL-DEBT-006 fixture：`apps/desktop/e2e/fixtures/files.ts` 将 1×1 PNG 替换为 32×32 不透明确定性彩色 PNG 常量（注释同步）；`apps/desktop/e2e/file-panel.spec.ts` 既有 `naturalWidth>0` 断言保持（不削弱，不新增易腐精确像素断言）。契约 C6；data-model.md 视图状态 5（fixture 尺寸/不透明/内容/既有断言）
 - [ ] T008 [US3] 定向 E2E 断言：`apps/desktop/e2e/file-panel.spec.ts` 增加——1024×768 展开文件面板时预览 header `title` 含体积/修改时间；图片预览打开后图像可辨识（naturalWidth>0 保持，截图由 T009）；仅定向执行 `file-panel`，不跑全套。依赖 T006/T007。契约 C5/C6、LOCAL-DEBT-SC-004
 
 **Checkpoint**: US3 可独立验收（L1 + file-panel 定向）。
@@ -81,7 +81,7 @@ description: "Task list for 006-ux-debt-polish"
 
 **Purpose**: 验收证据与跨切核验（不新增产品逻辑）。
 
-- [ ] T009 [US1] 验收截图与证据（B2 收尾）：采集并落盘 `.sdd/features/006-ux-debt-polish/acceptance/`——1280/1024 切换提示（含 AA 结果）、设置-模型页文案、1024 预览头 hover 前证据（title 值记录）、32×32 图片预览；生成 `manifest.json`（尺寸/PII 声明）；执行 `git diff --name-only <batch-start>..HEAD -- .sdd/features/003-model-and-usage .sdd/features/004-workspace-file-panel` 记录 0 改动。预算 ≤100 张/≤20MB、宽度 ≤1280。依赖 T003/T008
+- [ ] T009 [US1] 验收截图与证据（B2 收尾）：采集并落盘 `.sdd/features/006-ux-debt-polish/acceptance/`——1280/1024 切换提示（含 AA 结果）、设置-模型页文案、1024 预览头 hover 前证据（title 值记录）、32×32 图片预览；生成 `manifest.json`（尺寸/PII 声明）；以 B2 起始 HEAD（批次报告记录）为基准执行 `git diff --name-only <b2-start>..HEAD -- .sdd/features/003-model-and-usage .sdd/features/004-workspace-file-panel` 记录 0 改动。预算 ≤100 张/≤20MB、宽度 ≤1280。依赖 T003/T008
 
 ---
 
@@ -100,8 +100,8 @@ description: "Task list for 006-ux-debt-polish"
 
 | 批次 | 任务子集 | 说明 |
 |---|---|---|
-| B1 | T001–T005 | 展示层修复 + L1；L2 闭包=renderer models/files/sessions 相关单测（无集成空集，理由见 plan） |
-| B2 | T006–T009 | fixture + 定向 E2E（us8/file-panel）+ 验收截图/证据；**禁止全套 E2E** |
+| B1 | T001、T002、T004、T005 | 展示层修复 + L1；L2 闭包=renderer models/files/sessions 相关单测（无集成空集，理由见 plan） |
+| B2 | T003、T006–T009 | fixture + 定向 E2E（us8/file-panel）+ 验收截图/证据；**禁止全套 E2E** |
 
 ### Parallel Execution Example
 
