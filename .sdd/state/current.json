@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T13:10:00+08:00",
+  "updated_at": "2026-12-03T13:20:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "master",
-    "phase": "analyze(G3)（005 UX backlog 迭代）",
-    "gate": "门②通过；tasks 完成（T056–T064，B13/B14，≤5/批）",
-    "next": "spec-lead：Skill /speckit-analyze（G3；FR-036(c)/037(h)/038(b)/039(a)(e)(f) + LOCAL-UI-001..006 + tasks/契约一致性）→ 派发 builder B13"
+    "phase": "implement（005 UX backlog 迭代）",
+    "gate": "门②通过；G3 analyze 0 CRITICAL/0 HIGH（迭代 11 需求全覆盖）",
+    "next": "spec-lead：派发 builder B13（T056–T060；MCP 新会话；每批重新调用 Skill；L1 全量 + L2 定向 + E2E 定向）"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",

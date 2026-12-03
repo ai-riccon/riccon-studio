@@ -149,3 +149,8 @@
 - E2E 预算：仅定向集合，不预置全量/两轮；T062 依赖 T056–T061。
 - 下一步：Skill `/speckit-analyze`（G3）→ 派发 B13。
 
+## 2026-12-03 13:20 analyze-clean — G3 通过（0C/0H/0M）
+- Skill `/speckit-analyze`：迭代 11 需求（FR 子项 5 + LOCAL 6）全覆盖；0 CRITICAL/0 HIGH/0 MEDIUM；G3 前修正 F7（T058 死代码说明）与 F8（无模型态引用）。
+- 报告：`.sdd/features/005-neutral-minimal-ui/analyze-report.md` 追加迭代段。
+- 下一步：派发 builder B13（T056–T060）；首批前跑 L1 基线。
+
