@@ -5,9 +5,11 @@ import { describe, expect, it } from 'vitest'
 import type { EngineRuntimeState, FileTextPreview } from '@riccon/shared'
 import FilePreview from '../../files/FilePreview'
 import { createInitialFilePreviewState } from '../../files/useFiles'
+import { zhCN } from '../../i18n/zh-CN'
 import AppShell, { type AppShellProps } from '../AppShell'
 
 const STYLES_CSS = new URL('../../styles.css', import.meta.url)
+const APP_SHELL_SOURCE = new URL('../AppShell.tsx', import.meta.url)
 
 /**
  * T015 三栏骨架（FR-034）：三栏区域/占位/断点/引擎状态与设置入口保留；无 Qoder 素材。
@@ -172,8 +174,26 @@ describe('AppShell — three-pane skeleton', () => {
     expect(html).toContain('SLOT-FILES')
     expect(html).toContain('SLOT-CHAT')
     expect(html).toContain('data-layout-sidebar="full"')
+    // 005 T061（L5/LOCAL-UI-005）：常驻第四栏标题与 aria-label 统一「工作区文件」
+    const columnHtml = html.slice(html.indexOf('ric-file-tree-column'))
+    expect(columnHtml).toContain(`aria-label="${zhCN.layout.fileTree}"`)
+    expect(columnHtml).toContain(
+      `<span class="ric-context__title">${zhCN.layout.fileTree}</span>`
+    )
     // 文件树列已常驻 → 顶栏不显示覆盖树开关
     expect(html).not.toContain('aria-label="切换文件树"')
+    expect(html).not.toContain('aria-label="文件树"')
+  })
+
+  it('uses the unified 「工作区文件」 title for the overlay/column (T061 source contract)', async () => {
+    const source = await readFile(APP_SHELL_SOURCE, 'utf8')
+    // 覆盖层与常驻列均引用同一 i18n 值（不再硬编码「文件树」标题）
+    expect(source).toContain('aria-label={zhCN.layout.fileTree}')
+    expect(source).toContain('{zhCN.layout.fileTree}</span>')
+    expect(source).toContain('zhCN.layout.toggleFileTree')
+    // 动作文案保留；FileTree 内部 aria-label 不在本文件
+    expect(source).toContain('aria-label="关闭文件树"')
+    expect(source).not.toContain('<span>文件树</span>')
   })
 
   it('integrates the FilePreview header and actions in the preview column (T021)', () => {

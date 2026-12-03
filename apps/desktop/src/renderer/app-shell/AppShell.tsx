@@ -11,6 +11,7 @@ import { Alert, Button, Spin, Tooltip, Typography } from 'antd'
 import React, { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { EngineRuntimeState, RError } from '@riccon/shared'
 import EmptyState from '../sessions/EmptyState'
+import { zhCN } from '../i18n/zh-CN'
 import {
   canExpandSidebar,
   computeWorkbenchLayout,
@@ -372,7 +373,7 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
       ? undefined
       : toggleTreeOverlay
     : props.onToggleFiles
-  const panelToggleLabel = previewOpen ? '切换文件树' : undefined
+  const panelToggleLabel = previewOpen ? zhCN.layout.toggleFileTree : undefined
   const panelTogglePressed = previewOpen ? treeOverlayOpen : undefined
 
   return (
@@ -481,12 +482,12 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
                   className="ric-file-tree-overlay"
                   data-testid="file-tree-overlay"
                   role="dialog"
-                  aria-label="文件树"
+                  aria-label={zhCN.layout.fileTree}
                   ref={overlayRef}
                   tabIndex={-1}
                 >
                   <div className="ric-file-tree-overlay__header">
-                    <span>文件树</span>
+                    <span>{zhCN.layout.fileTree}</span>
                     <button
                       type="button"
                       className="ric-icon-button"
@@ -507,11 +508,11 @@ export default function AppShell(props: AppShellProps): React.JSX.Element {
           {previewOpen && layout.fileTreeMode === 'column' ? (
             <aside
               className="ric-context ric-context--files ric-file-tree-column"
-              aria-label="文件树"
+              aria-label={zhCN.layout.fileTree}
               data-testid="file-tree-column"
             >
               <div className="ric-context__header">
-                <span className="ric-context__title">文件树</span>
+                <span className="ric-context__title">{zhCN.layout.fileTree}</span>
               </div>
               <div className="ric-context__body">{props.files ?? <FilesPlaceholder />}</div>
             </aside>

@@ -95,6 +95,8 @@ describe('005 copy baseline (zh-CN)', () => {
     expect(zhCN.layout.previewBlocked.length).toBeGreaterThan(0)
     // 已打开预览缩窗 → 自动关闭并提示
     expect(zhCN.layout.previewClosed).toBe('窗口过窄，预览已关闭')
-    expect(zhCN.layout.fileTree).toBe('文件树')
+    // 005 T061（FR-037(h)/LOCAL-UI-005）：右栏标题统一「工作区文件」；开关动作文案保持「切换文件树」
+    expect(zhCN.layout.fileTree).toBe('工作区文件')
+    expect(zhCN.layout.toggleFileTree).toBe('切换文件树')
   })
 })

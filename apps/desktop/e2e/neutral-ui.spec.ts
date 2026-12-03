@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import type { ElectronApplication, Page } from '@playwright/test'
 import {
@@ -81,6 +82,12 @@ const screenshotsDir = path.resolve(
   '../../../.sdd/features/005-neutral-minimal-ui/acceptance/screenshots'
 )
 
+/** 005 B14/T064：UX backlog 迭代证据截图目录（1280 默认；1920 四栏沿用既有例外记录）。 */
+const iterationDir = path.resolve(
+  __dirname,
+  '../../../.sdd/features/005-neutral-minimal-ui/acceptance/iteration'
+)
+
 async function resizeWindow(
   app: ElectronApplication,
   window: Page,
@@ -137,10 +144,16 @@ async function waitForSidebarWidth(window: Page, expected: number): Promise<void
 }
 
 async function waitModelsLoaded(window: Page): Promise<void> {
-  // 模型目录加载完成前 chip 显示「无可用模型」；加载后显示默认/引擎默认
-  await expect(window.getByTestId('home-model-chip')).not.toContainText('无可用模型', {
-    timeout: 20_000
-  })
+  // 005 B14/T062：L2 起 chip 文案固定「Riccon Agent · 默认」，旧「不再显示无可用模型」信号失效。
+  // 以「填入探针文本后发送按钮可用」判定模型目录与引擎均就绪（canSend = engineReady && modelReady）。
+  const input = window.getByLabel('消息输入')
+  const previous = await input.inputValue()
+  await input.fill('模型就绪探针')
+  try {
+    await expect(window.getByTestId('composer-send')).toBeEnabled({ timeout: 20_000 })
+  } finally {
+    await input.fill(previous)
+  }
 }
 
 async function waitConnectionSettled(window: Page): Promise<void> {
@@ -1594,5 +1607,509 @@ test('T039：chat 上下文展开版截图（非用户目录）', async ({ app, 
   } finally {
     mock?.reset()
     await rm(acceptanceRoot, { recursive: true, force: true })
+  }
+})
+
+/** 005 B14/T064：PNG IHDR 宽高读取（证据尺寸校验）。 */
+function pngSize(buffer: Buffer): { width: number; height: number } {
+  if (buffer.length < 24 || buffer.toString('ascii', 1, 4) !== 'PNG') {
+    throw new Error('not a PNG buffer')
+  }
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }
+}
+
+/**
+ * 005 B14：UX backlog 迭代断言与证据（T062/T063/T064；LOCAL-UI-001..006）。
+ * - M1 建议卡 computed style（icon 30×30 / column-gap 11 / padding 14×15，误差 ≤1px）
+ * - L1 顶栏胶囊在面包屑后、右侧操作区不含胶囊
+ * - L2 提示位于输入卡下方（卡外、wrap 内居中）、模型 chip 固定「Riccon Agent · 默认」
+ * - L3 设置导航六项线性图标（aria-hidden）+ nav 底部版本 footer + 模型页/列表标题
+ * - L5 覆盖层与常驻列标题「工作区文件」
+ * - L4/L6 防回归：会话行无新增时间/状态文案；1024 非预览聊天 440 与 T050 无叠压
+ * - T064：迭代截图 7 张 → acceptance/iteration/（PNG 宽高校验 + PII 检查 + manifest）
+ */
+test('US6：迭代视觉断言与证据截图（T062/T063/T064）', async ({ app, window }) => {
+  test.setTimeout(300_000)
+  const mockServer = mock
+  expect(mockServer).not.toBeNull()
+  const acceptanceRoot = path.join('D:\\', 'riccon-acceptance-tmp', `iteration-${Date.now()}`)
+  const workspaceName = path.basename(acceptanceRoot)
+  const screenshots: Array<{ file: string; scenario: string }> = []
+  const shot = async (file: string, scenario: string): Promise<void> => {
+    // 躲开悬停态并等待过渡结束，保证截图稳定
+    await window.mouse.move(2, 2)
+    await window.waitForTimeout(150)
+    await window.screenshot({ path: path.join(iterationDir, file), scale: 'css' })
+    screenshots.push({ file, scenario })
+  }
+
+  try {
+    await mkdir(acceptanceRoot, { recursive: true })
+    const baseURL = (mockServer?.baseURL ?? '').replace(/\/+$/, '')
+    await writeFile(
+      path.join(acceptanceRoot, 'opencode.json'),
+      `${JSON.stringify(
+        {
+          $schema: 'https://opencode.ai/config.json',
+          model: 'riccon-mock/echo',
+          permissions: [
+            { action: 'read', resource: '*', effect: 'allow' },
+            { action: 'edit', resource: '*', effect: 'allow' }
+          ],
+          providers: {
+            'riccon-mock': {
+              name: 'Riccon Mock',
+              package: '@opencode/ai/providers/openai-compatible',
+              settings: { baseURL: baseURL.endsWith('/v1') ? baseURL : `${baseURL}/v1` },
+              models: {
+                echo: { name: 'Echo', limit: { context: 128_000, output: 4_096 } }
+              }
+            }
+          }
+        },
+        null,
+        2
+      )}\n`,
+      'utf8'
+    )
+    await writeFile(path.join(acceptanceRoot, 'README.md'), '# iteration\npreview line\n', 'utf8')
+    await mkdir(path.join(acceptanceRoot, 'src'), { recursive: true })
+    await writeFile(path.join(acceptanceRoot, 'src/app.ts'), 'export const app = 1\n', 'utf8')
+
+    await mkdir(iterationDir, { recursive: true })
+
+    await waitEngineReady(window)
+    await resizeWindow(app, window, 1280, 800)
+    expect(
+      await window.evaluate(
+        async (targetPath) =>
+          await (
+            globalThis as unknown as {
+              riccon: { workspaces: { add(input: { path: string }): Promise<unknown> } }
+            }
+          ).riccon.workspaces.add({ path: targetPath }),
+        acceptanceRoot
+      )
+    ).not.toHaveProperty('code')
+    await window.reload({ waitUntil: 'domcontentloaded' })
+    await waitEngineReady(window)
+    await selectWorkspace(window, workspaceName)
+    await waitConnectionSettled(window)
+    await expect(window.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+    await waitModelsLoaded(window)
+
+    // ---- M1（LOCAL-UI-001）：建议卡两列 grid + icon 30×30（误差 ≤1px） ----
+    const suggestion = await window.evaluate(() => {
+      interface ElementLike {
+        getBoundingClientRect(): { width: number; height: number; left: number; top: number }
+        querySelector(selector: string): ElementLike | null
+      }
+      const view = globalThis as unknown as {
+        document: { querySelector(selector: string): ElementLike | null }
+        getComputedStyle(element: unknown): {
+          display: string
+          columnGap: string
+          paddingTop: string
+          paddingLeft: string
+          gridRowStart: string
+          gridRowEnd: string
+        }
+      }
+      const card = view.document.querySelector('[data-testid="suggestion-card"]')
+      if (card === null) {
+        return null
+      }
+      const icon = card.querySelector('.ric-home__suggestion-icon')
+      const title = card.querySelector('.ric-home__suggestion-title')
+      const description = card.querySelector('.ric-home__suggestion-description')
+      if (icon === null || title === null || description === null) {
+        return null
+      }
+      const cardStyle = view.getComputedStyle(card)
+      const iconStyle = view.getComputedStyle(icon)
+      return {
+        display: cardStyle.display,
+        columnGap: Number.parseFloat(cardStyle.columnGap),
+        paddingTop: Number.parseFloat(cardStyle.paddingTop),
+        paddingLeft: Number.parseFloat(cardStyle.paddingLeft),
+        iconWidth: icon.getBoundingClientRect().width,
+        iconHeight: icon.getBoundingClientRect().height,
+        gridRowStart: iconStyle.gridRowStart,
+        gridRowEnd: iconStyle.gridRowEnd,
+        iconLeft: icon.getBoundingClientRect().left,
+        titleLeft: title.getBoundingClientRect().left,
+        descriptionLeft: description.getBoundingClientRect().left,
+        iconTop: icon.getBoundingClientRect().top,
+        titleTop: title.getBoundingClientRect().top
+      }
+    })
+    expect(suggestion).not.toBeNull()
+    expect(suggestion?.display).toBe('grid')
+    expect(Math.abs((suggestion?.columnGap ?? 0) - 11)).toBeLessThanOrEqual(1)
+    expect(Math.abs((suggestion?.paddingTop ?? 0) - 14)).toBeLessThanOrEqual(1)
+    expect(Math.abs((suggestion?.paddingLeft ?? 0) - 15)).toBeLessThanOrEqual(1)
+    expect(Math.abs((suggestion?.iconWidth ?? 0) - 30)).toBeLessThanOrEqual(1)
+    expect(Math.abs((suggestion?.iconHeight ?? 0) - 30)).toBeLessThanOrEqual(1)
+    expect(suggestion?.gridRowStart).toBe('1')
+    expect(suggestion?.gridRowEnd).toBe('span 2')
+    expect(suggestion?.iconLeft ?? 0).toBeLessThan(suggestion?.titleLeft ?? 0)
+    expect(
+      Math.abs((suggestion?.titleLeft ?? 0) - (suggestion?.descriptionLeft ?? 0))
+    ).toBeLessThanOrEqual(1)
+    expect(suggestion?.iconTop ?? 0).toBeLessThanOrEqual((suggestion?.titleTop ?? 0) + 1)
+
+    // ---- L2（LOCAL-UI-003）：chip 固定文案；提示在卡外下方且居中 ----
+    await expect(window.getByTestId('home-model-chip')).toHaveText('Riccon Agent · 默认')
+    const homeHint = await window.evaluate(() => {
+      interface ElementLike {
+        contains(node: unknown): boolean
+        getBoundingClientRect(): { top: number; bottom: number; left: number; right: number }
+      }
+      const view = globalThis as unknown as {
+        document: { querySelector(selector: string): ElementLike | null }
+      }
+      const card = view.document.querySelector('.ric-composer')
+      const hint = view.document.querySelector('.ric-composer__hint')
+      const wrap = view.document.querySelector('.ric-composer-wrap')
+      if (card === null || hint === null || wrap === null) {
+        return null
+      }
+      const cardBox = card.getBoundingClientRect()
+      const hintBox = hint.getBoundingClientRect()
+      const wrapBox = wrap.getBoundingClientRect()
+      return {
+        insideCard: card.contains(hint),
+        gap: hintBox.top - cardBox.bottom,
+        hintCenter: (hintBox.left + hintBox.right) / 2,
+        wrapCenter: (wrapBox.left + wrapBox.right) / 2
+      }
+    })
+    expect(homeHint).not.toBeNull()
+    expect(homeHint?.insideCard).toBe(false)
+    expect(homeHint?.gap ?? 0).toBeGreaterThanOrEqual(6)
+    expect(Math.abs((homeHint?.hintCenter ?? 0) - (homeHint?.wrapCenter ?? 0))).toBeLessThanOrEqual(2)
+
+    // 建议卡点击行为不回归（填入标题不发送）
+    await window.getByTestId('suggestion-card').filter({ hasText: '解释这个代码库' }).click()
+    await expect(window.getByLabel('消息输入')).toHaveValue('解释这个代码库')
+    await window.getByLabel('消息输入').fill('')
+
+    await window.mouse.move(2, 2)
+    await shot('home-1280.png', '主页（M1 建议卡 / L2 提示与 chip，1280×800）')
+
+    // ---- 会话：L1 胶囊顺序 + L2 会话内提示 ----
+    await window.getByRole('button', { name: '新建会话' }).click()
+    await window.getByLabel('会话标题').fill('迭代验收')
+    await window.getByRole('button', { name: /确\s*定/ }).click()
+    await expect(window.getByTestId('chat-pane')).toBeVisible({ timeout: 20_000 })
+    await expect(window.locator('.ant-modal')).toBeHidden({ timeout: 10_000 })
+    // 模型目录就绪后再发送（chip 文案固定后 waitModelsLoaded 不再能反映加载完成）
+    await expect(window.getByTestId('model-select')).not.toContainText('模型：—', {
+      timeout: 20_000
+    })
+
+    mockServer?.enqueue({ kind: 'text', text: '迭代证据回复' })
+    const chatInput = window.getByLabel('消息输入')
+    await chatInput.fill('迭代证据消息')
+    await chatInput.press('Enter')
+    await expect(
+      window
+        .locator('[data-testid="message-item"][data-role="assistant"]')
+        .filter({ hasText: '迭代证据回复' })
+    ).toBeVisible({ timeout: 30_000 })
+    await expect(window.locator('.ric-composer__hint')).toBeVisible()
+
+    const topbar = await window.evaluate(() => {
+      interface ElementLike {
+        contains(node: unknown): boolean
+        getBoundingClientRect(): { left: number; right: number }
+        querySelectorAll(selector: string): ArrayLike<unknown>
+      }
+      const view = globalThis as unknown as {
+        document: {
+          querySelector(selector: string): ElementLike | null
+          querySelectorAll(selector: string): ArrayLike<unknown>
+        }
+      }
+      const bar = view.document.querySelector('[data-testid="workbench-topbar"]')
+      const left = view.document.querySelector('.ric-topbar__left')
+      const actions = view.document.querySelector('.ric-topbar__actions')
+      const pill = view.document.querySelector('[data-testid="session-status-pill"]')
+      const crumbs = view.document.querySelector('.ric-topbar__breadcrumb')
+      if (bar === null || left === null || actions === null || pill === null || crumbs === null) {
+        return null
+      }
+      return {
+        pillInLeft: left.contains(pill),
+        pillInActions: actions.contains(pill),
+        crumbRight: crumbs.getBoundingClientRect().right,
+        pillLeft: pill.getBoundingClientRect().left,
+        pillRight: pill.getBoundingClientRect().right,
+        actionsLeft: actions.getBoundingClientRect().left,
+        actionButtons: actions.querySelectorAll('button').length
+      }
+    })
+    expect(topbar).not.toBeNull()
+    expect(topbar?.pillInLeft).toBe(true)
+    expect(topbar?.pillInActions).toBe(false)
+    expect(topbar?.pillLeft ?? 0).toBeGreaterThanOrEqual((topbar?.crumbRight ?? 0) - 1)
+    expect(topbar?.actionsLeft ?? 0).toBeGreaterThanOrEqual((topbar?.pillRight ?? 0) - 1)
+    expect(topbar?.actionButtons ?? 0).toBeGreaterThanOrEqual(1)
+
+    const chatHint = await window.evaluate(() => {
+      interface ElementLike {
+        contains(node: unknown): boolean
+        getBoundingClientRect(): { top: number; bottom: number }
+      }
+      const view = globalThis as unknown as {
+        document: { querySelector(selector: string): ElementLike | null }
+      }
+      const card = view.document.querySelector('.ric-composer')
+      const hint = view.document.querySelector('.ric-composer__hint')
+      if (card === null || hint === null) {
+        return null
+      }
+      return {
+        insideCard: card.contains(hint),
+        gap: hint.getBoundingClientRect().top - card.getBoundingClientRect().bottom
+      }
+    })
+    expect(chatHint?.insideCard).toBe(false)
+    expect(chatHint?.gap ?? 0).toBeGreaterThanOrEqual(6)
+
+    await shot('chat-1280.png', '会话（L1 胶囊顺序 / L2 卡外提示，1280×800）')
+
+    // ---- L3（LOCAL-UI-004）：设置导航图标 / 版本 footer / 模型页标题 ----
+    await window.getByRole('button', { name: '设置', exact: true }).click()
+    const modal = window.getByTestId('settings-modal')
+    await expect(modal).toBeVisible()
+    await expect(window.getByTestId('settings-version')).toBeVisible({ timeout: 10_000 })
+    const navProbe = await window.evaluate(() => {
+      interface NavButton {
+        textContent: string | null
+        querySelector(selector: string): {
+          getAttribute(name: string): string | null
+          querySelector(selector: string): unknown
+        } | null
+      }
+      const view = globalThis as unknown as {
+        document: {
+          querySelector(selector: string): {
+            lastElementChild: unknown
+            querySelectorAll(selector: string): ArrayLike<NavButton>
+          } | null
+        }
+      }
+      const nav = view.document.querySelector('[data-testid="settings-nav"]')
+      if (nav === null) {
+        return null
+      }
+      const buttons = Array.from(nav.querySelectorAll('button[data-settings-nav-item]')).map(
+        (button) => {
+          const icon = button.querySelector('.ric-settings__nav-icon')
+          return {
+            text: (button.textContent ?? '').trim(),
+            hasIcon: icon !== null,
+            iconHidden: icon?.getAttribute('aria-hidden') ?? null,
+            hasSvg: (icon?.querySelector('svg') ?? null) !== null
+          }
+        }
+      )
+      const foot = nav.lastElementChild as { textContent: string | null } | null
+      return { buttons, footText: (foot?.textContent ?? '').trim() }
+    })
+    expect(navProbe).not.toBeNull()
+    expect(navProbe?.buttons.map((button) => button.text)).toEqual([
+      '引擎',
+      '更新',
+      '模型',
+      '隐私',
+      '权限规则',
+      '关于'
+    ])
+    for (const button of navProbe?.buttons ?? []) {
+      expect(button.hasIcon).toBe(true)
+      expect(button.iconHidden).toBe('true')
+      expect(button.hasSvg).toBe(true)
+    }
+    expect(navProbe?.footText).toMatch(/^Riccon Studio v\d+\.\d+\.\d+/)
+
+    await window.getByTestId('settings-nav').getByRole('button', { name: '模型' }).click()
+    await expect(window.getByTestId('models-section')).toBeVisible({ timeout: 20_000 })
+    await expect(window.getByTestId('provider-row').first()).toBeVisible({ timeout: 30_000 })
+    await expect(
+      window.getByTestId('models-section').locator('h5').filter({ hasText: /^模型$/ })
+    ).toBeVisible()
+    await expect(
+      window.getByTestId('model-list').locator('h5').filter({ hasText: '可用模型' })
+    ).toBeVisible()
+    await expect(
+      window.getByTestId('settings-modal').getByText('查看模型', { exact: true })
+    ).toHaveCount(0)
+    await shot('settings-1280.png', '设置（L3 导航图标/版本 footer/模型页标题，1280×800）')
+    await window.keyboard.press('Escape')
+    await expect(modal).toBeHidden({ timeout: 10_000 })
+
+    // ---- L5（LOCAL-UI-005）：常驻列与覆盖层标题「工作区文件」；T064 文件截图 ----
+    await resizeWindow(app, window, 1920, 1080)
+    await window.getByRole('button', { name: '打开工作区文件' }).click()
+    const tree = window.locator('.ric-file-tree').first()
+    await expect(tree).toBeVisible({ timeout: 15_000 })
+    await tree.locator('[data-path="README.md"]').click()
+    const preview = window.getByTestId('preview-column')
+    await expect(preview).toBeVisible()
+    await expect(preview.locator('.ric-file-preview')).toContainText('preview line')
+    const treeColumn = window.getByTestId('file-tree-column')
+    await expect(treeColumn).toHaveAttribute('aria-label', '工作区文件')
+    await expect(treeColumn.locator('.ric-context__title')).toHaveText('工作区文件')
+    await shot('files-1920.png', '四栏文件预览（L5 常驻列标题，1920×1080 例外）')
+
+    await resizeWindow(app, window, 1280, 800)
+    await expect(window.locator('.ric-workspace')).toHaveAttribute('data-file-tree-mode', 'hidden')
+    await shot('files-1280.png', '预览降级态（文件树收起，1280×800）')
+
+    const toggle = window.getByRole('button', { name: '切换文件树' })
+    await toggle.click()
+    const overlay = window.getByTestId('file-tree-overlay')
+    await expect(overlay).toBeVisible()
+    await expect(overlay).toHaveAttribute('aria-label', '工作区文件')
+    await expect(
+      overlay.locator('.ric-file-tree-overlay__header > span:first-child')
+    ).toHaveText('工作区文件')
+    await shot('files-overlay-1280.png', '覆盖式文件树（L5 覆盖层标题，1280×800）')
+    await window.keyboard.press('Escape')
+    await expect(overlay).toHaveCount(0)
+
+    await resizeWindow(app, window, 960, 640)
+    await expect(window.getByText('窗口过窄，预览已关闭')).toBeVisible({ timeout: 10_000 })
+    await expect(window.getByText('窗口过窄，预览已关闭')).toBeHidden({ timeout: 8_000 })
+    const blockedTree = window.locator('.ric-file-tree').first()
+    await expect(blockedTree).toBeVisible({ timeout: 15_000 })
+    await blockedTree.locator('[data-path="README.md"]').click()
+    await expect(window.getByText('窗口过窄，请扩大窗口后再打开预览')).toBeVisible({
+      timeout: 10_000
+    })
+    await expect(window.getByTestId('preview-column')).toHaveCount(0)
+    await window.waitForTimeout(350)
+    await shot('preview-blocked-960.png', '960 预览拦截提示（<1000，960×640）')
+
+    // ---- L4/L6 防回归（LOCAL-UI-006）：1024 非预览聊天 440、无叠压、会话行无新增文案 ----
+    await resizeWindow(app, window, 1024, 768)
+    await expect(window.locator('.ric-workspace')).toHaveAttribute('data-layout-sidebar', 'full')
+    // 960→1024：侧栏 from hidden 的 160ms 宽度过渡结束前测宽会偏大（T055 同类）→ 等稳态 264
+    await waitForSidebarWidth(window, 264)
+    await expect(window.locator('[aria-label="工作区文件面板"]')).toBeVisible()
+    const regression = await window.evaluate(() => {
+      interface RectLike {
+        width: number
+        left: number
+        right: number
+        top: number
+        bottom: number
+      }
+      interface ElementLike {
+        getBoundingClientRect(): RectLike
+        scrollWidth: number
+        clientWidth: number
+      }
+      const view = globalThis as unknown as {
+        document: {
+          querySelector(selector: string): ElementLike | null
+          querySelectorAll(selector: string): ArrayLike<ElementLike>
+        }
+      }
+      const chat = view.document.querySelector('[data-testid="chat-column"]')
+      const selectors = view.document.querySelector('.ric-composer__selectors')
+      const actions = view.document.querySelector('.ric-composer__actions')
+      const sessionRows = Array.from(
+        view.document.querySelectorAll('[data-testid="session-item"]')
+      )
+      const intersects = (a: RectLike | null, b: RectLike | null): boolean =>
+        a !== null &&
+        b !== null &&
+        Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+      return {
+        chatWidth: chat?.getBoundingClientRect().width ?? 0,
+        selectorsOverflow:
+          (selectors?.scrollWidth ?? 0) > (selectors?.clientWidth ?? 0) + 1,
+        toolbarOverlap: intersects(
+          selectors?.getBoundingClientRect() ?? null,
+          actions?.getBoundingClientRect() ?? null
+        ),
+        sessionTexts: sessionRows.map((row) =>
+          (row as unknown as { textContent: string | null }).textContent?.trim() ?? ''
+        ),
+        timeNodes: view.document.querySelectorAll('.ric-session__time, .ric-session__status')
+          .length
+      }
+    })
+    expect(Math.abs(regression.chatWidth - 440)).toBeLessThanOrEqual(1)
+    expect(regression.selectorsOverflow).toBe(false)
+    expect(regression.toolbarOverlap).toBe(false)
+    expect(regression.timeNodes).toBe(0)
+    expect(regression.sessionTexts).toContain('迭代验收')
+    for (const text of regression.sessionTexts) {
+      expect(text).not.toMatch(/\d{1,2}:\d{2}/)
+      expect(text).not.toContain('空闲')
+    }
+
+    // ---- PII：DOM 不含 home 路径/用户名/邮箱（工作区为非用户目录） ----
+    const domHtml = await window.evaluate(
+      () =>
+        (
+          globalThis as unknown as {
+            document: { documentElement: { outerHTML: string } }
+          }
+        ).document.documentElement.outerHTML
+    )
+    expect(domHtml).not.toContain(homedir())
+    expect(domHtml).not.toMatch(/C:\\Users\\/i)
+    expect(domHtml).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)
+
+    // ---- T064：PNG 宽高校验 + sha256 + manifest ----
+    const expectedSize: Record<string, [number, number]> = {
+      'home-1280.png': [1280, 800],
+      'chat-1280.png': [1280, 800],
+      'settings-1280.png': [1280, 800],
+      'files-1920.png': [1920, 1080],
+      'files-1280.png': [1280, 800],
+      'files-overlay-1280.png': [1280, 800],
+      'preview-blocked-960.png': [960, 640]
+    }
+    const manifest = []
+    for (const entry of screenshots) {
+      const buffer = await readFile(path.join(iterationDir, entry.file))
+      const size = pngSize(buffer)
+      const expected = expectedSize[entry.file]
+      expect(expected, `unexpected screenshot ${entry.file}`).not.toBeUndefined()
+      expect(size.width, `${entry.file} width`).toBe(expected?.[0])
+      expect(size.height, `${entry.file} height`).toBe(expected?.[1])
+      manifest.push({
+        file: entry.file,
+        scenario: entry.scenario,
+        width: size.width,
+        height: size.height,
+        sha256: createHash('sha256').update(buffer).digest('hex')
+      })
+    }
+    await writeFile(
+      path.join(iterationDir, 'manifest.json'),
+      `${JSON.stringify(
+        {
+          feature: '005-neutral-minimal-ui',
+          generator: 'builder B14 (T064)',
+          generatedAt: new Date().toISOString(),
+          scale: 'css',
+          screenshots: manifest
+        },
+        null,
+        2
+      )}\n`,
+      'utf8'
+    )
+  } finally {
+    mock?.reset()
+    await rm(acceptanceRoot, { recursive: true, force: true }).catch(() => undefined)
   }
 })

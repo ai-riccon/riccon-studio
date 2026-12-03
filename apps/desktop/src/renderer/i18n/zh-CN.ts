@@ -272,7 +272,7 @@ export const zhCN = {
   },
   /** 005：四栏布局与预览守门（FR-037）。 */
   layout: {
-    fileTree: '文件树',
+    fileTree: '工作区文件',
     fileTreeOverlayAria: '文件树（覆盖层）',
     toggleFileTree: '切换文件树',
     toggleContext: '切换上下文面板',
