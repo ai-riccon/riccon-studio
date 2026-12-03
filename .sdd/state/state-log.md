@@ -119,3 +119,8 @@
 - 分支：创建 `iterate/005-ux-backlog`（R-GIT-01），后续 spec/plan/tasks/实现均在该分支。
 - 下一步：Skill `/speckit-specify` 迭代 005 spec（引用 .sdd FR 修订；保留既有验收，新增 LOCAL-*）→ G1 clarify。
 
+## 2026-12-03 12:20 specify-done — 005 spec 迭代更新完成
+- Skill `/speckit-specify`（迭代模式，未覆盖既有 spec）：新增 User Story 6（原型保真补齐）+ LOCAL-UI-001..006；修订 FR-036(c)/FR-037(h)/FR-038(b)/FR-039(a)(e)；Status=Draft（迭代中）+ Last Updated；Assumptions/Out of Scope 增补 L4/L6 不修与 003/004 不纳入。
+- 质量清单 `checklists/requirements.md` 复核 16/16 通过；hooks no-op；skill-runs 已入账。
+- 下一步：Skill `/speckit-clarify`（G1）→ `/speckit-plan`。
+
