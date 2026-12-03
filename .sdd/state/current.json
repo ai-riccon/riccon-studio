@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T13:45:00+08:00",
+  "updated_at": "2026-12-03T13:50:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
     "feature_dir": "specs/005-neutral-minimal-ui",
     "branch": "iterate/005-ux-backlog",
-    "phase": "converge-fix（005 UX backlog 迭代）",
-    "gate": "审计 R1：Tasks appended（T065；MEDIUM Composer 卡宽溢出/提示相对卡偏 14.17px）",
-    "next": "接续 builder cbee29af 派发 B15（仅 T065）→ 核验 → 接续 auditor 861b1d5f re-converge"
+    "phase": "converge R2（005 UX backlog 迭代）",
+    "gate": "审计 R1 Tasks appended；B15 修复核验通过（L1 951/951；E2E neutral-ui 10/10；T065）",
+    "next": "接续 auditor 861b1d5f 发送 re-converge R2 简报（复核 F1；Converged 后终局 L3/L4/L5 同 HEAD 各一次）"
   },
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
@@ -43,7 +43,7 @@
       "feature": "005-neutral-minimal-ui",
       "phase": "implement",
       "batches": 3,
-      "status": "running",
+      "status": "idle",
       "last_batch": "B15"
     },
     {
@@ -52,9 +52,9 @@
       "ref": null,
       "feature": "005-neutral-minimal-ui",
       "phase": "converge",
-      "batches": 1,
-      "status": "idle",
-      "last_batch": "R1"
+      "batches": 2,
+      "status": "running",
+      "last_batch": "R2"
     }
   ],
   "decisions": [

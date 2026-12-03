@@ -95,3 +95,10 @@
 - 探针（真实 Electron+真实引擎，HEAD 78d52f0）：M1/L1/L3/L5/FR-036(c)/FR-039(b)/L4-L6/PII PASS；**L2 FAIL（MEDIUM）**：`.ric-composer-wrap > .ric-composer { width:100% }` 在 content-box 下使主页卡 748.33>720、聊天态 676.33>648（越入上下文 4.33px），hint 相对卡偏 14.17px；B14 US6 只断言 hint↔wrap。
 - 处置：追加 T065（Phase 14）；未跑 L3/L4/L5/process-audit（协议停止）。
 - 下一步：接续 builder cbee29af 派发 B15（仅 T065）→ 核验 → auditor 861b1d5f re-converge R2。
+
+## 2026-12-03 13:50 converge-fix-verify — B15 核验通过（T065）
+- 提交：`ef3a52a`（`box-sizing: border-box` 修复 + US6 断言强化 + 盒模型契约 + 迭代截图/ manifest + T065 勾选）、`1135a2d`（报告/skill-runs）；tasks 65/65。
+- 独立复跑：L0 PASS；L1 **951/951**（desktop 864 + shared 87；+2）；skill-audit B15 PASS；state-lint PASS。
+- E2E：builder neutral-ui 10/10（US6 连续 2 次）；断言已改为 hint↔card ≤2px + cardWidth ≤ wrap+1（home/chat）。
+- 证据：iteration 7 图 + manifest 重写；`git status` 仅 B14 遗留未跟踪 003/004 截图（未提交）。
+- 下一步：auditor 861b1d5f re-converge R2（复核 F1；Converged 后终局 L3/L4/L5）。
