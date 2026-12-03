@@ -167,3 +167,9 @@
 - 范围：T052 us1-shell-engine 主页语义、T053 us3-update-privacy 设置导航、T054 us4-permissions 设置导航、T055 neutral-ui 1248 过渡 flake（仅测试）。
 - 验证：L0 + L1 全量（942）+ 四个受影响 spec 定向（neutral-ui 连续 2 轮）；构建先行；不跑全套。
 - 下一步：等待回调 → lead 核验 → 接续 auditor `6e4f9985` 执行 R5 终局重跑（L3/L4/L5 + 验收/process-audit 含豁免披露）。
+
+## 2026-12-03 09:10 verify — B12 测试修复核验通过（55/55）
+- 证据：B12 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B12.md`；commit `493e3c7` + `ebf9e7e`。
+- Lead 独立复跑：L0 PASS；L1 **942/942**；E2E us1-shell-engine 4/4 + us3-update-privacy 4/4 + us4-permissions 1/1 + neutral-ui 9/9 = **18/18**（日志 `.sdd/state/verify-005-B12*.log`）。
+- 产品未变（仅 4 个 E2E spec + tasks）；55/55 任务；工作树仅 `.qoder` 临时目录。
+- 下一步：接续 auditor `6e4f9985` R5 终局重跑（L3/L4/L5 同新 HEAD + 验收/UX + process-audit 含 B4 豁免；用户已批准）。
