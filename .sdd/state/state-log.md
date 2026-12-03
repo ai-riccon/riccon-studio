@@ -161,3 +161,9 @@
 - 记录：`process-audit-addendum.md`；skill-runs 追加更正行（B4 skill_invoked=no；R2 时间/B9 匹配/B5/B6 格式说明）；原始报告未改。
 - 工作树：L5 截图副作用已恢复/移出仓库；仅 `.qoder` 主机临时目录未跟踪。
 - 下一步：接续 B11 builder 会话派发 B12（T052–T055；幂等号 005-B12）。
+
+## 2026-12-03 08:56 implement-dispatch — B12 派发（接续 B11 builder 会话）
+- 会话：`0e49d6c7-b93c-55ec-a8c1-172ff7d6f233`；幂等号 `005-B12`；开工 HEAD `852277a`。
+- 范围：T052 us1-shell-engine 主页语义、T053 us3-update-privacy 设置导航、T054 us4-permissions 设置导航、T055 neutral-ui 1248 过渡 flake（仅测试）。
+- 验证：L0 + L1 全量（942）+ 四个受影响 spec 定向（neutral-ui 连续 2 轮）；构建先行；不跑全套。
+- 下一步：等待回调 → lead 核验 → 接续 auditor `6e4f9985` 执行 R5 终局重跑（L3/L4/L5 + 验收/process-audit 含豁免披露）。
