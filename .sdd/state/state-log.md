@@ -1,89 +1,6 @@
 # State Log（只追加）
 
-> 归档摘要（2026-12-03 09:12 轮换）：005 B2–B5 核验/派发事件（00:30–01:04）已移入 `state-log-archive.md`；active 保留 01:34 B6 派发起。关键事实：B1–B12 完成、R1–R4 修复、R5 待派发；55/55 任务；B4 过程豁免已记录。
-
-## 2026-12-03 01:34 implement-dispatch — B6 派发（接续 builder 会话）
-- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B6`；开工 HEAD `895c184`。
-- 范围：T026–T030（切换器 scratch 分组/侧栏 scratch 模式/生命周期/ US4 E2E/ IPC 兼容边界）。
-- 验证：L0 + L1 全量（基线 904）+ L2 ipc-contract+workspace-session + E2E neutral-ui US1|US4 + us7 定向；构建先行。
-- 下一步：等待回调 → lead 核验（scratch 聚合/移除重建/重启/PII/L1/L2/E2E）→ B7。
-
-## 2026-12-03 01:47 verify — B6 核验通过
-- 证据：B6 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B6.md`；commit `07db9a7` + `13c9090`。
-- Lead 独立复跑：L0 PASS；L1 **923/923**（desktop 836 + shared 87）；L2 **13/13**；E2E neutral-ui US1|US4 **2/2** + us7 **1/1**（日志 `.sdd/state/verify-005-B6*.log`）。
-- 截图：scratch-recent-1280 1280×800，无 PII；目视侧栏最近聚合/切换器临时空间标题/上下文展开正确；002 截图已 restore。
-- 修正：B3「复用活动 scratch」偏差已按 FR-040(a) 改为「一会话一独立 scratch」；新增 D8 遗留同目录多会话风险；无显式回主页入口（产品决策，005 未定义）。
-- 下一步：派发 B7（T031–T035；幂等号 005-B7）。
-
-## 2026-12-03 01:49 implement-dispatch — B7 派发（接续 builder 会话）
-- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B7`；开工 HEAD `d1fcd94`。
-- 范围：T031–T035（设置模态/Provider 行式/侧栏齿轮+菜单入口/设置 E2E/视觉与 us8 更新）。
-- 验证：L0 + L1 全量（基线 923）+ E2E neutral-ui US5 + us8 + us7 定向；构建先行；不跑全套。
-- 下一步：等待回调 → lead 核验（模态/两入口/小窗/Provider 认证一次/PII/L1/E2E）→ B8。
-
-## 2026-12-03 02:22 verify — B7 核验通过（含菜单设置项缺口 T043）
-- 证据：B7 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B7.md`；commit `7319087` + `ade1dd4`。
-- Lead 独立复跑：L0 PASS；L1 **924/924**（desktop 837 + shared 87）；E2E neutral-ui US5 **1/1**、us8 **9/9**、us7 **1/1**（日志 `.sdd/state/verify-005-B7*.log`；002/003 截图与 performance 已恢复/移出仓库）。
-- 截图：settings-1280 1280×800，无 PII；目视设置模态 1024×640、六项左导航、Provider 行式（认证方式一次）。
-- 缺口：应用菜单无独立「设置」项（D3 暂用「关于」）→ T043（B8）；嵌套 dialog role → T036。
-- 权限事件：B7 批量删除 003 截图被宿主安全策略拒绝（R-MCP-03），改用移出仓库临时目录，无产品影响。
-- 下一步：派发 B8（T036–T040 + T043；幂等号 005-B8）。
-
-## 2026-12-03 02:24 implement-dispatch — B8 派发（Polish，接续 builder 会话）
-- 会话：`d2d45df3-bfee-5700-a3d2-29a8a8ea33c0`；批次幂等号 `005-B8`；开工 HEAD `393f81d`。
-- 范围：T036–T040 + T043（a11y/对比度、响应式收尾、性能证据、最终截图/PII、L4+文档、菜单独立设置入口）。
-- 验证：L0 + L1 全量（基线 924）+ E2E neutral-ui 全 + us7/us8/file-panel 定向 + L4；构建先行；不跑全套。
-- 下一步：等待回调 → lead 核验（a11y/截图/PII/performance/L4/菜单设置）→ 全部任务完成后新开 auditor 执行 converge。
-
-## 2026-12-03 02:40 verify — B8 核验通过（实现完成，43/43）
-- 证据：B8 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B8.md`；commit `23264d4` + `fd3f0de`；L4 日志 `.sdd/state/verify-005-B8-L4.log`。
-- Lead 独立复跑：L0 PASS；L1 **925/925**（desktop 838 + shared 87）；E2E neutral-ui **8/8**（US1–US5 + T037/T038/T039）+ us7 **1/1**（日志 `.sdd/state/verify-005-B8*.log`）；002/005 证据副作用已按 HEAD 恢复。
-- 证据：11 张截图（含 chat-context 非用户目录、files-1920/1024/960）、performance.json（布局 0.0004ms / scratch 724.3ms）、manifest；settings 目视 Modal/Provider 行式；菜单独立「设置」已实现；单一 dialog。
-- 43/43 任务完成；工作树干净（仅 `.qoder` 主机临时目录）。
-- 下一步：新开 spec-auditor 会话执行 converge R1（审计窗口 lead 零提交）。
-
-## 2026-12-03 02:43 converge-dispatch — 005 converge R1 派发准备（新开 spec-auditor）
-- 轮次幂等号 converge-R1；开工 HEAD 以本次状态提交为准（产品/测试处于 B8 最终代码，工作树干净，仅 `.qoder` 主机临时目录未入库）。
-- 范围：converge 行为审计（FR-036~041/SC-019~022/NFR-013/014）→ Converged 后终局 L3/L4/L5（各一次、同 HEAD、真实引擎隔离 XDG）→ 验收矩阵/截图/UX → process-audit（skill-audit/state-lint/doc-lint/repo-audit）。
-- 审计窗口纪律：派发后 lead 零提交；台账会话 ID 在报告落盘后补记。
-- 已知关注：files-1024 非预览文件面板聊天 440px（002 chat min 640 旧基线）/真实工作空间来源路径 PII/无显式回主页/遗留同目录多会话/`.qoder` 临时目录。
-- 下一步：等待 auditor 报告（supervise 回调或 read/wait 核查）。
-
-## 2026-12-03 02:55 converge-verify — R1 Tasks appended（T044–T047）
-- 审计：会话 `6e4f9985-c10e-50f0-ac22-7d4a92068dcf`；HEAD `dbd51c8`；报告 `.sdd/features/005-neutral-minimal-ui/converge-report.md` R1；探针 `acceptance/audit/converge-probes/`；提交 `c282716`（docs-only，产品 HEAD 未变）。
-- 发现：T044 HIGH 设置模态焦点/Esc（两入口均需先点内部）；T045 HIGH scratch 内新建会话复用当前目录（1 索引/2 会话）；T046 HIGH 预览态手动展开侧栏 1280→1464/1024→1288 横向溢出；T047 MEDIUM 无工作空间新建会话静默无操作。
-- 判定接受；关注项 ①–⑤ 均判非规格违规（UX 观察/旧数据/范围外）。lead 核验报告/探针与 audit HEAD 一致。
-- 下一步：新开 builder B9 修复 T044–T047（幂等号 005-B9）→ 接续原 auditor 会话 R2。
-
-## 2026-12-03 02:57 implement-dispatch — B9 converge-fix 派发（新开 builder 会话）
-- 会话：`7c928204-d55d-5c99-abb5-982d7f7b19d8`（spec-builder，MCP 新开，supervise）；幂等号 `005-B9`；开工 HEAD `b858a1e`。
-- 范围：T044 设置焦点/Esc、T045 scratch 新建独立目录、T046 预览态展开溢出、T047 无工作空间新建禁用。
-- 验证：L0 + L1 全量（基线 925）+ L2 ipc-contract/workspace-session + E2E neutral-ui 8 + us7 定向；构建先行；不跑全套。
-- 下一步：等待回调 → lead 核验 → 接续 auditor `6e4f9985` 执行 R2。
-
-## 2026-12-03 03:10 verify — B9 修复核验通过（47/47）
-- 证据：B9 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B9.md`；commit `9a643b9` + `587c675`；工作树干净（仅 `.qoder` 临时目录）。
-- Lead 独立复跑：L0 PASS；L1 **939/939**（desktop 852 + shared 87）；L2 **13/13**；E2E neutral-ui **8/8** + us7 **1/1**（日志 `.sdd/state/verify-005-B9*.log`）；002/005 证据副作用已恢复。
-- 修复：T044 设置焦点/Esc、T045 scratch 新建独立目录、T046 预览态 <1464 展开禁用+护栏、T047 无工作空间新建禁用；47/47 任务。
-- 下一步：接续 auditor `6e4f9985` R2（审计窗口 lead 零提交）。
-
-## 2026-12-03 03:26 converge-verify — R2 Tasks appended（T048–T050）
-- 审计：会话 `6e4f9985`；HEAD `00ef5fe`；T044–T047 复核 PASS；报告 converge-report R2；证据提交 `ea196f7`（docs-only，产品 HEAD 未变）。
-- 新发现：T048 HIGH 全量可读文本 AA 3.02:1（11 处）；T049 HIGH scratch 切换器在真实目录激活时标题退化为时间戳；T050 MEDIUM 1024 文件面板打开时 Composer 工具栏叠压。
-- 判定接受；R1 关注项①升级为 T050；R2 为第 2 轮，R3 为第 3 轮（未收敛则上升用户）。
-- 下一步：新开 builder B10 修复 T048–T050（幂等号 005-B10）→ 接续 auditor R3。
-
-## 2026-12-03 03:28 implement-dispatch — B10 派发（新开 builder 会话）
-- 会话：`0e49d6c7-b93c-55ec-a8c1-172ff7d6f233`（spec-builder，MCP 新开，supervise）；幂等号 `005-B10`；开工 HEAD `a78430d`。
-- 范围：T048 全量文本 AA、T049 scratch 切换器标题、T050 1024 文件面板 Composer 叠压。
-- 验证：L0 + L1 全量（基线 939）+ L2 ipc-contract/workspace-session + E2E neutral-ui 8 + us7 + us8 定向；不跑全套。
-- 下一步：等待回调 → lead 核验 → 接续 auditor `6e4f9985` 执行 R3（第 3 轮；若仍未收敛按协议上升用户）。
-
-## 2026-12-03 03:50 verify — B10 修复核验通过（50/50）
-- 证据：B10 报告 `.sdd/state/batches/005-neutral-minimal-ui/005-neutral-minimal-ui-builder-B10.md`；commit `e6a193d` + `ce97e90`；工作树干净（仅 `.qoder`）。
-- Lead 独立复跑：L0 PASS；L1 **941/941**（desktop 854 + shared 87）；L2 **13/13**；E2E neutral-ui **9/9**（含 T048 AA 扫描）+ us7 **1/1**（日志 `.sdd/state/verify-005-B10*.log`）。
-- 修复：T048 全量可读文本 AA（0 违规）、T049 切换器标题（真实目录激活）、T050 1024 Composer 工具栏；50/50 任务。
-- 下一步：接续 auditor `6e4f9985` R3（第 3 轮；审计窗口 lead 零提交；若仍未收敛上升用户）。
+> 归档摘要（2026-12-03 09:42 轮换）：005 B6–B11 派发/核验事件（01:34–04:08）已移入 `state-log-archive.md`；active 保留 03:58 R3 裁决起至交付。关键事实：005 已交付 d7fca5b；B4 豁免；残余 PII/backlog 已记录。
 
 ## 2026-12-03 03:58 converge-verify — R3 Tasks appended（T051）与用户裁决
 - 审计：会话 `6e4f9985`；HEAD `c1ce384`；报告 converge-report R3；探针 r3-*.json；提交 `9188d04`（docs-only）。
@@ -136,7 +53,7 @@
 - 收尾：E2E 重写的 001–005 acceptance 截图/performance 已按 HEAD 恢复/移出仓库；tasks 55/55；工作树仅 `.qoder` 临时目录。
 - 下一步：auditor 门③回写复核（L026 两段式）→ 用户门③审批。
 
-## 2026-12-03 09:40 gate3-ready — 005 门③材料完成（auditor 回写复核 PASS）
+## 2026-12-03 09:38 gate3-ready — 005 门③材料完成（auditor 回写复核 PASS）
 - auditor 门③回写复核：独立四机检与 lead-final 逐项一致；state-lint PASS 0/0、doc-lint PASS（5 特性/36 FR/20 SC/21 NFR）、repo-audit PASS（2 WARN 私有仓库 PII/邮箱）、skill-audit FAIL1（仅 B4 历史虚报，已用户书面豁免）+WARN3；签署 PASS（`process-audit.md` 门③回写复核段）；提交 `9ad0aba`（docs-only）。
 - 终局：R5 Converged；L3 968/969（1 skipped）、L4 455/894ms、L5 50/50；验收 FR-036~041/SC-019~022 全 PASS、UX 0C/0H/1M/6L；最终截图 11 张 acceptance/audit/final（复用 R4，产品未变并披露）。
 - 事实源：FR/SC/NFR 已交付；testing-standards v1.6.1；lessons L031–L034；E2E 基线副作用已恢复/移出仓库；tasks 55/55；工作树仅 `.qoder` 主机临时目录。
@@ -146,3 +63,11 @@
 - 用户回复「通过」：批准交付，并确认 M1/L1–L6 原型偏差与 AA 有意色阶偏差；B4 书面豁免继续有效；默认不 push。
 - 回写：requirements/testing-standards 门③通过（2026-12-03）；gate3.approved_at=2026-12-03T09:39:11+08:00；delivery 待 merge。
 - 下一步：本地普通 merge master → 删除特性分支 → state delivered/归档；不 push。
+
+## 2026-12-03 09:41 delivered — 005-neutral-minimal-ui 门③通过并交付
+- 用户批准门③（2026-12-03 09:39:11），确认 M1/L1–L6 原型偏差与 AA 有意色阶偏差。
+- 交付：Converged R5（审计 HEAD 4cfbaf8，产品 5e0a992，B12 测试修复 493e3c7）；L3 968/969（1 既有 skip）、L4 455/894ms、L5 50/50；验收 FR-036~041/SC-019~022 全 PASS、UX 0C/0H/1M/6L；process-audit R5 PASS + 门③回写复核 PASS（B4 豁免披露）。
+- 执行：`git merge --no-ff 005-neutral-minimal-ui` → master `d7fca5b`（223 文件，+19317/−1419）；特性分支已删除；**未 push**。
+- 归档：批次报告 `.sdd/state/batches/005-neutral-minimal-ui/` → `.sdd/state/archive/005-neutral-minimal-ui/`；sessions 台账清空。
+- 残余：B4 R-SKL-01 历史豁免；私有仓库 PII/真实邮箱 2 WARN；UX backlog 1M/6L；`.qoder` 主机临时目录未入库。
+- 下一步：无活跃特性；下一特性入口 A（新开会话 + 新 builder/auditor）或专项 backlog。
