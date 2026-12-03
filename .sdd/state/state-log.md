@@ -154,3 +154,8 @@
 - 报告：`.sdd/features/005-neutral-minimal-ui/analyze-report.md` 追加迭代段。
 - 下一步：派发 builder B13（T056–T060）；首批前跑 L1 基线。
 
+## 2026-12-03 13:25 baseline — B13 前基线（L0+L1）
+- L0：`npm run typecheck` + `npm run lint` PASS；L1：942/942（desktop 855 + shared 87），head `48f4b46`。
+- 产品代码未变（交付后仅文档/状态提交）；B13 纯 renderer，L2 选择集预期为空；E2E 断言同步属 T062（B14），B13 不跑 E2E 以免旧断言噪声。
+- 下一步：MCP 新建 spec-builder 会话并派发 B13（幂等号 005-ux-backlog-B13-20261203）。
+

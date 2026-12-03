@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T13:20:00+08:00",
+  "updated_at": "2026-12-03T13:25:00+08:00",
   "active": {
     "kind": "feature",
     "id": "005-neutral-minimal-ui",
@@ -13,12 +13,12 @@
   "head": "dcffc1386d1f1db6cd52e3d345dd3f7a3c6376e7",
   "speckit_version": "1.4.7",
   "baseline": {
-    "tier": "L3+L4+L5（终局 R5）",
-    "passed": 968,
-    "total": 969,
-    "at": "2026-12-03T09:14:43+08:00",
-    "head": "4cfbaf8",
-    "note": "L3 typecheck+lint+unit 855+87 + integration 26+1s = 968 passed/969 执行（1 既有 skip，72s）；L4 build PASS + 启动探针 455ms/894ms；L5 全套 50/50 passed（4.6m，12 spec）；产品代码 5e0a992，B12 仅测试修复"
+    "tier": "L0+L1（迭代 B13 前）",
+    "passed": 942,
+    "total": 942,
+    "at": "2026-12-03T12:25:00+08:00",
+    "head": "48f4b46",
+    "note": "typecheck+lint PASS；unit 942/942（desktop 855 + shared 87）；产品代码未变（交付后仅文档/状态提交）；B13 为纯 renderer，L2 选择集预期为空；E2E 断言同步属 T062（B14），B13 不跑 E2E"
   },
   "gate3": {
     "approved_at": "2026-12-03T09:39:11+08:00",
