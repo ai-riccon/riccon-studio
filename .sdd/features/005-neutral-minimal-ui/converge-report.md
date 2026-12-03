@@ -202,3 +202,53 @@
   - 12 did not run 为上述 serial spec 内后续用例，修复后需全套重跑。
 - **process-audit FAIL**：skill-audit 判定 FAIL —— **builder B4 批次（skill-runs 第 16 行）声称 `Skill工具`/`skill_invoked=yes`，但原始会话 JSONL 无任何对应 Skill 工具调用**（B1/B2/B3/B5/B6/B7/B8 共 7 次调用，16:40–16:55Z 区间仅 Bash/Edit/Write 等）→ R-SKL-01 虚报，阻断门③（需 lead 更正/事故记录或用户书面豁免）；另有 auditor R2 行时间回填导致工具错配（原始调用 03:09:50 存在）与 B9 工具误配（原始 B9 调用在 7c928204@18:54:45Z，结论 PASS）等披露见 `process-audit.md`。state-lint PASS（1 WARN current.json 滞后）、doc-lint PASS、repo-audit PASS（2 WARN 私有仓库残余 PII/真实邮箱）。
 - **处置**：追加 Phase 12（T052–T055，append-only）；gate③ 阻断。R4 converge 的产品行为结论维持 Converged；交付门禁须待 B12 修复旧 spec/flake 后，在新最终 HEAD 重跑 L3/L4/L5 与四机检，并对 B4 过程问题作用户级裁决。本轮 L3 证据将因测试变更失效，已如实披露（`l3-evidence.md`）。
+
+---
+
+# R5 审计段（converge-R5 终局接续，同一审计会话；用户已批准 B12+R5）
+
+- 执行 HEAD：`4cfbaf8`（开工/终局同一 HEAD；B12 仅改 4 个 E2E spec，产品代码仍 `5e0a992`）
+- skill 真实执行：**是**（Skill 工具调用 `/speckit-converge`，实际调用时刻 2026-12-03 09:10:11 +08；round=converge-R5；hooks no-op；check-prerequisites ok）
+- 终态：**✅ Converged**（tasks.md 逐字节未变：是；0 追加任务）；终局 L3/L4/L5 全部通过
+- speckit_version：`1.4.7`
+
+## 1. T052–T055 修复复核
+
+| 检查 | 结论 | 证据 |
+|---|---|---|
+| B12 变更范围 | PASS | `git diff 5e0a992..HEAD -- ':!apps/desktop/e2e' ':!specs/005-neutral-minimal-ui/tasks.md' ':!.sdd'` **为空**（产品/样式/契约/构建未变）；`--stat` 仅 4 个 E2E spec + tasks + `.sdd` 状态/证据 |
+| T052 us1-shell-engine 场景1 | PASS | diff：`.ric-empty-state` → `[data-testid="home"]` + 问候文案；SC-001 ≤3s/顶栏/引擎就绪断言保留（文件头非削弱声明）；定向复跑通过；L5 冷启动 900ms |
+| T053 us3-update-privacy | PASS | diff：`role=tab`/`aria-selected` → `settings-nav` 按钮 + `aria-current="page"`；「关于」菜单入口 + 「打开日志目录」断言保留；us3 4/4 通过 |
+| T054 us4-permissions | PASS | diff：同上 + 关闭改模态关闭按钮（规则撤销后焦点不可靠，T044 Esc 由 neutral-ui US5 覆盖）；三决策/角标/撤销重问断言全部保留；US4 通过 |
+| T055 neutral-ui 1248 flake | PASS | 新增 `waitForSidebarWidth(48)`（连续 2 次 50ms 采样）后断言稳态溢出；中性文件 9/9 定向通过，L5 全套通过（无 1257 复现） |
+| 非削弱核验 | PASS | 4 个 spec 均为「选择器/等待更新 + 新 UI 语义等价或更强断言」；无删除/跳过/弱化（diff 人工逐段核对 + 文件头声明） |
+| 定向独立复跑 | PASS | `us1-shell-engine + us3-update-privacy + us4-permissions + neutral-ui` 全文件 **18/18 passed**（1.4m；`r5-targeted-raw.log`） |
+
+## 2. 终局块（同 HEAD `4cfbaf8`）
+
+- **L3 PASS**（唯一一次全量）：typecheck+lint PASS；unit desktop **855/855** + shared **87/87**；integration **26 passed + 1 skipped (27)**；合计 **968 passed / 969 执行**；09:13:31→09:14:43（72s）。
+  - 说明：首次尝试因审计临时探针文件（未清理的 `apps/desktop/.audit-tmp/l4-probe.mjs` 未使用 import）触发 lint 1 error，属**审计工装噪声**，已作废重跑（`r5-l3-attempt1-lint-harness-fail.log` 保留）。
+- **L4 PASS**：`npm run build -w @riccon/desktop` PASS；启动探针 title=Riccon Studio、引擎就绪 v2.4.3、首窗 **455ms**、就绪 **894ms**（隔离 XDG/随机端口；`r5-l4-startup.json`）。
+- **L5 PASS**：`npm run test:e2e -w @riccon/desktop` → **50 passed (4.6m)**，12 spec 全部执行、0 failed/0 skipped/0 did not run（`r5-l5-raw.log`）。
+- 终局后未修改产品/测试/构建；仅 `.sdd` 证据提交。
+
+## 3. 验收与 UX（产品未变 → 复用 R4 独立截图）
+
+- `git diff 5e0a992..4cfbaf8`（排除 e2e/tasks/.sdd）为空 → 产品代码与 R4 相同；**复用 R4 `acceptance/audit/final/` 11 张独立重拍截图**与 `acceptance-run.json`（已在 R5 addendum 明确披露）。
+- `acceptance/acceptance-matrix.md` 更新：**FR-041(e) BLOCKED → PASS**（L5 50/50 + 定向 18/18）；SC-019~022/NFR-013/014 维持 PASS（SC-020 1248 flake 已由 T055 稳定化并在 L5 全绿）。
+- `ux-review.md` 结论复用（0 CRITICAL / 0 HIGH / 1 MEDIUM / 6 LOW；产品未变）。
+
+## 4. process-audit R5
+
+- skill-audit：`FAIL 2 / WARN 3 / PASS 30`（一调用一匹配、重复匹配 0）。人工处置：
+  - B4 批次（R-SKL-01 历史缺失）→ **用户书面豁免**（`process-audit-addendum.md`，2026-12-03）；残余风险记录，不再阻断。
+  - auditor R2 行 → 时间回填导致的匹配伪差异（真实调用 19:09:50Z；lead 更正行已记录）。
+  - B5/B6/B4 行 WARN（通道字段/无调用）→ 更正行说明；B12/R5 等其余 30 行 PASS（R5 行匹配 09:10:11Z 真实调用）。
+- state-lint PASS（0 fail / 0 warn，current.json 已由 lead 刷新）；doc-lint PASS（005 处于 converge，门③检查按 v2.1.9 暂缓，回写后由 lead 复跑）；repo-audit PASS（0 fail / 2 WARN：私有仓库真实邮箱与 23 文件历史 PII，公开前处置）。
+- **审计侧门禁结论：PASS（含 B4 用户书面豁免与更正如上）**；FR/SC/NFR 状态回写与门③材料由 lead 完成。
+
+## 5. 残余与披露
+
+- E2E 全套重写了受跟踪的 002/003/004/005 acceptance 截图与 003/004/005 performance.json（工作树 modified，未提交；`git restore` 受宿主安全策略限制）；HEAD 基线未变，需用户授权后由 lead 恢复；003/004 新截图 untracked 需清理。
+- 私有仓库残余 PII/真实邮箱（repo-audit WARN）与 B4 历史过程违规残余风险已记录；公开/交付前须按既有 backlog 处理。
+- 自检：未修改产品/测试/构建/事实源/spec/plan（仅 `.sdd` 证据）；未执行修复；结论均实测（原始日志落盘）；未夸大。

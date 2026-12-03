@@ -58,3 +58,51 @@
   3. 刷新 `current.json`（head/updated_at/sessions）；用户授权后恢复 E2E 副作用并清理 untracked 测试截图。
   4. B12 修复 T052–T055 后，重跑 L3/L4/L5（同一新最终 HEAD）与本套四机检。
 - 本报告仅审计与建议；未修改 skill-runs/批次报告原文、未改事实源/测试/产品。
+
+---
+
+# R5 process-audit（converge-R5 终局；HEAD `4cfbaf8`）
+
+- 原始输出：`acceptance/audit/final/process-audit-r5/`（skill-audit/state-lint/doc-lint/repo-audit）
+- **总判定：PASS（含 B4 用户书面豁免与更正说明）**；残余风险见 §4。
+- 前置：B12 仅改 4 个 E2E spec（`git diff 5e0a992..4cfbaf8` 排除 e2e/tasks/.sdd 为空）；R5 审计 Skill 调用真实（09:10:11 +08，工具匹配 PASS）。
+
+## 1. skill-audit（工具 FAIL 2 / WARN 3 / PASS 30；人工处置后 PASS-with-waiver）
+
+| # | 项 | 工具判定 | 处置 |
+|---|---|---|---|
+| 1 | B4 批次报告声称 Skill工具但原始会话无调用 | FAIL | **用户书面豁免（2026-12-03，`process-audit-addendum.md`）**；属历史事故，原始报告/skill-runs 不修改；残余风险记录；后续批次不放松 |
+| 2 | auditor R2 行（03:22）无匹配 | FAIL | 时间回填导致的匹配伪差异：R2 真实 Skill 调用 `6e4f9985@19:09:50Z`（03:09:50 +08），被工具匹配给 R1 行；lead 更正行已记录；不构成造假 |
+| 3 | 00:47（B4 行）缺通道且无调用 WARN | WARN | 同上 B4 事故；更正行说明 |
+| 4 | B5/B6 缺通道字段 WARN | WARN | 通道已写在「结果/通道」列（原始调用存在）；更正行说明格式 |
+| 5 | B9 匹配到 19:09:50（R2 调用） | PASS* | 工具误配；B9 真实调用在 `7c928204@18:54:45Z`（原始记录核验）；结论 PASS 不变 |
+| 6 | 其余 30 行（lead 阶段、B1/B2/B3/B7/B8/B10/B11/B12、auditor R1/R3/R4/R5） | PASS | 与原始调用一致；R5 行匹配 09:10:11Z |
+
+- 结论：唯一实质问题为 B4 历史虚报（已书面豁免）；其余为工具匹配/格式差异，均已更正说明。R5 起每批真实调用。
+
+## 2. state-lint（PASS）
+
+- 原样：`STATE-LINT PASS — 0 fail, 0 warn`（current.json 已由 lead 刷新；state-log ≤150、skill-runs ≤120、时间序正常、门禁时间/证据集检查通过）。
+
+## 3. doc-lint（PASS，门③项暂缓）
+
+- 原样：`DOC-LINT PASS — 4 个已交付特性 / 28 FR / 16 SC / 19 NFR 引用 | 0 fail, 0 warn`。
+- 005 处于 `converge`：按 v2.1.9 对当前 active 特性暂缓门③检查；lead 回写 FR-036~041/SC-019~022/NFR-013/014 状态后须重跑 doc-lint（预期 PASS）。
+
+## 4. repo-audit（PASS，2 WARN 残余风险）
+
+- 原样：`PASS（FAIL 0 / WARN 2）`，visibility=`private`。
+- WARN：author email 真实邮箱（`3***@qq.com`）；受跟踪历史 PII（23 文件）。公开/交付前须脱敏并改写历史；本轮不阻断（私有）。
+- `git fsck --full` 无错误；005 尚未 gate3/delivery（timestamps 检查未触发）。
+
+## 5. 工作树与清理
+
+- tasks.md 55/55；R5 0 追加任务（Converged）。
+- 工作树：E2E 重写 002/003/004/005 acceptance 截图与 003/004/005 performance.json（未提交；restore 受宿主策略限制）+ 003/004 untracked 截图；HEAD 基线未变；需用户授权后由 lead 恢复/清理（本审计未提交）。
+- `.qoder/repowiki` 主机临时目录未跟踪。
+- 引擎/端口：L3/L4/L5 均使用隔离 XDG/随机端口；L5 含清理断言通过；无残留测试引擎。
+
+## 6. 结论
+
+- process-audit R5 = **PASS（含 B4 用户书面豁免）**；审计侧 gate③ 材料齐备（converge-report R5、l3-evidence R5、acceptance-matrix、ux-review、本报告、最终截图）。
+- lead 收尾：回写 FR/SC/NFR 状态 → 重跑 doc-lint/state-lint → 提交门③材料；用户授权后恢复 E2E 基线副作用。

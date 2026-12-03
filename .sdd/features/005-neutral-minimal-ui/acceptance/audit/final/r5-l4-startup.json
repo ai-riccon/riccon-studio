@@ -1,0 +1,11 @@
+{
+  "title": "Riccon Studio",
+  "status": "引擎就绪（v2.4.3）",
+  "windowMs": 455,
+  "engineReadyMs": 894,
+  "pass": true,
+  "node": "v24.21.0",
+  "platform": "win32",
+  "isolation": "临时 userData + XDG_STATE/DATA/CACHE/CONFIG + 随机端口；models.dev seed 复用（存在时）",
+  "head": "4cfbaf8"
+}

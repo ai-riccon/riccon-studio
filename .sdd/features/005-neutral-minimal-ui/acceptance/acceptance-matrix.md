@@ -1,9 +1,11 @@
-# 验收矩阵：005-neutral-minimal-ui（converge R4 终局）
+# 验收矩阵：005-neutral-minimal-ui（converge R5 终局；产品代码与 R4 相同 → 复用 R4 独立截图）
 
-- 验收对象：最终代码 HEAD `5e0a992`（L3/L4/L5 与最终截图同一 HEAD）
+- 验收对象：最终代码 HEAD `4cfbaf8`（R5；L3/L4/L5 同一 HEAD；产品代码 `5e0a992`，B12 仅测试）
+- 截图复用：`git diff 5e0a992..4cfbaf8`（排除 e2e/tasks/.sdd）为空 → 复用 R4 `acceptance/audit/final/` 11 张独立重拍截图（见 `r5-acceptance-addendum.md`）；R5 新增证据 `r5-targeted-raw.log`、`r5-l5-raw.log`
+- 历史：R4 段（HEAD 5e0a992）记录当时 L5 缺口 T052–T055；R5 已修复并全绿
 - 方法：真实 Electron + 真实 opencode 引擎 v2.4.3（隔离 XDG/userData；mock 仅模型后端）；独立操作与截图（`acceptance/audit/final/`，11 张，`scale:'css'`）；命令/度量证据见 `acceptance/audit/final/acceptance-run.json`、`converge-probes/`、`l3-evidence.md`
 - 判定：PASS / FAIL / BLOCKED（附原因）；每行证据列给出截图或 JSON/日志定位
-- **门③状态：BLOCKED**（L5 遗留 spec 缺口 T052–T054 + 时序 flake T055；process-audit FAIL：B4 虚报 Skill 调用）——产品行为验收点均 PASS，阻断项为测试维护/过程证据
+- **门③状态（R5）：审计侧 PASS**——T052–T055 已修复（定向 18/18；L5 50/50）；process-audit R5 含 B4 用户书面豁免（`process-audit-addendum.md`）与更正说明。FR/SC/NFR 状态回写与门③材料由 lead 提交
 
 ## FR-036 中性极简视觉基线 v2
 
@@ -71,7 +73,7 @@
 | FR-041(b) | 保持状态机/数据流/业务契约；不改聊天/权限/文件只读边界 | PASS | `packages/shared` diff 仅 scratch；L3 integration 26+1s（含 ipc-contract/workspace-session/messages-prompt） |
 | FR-041(c) | loading/empty/error/disabled 状态齐全且可读 | PASS | 截图空态/错误/禁用；`aa*` 扫描 0 违规；R2/R3 探针（新建禁用/引擎状态） |
 | FR-041(d) | 键盘可达、焦点可见、Esc、对比度 AA、动效 ≤200ms | PASS | us7 E2E（Tab/焦点/Esc/探针）；`checks.reducedMotion=0ms`；AA 扫描 0 违规 |
-| FR-041(e) | 既有 001–004 FR/SC 不回归（002 重启语义按 005 替代） | **BLOCKED** | L5 全套：us1-shell-engine/us3-update-privacy/us4-permissions 3 个旧 spec 未随 005 更新（选择器过期，2/2 确定性失败）→ T052–T054；修复后需重跑 L5。其余旧特性 spec（file-panel/us2-chat/us3-composer/us5/us6/us7/us8/us1-workspace）全部通过 |
+| FR-041(e) | 既有 001–004 FR/SC 不回归（002 重启语义按 005 替代） | **PASS** | R5：T052–T054 修复后定向 18/18（us1/us3/us4 全量 + neutral-ui 全量）；L5 全套 **50/50 passed**（12 spec，含全部 001–004）；`r5-targeted-raw.log`/`r5-l5-raw.log` |
 
 ## SC-019 视觉基线与可访问性
 
@@ -90,7 +92,7 @@
 | SC-020.2 | 会话始终可见且 ≥640（≥1000）；<1000 打开拦截/已开缩窗自动关闭 | PASS | `checks.breakpoints`（chat≥640）；`preview-blocked-960.png`；`checks.blocked960=0` |
 | SC-020.3 | <1784 覆盖树开合、不遮会话、Esc/选中行为 | PASS | `files-overlay-1280.png`；`checks.overlayFocus`；R2/R3 探针 |
 | SC-020.4 | 预览头/状态栏字段齐全率 100%；关闭后布局恢复 | PASS | `checks.files1920.header/statusbar`；关闭预览后布局（R2/R3 探针） |
-| 备注 | 1248 断点溢出断言在 L5 全套中因 160ms 过渡时序失败（稳态实测无溢出；单独复跑 2/2 PASS） | PASS（稳态） | `l3-evidence.md §3`；T055 稳定化断言；不影响产品验收结论 |
+| 备注 | 1248 断点溢出断言：R4 因 160ms 过渡时序失败（稳态无溢出）；R5 T055 稳定化后 L5 全绿 | PASS（稳态） | `l3-evidence.md` R4/R5；T055（等待侧栏宽度稳定）已在 L5 50/50 中验证 |
 
 ## SC-021 设置模态
 
@@ -117,10 +119,11 @@
 | # | 检查点 | 判定 | 证据 |
 |---|---|---|---|
 | NFR-013 | 中性色板 AA、reduced-motion、系统字体、无 Qoder、仅浅色 | PASS | AA 扫描 0 违规；`reducedMotion=0ms`；`home` 字体/Qoder 检查；`darkBodyBg` 白 |
-| NFR-014 | 预览 ≥1000 时会话 ≥640；断点矩阵与缩放无横向溢出；<1000 拦截提示 | PASS（L5 flake 备注） | `checks.breakpoints`/`t050`（scrollWidth=视口）；`preview-blocked-960`；T055 稳定化 |
+| NFR-014 | 预览 ≥1000 时会话 ≥640；断点矩阵与缩放无横向溢出；<1000 拦截提示 | PASS | `checks.breakpoints`/`t050`（scrollWidth=视口）；`preview-blocked-960`；T055 稳定化后 L5 全绿 |
 
 ## 门禁判定汇总
 
-- 产品行为验收：**FR-036~040 全部 PASS；FR-041(a)–(d) PASS；FR-041(e) BLOCKED**（3 个旧 E2E 未更新，非产品行为失败）；SC-019~022 全部 PASS（SC-020 含 1248 过渡 flake 备注）；NFR-013/014 PASS。
-- **gate③ 阻断项**：① L5 3 个确定性旧 spec 缺口（T052–T054）+ 1 个时序 flake（T055）；② process-audit FAIL（B4 虚报 Skill 工具调用，见 `process-audit.md`）。
+- 产品行为验收（R5）：**FR-036~041 全部 PASS**（含 FR-041(e) 回归验证）；SC-019~022 全部 PASS；NFR-013/014 PASS。
+- **R5 终局**：L3 PASS（968/969，1 既有 skipped）、L4 PASS（455/894ms）、L5 PASS（50/50）；process-audit R5 PASS（B4 历史 FAIL 已用户书面豁免＋更正行；state/doc/repo PASS，2 WARN 私有仓库残余 PII/邮箱）。
+- 残余风险：私有仓库 PII/真实邮箱（公开前处置）；E2E 重写的验收基线截图/performance（未提交，待用户授权恢复）；B4 历史过程违规（已豁免并记录）。
 - 修复批（B12）完成后：更新测试 → 重跑 L3/L4/L5（新 HEAD）→ 重跑四机检 → 用户裁决 B4 豁免/更正。

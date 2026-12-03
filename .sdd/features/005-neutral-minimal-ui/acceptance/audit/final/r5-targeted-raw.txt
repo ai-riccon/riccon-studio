@@ -1,0 +1,29 @@
+START 2026-12-03T09:10:24+08:00
+HEAD 4cfbaf838f253d926fe434eccd534f72eb26e22c
+CMD 定向：us1-shell-engine + us3-update-privacy + us4-permissions + neutral-ui（全文件）
+
+Running 18 tests using 1 worker
+
+  ok  1 e2e\neutral-ui.spec.ts:208:1 › US2：会话视觉（权限卡/工具卡/流式 Composer）与 chat-1280 截图 (4.2s)
+  ok  2 e2e\neutral-ui.spec.ts:294:1 › US1：启动回主页/建议卡填标题/发送创建临时会话/重启仍主页 (5.1s)
+  ok  3 e2e\neutral-ui.spec.ts:433:1 › US3：四栏预览/断点矩阵/覆盖树/<1000 拦截与四张截图 (8.9s)
+  ok  4 e2e\neutral-ui.spec.ts:675:1 › US4：临时空间聚合/切换器标题/移除重建/重启/真实目录分离 (13.6s)
+  ok  5 e2e\neutral-ui.spec.ts:900:1 › US5：设置模态双入口/六项导航/Provider 行式/小窗滚动 + settings-1280 (4.4s)
+  ok  6 e2e\neutral-ui.spec.ts:1108:1 › T048：全量可见文本 AA 扫描（主页/会话/上下文/设置/文件） (7.2s)
+  ok  7 e2e\neutral-ui.spec.ts:1260:1 › T037：1024/960 三栏与折叠态/省略/无横向溢出 (3.7s)
+  ok  8 e2e\neutral-ui.spec.ts:1470:1 › T038：性能证据（布局重算 ≤16ms / scratch 聚合 ≤2s） (1.5s)
+  ok  9 e2e\neutral-ui.spec.ts:1549:1 › T039：chat 上下文展开版截图（非用户目录） (3.3s)
+[SC-001] cold-start elapsed (app spawn → workspace entry visible + engine not starting): 904 ms
+  ok 10 e2e\us1-shell-engine.spec.ts:91:1 › 场景1：首启 ≤3s 进入可交互且引擎就绪（SC-001） (1.3s)
+  ok 11 e2e\us1-shell-engine.spec.ts:105:1 › 场景2：重复启动 10 次均聚焦已有窗口且无第二实例（SC-004） (2.9s)
+  ok 12 e2e\us1-shell-engine.spec.ts:128:1 › 场景3：杀引擎进程后自动重启并恢复就绪（SC-002） (11.5s)
+  ok 13 e2e\us1-shell-engine.spec.ts:155:3 › 场景4：缺二进制（Edge） › 显示明确错误与重试按钮，无白屏 (1.1s)
+  ok 14 e2e\us3-update-privacy.spec.ts:107:1 › T036：应用菜单「关于」打开设置-关于页签 (1.2s)
+  ok 15 e2e\us3-update-privacy.spec.ts:130:1 › 场景9：禁用后检查提示「更新已禁用」且无网络请求（dev 降级同样不联网） (1.8s)
+  ok 16 e2e\us3-update-privacy.spec.ts:157:1 › 场景10：全新 userData 隐私默认 false、开关可见可改且持久化 (2.0s)
+  ok 17 e2e\us3-update-privacy.spec.ts:192:1 › 资源清理：本仓库引擎进程为 0（用户既有 opencode 基线不受影响） (545ms)
+  ok 18 e2e\us4-permissions.spec.ts:115:1 › US4：权限卡片/三决策/跨会话与跨空间角标/规则撤销重问 (9.4s)
+
+  18 passed (1.4m)
+EXIT:0
+END 2026-12-03T09:11:51+08:00

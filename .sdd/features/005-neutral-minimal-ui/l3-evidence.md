@@ -61,3 +61,44 @@
 
 - L3/L4 达标；**L5 未达标** → gate③ 阻断。追加任务：T052–T055（`specs/005-neutral-minimal-ui/tasks.md` Phase 12）。
 - 修复批完成后：重跑 L3（全量一次）→ L4 → L5（全套一次）于新最终 HEAD；验收截图与矩阵无需重拍（产品视觉未变；如测试修复涉及产品则重拍）。
+
+---
+
+# R5 终局证据（converge-R5，HEAD `4cfbaf8`；取代 R4 终局结果作为 gate③ 复用依据）
+
+- 执行 HEAD：`4cfbaf8`（L3/L4/L5 同一 HEAD；产品代码与 R4 相同（`5e0a992`），B12 仅测试修复）
+- 原始日志：运行副本 `acceptance/audit/final/r5-l3-raw.log`、`r5-l4-raw.log`、`r5-l5-raw.log`、`r5-targeted-raw.log`（`*.log` 按 gitignore 不入库）；**入库副本为同名 `.txt`**（含 `r5-l3-attempt1-lint-harness-fail.txt`）；L4 探针 `r5-l4-startup.json` / `l4-startup-probe.mjs`
+- **结论：L3 PASS、L4 PASS、L5 PASS（50/50）→ 终局达标**
+
+## 1. L3 全量回归（唯一一次全量）
+
+- 命令：`npm run typecheck && npm run lint && npm run test:unit && npm run test:integration`（根无 `test:all`；沿用 004 L3 口径）
+- 开始/结束：2026-12-03T09:13:31+08:00 → 09:14:43（exit 0，72s）
+- 结果（原始输出摘录）：
+  - typecheck PASS；lint PASS（0 error/0 warning）
+  - unit：desktop **92 files / 855 passed (855)**；shared **6 files / 87 passed (87)**
+  - integration：**7 files / 26 passed + 1 skipped (27)**（既有条件跳过）
+  - 合计：**968 passed / 969 执行**
+- 说明：首次尝试（09:12）因审计临时文件 `apps/desktop/.audit-tmp/l4-probe.mjs` 未清理触发 lint 1 error（审计工装噪声，非产品/测试），该次作废并重跑；原始失败证据保留于 `r5-l3-attempt1-lint-harness-fail.log`。
+- flake：无；资源清理：隔离 XDG/随机端口，无残留测试引擎。
+
+## 2. L4 构建与运行时加载
+
+| 步骤 | 命令 | 结果 |
+|---|---|---|
+| 构建 | `npm run build -w @riccon/desktop` | PASS（exit 0；electron-vite 三进程） |
+| 启动探针 | `node .audit-tmp/l4-probe.mjs`（隔离 XDG/随机端口；seed 复用） | title=Riccon Studio；引擎就绪 v2.4.3；首窗 **455ms**；就绪 **894ms**；cleanup done |
+
+## 3. L5 全套 E2E（唯一一次全套，成功）
+
+- 命令：`npm run test:e2e -w @riccon/desktop`（12 spec；workers=1 / retries=0）
+- 开始/结束：2026-12-03T09:15:5x → 09:20:32（exit 0，4.6m）
+- 结果：**50 passed（0 failed / 0 skipped / 0 did not run）**；含 005 neutral-ui 9 例（US1–US5/T048 AA 扫描/T037/T038/T039）与 001–004 全部既有 spec（us1-shell-engine/us1-workspace/us2-chat/us2-update/us3-composer/us3-privacy/us4-permissions/us5/us6/us7/us8/file-panel）。
+- T052–T055 验证：us1 场景1（主页语义/SC-001 900ms）、us3 4/4、us4 US4、neutral-ui US3 1248 稳态断言全部通过；无 1257 过渡复现。
+- 资源清理：套件内「本仓库引擎进程为 0」用例通过；无残留测试引擎。
+- **副作用披露**：全套重写受跟踪 002/003/004/005 acceptance 截图与 003/004/005 performance.json（未提交；`git restore` 受宿主策略限制），003/004 亦产生 untracked 截图；HEAD 基线未变，需用户授权后由 lead 恢复。
+
+## 4. 门禁结论
+
+- L3/L4/L5 达标；结合 `process-audit.md` R5（skill-audit FAIL 已由 B4 用户书面豁免 + 更正行处置；state/doc/repo PASS）→ **审计侧 gate③ 材料齐备**。
+- 由 lead 回写 FR-036~041/SC-019~022/NFR-013/014 状态后重跑 doc-lint/state-lint 并提交门③材料。

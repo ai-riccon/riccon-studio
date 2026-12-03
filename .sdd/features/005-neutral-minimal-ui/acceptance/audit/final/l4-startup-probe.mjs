@@ -1,5 +1,5 @@
 /** L4 Electron 启动探针（构建产物 out/）：首窗 + 引擎就绪 + 耗时；隔离 userData/XDG/随机端口。 */
-import { mkdtemp, rm, copyFile, mkdir } from 'node:fs/promises'
+import { mkdtemp, rm, copyFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
