@@ -8,6 +8,16 @@
 
 **Input**: User description: "UX 收债专项（003/004 残余 backlog）：修复 003 的切换提示细线居中/目录加载期原值/模型页签过时文案/凭证 toast 去重 + 004 的窄档预览 meta title/1×1 fixture 可辨识图；关闭 6 项（005 已解决或设计允许）；不新增全局 FR/SC，验收 LOCAL-DEBT-*"
 
+## Clarifications
+
+### Session 2026-12-03
+
+- Q: 目录未加载时选择器回退应显示什么？ → A: 模型 id（无 provider 前缀），不用占位/骨架；加载完成后显示展示名。
+- Q: 凭证提示合并的键作用域？ → A: 固定命名空间 + 提示文案（同文案合并）；不同文案互不吞没。
+- Q: 预览头窄档原生提示包含哪些信息？ → A: 「体积 · 修改时间」，与宽档 meta 一致。
+- Q: 图片 fixture 规格与断言口径？ → A: 32×32 不透明确定性彩色 PNG；保留既有 naturalWidth>0 断言（不削弱），截图可辨识。
+- Q: 切换提示的可访问性口径？ → A: 文本对比度 ≥4.5:1（对齐 005 NFR-013 AA 基线），role=note 保持。
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - 切换提示与模型选择器显示收口 (Priority: P1)
@@ -21,7 +31,7 @@
 **Acceptance Scenarios**:
 
 1. **Given** 会话已加载，**When** 用户切换模型或 Agent，**Then** 消息流出现居中提示：两侧 1px 细线、次要色小号文字、无换行溢出。
-2. **Given** 应用刚启动且模型目录尚未返回，**When** 查看 Composer 模型选择，**Then** 显示可读回退（模型 id 或占位），不显示「providerID::id」。
+2. **Given** 应用刚启动且模型目录尚未返回，**When** 查看 Composer 模型选择，**Then** 显示模型 id 回退（无 provider 前缀、无占位/骨架），不显示「providerID::id」。
 3. **Given** 模型目录已加载，**When** 再次查看选择器，**Then** 显示模型展示名且可正常切换。
 4. **Given** 1024/960 窗口，**When** 查看切换提示，**Then** 提示不溢出、不与其它元素重叠。
 
@@ -72,11 +82,11 @@
 ### Functional Requirements（本地编号 LOCAL-DEBT-*）
 
 - **LOCAL-DEBT-001**：系统 MUST 将模型/Agent 切换系统提示渲染为居中样式：两侧 1px 分隔细线、次要色小号文字（源：003 UX backlog #2，MEDIUM）。
-- **LOCAL-DEBT-002**：模型目录未加载完成时，模型选择器 MUST 显示可读回退（模型 id 或占位），MUST NOT 显示 `providerID::id` 组合形式；加载完成后 MUST 显示模型展示名（源：003 #4，LOW）。
+- **LOCAL-DEBT-002**：模型目录未加载完成时，模型选择器 MUST 显示可读回退（模型 id，无 provider 前缀；不用占位/骨架），MUST NOT 显示 `providerID::id` 组合形式；加载完成后 MUST 显示模型展示名（源：003 #4，LOW）。
 - **LOCAL-DEBT-003**：设置-模型页说明 MUST 准确描述当前能力，不得包含「模型列表与默认模型在后续提供」等过时表述（源：003 #5，LOW）。
-- **LOCAL-DEBT-004**：相同文案的凭证保存提示 MUST 合并为单条；不同文案提示 MUST 互不吞没（源：003 #7，LOW）。
-- **LOCAL-DEBT-005**：文件预览头在窄档（<560px）隐藏体积/修改时间 meta 时，MUST 通过原生悬停提示提供完整信息；≥560px MUST 照常显示（源：004 #2，LOW）。
-- **LOCAL-DEBT-006**：E2E 图片预览 fixture MUST 使用可辨识图片（非 1×1 透明图），且既有断言不得削弱（源：004 #4，LOW）。
+- **LOCAL-DEBT-004**：相同文案的凭证保存提示 MUST 合并为单条（合并键 = 固定命名空间 + 提示文案，含跨 provider 同名文案）；不同文案提示 MUST 互不吞没（源：003 #7，LOW）。
+- **LOCAL-DEBT-005**：文件预览头在窄档（<560px）隐藏体积/修改时间 meta 时，MUST 通过原生悬停提示提供「体积 · 修改时间」完整信息；≥560px MUST 照常显示（源：004 #2，LOW）。
+- **LOCAL-DEBT-006**：E2E 图片预览 fixture MUST 使用 32×32 不透明确定性彩色 PNG（非 1×1 透明图），且既有 `naturalWidth>0` 断言不得削弱（源：004 #4，LOW）。
 
 ### 受影响既有全局契约（仅引用，状态不变）
 
@@ -96,7 +106,7 @@
 
 ### Measurable Outcomes
 
-- **LOCAL-DEBT-SC-001**：1280 与 1024 真实 Electron 中，切换提示视觉为居中 + 两侧细线可见；0 溢出/重叠（截图 + 计算样式断言）。
+- **LOCAL-DEBT-SC-001**：1280 与 1024 真实 Electron 中，切换提示视觉为居中 + 两侧细线可见；0 溢出/重叠；提示文本对比度 ≥4.5:1（截图 + 计算样式/对比度断言）。
 - **LOCAL-DEBT-SC-002**：目录未加载态选择器文本不含「::」；加载完成态显示模型名；两态均有自动化断言。
 - **LOCAL-DEBT-SC-003**：设置-模型页说明 0 处过时表述；连续两次保存凭证同文案提示 = 1 条。
 - **LOCAL-DEBT-SC-004**：1024 展开文件面板时预览头原生提示含体积与修改时间；图片 fixture 可辨识且既有断言全绿。

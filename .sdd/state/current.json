@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-03T16:08:00+08:00",
+  "updated_at": "2026-12-03T16:32:00+08:00",
   "active": {
     "kind": "feature",
     "id": "006-ux-debt-polish",
     "feature_dir": "specs/006-ux-debt-polish",
     "branch": "006-ux-debt-polish",
     "phase": "plan-pipeline",
-    "gate": "门①通过（2026-12-03，user）；requirements 变更记录已回写",
-    "next": "运行 /speckit-specify 新建 specs/006-ux-debt-polish（输入 design-decisions + 003/004 ux-review；LOCAL-DEBT-*）→ G1 /speckit-clarify"
+    "gate": "门①通过（2026-12-03）；G1 clarify 完成（5 问代答，2026-12-03 16:30）",
+    "next": "运行 /speckit-plan（输入 spec+clarifications+design-decisions+005 视觉基线；产出 plan/research/data-model(不适用)/contracts/quickstart 与 Constitution Check）"
   },
   "head": "ecf200d1c614845f453149752367f6e32a679828",
   "speckit_version": "1.4.7",
